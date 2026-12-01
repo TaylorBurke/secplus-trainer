@@ -23,8 +23,10 @@ describe('workbox options', () => {
       const isolated = new Function(
         `"use strict"; return (${rule.urlPattern.toString()})`,
       )() as (ctx: { url: URL }) => boolean
-      expect(isolated({ url: new URL('/api/sync', 'https://x.test') })).toBe(true)
-      expect(isolated({ url: new URL('/apiary', 'https://x.test') })).toBe(false)
+      // The inline literal must agree with API_PATH (used by the denylist) on every path.
+      for (const p of ['/api', '/api/', '/api/sync', '/apiary', '/cards', '/', '/v1/api']) {
+        expect(isolated({ url: new URL(p, 'https://x.test') })).toBe(API_PATH.test(p))
+      }
     }
   })
 
@@ -64,6 +66,12 @@ describe('checkServiceWorker', () => {
     )
     expect(broken).not.toEqual(good)
     expect(checkServiceWorker(broken, () => 10)).not.toEqual([])
+  })
+
+  it('flags a worker whose /api route matcher is missing', () => {
+    const noMatcher = good.replace('/^\\/api(?:\\/|$)/.test(e.pathname)', 'true')
+    expect(noMatcher).not.toEqual(good)
+    expect(checkServiceWorker(noMatcher, () => 10).join(' ')).toMatch(/route matcher/)
   })
 })
 
