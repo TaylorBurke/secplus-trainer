@@ -42,7 +42,7 @@
   {
     "id": "q-2.1-006",
     "objective": "2.1",
-    "stem": "A SOC analyst reviewing a breach finds the attacker used a valid VPN account belonging to a current employee, was inside the network the whole time, and already knew where the finance share was located. Which attribute of the actor is MOST strongly indicated?",
+    "stem": "A SOC analyst reviewing a breach finds that every action came from a workstation inside the office, signed in with a current employee's own account during that employee's normal shift. The actor went straight to the finance share without any scanning or discovery first. Which attribute of the actor is MOST strongly indicated?",
     "options": [
       "Internal, with pre-existing knowledge of the environment",
       "High funding and state backing",
@@ -51,10 +51,10 @@
     ],
     "answers": [0],
     "explanations": [
-      "Valid credentials plus knowledge of where sensitive data lives are the hallmarks of an internal actor or one acting with internal help.",
+      "On-site activity under an employee's own account, plus going directly to sensitive data without exploring, points to an internal actor who already knows the environment.",
       "Nothing in the evidence points to resources or sponsorship; the clue is access and familiarity.",
       "Using a legitimate account says nothing about skill level; the distinguishing attribute here is insider position.",
-      "The attacker already had a valid account and layout knowledge, which an outsider starting cold would lack."
+      "An outsider starting cold would normally need to scan and explore before finding the finance share; this actor did not."
     ],
     "difficulty": 2,
     "topics": ["Threat actors", "Attributes of actors"]

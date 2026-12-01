@@ -107,14 +107,14 @@
       "Watering hole attack",
       "Smishing",
       "Business email compromise",
-      "Ransomware delivery"
+      "Ransomware delivery by email"
     ],
     "answers": [2],
     "explanations": [
       "A watering hole compromises a website the victims visit; this attack arrives as a direct email request.",
       "Smishing is phishing by text message, and this request arrives by email.",
       "Business email compromise uses impersonation over email to trick staff into redirecting payments, usually without any malware.",
-      "Ransomware requires a payload such as an attachment or link, and the message contains neither."
+      "Ransomware needs a payload, such as an attachment or a link to one, and this message contains neither."
     ],
     "difficulty": 2,
     "topics": ["Message-based vectors", "Human vectors and social engineering"]
@@ -143,13 +143,18 @@
     "id": "q-2.3-002",
     "objective": "2.3",
     "stem": "A website lets visitors post comments and shows them to other visitors exactly as typed, without encoding or sanitizing them. A tester posts a comment containing a script tag, and the script runs in other users' browsers. Which vulnerability does this demonstrate?",
-    "options": ["SQL injection", "Cross-site scripting (XSS)", "Buffer overflow", "Race condition"],
+    "options": [
+      "SQL injection",
+      "Cross-site scripting (XSS)",
+      "Buffer overflow",
+      "Cross-site request forgery (CSRF)"
+    ],
     "answers": [1],
     "explanations": [
       "SQL injection manipulates database queries, whereas here a script executes in the victim's browser.",
       "XSS happens when untrusted input is returned to other users without encoding, so attacker-supplied script runs in their browsers.",
       "A buffer overflow writes past memory limits in a program; it does not explain script running in browsers.",
-      "A race condition depends on the timing of operations, which is not involved in rendering unsanitized comments."
+      "CSRF makes a logged-in victim's browser send an unwanted request to a site; it does not store script that runs when other visitors view a page."
     ],
     "difficulty": 2,
     "topics": ["Web-based vulnerabilities", "Application vulnerabilities"]
@@ -194,16 +199,16 @@
     "objective": "2.3",
     "stem": "A security review finds an application stores passwords as unsalted MD5 hashes. After an attacker steals the database, most passwords are recovered within hours. Which weakness BEST explains this?",
     "options": [
-      "MD5 hashes can be decrypted with a private key",
+      "MD5 hashes can be decrypted by anyone who obtains the server's private key",
       "MD5 keys are too short",
-      "Hash collisions make all passwords identical",
-      "MD5 is fast and unsalted, so attackers can use rainbow tables and rapid brute force"
+      "MD5 collisions let the attacker calculate each user's original password from its hash",
+      "MD5 is fast and unsalted, enabling rainbow tables and rapid guessing"
     ],
     "answers": [3],
     "explanations": [
-      "Hashing is one-way and uses no key, so there is nothing to decrypt; recovery comes from guessing.",
+      "Hashing is one-way and uses no key, so there is nothing to decrypt; passwords are recovered by guessing and comparing hashes.",
       "MD5 has no key; the problem is its speed and the missing salt.",
-      "Collisions are a separate weakness and would not cause every stored password to be the same.",
+      "Collisions mean two inputs can share a digest, which threatens integrity uses such as signatures; they do not let anyone compute the original password.",
       "A fast hash with no salt lets identical passwords share hashes and allows precomputed or high-speed guessing; a slow salted algorithm such as bcrypt would resist this."
     ],
     "difficulty": 3,
@@ -215,16 +220,16 @@
     "stem": "A user reports a slow workstation. Network logs show the machine contacting an unfamiliar external IP address every 60 seconds, and an unsigned process with no description is running. Which is the MOST likely cause?",
     "options": [
       "A trojan beaconing to a command-and-control server",
-      "A logic bomb",
-      "Ransomware",
-      "A worm"
+      "A logic bomb waiting for its trigger date",
+      "Ransomware preparing to encrypt the local drive",
+      "A worm scanning the subnet for other vulnerable hosts"
     ],
     "answers": [0],
     "explanations": [
       "Regular outbound check-ins from an unknown process are classic beaconing, used by remote access trojans and bots.",
-      "A logic bomb stays dormant until a condition triggers it and does not typically contact an external server on a timer.",
-      "Ransomware shows its effects through encrypted files and a ransom demand, and the stem reports neither.",
-      "A worm spreads on its own to other hosts, so the signs would include scanning or infection of other systems, not periodic check-ins."
+      "A logic bomb stays dormant until a condition or date triggers it; it does not check in with an external server every minute.",
+      "Ransomware reveals itself through encrypted files and a ransom demand, and the stem reports neither.",
+      "A worm's signs are scanning and infection of other internal hosts, not a fixed check-in to one external address."
     ],
     "difficulty": 2,
     "topics": ["Malware attacks", "Indicators of malicious activity"]
@@ -304,16 +309,16 @@
     "objective": "2.5",
     "stem": "A company connects dozens of IP security cameras to the same network as its file servers. The cameras cannot run security software. Which action BEST limits an attacker's lateral movement if a camera is compromised?",
     "options": [
-      "Install antivirus on each camera",
-      "Place the cameras on a separate VLAN and permit only the required traffic through a firewall",
-      "Enable full-disk encryption on the file servers",
+      "Enable logging on each camera and review the logs every week",
+      "Put the cameras on their own VLAN, firewalled to allow only required traffic",
+      "Enable full-disk encryption on the file servers that share the cameras' network",
       "Require longer passwords for employee accounts"
     ],
     "answers": [1],
     "explanations": [
-      "The scenario says the cameras cannot run security software, so this is not possible.",
+      "Weekly log review might reveal a compromise afterwards, but it does nothing to stop a compromised camera from reaching the file servers.",
       "Segmentation with restrictive rules confines a compromised camera so it cannot reach servers.",
-      "Encryption protects stored data but does not stop a compromised device from reaching the servers.",
+      "Encryption protects data at rest on the servers, but it does not stop a compromised camera from connecting to them.",
       "Stronger user passwords do not restrict what a compromised camera can reach on the network."
     ],
     "difficulty": 2,
@@ -325,14 +330,14 @@
     "stem": "Ransomware ran on a workstation after a user downloaded an unsigned executable from a website. The operating system was fully patched. Which control would MOST directly prevent this program from running?",
     "options": [
       "Faster patching",
-      "Network segmentation",
+      "Network segmentation of user workstations",
       "Full-disk encryption",
       "An application allow list"
     ],
     "answers": [3],
     "explanations": [
       "The system was already fully patched, and the program ran by user action rather than by exploiting a flaw.",
-      "Segmentation can limit spread but does not stop the program from executing on the workstation.",
+      "Segmentation can limit how far ransomware spreads, but it does not stop the program from executing on the workstation.",
       "Encryption protects data if the device is lost or stolen, not against a running program.",
       "Allow listing lets only approved programs run, so an unknown downloaded executable would be blocked."
     ],
