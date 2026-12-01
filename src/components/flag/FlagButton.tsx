@@ -45,13 +45,24 @@ function FlagDialog({
   opener,
 }: {
   itemId: string
-  existing?: { reason: FlagReason; note: string }
+  existing?: { reason: FlagReason; note: string; updatedAt: number }
   onClose: () => void
   opener: React.RefObject<HTMLButtonElement | null>
 }) {
   const { store } = useProgressStore()
   const [reason, setReason] = useState<FlagReason>(existing?.reason ?? 'wrong-answer')
   const [note, setNote] = useState(existing?.note ?? '')
+  const [dirty, setDirty] = useState(false)
+  const [seen, setSeen] = useState(existing?.updatedAt)
+  // The stored flag changed while the dialog is open (say, synced from another
+  // device): show the new values unless the user has started editing.
+  if (existing && existing.updatedAt !== seen) {
+    setSeen(existing.updatedAt)
+    if (!dirty) {
+      setReason(existing.reason)
+      setNote(existing.note)
+    }
+  }
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -102,8 +113,12 @@ function FlagDialog({
       await work()
       requestSync()
       onClose()
-    } catch {
-      setError(failure)
+    } catch (e) {
+      setError(
+        e instanceof RangeError && /changed/.test(e.message)
+          ? 'This flag was resolved or removed elsewhere. Save again to raise it afresh.'
+          : failure,
+      )
       setBusy(false)
     }
   }
@@ -135,7 +150,10 @@ function FlagDialog({
             ref={firstRef}
             className={inputClass}
             value={reason}
-            onChange={(e) => setReason(e.target.value as FlagReason)}
+            onChange={(e) => {
+              setDirty(true)
+              setReason(e.target.value as FlagReason)
+            }}
           >
             {FLAG_REASONS.map((r) => (
               <option key={r} value={r}>
@@ -150,7 +168,10 @@ function FlagDialog({
             className={`${inputClass} min-h-24 py-2`}
             value={note}
             maxLength={MAX_FLAG_NOTE_LENGTH}
-            onChange={(e) => setNote(e.target.value)}
+            onChange={(e) => {
+              setDirty(true)
+              setNote(e.target.value)
+            }}
           />
         </label>
         {error && (
@@ -163,7 +184,12 @@ function FlagDialog({
             disabled={!store || busy}
             onClick={() =>
               void run(
-                () => store!.saveFlag(itemId, { reason, note: note.trim() }),
+                () =>
+                  store!.saveFlag(
+                    itemId,
+                    { reason, note: note.trim() },
+                    { onlyIfOpen: !!existing },
+                  ),
                 'Could not save the flag.',
               )
             }

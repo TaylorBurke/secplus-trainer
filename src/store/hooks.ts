@@ -179,14 +179,17 @@ export function usePbqProgress(id: string): StoreQuery<PbqProgress> {
   return useProgressRecord('pbqProgress', id)
 }
 
-/** The flag on one item, if any. */
+/** The flag on one item, if any (a deleted flag counts as none). */
 export function useFlag(id: string): StoreQuery<FlagRecord> {
-  return useProgressRecord('flags', id)
+  const q = useProgressRecord('flags', id)
+  return q.data?.deleted ? { ...q, data: undefined } : q
 }
 
-/** Every flag, ordered by item ID. */
+/** Every flag that is not deleted, ordered by item ID. */
 export function useFlags(): StoreQuery<FlagRecord[]> {
-  return useProgressList('flags')
+  const q = useProgressList('flags')
+  const data = useMemo(() => q.data?.filter((f) => !f.deleted), [q.data])
+  return { ...q, data }
 }
 
 /** The settings record; `data` is undefined until something has been saved. */

@@ -125,15 +125,22 @@ export interface ProgressStore {
   ): Promise<PbqProgress>
   /**
    * Raises (or updates) the flag on an item. Keeps `createdAt` of an open
-   * flag; a resolved flag raised again starts afresh and is open.
+   * flag; a resolved or deleted flag raised again starts afresh and is open.
+   * With `onlyIfOpen` (an edit of a flag the caller saw open), rejects with a
+   * `RangeError` instead if the flag has since been resolved or deleted, so an
+   * edit never reopens a flag settled elsewhere.
    */
-  saveFlag(id: string, flag: { reason: FlagReason; note?: string }): Promise<FlagRecord>
+  saveFlag(
+    id: string,
+    flag: { reason: FlagReason; note?: string },
+    options?: { onlyIfOpen?: boolean },
+  ): Promise<FlagRecord>
   /** Marks a flag resolved or open again. Rejects if there is no flag. */
   setFlagResolved(id: string, resolved: boolean): Promise<FlagRecord>
   /**
-   * Removes a flag from this device. Sync has no tombstones, so a copy still
-   * held by another device can come back on the next sync; resolve it instead
-   * to retire a flag everywhere.
+   * Deletes a flag. This is a synced soft delete: the record stays as a
+   * `deleted` tombstone so other devices drop it too. `list` still returns
+   * tombstones; filter them out for display. Does nothing if there is no flag.
    */
   deleteFlag(id: string): Promise<void>
   /** The settings record, or undefined if nothing has been saved yet. */
@@ -506,17 +513,18 @@ export async function openProgressStore(
       })
     },
 
-    async saveFlag(id, { reason, note = '' }) {
+    async saveFlag(id, { reason, note = '' }, options = {}) {
       if (!isFlagReason(reason)) throw new RangeError(`Unknown flag reason: ${String(reason)}`)
       if (!isFlagNote(note)) throw new RangeError('Flag note must be a short string')
       return update('flags', id, (prev) => {
+        const settled = prev === undefined || prev.resolved || prev.deleted === true
+        if (settled && options.onlyIfOpen) throw new RangeError(`The flag on ${id} changed`)
         const stamped = stamp(prev)
-        const reopen = prev === undefined || prev.resolved
         return {
           id,
           reason,
           note,
-          createdAt: reopen ? stamped.updatedAt : prev.createdAt,
+          createdAt: settled ? stamped.updatedAt : prev.createdAt,
           resolved: false,
           ...stamped,
         }
@@ -526,7 +534,7 @@ export async function openProgressStore(
     async setFlagResolved(id, resolved) {
       if (typeof resolved !== 'boolean') throw new TypeError('resolved must be a boolean')
       return update('flags', id, (prev) => {
-        if (!prev) throw new RangeError(`No flag on ${id}`)
+        if (!prev || prev.deleted) throw new RangeError(`No flag on ${id}`)
         return { ...prev, resolved, ...stamp(prev) }
       })
     },
@@ -534,8 +542,11 @@ export async function openProgressStore(
     async deleteFlag(id) {
       requireId(id)
       assertOpen()
-      await db.delete('flags', id)
-      emit({ store: 'flags', id })
+      const prev = await db.get('flags', id)
+      if (!prev || prev.deleted) return
+      await update('flags', id, (p) =>
+        p && !p.deleted ? { ...p, deleted: true, ...stamp(p) } : (p ?? prev),
+      )
     },
 
     async getSettings() {

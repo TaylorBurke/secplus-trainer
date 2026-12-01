@@ -1304,11 +1304,92 @@ describe('flags', () => {
     expect(blob.records.flags.map((f) => f.id)).toEqual(['c-1', 'p-1'])
 
     await store.deleteFlag('c-1')
-    expect((await store.list('flags')).map((f) => f.id)).toEqual(['p-1'])
+    expect((await store.list('flags')).filter((f) => !f.deleted).map((f) => f.id)).toEqual(['p-1'])
     expect(changes.at(-1)).toEqual({ store: 'flags', id: 'c-1' })
 
     await store.importAll(blob)
     expect((await store.list('flags')).map((f) => f.id)).toEqual(['c-1', 'p-1'])
+  })
+
+  it('deletes as a tombstone that survives a merge of an older copy', async () => {
+    const { store: a, clock: ca } = await makeStore('tomb-a', 1_000)
+    const { store: b } = await makeStore('tomb-b', 1_000)
+    await a.saveFlag('q-1', { reason: 'typo', note: 'x' })
+    await b.mergeRecords(await a.exportAll())
+    const older = await b.exportAll()
+
+    ca.set(5_000)
+    await a.deleteFlag('q-1')
+    expect(await a.get('flags', 'q-1')).toMatchObject({ deleted: true, updatedAt: 5_000 })
+
+    // B's older copy does not bring it back...
+    expect(await a.mergeRecords(older)).toEqual({ applied: 0, skipped: 1 })
+    expect((await a.get('flags', 'q-1'))?.deleted).toBe(true)
+    // ...and the delete spreads to B.
+    await b.mergeRecords(await a.exportAll())
+    expect((await b.get('flags', 'q-1'))?.deleted).toBe(true)
+  })
+
+  it('re-flagging a deleted item clears the tombstone with a fresh createdAt', async () => {
+    const { store, clock } = await makeStore('tomb-reflag', 1_000)
+    await store.saveFlag('q-1', { reason: 'typo' })
+    clock.set(2_000)
+    await store.deleteFlag('q-1')
+    await expect(store.setFlagResolved('q-1', true)).rejects.toThrow(RangeError)
+    clock.set(3_000)
+    const again = await store.saveFlag('q-1', { reason: 'other' })
+    expect(again).toMatchObject({ createdAt: 3_000, resolved: false })
+    expect(again.deleted).toBeUndefined()
+  })
+
+  it('deleting a missing flag does nothing', async () => {
+    const { store } = await makeStore('tomb-none')
+    await store.deleteFlag('nope')
+    expect(await store.list('flags')).toEqual([])
+  })
+
+  it('rejects an onlyIfOpen edit of a missing, resolved or deleted flag', async () => {
+    const { store } = await makeStore('only-open')
+    await expect(store.saveFlag('q-1', { reason: 'typo' }, { onlyIfOpen: true })).rejects.toThrow(
+      RangeError,
+    )
+    await store.saveFlag('q-1', { reason: 'typo' })
+    await store.deleteFlag('q-1')
+    await expect(store.saveFlag('q-1', { reason: 'typo' }, { onlyIfOpen: true })).rejects.toThrow(
+      RangeError,
+    )
+  })
+
+  it('merges a hand-built v1 export (no flags store) into a v2 store', async () => {
+    const v1Blob = {
+      format: EXPORT_FORMAT,
+      schemaVersion: 1,
+      exportedAt: 5_000,
+      deviceId: 'old-device',
+      records: {
+        questionProgress: [
+          {
+            id: 'q-1',
+            updatedAt: 5_000,
+            deviceId: 'old-device',
+            attempts: [{ at: 4_000, correct: true }],
+          },
+        ],
+        cardProgress: [],
+        pbqProgress: [],
+        settings: [],
+        activity: [],
+      },
+    }
+    const { store } = await makeStore('from-v1', 6_000)
+    await store.saveFlag('q-9', { reason: 'typo' })
+    expect(await store.mergeRecords(v1Blob)).toEqual({ applied: 1, skipped: 0 })
+    expect(await store.list('questionProgress')).toHaveLength(1)
+    // Local flags are untouched by an export that has none.
+    expect(await store.list('flags')).toHaveLength(1)
+    // A v1 backup restores too (replacing flags with none).
+    await store.importAll(v1Blob)
+    expect(await store.list('flags')).toEqual([])
   })
 
   it('merges flags from another device, last write winning', async () => {

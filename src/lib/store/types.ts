@@ -114,6 +114,11 @@ export interface FlagRecord extends SyncedRecord {
   /** Epoch ms when the flag was raised (reset when a resolved flag is raised again). */
   createdAt: number
   resolved: boolean
+  /**
+   * Tombstone: the flag was deleted. Kept so sync spreads the delete instead
+   * of an older copy bringing the flag back; hidden by the UI and exports.
+   */
+  deleted?: boolean
 }
 
 /** The synced object stores and the record type each holds. */

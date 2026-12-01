@@ -64,7 +64,25 @@ describe('Flagged items section', () => {
 
     await user.click(screen.getByRole('button', { name: 'Delete flag on c-2.1-001' }))
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(1))
-    expect(await store.get('flags', 'c-2.1-001')).toBeUndefined()
+    expect((await store.get('flags', 'c-2.1-001'))?.deleted).toBe(true)
+  })
+
+  it('hides deleted flags and shows an alert when an action fails', async () => {
+    await store.saveFlag('q-1.1-001', { reason: 'typo' })
+    await store.saveFlag('c-2.1-001', { reason: 'typo' })
+    await store.deleteFlag('c-2.1-001')
+    vi.spyOn(store, 'setFlagResolved').mockRejectedValueOnce(new Error('nope'))
+    vi.spyOn(store, 'deleteFlag').mockRejectedValueOnce(new Error('nope'))
+    const user = userEvent.setup()
+    renderSection()
+
+    const list = await screen.findByRole('list', { name: 'Flagged items' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1)
+    await user.click(screen.getByRole('button', { name: 'Resolve flag on q-1.1-001' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not update that flag.')
+    await user.click(screen.getByRole('button', { name: 'Delete flag on q-1.1-001' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not delete that flag.')
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1)
   })
 
   it('exports id, type, objective, reason, note and createdAt as JSON', async () => {

@@ -628,7 +628,7 @@ describe('flagging a question', () => {
     await user.click(screen.getByRole('button', { name: /^Flagged/ }))
     await user.click(screen.getByRole('button', { name: 'Remove flag' }))
     expect(await screen.findByRole('button', { name: /^Flag this item/ })).toBeInTheDocument()
-    expect(await store.list('flags')).toEqual([])
+    expect((await store.list('flags')).every((f) => f.deleted)).toBe(true)
   })
 
   it('closes on Escape without saving', async () => {

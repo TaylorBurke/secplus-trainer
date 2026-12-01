@@ -216,12 +216,14 @@ const cleaners: Record<SyncedStoreName, (r: Obj, head: Head) => object | undefin
   flags(r, head) {
     if (!isFlagReason(r.reason) || !isFlagNote(r.note)) return undefined
     if (!isTimestamp(r.createdAt) || typeof r.resolved !== 'boolean') return undefined
+    if (r.deleted !== undefined && typeof r.deleted !== 'boolean') return undefined
     return {
       ...head,
       reason: r.reason,
       note: r.note,
       createdAt: r.createdAt,
       resolved: r.resolved,
+      ...(r.deleted === true ? { deleted: true } : {}),
     }
   },
   settings(r, head) {
