@@ -44,17 +44,17 @@
     "objective": "1.3",
     "stem": "A security team wants to roll out an endpoint agent that requires production servers to restart. Which action should be taken BEFORE the change is made?",
     "options": [
-      "Restart the servers immediately so the agent protects them sooner",
-      "Notify stakeholders and schedule the restart within an approved maintenance window",
-      "Skip testing because the vendor says the agent is safe",
-      "Update the network diagram and wait for any complaints"
+      "Restart the servers as soon as the agent is installed so protection starts sooner",
+      "Notify stakeholders and schedule the restarts in an approved maintenance window",
+      "Rely on the vendor's compatibility testing instead of testing in-house",
+      "Write the backout plan after the rollout, once the actual steps are known"
     ],
     "answers": [1],
     "explanations": [
-      "Unscheduled restarts can disrupt production and skip required approval.",
+      "Unscheduled production restarts skip approval and can disrupt the business. Faster protection does not justify an unplanned outage.",
       "Downtime and restarts must be planned, approved and communicated so the business can prepare.",
-      "Changes still need testing against the environment. The vendor's claim does not replace it.",
-      "Documentation is updated after the change, and waiting for complaints is not a plan."
+      "Vendor testing cannot cover this company's applications and configurations. The change still needs testing in a representative environment.",
+      "A backout plan is needed before the change, so the team can recover if the rollout fails. Writing it afterwards is too late."
     ],
     "difficulty": 2,
     "topics": ["Technical implications", "Business processes impacting security operation"]
@@ -62,19 +62,19 @@
   {
     "id": "q-1.3-007",
     "objective": "1.3",
-    "stem": "After a certificate was replaced on a load balancer, a partner integration failed because the partner had pinned the old certificate. Which step would MOST likely have prevented the outage?",
+    "stem": "After a certificate was replaced on a load balancer, a partner integration failed because the partner had pinned the old certificate. Which step, taken before deployment, would MOST likely have prevented the outage?",
     "options": [
-      "Disabling TLS on the load balancer",
-      "Replacing the certificate during business hours",
-      "Keeping the change out of documentation",
-      "Identifying dependent systems during impact analysis and coordinating with the partner"
+      "Issuing the new certificate with a longer validity period",
+      "Scheduling the change inside an approved, low-traffic maintenance window",
+      "Preparing a tested backout plan that can quickly restore the old certificate",
+      "Mapping dependencies in impact analysis and coordinating with the partner"
     ],
     "answers": [3],
     "explanations": [
-      "Removing encryption is not a legitimate fix and weakens security.",
-      "Timing does not remove the dependency. The partner would still fail.",
-      "Hiding the change makes problems harder to diagnose and does not prevent them.",
-      "Mapping dependencies would have revealed the partner's pinned certificate before the change."
+      "Validity length has nothing to do with the failure. The partner rejected the new certificate because it was not the one they had pinned.",
+      "Timing does not remove the dependency. The partner would still fail whenever the certificate changed.",
+      "A backout plan limits how long the outage lasts by speeding recovery, but the partner integration would still break when the certificate changed, so it does not prevent the outage.",
+      "Mapping dependencies would have revealed the partner's pinned certificate, so the new one could be shared and the pin updated before the change."
     ],
     "difficulty": 3,
     "topics": ["Technical implications", "Business processes impacting security operation"]
@@ -85,16 +85,16 @@
     "stem": "Which two items should be updated after a change adds a new VLAN and its firewall rules? (Choose two.)",
     "options": [
       "The network diagram",
-      "The vendor's public product datasheet",
+      "The acceptable use policy",
       "The firewall rule documentation",
-      "The HR onboarding checklist"
+      "The data retention schedule"
     ],
     "answers": [0, 2],
     "explanations": [
       "Diagrams must reflect the real topology or they mislead staff during troubleshooting and incidents.",
-      "That document belongs to the vendor and does not describe the company's own network.",
+      "The acceptable use policy governs how users may use company systems. Adding a VLAN does not change those rules.",
       "Current rule documentation shows why each rule exists and who approved it.",
-      "Onboarding steps are unrelated to this network change."
+      "The retention schedule sets how long data types are kept. A new network segment does not change it."
     ],
     "difficulty": 2,
     "topics": ["Documentation"]
@@ -104,16 +104,16 @@
     "objective": "1.3",
     "stem": "An administrator stores firewall configurations in a Git repository. After a new commit blocks legitimate traffic, what capability allows the team to restore the last known good configuration?",
     "options": [
-      "Increasing the repository's storage quota",
-      "Renaming the configuration file",
-      "Disabling logging on the firewall",
-      "Rolling back to the previous commit"
+      "Tagging the faulty commit so it is easy to find later",
+      "Merging the faulty commit into a separate test branch",
+      "Reviewing the firewall logs to see which traffic was blocked",
+      "Reverting to the prior commit and redeploying that version"
     ],
     "answers": [3],
     "explanations": [
-      "Storage size does not restore a previous configuration.",
-      "Renaming changes nothing about the content that is blocking traffic.",
-      "Logging records events. Turning it off would not undo the faulty change.",
+      "A tag labels a commit but leaves the faulty configuration in place, so traffic stays blocked.",
+      "Copying the change to another branch does not remove it from the configuration that is deployed.",
+      "Logs help confirm the symptom, but reading them does not restore the working configuration.",
       "Version control keeps every revision, so the team can revert to the prior working version and see who changed what."
     ],
     "difficulty": 2,
@@ -125,16 +125,16 @@
     "stem": "Endpoints use application control in allow-list mode. A department needs a new tool that is currently blocked. Which action is MOST appropriate?",
     "options": [
       "Turn off application control on those endpoints until the tool works",
-      "Submit a change request with a security review, then add the approved application to the allow list",
-      "Switch the policy to a deny list so most software runs",
-      "Let users add their own local exceptions"
+      "Submit a change request, and add the tool to the allow list once approved",
+      "Switch the endpoints to deny-list mode so only known-bad software is blocked",
+      "Have the help desk add a local exception on each requesting user's machine"
     ],
     "answers": [1],
     "explanations": [
       "Disabling the control removes protection on every application, not just the tool.",
       "Allow-list changes follow change management: request, review, test and approve before the application is permitted.",
-      "A deny list is weaker, since anything not known to be bad would run.",
-      "User-added exceptions bypass review and defeat the purpose of the allow list."
+      "A deny list is weaker, since anything not already known to be bad would run.",
+      "Ad hoc local exceptions bypass review and leave untracked gaps in the allow list."
     ],
     "difficulty": 3,
     "topics": ["Technical implications", "Business processes impacting security operation"]
