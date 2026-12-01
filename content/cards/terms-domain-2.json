@@ -1,0 +1,349 @@
+{
+  "deck": "terms-domain-2",
+  "title": "Terms: Threats, Vulnerabilities and Mitigations",
+  "cards": [
+    {
+      "id": "c-terms-domain-2-001",
+      "objective": "2.1",
+      "front": "Nation-state versus organized crime threat actors: what distinguishes them?",
+      "back": "Nation-states have large resources and serve government goals such as espionage, disruption and war. Organized crime is mainly motivated by financial gain (ransomware, fraud, data theft).",
+      "topics": ["Threat actors", "Motivations"]
+    },
+    {
+      "id": "c-terms-domain-2-002",
+      "objective": "2.1",
+      "front": "What motivates a hacktivist?",
+      "back": "Philosophical or political beliefs. Typical actions are website defacement, data leaks and DDoS to draw attention to a cause.",
+      "topics": ["Threat actors", "Motivations"]
+    },
+    {
+      "id": "c-terms-domain-2-003",
+      "objective": "2.1",
+      "front": "What is an unskilled attacker (script kiddie)?",
+      "back": "A low-sophistication, usually external actor who runs tools or scripts written by others. Motivations are often curiosity or notoriety, and resources are low.",
+      "topics": ["Threat actors", "Attributes of actors"]
+    },
+    {
+      "id": "c-terms-domain-2-004",
+      "objective": "2.1",
+      "front": "Why is an insider threat dangerous, and what motivates one?",
+      "back": "An insider already has legitimate access and knowledge, so many perimeter defenses do not apply. Motivations include financial gain, revenge or espionage. Negligent insiders cause harm without malicious intent.",
+      "topics": ["Threat actors", "Attributes of actors"]
+    },
+    {
+      "id": "c-terms-domain-2-005",
+      "objective": "2.1",
+      "front": "What is shadow IT?",
+      "back": "Hardware, software or cloud services used without the IT or security department's approval. It creates unmanaged risk such as unpatched systems and data stored outside controls.",
+      "topics": ["Threat actors"]
+    },
+    {
+      "id": "c-terms-domain-2-006",
+      "objective": "2.1",
+      "front": "Which attributes are used to describe a threat actor?",
+      "back": "Internal or external, level of resources and funding, and level of sophistication or capability. These help judge likely tactics and how much defense is needed.",
+      "topics": ["Attributes of actors"]
+    },
+    {
+      "id": "c-terms-domain-2-007",
+      "objective": "2.2",
+      "front": "Vishing versus smishing: what distinguishes them?",
+      "back": "Vishing is social engineering by voice call (phone or VoIP). Smishing uses SMS text messages. Both try to trick the victim into revealing information or taking an action.",
+      "topics": ["Voice call vectors", "Human vectors and social engineering"]
+    },
+    {
+      "id": "c-terms-domain-2-008",
+      "objective": "2.2",
+      "front": "Phishing, spear phishing and whaling: what distinguishes them?",
+      "back": "Phishing is a broad, mass-sent lure. Spear phishing targets a specific person or group using tailored details. Whaling is spear phishing aimed at senior executives.",
+      "topics": ["Message-based vectors", "Human vectors and social engineering"]
+    },
+    {
+      "id": "c-terms-domain-2-009",
+      "objective": "2.2",
+      "front": "Pretexting versus phishing: what distinguishes them?",
+      "back": "Pretexting builds a fabricated scenario or false identity to persuade a target to give up information, often over an extended interaction. Phishing relies on a lure message that carries a link or attachment.",
+      "topics": ["Human vectors and social engineering"]
+    },
+    {
+      "id": "c-terms-domain-2-010",
+      "objective": "2.2",
+      "front": "What is business email compromise (BEC)?",
+      "back": "Impersonating or hijacking an executive's or vendor's email to trick staff into wiring money or changing payment details. It often contains no malware or links.",
+      "topics": ["Message-based vectors", "Human vectors and social engineering"]
+    },
+    {
+      "id": "c-terms-domain-2-011",
+      "objective": "2.2",
+      "front": "Typosquatting versus a watering hole attack: what distinguishes them?",
+      "back": "Typosquatting registers look-alike or misspelled domains to catch mistaken visitors. A watering hole compromises a legitimate site that the target group is known to visit.",
+      "topics": ["Human vectors and social engineering"]
+    },
+    {
+      "id": "c-terms-domain-2-012",
+      "objective": "2.2",
+      "front": "Misinformation versus disinformation: what distinguishes them?",
+      "back": "Misinformation is false information spread without intent to deceive. Disinformation is deliberately created and spread to mislead.",
+      "topics": ["Human vectors and social engineering"]
+    },
+    {
+      "id": "c-terms-domain-2-013",
+      "objective": "2.2",
+      "front": "How does a USB drop attack work?",
+      "back": "The attacker leaves infected removable media where staff will find it and plug it in, running malware. Mitigations are USB port controls, awareness training and disabling autorun.",
+      "topics": ["Removable device vectors"]
+    },
+    {
+      "id": "c-terms-domain-2-014",
+      "objective": "2.2",
+      "front": "What is a supply chain attack vector?",
+      "back": "Compromising a vendor, supplier or managed service provider to reach its customers, for example through a tampered software update or counterfeit hardware.",
+      "topics": ["Supply chain vectors"]
+    },
+    {
+      "id": "c-terms-domain-2-015",
+      "objective": "2.2",
+      "front": "Why are default credentials and open service ports considered attack surface?",
+      "back": "Default credentials are publicly known, so any exposed device using them can be logged into at once. Every open port is a reachable service that may be vulnerable, so close what is not needed.",
+      "topics": ["Default credentials", "Open service ports"]
+    },
+    {
+      "id": "c-terms-domain-2-016",
+      "objective": "2.3",
+      "front": "What is a buffer overflow?",
+      "back": "Input larger than the memory allocated overwrites adjacent memory, causing crashes or letting an attacker run code. Defenses include bounds checking, ASLR and DEP.",
+      "topics": ["Application vulnerabilities"]
+    },
+    {
+      "id": "c-terms-domain-2-017",
+      "objective": "2.3",
+      "front": "What is a race condition (TOCTOU)?",
+      "back": "A flaw where the outcome depends on timing. In time-of-check to time-of-use, a resource changes between the check and its use, allowing an attacker to slip in.",
+      "topics": ["Application vulnerabilities"]
+    },
+    {
+      "id": "c-terms-domain-2-018",
+      "objective": "2.3",
+      "front": "Why are SQL injection flaws possible, and what is the main fix?",
+      "back": "User input is placed directly into a database query, so the input can change the query. The fix is parameterized queries (prepared statements) plus input validation.",
+      "topics": ["Web-based vulnerabilities"]
+    },
+    {
+      "id": "c-terms-domain-2-019",
+      "objective": "2.3",
+      "front": "Stored versus reflected cross-site scripting: what distinguishes them?",
+      "back": "Stored XSS saves the malicious script on the server (for example in a comment) so it runs for every viewer. Reflected XSS bounces the script off the server from a crafted link and affects only whoever opens that link.",
+      "topics": ["Web-based vulnerabilities"]
+    },
+    {
+      "id": "c-terms-domain-2-020",
+      "objective": "2.3",
+      "front": "VM escape versus VM sprawl: what distinguishes them?",
+      "back": "VM escape is an attack where code in a guest breaks out to the hypervisor or host. VM sprawl is the uncontrolled growth of unmanaged, unpatched virtual machines.",
+      "topics": ["Virtualization vulnerabilities"]
+    },
+    {
+      "id": "c-terms-domain-2-021",
+      "objective": "2.3",
+      "front": "Jailbreaking, rooting and sideloading: what distinguishes them?",
+      "back": "Jailbreaking removes iOS restrictions and rooting gives root access on Android. Sideloading installs apps from outside the official store. All three bypass built-in security controls.",
+      "topics": ["Mobile device vulnerabilities"]
+    },
+    {
+      "id": "c-terms-domain-2-022",
+      "objective": "2.3",
+      "front": "What is a zero-day vulnerability?",
+      "back": "A flaw unknown to the vendor or without a patch available, so defenders have had zero days to fix it. Compensating controls such as segmentation and monitoring are the response until a patch exists.",
+      "topics": ["Zero-day vulnerabilities"]
+    },
+    {
+      "id": "c-terms-domain-2-023",
+      "objective": "2.3",
+      "front": "Give examples of cryptographic weaknesses.",
+      "back": "Deprecated algorithms (DES, MD5, SHA-1), short keys, outdated protocols (SSL, early TLS), and poor key management such as hard-coded or reused keys.",
+      "topics": ["Cryptographic vulnerabilities"]
+    },
+    {
+      "id": "c-terms-domain-2-024",
+      "objective": "2.3",
+      "front": "Name a common cloud misconfiguration.",
+      "back": "A storage bucket or database exposed to the public internet, or overly permissive IAM roles. In cloud, the customer is responsible for configuring these correctly under the shared responsibility model.",
+      "topics": ["Misconfiguration", "Cloud-specific vulnerabilities"]
+    },
+    {
+      "id": "c-terms-domain-2-025",
+      "objective": "2.4",
+      "front": "Virus versus worm: what distinguishes them?",
+      "back": "A virus attaches to a host file and needs user action to spread. A worm is self-replicating and spreads across networks on its own, without user action.",
+      "topics": ["Malware attacks"]
+    },
+    {
+      "id": "c-terms-domain-2-026",
+      "objective": "2.4",
+      "front": "Trojan versus RAT: what distinguishes them?",
+      "back": "A Trojan is malware disguised as legitimate software. A remote access Trojan (RAT) is a specific kind that gives the attacker remote control of the victim system.",
+      "topics": ["Malware attacks"]
+    },
+    {
+      "id": "c-terms-domain-2-027",
+      "objective": "2.4",
+      "front": "What is a rootkit?",
+      "back": "Malware that hides its presence and keeps privileged access by modifying the OS, kernel or firmware. It is hard to detect and often requires reimaging the system.",
+      "topics": ["Malware attacks"]
+    },
+    {
+      "id": "c-terms-domain-2-028",
+      "objective": "2.4",
+      "front": "What is a logic bomb?",
+      "back": "Malicious code that stays dormant until a condition is met, such as a date or a user being removed from payroll. It is often planted by an insider.",
+      "topics": ["Malware attacks"]
+    },
+    {
+      "id": "c-terms-domain-2-029",
+      "objective": "2.4",
+      "front": "Keylogger versus spyware: what distinguishes them?",
+      "back": "A keylogger records keystrokes specifically. Spyware is the broader category that secretly gathers information, which may include browsing, screenshots and credentials.",
+      "topics": ["Malware attacks"]
+    },
+    {
+      "id": "c-terms-domain-2-030",
+      "objective": "2.4",
+      "front": "On-path versus replay attack: what distinguishes them?",
+      "back": "On-path (formerly man-in-the-middle) intercepts and may alter live traffic between two parties. A replay attack captures a valid transmission, such as an authentication token, and resends it later. Timestamps, nonces and one-time tokens defend against replay.",
+      "topics": ["Network attacks"]
+    },
+    {
+      "id": "c-terms-domain-2-031",
+      "objective": "2.4",
+      "front": "DoS versus DDoS: what distinguishes them?",
+      "back": "A DoS comes from a single source. A DDoS uses many sources, typically a botnet, so it is harder to block and has larger volume.",
+      "topics": ["Network attacks"]
+    },
+    {
+      "id": "c-terms-domain-2-032",
+      "objective": "2.4",
+      "front": "Credential stuffing versus password spraying: what distinguishes them?",
+      "back": "Credential stuffing reuses username and password pairs leaked from other breaches. Password spraying tries a few common passwords against many accounts to avoid lockouts. Brute force tries many guesses against one account.",
+      "topics": ["Password attacks"]
+    },
+    {
+      "id": "c-terms-domain-2-033",
+      "objective": "2.4",
+      "front": "What is a rainbow table, and what defeats it?",
+      "back": "A precomputed table of hashes for many passwords, used to reverse unsalted hashes quickly. Unique salts per password defeat it.",
+      "topics": ["Password attacks"]
+    },
+    {
+      "id": "c-terms-domain-2-034",
+      "objective": "2.4",
+      "front": "XSS versus CSRF: what distinguishes them?",
+      "back": "XSS injects script that runs in the victim's browser, abusing the user's trust in the site. CSRF tricks an already-authenticated browser into sending an unwanted request, abusing the site's trust in the browser. Anti-CSRF tokens and SameSite cookies defend against CSRF.",
+      "topics": ["Application attacks"]
+    },
+    {
+      "id": "c-terms-domain-2-035",
+      "objective": "2.4",
+      "front": "What is a directory traversal attack?",
+      "back": "Using sequences such as ../ in input to reach files outside the intended directory, such as system files. Defenses: input validation, canonicalizing paths and least-privilege file permissions.",
+      "topics": ["Application attacks"]
+    },
+    {
+      "id": "c-terms-domain-2-036",
+      "objective": "2.4",
+      "front": "Vertical versus horizontal privilege escalation: what distinguishes them?",
+      "back": "Vertical gains higher privileges, such as user to admin. Horizontal accesses another user's data at the same privilege level.",
+      "topics": ["Application attacks"]
+    },
+    {
+      "id": "c-terms-domain-2-037",
+      "objective": "2.4",
+      "front": "What are downgrade and birthday attacks?",
+      "back": "A downgrade attack forces a connection to use a weaker protocol or cipher. A birthday attack exploits the probability of hash collisions, which is why collision-resistant hashes matter.",
+      "topics": ["Cryptographic attacks"]
+    },
+    {
+      "id": "c-terms-domain-2-038",
+      "objective": "2.4",
+      "front": "What do account lockouts and impossible travel indicate?",
+      "back": "Many lockouts suggest brute force or password spraying. Impossible travel, logins from distant locations too close together in time, suggests credential compromise.",
+      "topics": ["Indicators of malicious activity", "Password attacks"]
+    },
+    {
+      "id": "c-terms-domain-2-039",
+      "objective": "2.4",
+      "front": "Card skimming versus RFID cloning: what distinguishes them?",
+      "back": "Skimming captures data from a card's magnetic stripe or chip with a device at a reader. RFID cloning copies a contactless badge's signal to create a duplicate that opens doors.",
+      "topics": ["Physical attacks"]
+    },
+    {
+      "id": "c-terms-domain-2-040",
+      "objective": "2.4",
+      "front": "Name common indicators of malicious activity.",
+      "back": "Resource consumption spikes, resource inaccessibility, out-of-cycle logging, missing logs, concurrent session usage and blocked content. Several together raise confidence.",
+      "topics": ["Indicators of malicious activity"]
+    },
+    {
+      "id": "c-terms-domain-2-041",
+      "objective": "2.5",
+      "front": "Segmentation versus isolation: what distinguishes them?",
+      "back": "Segmentation divides a network into zones with rules controlling what may cross between them (VLANs, firewalls). Isolation removes a system's connectivity almost entirely, such as an air gap or a quarantine.",
+      "topics": ["Segmentation", "Isolation"]
+    },
+    {
+      "id": "c-terms-domain-2-042",
+      "objective": "2.5",
+      "front": "Application allow list versus deny list: what distinguishes them?",
+      "back": "An allow list runs only approved software and blocks everything else. A deny list blocks known-bad software and allows the rest, so unknown malware can run. Allow listing is stronger but needs more maintenance.",
+      "topics": ["Application allow list"]
+    },
+    {
+      "id": "c-terms-domain-2-043",
+      "objective": "2.5",
+      "front": "What is the purpose of patching?",
+      "back": "Fixing known vulnerabilities in software and firmware. Test patches before wide deployment and prioritize by risk. Patching cannot help against a zero-day until a fix exists.",
+      "topics": ["Patching"]
+    },
+    {
+      "id": "c-terms-domain-2-044",
+      "objective": "2.5",
+      "front": "How does least privilege reduce risk?",
+      "back": "Users, services and applications get only the access needed for their job. A compromised account then has limited reach, and there are fewer chances for privilege escalation.",
+      "topics": ["Least privilege"]
+    },
+    {
+      "id": "c-terms-domain-2-045",
+      "objective": "2.5",
+      "front": "Name common hardening techniques.",
+      "back": "Remove unnecessary software, disable unused services and ports, change default credentials, enable host-based firewalls, and apply encryption and endpoint protection.",
+      "topics": ["Hardening techniques"]
+    },
+    {
+      "id": "c-terms-domain-2-046",
+      "objective": "2.5",
+      "front": "What should decommissioning a system include?",
+      "back": "Sanitizing or destroying storage, removing the device from inventory, and revoking its accounts and certificates. Data left on retired devices is a leak risk.",
+      "topics": ["Decommissioning"]
+    },
+    {
+      "id": "c-terms-domain-2-047",
+      "objective": "2.5",
+      "front": "What is configuration enforcement?",
+      "back": "Keeping systems on the approved secure baseline, detecting drift and correcting it, using tools such as group policy, MDM or configuration management.",
+      "topics": ["Configuration enforcement"]
+    },
+    {
+      "id": "c-terms-domain-2-048",
+      "objective": "2.5",
+      "front": "How does monitoring serve as a mitigation?",
+      "back": "Logging, alerting and review, typically with a SIEM, detect problems early and shorten response time. It is detective, so it complements preventive controls.",
+      "topics": ["Monitoring"]
+    },
+    {
+      "id": "c-terms-domain-2-049",
+      "objective": "2.5",
+      "front": "Access control lists versus encryption as mitigations: what distinguishes them?",
+      "back": "An ACL restricts who may reach a resource. Encryption protects the data even if someone gets past access controls or intercepts it. Layer both.",
+      "topics": ["Access control", "Encryption"]
+    }
+  ]
+}
