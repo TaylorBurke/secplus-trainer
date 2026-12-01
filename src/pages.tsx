@@ -36,7 +36,7 @@ export const Cards = () => {
   const [params] = useSearchParams()
   return (
     <Page title="Cards">
-      <CardsPage initialObjective={params.get('objective') ?? undefined} />
+      <CardsPage key={params.toString()} initialObjective={params.get('objective') ?? undefined} />
     </Page>
   )
 }

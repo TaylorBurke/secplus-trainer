@@ -111,9 +111,40 @@ describe('swipe to grade', () => {
     expect(screen.getByText('Card 1 of 2')).toBeInTheDocument()
   })
 
-  it('always allows vertical panning on the card', async () => {
-    await start()
-    expect(screen.getByTestId('flashcard')).toHaveStyle({ touchAction: 'pan-y' })
+  it('allows pinch-zoom before the answer, and vertical panning plus pinch-zoom once swiping is on', async () => {
+    const user = await start()
+    expect(screen.getByTestId('flashcard').style.touchAction).toBe('')
+    await user.keyboard(' ')
+    expect(screen.getByTestId('flashcard').style.touchAction).toBe('pan-y pinch-zoom')
+  })
+
+  describe('swipe hint', () => {
+    const original = window.matchMedia
+    afterEach(() => {
+      window.matchMedia = original
+    })
+    const setCoarse = (coarse: boolean) => {
+      window.matchMedia = ((q: string) => ({
+        matches: coarse && q.includes('coarse'),
+        media: q,
+        addEventListener() {},
+        removeEventListener() {},
+      })) as unknown as typeof window.matchMedia
+    }
+
+    it('is shown on a coarse pointer', async () => {
+      setCoarse(true)
+      const user = await start()
+      await user.keyboard(' ')
+      expect(screen.getByText(/Swipe the card left/)).toBeInTheDocument()
+    })
+
+    it('is not shown with a fine pointer', async () => {
+      setCoarse(false)
+      const user = await start()
+      await user.keyboard(' ')
+      expect(screen.queryByText(/Swipe the card left/)).not.toBeInTheDocument()
+    })
   })
 
   describe('motion', () => {

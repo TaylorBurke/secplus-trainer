@@ -168,9 +168,9 @@ export function BackupSection() {
           <Counts counts={pending.counts} />
           <p className="text-sm font-medium text-warning">
             Importing replaces all progress on this device with the file&apos;s contents. Anything
-            not in the file is lost. If sync is on, the restored progress is then synced to your
-            other devices and replaces their copies. Export first if you want to keep your current
-            progress.
+            not in the file is lost on this device. Records in this file replace the same records
+            everywhere; with sync on, progress that isn&apos;t in the file may come back from the
+            server on the next sync. Export first if you want to keep your current progress.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => void confirmImport()} disabled={busy}>

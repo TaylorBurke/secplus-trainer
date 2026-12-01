@@ -263,6 +263,27 @@ describe('finish early and summary', () => {
     expect(screen.getByText(/Domain \d: (Concepts|Threats)/)).toBeInTheDocument()
   })
 
+  it('says how many answers were not saved when ending early', async () => {
+    vi.spyOn(store, 'answerQuestion').mockRejectedValue(new Error('disk full'))
+    const user = setup()
+    await start(user)
+    await answerCorrect(user)
+    await user.click(screen.getByRole('button', { name: 'Submit answer' }))
+    await screen.findByRole('alert')
+    await user.click(screen.getByRole('button', { name: 'Finish early' }))
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(
+      /You answered 1 so far\. 1 could not be saved/,
+    )
+    expect(screen.getByRole('alertdialog')).not.toHaveTextContent(/are saved and counted/)
+  })
+
+  it('says nothing is counted when ending with no answers', async () => {
+    const user = setup()
+    await start(user)
+    await user.click(screen.getByRole('button', { name: 'Finish early' }))
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(/not answered anything yet/)
+  })
+
   it('lists missed questions and retries only those', async () => {
     const user = setup()
     await start(user)
@@ -314,6 +335,7 @@ describe('leave guard', () => {
         <ProgressStoreProvider store={store}>
           <Link to="/cards">Away</Link>
           <a href="#top">Top</a>
+          <Link to={{ pathname: window.location.pathname, search: '?mode=weak' }}>Same path</Link>
           <Routes>
             <Route
               path="/quiz"
@@ -362,6 +384,14 @@ describe('leave guard', () => {
     confirm.mockReturnValue(true)
     await user.click(screen.getByRole('link', { name: 'Away' }))
     expect(screen.getByText('Cards page')).toBeInTheDocument()
+  })
+
+  it('treats a same-path link with a different search as leaving', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const user = withLink()
+    await start(user)
+    await user.click(screen.getByRole('link', { name: 'Same path' }))
+    expect(confirm).toHaveBeenCalledTimes(1)
   })
 
   it('does not ask on the setup screen', async () => {
@@ -436,6 +466,29 @@ describe('letter keys', () => {
     await user.keyboard('gc')
     expect(screen.queryByText('Cards route')).not.toBeInTheDocument()
     expect(screen.getAllByRole('radio')[2]).toBeChecked()
+  })
+
+  it('the help overlay marks g then c unavailable on a question, but not g then h', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/quiz']}>
+        <GlobalShortcuts />
+        <ProgressStoreProvider store={store}>
+          <Routes>
+            <Route
+              path="/quiz"
+              element={<QuizPage questions={makeBank({ '1.1': 3 })} domains={domains} rng={1} />}
+            />
+          </Routes>
+        </ProgressStoreProvider>
+      </MemoryRouter>,
+    )
+    await start(user)
+    await user.keyboard('?')
+    const help = await screen.findByRole('dialog', { name: 'Keyboard shortcuts' })
+    const row = (label: string) => within(help).getByText(label).closest('div')!
+    expect(row('g then c')).toHaveTextContent(/Unavailable here/)
+    expect(row('g then h')).not.toHaveTextContent(/Unavailable here/)
   })
 
   it('letters past the option count are not claimed', async () => {

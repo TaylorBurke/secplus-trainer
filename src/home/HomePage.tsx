@@ -12,6 +12,7 @@ import {
 } from '../lib/dashboard'
 import { localDateKey } from '../lib/localDate'
 import type { Confidence } from '../lib/readiness'
+import { rankWeak } from '../lib/quiz'
 import { quizLink } from '../quiz/prefill'
 import { activityTotals, useProgressList, usePbqStats, useReadiness, useSettings } from '../store'
 import { Badge, Card, EmptyState, ProgressBar } from '../components/ui'
@@ -149,6 +150,11 @@ export function HomePage({
   const pbqGoal = goals.pbqs
 
   const weakest = weakestObjectives(byObjective.values(), 3)
+  const weakPool = rankWeak(
+    questions,
+    new Map(questionProgress.data.map((p) => [p.id, p.attempts] as const)),
+    () => 0,
+  ).length
   const pbqAttempted = [...pbqStats.data.byPbq.values()].filter((p) => p.attempts > 0).length
   const showPrompt = !examDate && !dismissed
 
@@ -234,12 +240,22 @@ export function HomePage({
           </Link>
         </div>
         <div className="grid gap-2 sm:grid-cols-2" aria-label="Quick actions" role="group">
-          <Link to={quizLink({ kind: 'weak' }, 10)} className={secondaryLink}>
-            10 weak-area questions
-          </Link>
-          <Link to="/pbq" className={secondaryLink}>
-            Continue PBQs ({pbqAttempted} of {pbqs.length} tried)
-          </Link>
+          {weakPool > 0 ? (
+            <Link to={quizLink({ kind: 'weak' }, 10)} className={secondaryLink}>
+              10 weak-area questions
+            </Link>
+          ) : (
+            <UnavailableAction label="10 weak-area questions">
+              Answer a few questions first; missed ones show up here.
+            </UnavailableAction>
+          )}
+          {pbqs.length > 0 ? (
+            <Link to="/pbq" className={secondaryLink}>
+              Continue PBQs ({pbqAttempted} of {pbqs.length} tried)
+            </Link>
+          ) : (
+            <UnavailableAction label="Continue PBQs">No PBQs available yet.</UnavailableAction>
+          )}
         </div>
       </Card>
 
@@ -358,6 +374,21 @@ function useClock(enabled: boolean): number {
     }
   }, [enabled])
   return clock
+}
+
+function UnavailableAction({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="flex min-h-11 flex-col justify-center rounded-md border border-dashed border-border px-4 py-2 text-sm"
+    >
+      <span aria-disabled="true" className="font-semibold text-text-muted">
+        {label}
+      </span>
+      <span className="text-xs text-text-muted">{children}</span>
+    </div>
+  )
 }
 
 function Shell({ badge, children }: { badge?: React.ReactNode; children: React.ReactNode }) {

@@ -59,6 +59,13 @@ describe('Sync section', () => {
     expect(screen.getByText(/stored on this device unencrypted/)).toBeInTheDocument()
   })
 
+  it('shows the form with an error when the saved passphrase cannot be read', async () => {
+    vi.spyOn(store, 'getSyncPassphrase').mockRejectedValue(new Error('idb gone'))
+    renderPage()
+    expect(await screen.findByLabelText('Sync passphrase')).toBeInTheDocument()
+    expect(await screen.findByText(/Could not read the saved passphrase/)).toBeInTheDocument()
+  })
+
   it('shows an error for a wrong passphrase and stores nothing', async () => {
     const user = userEvent.setup()
     renderPage()

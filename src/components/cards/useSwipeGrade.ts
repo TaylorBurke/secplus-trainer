@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import {
   resolveSwipe,
   swipeDirection,
@@ -17,10 +17,27 @@ const prefersReducedMotion = () =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+/** Whether the primary pointer is coarse (a touch screen), so the swipe hint is worth showing. */
+export function useCoarsePointer(): boolean {
+  const query = () =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches
+  const [coarse, setCoarse] = useState(query)
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+    const mq = window.matchMedia('(pointer: coarse)')
+    const onChange = () => setCoarse(mq.matches)
+    mq.addEventListener?.('change', onChange)
+    return () => mq.removeEventListener?.('change', onChange)
+  }, [])
+  return coarse
+}
+
 /**
  * Touch swipe on the card: left grades "again", right grades "good". Only
  * active while `enabled` (answer shown). Vertical drags are left to the browser
- * (`touch-action: pan-y`) so the page still scrolls. With reduced motion the
+ * (`touch-action: pan-y pinch-zoom`) so the page still scrolls. With reduced motion the
  * card does not move; the hint still shows. Only touch pointers swipe: a pen
  * or mouse never grades (they have the buttons and keys).
  */
@@ -68,7 +85,8 @@ export function useSwipeGrade(enabled: boolean, onGrade: (g: CardGrade) => void)
     : { progress: 0 }
 
   const style: CSSProperties = {
-    touchAction: 'pan-y',
+    // Only while swiping is on: before the answer is shown the card leaves pinch-zoom (and everything else) alone.
+    touchAction: enabled ? 'pan-y pinch-zoom' : undefined,
     transform:
       drag && state.direction && !prefersReducedMotion()
         ? `translateX(${Math.round(drag.dx * 0.4)}px)`

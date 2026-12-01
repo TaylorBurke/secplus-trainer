@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ProgressStoreClosedError,
   SETTINGS_ID,
@@ -265,9 +265,14 @@ export const READINESS_REFRESH_MS = 15 * 60 * 1000
  */
 function useRefreshingClock(enabled: boolean): number {
   const [clock, setClock] = useState(nowMs)
+  const wasEnabled = useRef(enabled)
   useEffect(() => {
+    const flippedOn = enabled && !wasEnabled.current
+    wasEnabled.current = enabled
     if (!enabled) return
     const tick = () => setClock(nowMs())
+    // The clock stood still while pinned: catch up as soon as it is live again.
+    if (flippedOn) tick()
     // A hidden tab shows nothing, so skip the recompute; showing it again catches up.
     const onInterval = () => {
       if (document.visibilityState !== 'hidden') tick()

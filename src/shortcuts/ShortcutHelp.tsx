@@ -1,5 +1,11 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
-import { holdShortcuts, getShortcutGroups, shortcutsVersion, subscribeShortcuts } from './registry'
+import {
+  holdShortcuts,
+  getShortcutGroups,
+  sequenceConflict,
+  shortcutsVersion,
+  subscribeShortcuts,
+} from './registry'
 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
@@ -90,16 +96,31 @@ export function ShortcutHelp({
           <section key={g.title} aria-label={g.title} className="flex flex-col gap-2">
             <h3 className="text-sm font-semibold text-text-muted">{g.title}</h3>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-              {g.shortcuts.map((s) => (
-                <div key={s.label + s.description} className="contents">
-                  <dt>
-                    <kbd className="rounded-md border border-border px-1.5 py-0.5 font-mono text-xs">
-                      {s.label}
-                    </kbd>
-                  </dt>
-                  <dd>{s.description}</dd>
-                </div>
-              ))}
+              {g.shortcuts.map((s) => {
+                const conflict = sequenceConflict(s)
+                return (
+                  <div key={s.label + s.description} className="contents">
+                    <dt>
+                      <kbd
+                        className={`rounded-md border border-border px-1.5 py-0.5 font-mono text-xs ${
+                          conflict ? 'text-text-muted line-through' : ''
+                        }`}
+                      >
+                        {s.label}
+                      </kbd>
+                    </dt>
+                    <dd className={conflict ? 'text-text-muted' : undefined}>
+                      {s.description}
+                      {conflict && (
+                        <span className="block text-xs">
+                          Unavailable here: {s.keys.join(', ').toUpperCase()} is used by &ldquo;
+                          {conflict.description}&rdquo; on this page.
+                        </span>
+                      )}
+                    </dd>
+                  </div>
+                )
+              })}
             </dl>
           </section>
         ))}

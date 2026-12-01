@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { IDBFactory } from 'fake-indexeddb'
 import { MemoryRouter } from 'react-router-dom'
 import type { Deck } from '../lib/content'
+import { matchFixture } from '../lib/pbq/testing'
 import { makeBank } from '../lib/quiz/testing'
 import { openProgressStore } from '../lib/store'
 import { ProgressStoreProvider, recordAnswer, type ProgressStore } from '../store'
@@ -45,13 +46,13 @@ beforeEach(async () => {
 })
 afterEach(() => store.close())
 
-function renderHome() {
+function renderHome(pbqs: unknown[] = [matchFixture]) {
   return render(
     <MemoryRouter>
       <ProgressStoreProvider store={store}>
         <HomePage
           questions={questions}
-          pbqs={[]}
+          pbqs={pbqs as never}
           decks={decks}
           domains={domains as never}
           now={NOW}
@@ -76,6 +77,26 @@ describe('HomePage', () => {
     // Cards and the exam date prompt are still available.
     expect(screen.getByRole('link', { name: 'Start' })).toHaveAttribute('href', '/cards')
     expect(screen.getByText(/Set your exam date/)).toBeInTheDocument()
+  })
+
+  it('disables the weak-area action with a hint until something has been attempted', async () => {
+    renderHome()
+    await screen.findByText('Start with a 10-question quiz')
+    expect(screen.queryByRole('link', { name: '10 weak-area questions' })).not.toBeInTheDocument()
+    expect(screen.getByText(/Answer a few questions first/)).toBeInTheDocument()
+  })
+
+  it('enables the weak-area action after a miss', async () => {
+    await answer('q-1.1-001', false, NOW - 1000)
+    renderHome()
+    expect(await screen.findByRole('link', { name: '10 weak-area questions' })).toBeInTheDocument()
+  })
+
+  it('disables the PBQ action when there are no PBQs', async () => {
+    renderHome([])
+    await screen.findByText('Start with a 10-question quiz')
+    expect(screen.queryByRole('link', { name: /^Continue PBQs/ })).not.toBeInTheDocument()
+    expect(screen.getByText(/No PBQs available yet/)).toBeInTheDocument()
   })
 
   it('dismisses the exam date prompt and remembers it', async () => {
