@@ -1,0 +1,13 @@
+{
+  "deck": "acronyms",
+  "title": "Acronyms",
+  "cards": [
+    {
+      "id": "c-acronyms-001",
+      "objective": "1.1",
+      "front": "MFA",
+      "back": "Multifactor authentication",
+      "topics": ["Firewalls"]
+    }
+  ]
+}

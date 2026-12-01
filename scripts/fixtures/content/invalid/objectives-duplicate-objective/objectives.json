@@ -1,0 +1,35 @@
+{
+  "exam": "Fixture exam",
+  "version": "fixture-1",
+  "domains": [
+    {
+      "id": "1",
+      "title": "Basics",
+      "weight": 40,
+      "objectives": [
+        {
+          "id": "1.1",
+          "title": "Controls",
+          "topics": ["Technical controls", "Physical controls"]
+        },
+        {
+          "id": "1.1",
+          "title": "Principles",
+          "topics": ["Least privilege", "Defence in depth"]
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "title": "Operations",
+      "weight": 60,
+      "objectives": [
+        {
+          "id": "2.1",
+          "title": "Monitoring",
+          "topics": ["Log review"]
+        }
+      ]
+    }
+  ]
+}

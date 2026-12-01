@@ -1,0 +1,15 @@
+{
+  "id": "q-1.1-001",
+  "objective": "1.1",
+  "stem": "Which of these is a physical control?",
+  "options": ["Door lock", "Firewall rule", "Password policy", "Antivirus"],
+  "answers": [0],
+  "explanations": [
+    "A lock restricts physical access.",
+    "A firewall rule is a technical control.",
+    "A policy is a managerial control.",
+    "Antivirus is a technical control."
+  ],
+  "difficulty": 1,
+  "topics": ["Physical controls"]
+}

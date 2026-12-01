@@ -1,0 +1,12 @@
+[
+  {
+    "id": "q-2.1-001",
+    "objective": "2.1",
+    "stem": "What should an analyst do first with an unfamiliar log source?",
+    "options": ["Learn its normal baseline", "Delete it"],
+    "answers": [0],
+    "explanations": ["A baseline makes anomalies visible.", "Deleting logs destroys evidence."],
+    "difficulty": 3,
+    "topics": ["Log review"]
+  }
+]

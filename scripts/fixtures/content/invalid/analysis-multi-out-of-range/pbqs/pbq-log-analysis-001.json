@@ -1,0 +1,56 @@
+{
+  "id": "pbq-log-analysis-001",
+  "objective": "2.1",
+  "type": "log-analysis",
+  "prompt": "Review the authentication log and answer the questions.",
+  "payload": {
+    "exhibits": [
+      {
+        "id": "auth",
+        "title": "auth.log",
+        "lines": [
+          "09:00:01 login ok user=amy src=10.0.0.5",
+          "09:00:07 login failed user=root src=203.0.113.9",
+          "09:00:08 login failed user=root src=203.0.113.9",
+          "09:00:12 login ok user=bob src=10.0.0.6"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "kind",
+        "kind": "single",
+        "prompt": "What does the log show?",
+        "options": ["Password guessing", "Normal use", "A backup"]
+      },
+      {
+        "id": "which",
+        "kind": "multi",
+        "prompt": "Which users logged in?",
+        "options": ["amy", "root", "bob"]
+      },
+      {
+        "id": "src",
+        "kind": "dropdown",
+        "prompt": "The suspicious source is",
+        "options": ["10.0.0.5", "203.0.113.9"]
+      },
+      {
+        "id": "bad",
+        "kind": "lines",
+        "prompt": "Select the suspicious lines.",
+        "exhibit": "auth",
+        "explanation": "Lines 2 and 3 are the failed root logins."
+      }
+    ]
+  },
+  "solution": {
+    "answers": {
+      "kind": 0,
+      "which": [0, 5],
+      "src": 1,
+      "bad": [2, 3]
+    }
+  },
+  "explanation": "Repeated failed root logins from one external address suggest password guessing."
+}
