@@ -1,0 +1,232 @@
+[
+  {
+    "id": "q-1.4-007",
+    "objective": "1.4",
+    "stem": "Within a PKI, which entity validates identity information and signs digital certificates so that others can trust them?",
+    "options": [
+      "Certificate revocation list",
+      "Certificate authority",
+      "Hardware security module",
+      "Key escrow agent"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A CRL is a list of certificates that are no longer valid. It does not issue them.",
+      "The CA vouches for the binding between a public key and an identity by signing the certificate.",
+      "An HSM protects and uses keys, but it is not the trusted entity that validates identities.",
+      "Key escrow holds copies of keys for recovery and does not sign certificates."
+    ],
+    "difficulty": 1,
+    "topics": ["Public key infrastructure (PKI)", "Certificates"]
+  },
+  {
+    "id": "q-1.4-008",
+    "objective": "1.4",
+    "stem": "An administrator creates a certificate for an internal test server with a command-line tool and signs it with the server's own key. Why do browsers show a trust warning for it?",
+    "options": [
+      "Certificates can only be used with HTTP",
+      "The server's private key was published with the certificate",
+      "The certificate uses asymmetric cryptography",
+      "It is self-signed and does not chain to a trusted root certificate authority"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Certificates are used with TLS. They are not tied to plain HTTP.",
+      "Private keys are never included in a certificate, and publishing one would not explain this warning.",
+      "Asymmetric cryptography is how all certificates work, so it is not a cause of a warning.",
+      "A self-signed certificate has no trusted CA vouching for it, so clients cannot validate its chain."
+    ],
+    "difficulty": 2,
+    "topics": ["Certificates", "Public key infrastructure (PKI)"]
+  },
+  {
+    "id": "q-1.4-009",
+    "objective": "1.4",
+    "stem": "A server administrator wants a CA to issue a certificate. Which item does the administrator generate and submit that contains the server's public key and identity details?",
+    "options": [
+      "Certificate signing request",
+      "Certificate revocation list",
+      "Private key file",
+      "OCSP response"
+    ],
+    "answers": [0],
+    "explanations": [
+      "A CSR carries the public key and subject information, and the CA signs it to produce the certificate.",
+      "A CRL is published by a CA to list revoked certificates. It is not submitted to request one.",
+      "The private key must stay secret on the server and is never sent to the CA.",
+      "An OCSP response reports a certificate's status. It is not a request for a new certificate."
+    ],
+    "difficulty": 2,
+    "topics": ["Certificates", "Public key infrastructure (PKI)"]
+  },
+  {
+    "id": "q-1.4-010",
+    "objective": "1.4",
+    "stem": "After a TLS handshake completes, which type of key encrypts the bulk of the data in the session, and why?",
+    "options": [
+      "The server's public key, because it is shared with every client",
+      "A hash of the page, because hashes can be decrypted by the client",
+      "A symmetric session key, because symmetric encryption is much faster for large amounts of data",
+      "The certificate authority's private key, because it signed the certificate"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Asymmetric operations are too slow for bulk data, so they are used only to establish the session key.",
+      "Hashes are one-way and cannot be decrypted, so they cannot protect data confidentiality.",
+      "The handshake uses asymmetric methods to establish a shared key, then the session uses fast symmetric encryption.",
+      "The CA's private key is used only to sign certificates and is never involved in session encryption."
+    ],
+    "difficulty": 2,
+    "topics": ["Encryption transport and algorithms"]
+  },
+  {
+    "id": "q-1.4-011",
+    "objective": "1.4",
+    "stem": "A design review lists several ciphers. Choose the two that rely on a public and private key pair.",
+    "options": ["AES", "RSA", "Elliptic curve cryptography (ECC)", "ChaCha20"],
+    "answers": [1, 2],
+    "explanations": [
+      "AES is a symmetric block cipher that uses the same key to encrypt and decrypt.",
+      "RSA uses a public and private key pair, so it is asymmetric.",
+      "ECC is an asymmetric method that achieves comparable strength with smaller keys than RSA.",
+      "ChaCha20 is a symmetric stream cipher."
+    ],
+    "difficulty": 1,
+    "topics": ["Encryption transport and algorithms", "Cryptographic tools"]
+  },
+  {
+    "id": "q-1.4-012",
+    "objective": "1.4",
+    "stem": "A company must ensure database administrators cannot read customers' Social Security numbers, even while running queries against a table. Which encryption level BEST meets this?",
+    "options": [
+      "Column-level (field-level) encryption of the SSN column",
+      "Full-disk encryption on the database server",
+      "Encrypting only the nightly backup files",
+      "Encrypting the network link between the application and the database"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Encrypting the specific column keeps its values protected inside the database, so administrators see ciphertext unless they hold the key.",
+      "Full-disk encryption protects a stolen disk, but data is decrypted for anyone querying the running system.",
+      "Backups are protected, but the live data remains readable to administrators.",
+      "This protects data in transit and does not stop an administrator reading stored values."
+    ],
+    "difficulty": 3,
+    "topics": ["Encryption levels"]
+  },
+  {
+    "id": "q-1.4-013",
+    "objective": "1.4",
+    "stem": "Which component is a chip on a laptop's motherboard that can store a disk-encryption key and check boot integrity before releasing it?",
+    "options": [
+      "Smart card",
+      "Trusted Platform Module (TPM)",
+      "Hardware security module (HSM)",
+      "Certificate signing request"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A smart card is a portable token and is not soldered to the motherboard.",
+      "A TPM is a dedicated chip that stores keys and measures the boot state, releasing keys only if the platform is unchanged.",
+      "An HSM is a separate, usually network-attached appliance serving many systems, not a laptop motherboard chip.",
+      "A CSR is a data file for requesting a certificate, not hardware."
+    ],
+    "difficulty": 2,
+    "topics": ["Cryptographic tools"]
+  },
+  {
+    "id": "q-1.4-014",
+    "objective": "1.4",
+    "stem": "A cloud customer wants one managed service to create, rotate and audit the use of encryption keys across many of its cloud services. Which tool BEST fits?",
+    "options": [
+      "A TPM on each administrator's laptop",
+      "A secure enclave on a single server",
+      "A key management system",
+      "A certificate revocation list"
+    ],
+    "answers": [2],
+    "explanations": [
+      "A TPM protects keys on one device. It does not manage keys across cloud services.",
+      "An enclave isolates processing on one processor, and it is not a central key lifecycle service.",
+      "A KMS centralizes key creation, rotation, access control and audit across services.",
+      "A CRL lists revoked certificates and does not create or rotate encryption keys."
+    ],
+    "difficulty": 3,
+    "topics": ["Cryptographic tools"]
+  },
+  {
+    "id": "q-1.4-015",
+    "objective": "1.4",
+    "stem": "Which two statements describe a cryptographic hash function? (Choose two.)",
+    "options": [
+      "It produces a fixed-length output regardless of the input size",
+      "It can be reversed by anyone who holds the key",
+      "Its output gets longer as the input gets longer",
+      "It is designed so the original input cannot feasibly be recovered from the output"
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "A hash such as SHA-256 always outputs the same length digest.",
+      "Hashes use no key and are not reversible. A key-based reversible process is encryption.",
+      "The digest length is fixed and does not grow with the input.",
+      "Hashing is one-way by design, which is why it is used for integrity checks and password storage."
+    ],
+    "difficulty": 1,
+    "topics": ["Hashing"]
+  },
+  {
+    "id": "q-1.4-016",
+    "objective": "1.4",
+    "stem": "What makes a blockchain ledger tamper-evident?",
+    "options": [
+      "Each block is encrypted with a shared password",
+      "Only one administrator holds the master copy of the ledger",
+      "Old blocks are deleted after verification",
+      "Each block includes the hash of the previous block, so changing an old block breaks every later link"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Blocks are linked by hashes. A shared password would not reveal changes to the chain.",
+      "Blockchains are replicated across many nodes instead of resting on one controlling copy.",
+      "Blocks are retained, because the history is what makes the ledger verifiable.",
+      "Because the blocks are chained by hashes, altering one block invalidates the ones after it and is noticed."
+    ],
+    "difficulty": 2,
+    "topics": ["Blockchain", "Hashing"]
+  },
+  {
+    "id": "q-1.4-017",
+    "objective": "1.4",
+    "stem": "A consortium of strangers wants a record of transactions that any participant can verify independently, with copies held on many nodes and no single owner. Which solution fits BEST?",
+    "options": [
+      "A public blockchain used as an open public ledger",
+      "A single database run by one member with audit logging",
+      "A hardware security module",
+      "A certificate revocation list"
+    ],
+    "answers": [0],
+    "explanations": [
+      "An open public ledger is replicated across nodes and can be verified by any participant without trusting a central owner.",
+      "One member would control the data, so others would have to trust that member.",
+      "An HSM protects keys. It does not provide a shared, verifiable transaction record.",
+      "A CRL lists revoked certificates and is not a transaction ledger."
+    ],
+    "difficulty": 2,
+    "topics": ["Open public ledger", "Blockchain"]
+  },
+  {
+    "id": "q-1.4-018",
+    "objective": "1.4",
+    "stem": "A security researcher hides a secret message inside the pixel data of a photograph so that observers do not realize a message exists. Which obfuscation technique is this?",
+    "options": ["Tokenization", "Steganography", "Data masking", "Salting"],
+    "answers": [1],
+    "explanations": [
+      "Tokenization replaces sensitive values with substitute tokens. It does not hide a message inside media.",
+      "Steganography conceals the very existence of a message inside another file such as an image.",
+      "Masking replaces parts of a value, such as showing only the last four digits. It does not embed hidden data.",
+      "Salting adds random data to a password before hashing and is not a way to hide messages."
+    ],
+    "difficulty": 2,
+    "topics": ["Obfuscation"]
+  }
+]
