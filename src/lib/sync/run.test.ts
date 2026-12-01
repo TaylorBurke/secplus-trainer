@@ -194,9 +194,16 @@ describe('runSync', () => {
       records: {},
     })
     const err = await caught(a.sync())
-    expect(err.reason).toBe('remote-invalid')
+    expect(err.reason).toBe('app-outdated')
+    expect(err.message).toMatch(/Update the app on this device/)
     expect(server.count('PUT')).toBe(0)
     expect((await a.store.getMeta()).lastSyncAt).toBeNull()
+  })
+
+  it('reports a damaged synced copy as remote-invalid, not an app update', async () => {
+    const a = await device('a')
+    server.overwrite({ format: 'something-else' })
+    expect((await caught(a.sync())).reason).toBe('remote-invalid')
   })
 
   it.each([

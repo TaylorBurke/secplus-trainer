@@ -21,6 +21,7 @@ export {
   type ProgressStoreOptions,
 } from './progressStore'
 export {
+  FlagChangedError,
   ProgressStoreBlockedError,
   ProgressStoreClosedError,
   ProgressStoreOutdatedError,
@@ -35,8 +36,11 @@ export {
   MAX_ID_LENGTH,
   MAX_NEW_CARD_LIMIT,
   ProgressImportError,
+  ProgressNewerVersionError,
   isDateKey,
   isDeviceId,
+  isFlagNote,
+  isFlagReason,
   isJsonValue,
   parseProgressExport,
   type ParseOptions,

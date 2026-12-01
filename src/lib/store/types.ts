@@ -97,6 +97,30 @@ export interface ActivityRecord extends SyncedRecord {
   byDevice: Record<string, ActivityCounts>
 }
 
+export type FlagReason = 'wrong-answer' | 'unclear' | 'typo' | 'other'
+
+export const FLAG_REASONS: readonly FlagReason[] = ['wrong-answer', 'unclear', 'typo', 'other']
+
+/** Longest flag note accepted. */
+export const MAX_FLAG_NOTE_LENGTH = 1000
+
+/**
+ * "This item needs fixing", keyed by the question, card or PBQ ID (one ID
+ * space). Merged last write wins per item.
+ */
+export interface FlagRecord extends SyncedRecord {
+  reason: FlagReason
+  note: string
+  /** Epoch ms when the flag was raised (reset when a resolved flag is raised again). */
+  createdAt: number
+  resolved: boolean
+  /**
+   * Tombstone: the flag was deleted. Kept so sync spreads the delete instead
+   * of an older copy bringing the flag back; hidden by the UI and exports.
+   */
+  deleted?: boolean
+}
+
 /** The synced object stores and the record type each holds. */
 export interface SyncedRecordMap {
   questionProgress: QuestionProgress
@@ -104,6 +128,7 @@ export interface SyncedRecordMap {
   pbqProgress: PbqProgress
   settings: Settings
   activity: ActivityRecord
+  flags: FlagRecord
 }
 
 export type SyncedStoreName = keyof SyncedRecordMap
@@ -142,6 +167,7 @@ export const SYNCED_STORES: readonly SyncedStoreName[] = [
   'pbqProgress',
   'settings',
   'activity',
+  'flags',
 ]
 
 /** ID of the single settings record. */

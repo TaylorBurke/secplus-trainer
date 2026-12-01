@@ -34,9 +34,9 @@ export function DangerSection() {
   return (
     <Section id="settings-danger" title="Danger zone" tone="danger">
       <p className="text-sm text-text-muted">
-        Reset deletes all quiz, card and PBQ progress, activity and study settings on this device.
-        It does not clear the synced copy: if sync is on, the next sync brings the synced progress
-        back. Export a backup first.
+        Reset deletes all quiz, card and PBQ progress, flagged items, activity and study settings on
+        this device. It does not clear the synced copy: if sync is on, the next sync brings the
+        synced progress back. Export a backup first.
       </p>
       {!open ? (
         <div>

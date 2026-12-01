@@ -46,7 +46,19 @@ const valid: Record<SyncedStoreName, object> = {
     dailyGoals: { cards: 50 },
     newCardLimit: 20,
   },
+  flags: {
+    id: 'q-1.1-001',
+    ...base,
+    reason: 'typo',
+    note: 'Stem says "recieve"',
+    createdAt: 5,
+    resolved: false,
+  },
   activity: { id: '2026-01-05', ...base, byDevice: { d: { questions: 1, cards: 0, pbqs: 0 } } },
+}
+
+function valid_flag() {
+  return { id: 'q-1', ...base, reason: 'unclear', note: '', createdAt: 1, resolved: false }
 }
 
 const invalid: [SyncedStoreName, string, object][] = [
@@ -86,6 +98,15 @@ const invalid: [SyncedStoreName, string, object][] = [
     { id: 'settings', ...base, dailyGoals: { cards: 'x' } },
   ],
   ['settings', 'newCardLimit not a number', { id: 'settings', ...base, newCardLimit: '20' }],
+  ['flags', 'empty id', { ...valid_flag(), id: '' }],
+  ['flags', 'id too long', { ...valid_flag(), id: 'x'.repeat(201) }],
+  ['flags', 'id not a string', { ...valid_flag(), id: 7 }],
+  ['flags', 'deleted not boolean', { ...valid_flag(), deleted: 'yes' }],
+  ['flags', 'unknown reason', { ...valid_flag(), reason: 'rude' }],
+  ['flags', 'note not a string', { ...valid_flag(), note: 5 }],
+  ['flags', 'note too long', { ...valid_flag(), note: 'x'.repeat(1001) }],
+  ['flags', 'createdAt missing', { ...valid_flag(), createdAt: undefined }],
+  ['flags', 'resolved not boolean', { ...valid_flag(), resolved: 'no' }],
   ['activity', 'byDevice missing', { id: 'a', ...base, questions: 1 }],
   ['activity', 'count missing', { id: 'a', ...base, byDevice: { d: { questions: 1, cards: 0 } } }],
   [
@@ -116,6 +137,23 @@ describe('parseProgressExport record checks', () => {
     ],
   ])('rejects a record with %s', (_why, record) => {
     expect(() => parse('cardProgress', record)).toThrow(ProgressImportError)
+  })
+
+  it('reads an export from before flags existed as having none', () => {
+    const old = { ...blob('cardProgress', []), schemaVersion: 1 }
+    const parsed = parseProgressExport(old, { now: NOW })
+    expect(parsed.records.flags).toEqual([])
+    expect(parsed.schemaVersion).toBe(SCHEMA_VERSION)
+  })
+
+  it('keeps a deleted tombstone', () => {
+    const [f] = parse('flags', { ...valid.flags, deleted: true }).records.flags
+    expect(f.deleted).toBe(true)
+  })
+
+  it('drops unknown fields from a flag', () => {
+    const [f] = parse('flags', { ...valid.flags, extra: 1 }).records.flags
+    expect(f).not.toHaveProperty('extra')
   })
 
   it('allows modest clock skew', () => {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useShortcuts } from '../shortcuts'
 import { Badge, Button, Card, ProgressBar } from '../components/ui'
+import { FlagButton } from '../components/flag/FlagButton'
 import {
   isMultiSelect,
   type OptionOutcome,
@@ -173,6 +174,8 @@ export function QuestionView({
             )
           })}
         </fieldset>
+
+        {response && <FlagButton itemId={question.id} className="self-start" />}
 
         {response && (
           <p

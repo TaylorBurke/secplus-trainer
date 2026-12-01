@@ -9,6 +9,7 @@ import { ProgressStoreBlockedError, ProgressStoreOutdatedError } from './errors'
 import type {
   ActivityRecord,
   CardProgress,
+  FlagRecord,
   Meta,
   PbqProgress,
   QuestionProgress,
@@ -28,6 +29,7 @@ export interface ProgressDbSchema extends DBSchema {
   pbqProgress: { key: string; value: PbqProgress }
   settings: { key: string; value: Settings }
   activity: { key: string; value: ActivityRecord }
+  flags: { key: string; value: FlagRecord }
   /** Out-of-line key `META_KEY`; device-local. */
   meta: { key: string; value: StoredMeta }
 }
@@ -70,6 +72,14 @@ export const migrations: readonly Migration[] = [
       db.createObjectStore('settings', { keyPath: 'id' })
       db.createObjectStore('activity', { keyPath: 'id' })
       db.createObjectStore('meta')
+    },
+  },
+  {
+    // Flags ("this item needs fixing"). Older exports have no flags; a
+    // missing store is read as empty, so there is nothing to rewrite.
+    version: 2,
+    upgrade(db) {
+      db.createObjectStore('flags', { keyPath: 'id' })
     },
   },
 ]

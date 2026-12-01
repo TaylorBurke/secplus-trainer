@@ -442,3 +442,20 @@ describe('initialObjective', () => {
     expect(await screen.findByLabelText('Objective')).toHaveValue('')
   })
 })
+
+describe('flagging a card', () => {
+  it('offers Flag only on the back, and saves a flag', async () => {
+    const user = await startAll()
+    expect(screen.queryByRole('button', { name: /^Flag/ })).toBeNull()
+    await user.click(screen.getByRole('button', { name: /Show answer/ }))
+
+    await user.click(screen.getByRole('button', { name: /^Flag/ }))
+    const dialog = screen.getByRole('dialog', { name: 'Flag this item' })
+    await user.click(within(dialog).getByRole('button', { name: 'Save flag' }))
+
+    expect(await screen.findByRole('button', { name: /^Flagged/ })).toBeInTheDocument()
+    const [saved] = await store.list('flags')
+    expect(saved).toMatchObject({ reason: 'wrong-answer', resolved: false })
+    expect(saved.id).toMatch(/^c-/)
+  })
+})

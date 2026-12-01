@@ -18,6 +18,8 @@ import {
   type ActivityKind,
   type ActivityRecord,
   type CardProgress,
+  type FlagReason,
+  type FlagRecord,
   type JsonValue,
   type Meta,
   type PbqProgress,
@@ -30,11 +32,13 @@ import {
   type SyncedRecordMap,
   type SyncedStoreName,
 } from './types'
-import { ProgressStoreClosedError } from './errors'
+import { FlagChangedError, ProgressStoreClosedError } from './errors'
 import { localDateKey } from '../localDate'
 import {
   isActivityKind,
   isCount,
+  isFlagNote,
+  isFlagReason,
   isJsonValue,
   isScore,
   isTimestamp,
@@ -119,6 +123,26 @@ export interface ProgressStore {
     id: string,
     attempt: { earned: number; possible: number; at?: number },
   ): Promise<PbqProgress>
+  /**
+   * Raises (or updates) the flag on an item. Keeps `createdAt` of an open
+   * flag; a resolved or deleted flag raised again starts afresh and is open.
+   * With `onlyIfOpen` (an edit of a flag the caller saw open), rejects with a
+   * `FlagChangedError` instead if the flag has since been resolved or deleted, so an
+   * edit never reopens a flag settled elsewhere.
+   */
+  saveFlag(
+    id: string,
+    flag: { reason: FlagReason; note?: string },
+    options?: { onlyIfOpen?: boolean },
+  ): Promise<FlagRecord>
+  /** Marks a flag resolved or open again. Rejects if there is no flag. */
+  setFlagResolved(id: string, resolved: boolean): Promise<FlagRecord>
+  /**
+   * Deletes a flag. This is a synced soft delete: the record stays as a
+   * `deleted` tombstone so other devices drop it too. `list` still returns
+   * tombstones; filter them out for display. Does nothing if there is no flag.
+   */
+  deleteFlag(id: string): Promise<void>
   /** The settings record, or undefined if nothing has been saved yet. */
   getSettings(): Promise<Settings | undefined>
   /** Merges `patch` into settings; a key set to `undefined` is removed. */
@@ -487,6 +511,42 @@ export async function openProgressStore(
           ...stamp(prev),
         }
       })
+    },
+
+    async saveFlag(id, { reason, note = '' }, options = {}) {
+      if (!isFlagReason(reason)) throw new RangeError(`Unknown flag reason: ${String(reason)}`)
+      if (!isFlagNote(note)) throw new RangeError('Flag note must be a short string')
+      return update('flags', id, (prev) => {
+        const settled = prev === undefined || prev.resolved || prev.deleted === true
+        if (settled && options.onlyIfOpen) throw new FlagChangedError(id)
+        const stamped = stamp(prev)
+        return {
+          id,
+          reason,
+          note,
+          createdAt: settled ? stamped.updatedAt : prev.createdAt,
+          resolved: false,
+          ...stamped,
+        }
+      })
+    },
+
+    async setFlagResolved(id, resolved) {
+      if (typeof resolved !== 'boolean') throw new TypeError('resolved must be a boolean')
+      return update('flags', id, (prev) => {
+        if (!prev || prev.deleted) throw new RangeError(`No flag on ${id}`)
+        return { ...prev, resolved, ...stamp(prev) }
+      })
+    },
+
+    async deleteFlag(id) {
+      requireId(id)
+      assertOpen()
+      const prev = await db.get('flags', id)
+      if (!prev || prev.deleted) return
+      await update('flags', id, (p) =>
+        p && !p.deleted ? { ...p, deleted: true, ...stamp(p) } : (p ?? prev),
+      )
     },
 
     async getSettings() {

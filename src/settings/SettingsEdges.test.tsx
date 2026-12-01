@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { IDBFactory } from 'fake-indexeddb'
@@ -34,7 +35,9 @@ function renderPage() {
   return render(
     <ProgressStoreProvider store={store}>
       <SyncEngineProvider engine={engine}>
-        <SettingsPage />
+        <MemoryRouter>
+          <SettingsPage />
+        </MemoryRouter>
       </SyncEngineProvider>
     </ProgressStoreProvider>,
   )
