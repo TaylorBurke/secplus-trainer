@@ -160,26 +160,6 @@
     "topics": ["External considerations"]
   },
   {
-    "id": "q-5.1-013",
-    "objective": "5.1",
-    "stem": "A US company's governance committee lists the drivers for its next policy update. Which TWO are external considerations? (Choose two.)",
-    "options": [
-      "A board decision to raise the company's risk appetite to enter new markets",
-      "The CISO's plan to consolidate security tooling under a single vendor",
-      "A state breach-notification law that now covers customers' biometric data",
-      "A cyber insurer's renewal condition requiring MFA on all remote access"
-    ],
-    "answers": [2, 3],
-    "explanations": [
-      "The board's own risk appetite is an internal governance decision, not a requirement imposed from outside.",
-      "Tool consolidation is an internal operational choice made by the company's own security leadership.",
-      "A state law is a local or regional external requirement that the company's policies must reflect.",
-      "A condition set by an outside party, such as an insurer, is an external driver of required controls."
-    ],
-    "difficulty": 2,
-    "topics": ["External considerations"]
-  },
-  {
     "id": "q-5.1-014",
     "objective": "5.1",
     "stem": "Which ordering lists governance documents from the broadest statement of intent to the most detailed task-level instructions?",
@@ -313,5 +293,25 @@
     ],
     "difficulty": 2,
     "topics": ["Roles and responsibilities for systems and data"]
+  },
+  {
+    "id": "q-5.1-021",
+    "objective": "5.1",
+    "stem": "A US company's governance committee lists the drivers for its next policy update. Which TWO are external considerations? (Choose two.)",
+    "options": [
+      "A board decision to raise the company's risk appetite to enter new markets",
+      "The CISO's plan to consolidate security tooling under a single vendor",
+      "A state breach-notification law that now covers customers' biometric data",
+      "A cyber insurer's renewal condition requiring MFA on all remote access"
+    ],
+    "answers": [2, 3],
+    "explanations": [
+      "The board's own risk appetite is an internal governance decision, not a requirement imposed from outside.",
+      "Tool consolidation is an internal operational choice made by the company's own security leadership.",
+      "A state law is a local or regional external requirement that the company's policies must reflect.",
+      "A condition set by an outside party, such as an insurer, is an external driver of required controls."
+    ],
+    "difficulty": 2,
+    "topics": ["External considerations"]
   }
 ]
