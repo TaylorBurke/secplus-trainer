@@ -73,6 +73,24 @@ describe('App', () => {
       await userEvent.click(within(tabBar()).getByRole('link', { name: 'Quiz' }))
       expect(moreBtn()).toHaveAttribute('aria-expanded', 'false')
     })
+
+    it('stays closed after navigating back to the route it was opened on', async () => {
+      renderAt('/')
+      await userEvent.click(moreBtn())
+      await userEvent.click(within(tabBar()).getByRole('link', { name: 'Quiz' }))
+      await userEvent.click(within(tabBar()).getByRole('link', { name: 'Home' }))
+      expect(moreBtn()).toHaveAttribute('aria-expanded', 'false')
+      expect(within(tabBar()).queryByRole('link', { name: 'Objectives' })).toBeNull()
+      await userEvent.click(moreBtn())
+      expect(moreBtn()).toHaveAttribute('aria-expanded', 'true')
+    })
+
+    it('closes when the menu link for the current route is chosen', async () => {
+      renderAt('/objectives')
+      await userEvent.click(moreBtn())
+      await userEvent.click(within(tabBar()).getByRole('link', { name: 'Objectives' }))
+      expect(moreBtn()).toHaveAttribute('aria-expanded', 'false')
+    })
   })
 
   describe('navigation', () => {

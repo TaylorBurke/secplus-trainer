@@ -3,3 +3,4 @@ coverage
 package-lock.json
 .wrangler
 README.md
+.claude
