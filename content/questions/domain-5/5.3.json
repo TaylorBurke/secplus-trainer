@@ -84,17 +84,17 @@
     "objective": "5.3",
     "stem": "A company has shortlisted three cloud vendors. Which activity belongs in the selection phase, before any contract is signed?",
     "options": [
-      "Reviewing the vendor's quarterly service reports",
-      "Enforcing SLA penalties for missed uptime",
-      "Offboarding data from a terminated vendor",
-      "Performing due diligence on each vendor's security posture and financial stability"
+      "Reviewing the vendor's quarterly service reports against the agreed SLA targets",
+      "Enforcing SLA penalty credits for months when uptime fell below target",
+      "Confirming the vendor returned or destroyed data under the exit clause",
+      "Vetting each vendor's security posture, financial stability and references"
     ],
     "answers": [3],
     "explanations": [
-      "Ongoing reports exist only after service has started and belong to monitoring.",
-      "There is no SLA to enforce before the contract exists.",
-      "Offboarding happens at the end of a relationship, not the start.",
-      "Selection should rely on evidence about risk before committing to a vendor."
+      "Quarterly service reports exist only after service has started, so reviewing them belongs to monitoring.",
+      "There is no SLA to enforce until a contract has been signed.",
+      "Return or destruction of data happens when a relationship ends, not during selection.",
+      "Selection should rest on evidence about each vendor's risk before the company commits."
     ],
     "difficulty": 2,
     "topics": ["Vendor selection", "Vendor assessment"]
@@ -106,14 +106,14 @@
     "options": [
       "An on-site penetration test of each vendor",
       "A standardized security questionnaire",
-      "A signed non-compete agreement",
+      "A signed NDA from each vendor before evaluation",
       "A review of the vendors' marketing websites"
     ],
     "answers": [1],
     "explanations": [
       "This is too slow and costly for an initial screening, and requires permission.",
       "A common set of questions produces consistent, comparable answers at low cost.",
-      "A non-compete does not provide information about controls.",
+      "An NDA protects confidential information but tells the company nothing about the vendor's controls.",
       "Marketing material is not structured, comparable or verified."
     ],
     "difficulty": 1,
@@ -125,14 +125,14 @@
     "stem": "A vendor completed a security questionnaire claiming strong controls. Which TWO items would BEST help the customer verify those claims? (Choose two.)",
     "options": [
       "An independent audit report such as SOC 2 Type II",
-      "The vendor's marketing brochure",
+      "The vendor's published information security policy",
       "Penetration test results performed by an independent firm",
       "A signed copy of the vendor's own questionnaire answers"
     ],
     "answers": [0, 2],
     "explanations": [
       "A third-party attestation tests whether controls operated over time.",
-      "Promotional material is not independent evidence.",
+      "A policy is the vendor's own statement of intent and does not show that controls actually operate.",
       "Independent testing provides evidence rather than self-reporting.",
       "A signature confirms what the vendor says but does not verify it."
     ],
@@ -179,17 +179,17 @@
     "objective": "5.3",
     "stem": "A vendor passed assessment at onboarding two years ago. Which approach BEST keeps the customer aware of the vendor's changing risk?",
     "options": [
-      "Rely on the onboarding assessment for the full contract term",
-      "Reassess only if the vendor's price changes",
+      "Rely on the onboarding assessment, since the contract fixes the vendor's obligations for the term",
+      "Reassess only when the contract comes up for renewal or the vendor's pricing changes",
       "Reassess periodically and track risk indicators such as breach news or security ratings",
-      "Wait for the vendor to volunteer security problems"
+      "Wait for the vendor's breach-notification clause to alert the customer to problems"
     ],
     "answers": [2],
     "explanations": [
-      "An old assessment can't reflect new risks.",
-      "Price changes are unrelated to the vendor's security posture.",
+      "Contract terms do not stop a vendor's real controls from changing; a two-year-old assessment cannot show current risk.",
+      "Renewal and pricing are commercial triggers; risk can change at any point during the term.",
       "Vendor risk changes over time, so monitoring must continue after onboarding.",
-      "Waiting leaves the customer blind to unreported issues."
+      "Notification clauses only cover incidents the vendor detects and chooses to report, leaving the customer blind to weakening controls."
     ],
     "difficulty": 2,
     "topics": ["Vendor monitoring"]
@@ -199,15 +199,15 @@
     "objective": "5.3",
     "stem": "A cloud vendor subcontracts part of its service to a fourth party that will handle the customer's data. Which action BEST manages this risk?",
     "options": [
-      "Assume the vendor's own certification covers all subcontractors",
-      "Ignore it because the customer has no contract with the fourth party",
-      "Require contract terms that flow security requirements down to subcontractors and give visibility into them",
-      "Ask only that the fourth party sign an NDA"
+      "Accept the vendor's own ISO 27001 certification as proof that every subcontractor it uses is covered",
+      "Take no action, since the customer has no direct contract with the fourth party",
+      "Flow security requirements down to subcontractors by contract and require disclosure of them",
+      "Have the fourth party sign an NDA with the customer covering the shared data"
     ],
     "answers": [2],
     "explanations": [
-      "A certification may not cover the subcontractor's environment.",
-      "The customer still bears the risk, so ignoring it leaves exposure.",
+      "A certification's scope may not include the subcontractor's environment.",
+      "The customer still bears the risk to its data, so taking no action leaves the exposure unmanaged.",
       "Contractual flow-down and transparency extend the customer's requirements through the supply chain.",
       "An NDA covers confidentiality but not the broader security obligations."
     ],

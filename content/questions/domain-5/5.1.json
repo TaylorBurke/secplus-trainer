@@ -54,17 +54,17 @@
     "objective": "5.1",
     "stem": "In a centralized governance structure, who makes security decisions?",
     "options": [
-      "Each business unit decides independently for itself",
-      "Only external regulators, with no input from the company",
-      "Individual employees vote on each control",
-      "One body or team sets decisions for the whole organization"
+      "Each business unit sets its own controls, with a central team only offering advice",
+      "A committee of unit representatives drafts shared standards that each unit may adopt",
+      "External regulators set the controls, and the company applies them without internal decisions",
+      "One central body sets security decisions and policy for the whole organization"
     ],
     "answers": [3],
     "explanations": [
-      "That describes decentralized governance.",
-      "Regulators set external requirements but do not run the company's own governance structure.",
-      "Governance structures place authority in defined bodies, not in per-employee voting.",
-      "Centralized governance concentrates authority, which gives consistent policy across all units."
+      "Units deciding for themselves, with only advisory input from the center, is decentralized governance.",
+      "If units may choose whether to adopt the standards, authority still sits with each unit, so this is not centralized.",
+      "Regulators impose external requirements, but the company's own governance structure still decides how to meet them.",
+      "Centralized governance concentrates decision-making in one body, which gives consistent policy across all units."
     ],
     "difficulty": 1,
     "topics": ["Types of governance structures"]
@@ -74,17 +74,17 @@
     "objective": "5.1",
     "stem": "In a publicly traded company, which group is ultimately accountable for overseeing cybersecurity risk on behalf of shareholders?",
     "options": [
-      "The help desk team",
-      "The external penetration testing firm",
-      "The system administrators",
+      "The chief information security officer",
+      "The internal audit function",
+      "The IT steering committee of senior managers",
       "The board of directors"
     ],
     "answers": [3],
     "explanations": [
-      "The help desk handles support requests and has no governance authority over enterprise risk.",
-      "A testing firm provides findings but does not own accountability for the company's risk.",
-      "Administrators operate systems under direction from governance, they do not oversee it.",
-      "The board holds ultimate oversight responsibility and delegates execution to executives and committees."
+      "The CISO runs the security program and reports on risk, but answers to executives and the board rather than holding ultimate oversight.",
+      "Internal audit gives the board independent assurance about controls; it informs oversight but is not accountable for it.",
+      "A steering committee coordinates IT priorities for management; it operates below the board and does not represent shareholders.",
+      "The board holds ultimate oversight responsibility on behalf of shareholders and delegates execution to executives and committees."
     ],
     "difficulty": 1,
     "topics": ["Types of governance structures", "Roles and responsibilities for systems and data"]
@@ -142,39 +142,19 @@
   {
     "id": "q-5.1-012",
     "objective": "5.1",
-    "stem": "A US clinic that stores patient health records is building its security program. Which type of external consideration most directly requires safeguards for those records?",
+    "stem": "A US clinic that stores patient health records is building its security program. Which consideration most directly requires it to put safeguards on those records?",
     "options": [
-      "Internal budget cycle",
-      "Employee preference",
-      "Regulatory requirements",
-      "Hardware refresh schedule"
+      "Voluntary industry frameworks it may choose to adopt as good practice",
+      "Local building codes covering fire exits and occupancy limits",
+      "Regulatory requirements under national healthcare privacy law",
+      "Global privacy laws written to protect residents of other countries"
     ],
     "answers": [2],
     "explanations": [
-      "Budget is an internal factor and does not come from outside the organization.",
-      "Staff preferences are internal and do not carry legal force.",
+      "Frameworks the clinic adopts by choice can shape its program, but they do not legally require anything.",
+      "Building codes are local external requirements, but they govern the premises, not the protection of health records.",
       "Healthcare privacy law such as HIPAA imposes legally enforceable safeguards on patient data.",
-      "Equipment planning is an internal operational matter."
-    ],
-    "difficulty": 2,
-    "topics": ["External considerations"]
-  },
-  {
-    "id": "q-5.1-013",
-    "objective": "5.1",
-    "stem": "Which TWO of the following are external considerations that influence a company's security governance? (Choose two.)",
-    "options": [
-      "A newly enacted national data-protection law",
-      "The IT department's annual hardware refresh cycle",
-      "A customer contract that requires alignment with ISO 27001",
-      "The executive team's internal bonus structure"
-    ],
-    "answers": [0, 2],
-    "explanations": [
-      "Laws and regulations come from outside the organization and can compel policy changes.",
-      "This is an internal planning matter.",
-      "Contractual obligations to outside parties are external drivers of required controls.",
-      "This is an internal management decision, not an outside requirement."
+      "Foreign privacy laws protect their own residents; they are not what obliges a US clinic to protect its local patients' records."
     ],
     "difficulty": 2,
     "topics": ["External considerations"]
@@ -313,5 +293,25 @@
     ],
     "difficulty": 2,
     "topics": ["Roles and responsibilities for systems and data"]
+  },
+  {
+    "id": "q-5.1-021",
+    "objective": "5.1",
+    "stem": "A US company's governance committee lists the drivers for its next policy update. Which TWO are external considerations? (Choose two.)",
+    "options": [
+      "A board decision to raise the company's risk appetite to enter new markets",
+      "The CISO's plan to consolidate security tooling under a single vendor",
+      "A state breach-notification law that now covers customers' biometric data",
+      "A cyber insurer's renewal condition requiring MFA on all remote access"
+    ],
+    "answers": [2, 3],
+    "explanations": [
+      "The board's own risk appetite is an internal governance decision, not a requirement imposed from outside.",
+      "Tool consolidation is an internal operational choice made by the company's own security leadership.",
+      "A state law is a local or regional external requirement that the company's policies must reflect.",
+      "A condition set by an outside party, such as an insurer, is an external driver of required controls."
+    ],
+    "difficulty": 2,
+    "topics": ["External considerations"]
   }
 ]
