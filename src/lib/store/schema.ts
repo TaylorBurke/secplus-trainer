@@ -15,6 +15,13 @@ import type {
   Settings,
 } from './types'
 
+/** The meta record as stored: `Meta` plus the device-local sync passphrase. */
+export interface StoredMeta extends Meta {
+  syncPassphrase?: string
+  /** SHA-256 (hex) of a passphrase the server rejected (401); see `markSyncPassphraseRejected`. */
+  syncRejectedHash?: string
+}
+
 export interface ProgressDbSchema extends DBSchema {
   questionProgress: { key: string; value: QuestionProgress }
   cardProgress: { key: string; value: CardProgress }
@@ -22,7 +29,7 @@ export interface ProgressDbSchema extends DBSchema {
   settings: { key: string; value: Settings }
   activity: { key: string; value: ActivityRecord }
   /** Out-of-line key `META_KEY`; device-local. */
-  meta: { key: string; value: Meta }
+  meta: { key: string; value: StoredMeta }
 }
 
 export type ProgressDb = IDBPDatabase<ProgressDbSchema>
@@ -140,8 +147,10 @@ export function openProgressDb(
         }
         const metaStore = tx.objectStore('meta')
         const meta = await metaStore.get(META_KEY)
+        // Spread the old record first so fields such as the sync passphrase survive upgrades.
         await metaStore.put(
           {
+            ...meta,
             deviceId: meta?.deviceId ?? crypto.randomUUID(),
             lastSyncAt: meta?.lastSyncAt ?? null,
             schemaVersion: version,
