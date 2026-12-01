@@ -68,8 +68,8 @@ describe('recordAnswer', () => {
   })
 
   it('feeds the weak filter, which puts the low-accuracy objective first', async () => {
-    // Every question is answered once wrong and once right (50% each), but
-    // objective 1.1's other questions are always right and 2.1's always wrong.
+    // q-1.1-001 and q-2.1-001 are each 50% (one miss, one hit), but objective
+    // 1.1's other questions are always right and 2.1's always wrong.
     const questions = makeBank({ '1.1': 4, '2.1': 4 })
     const store = await makeStore('weak')
     await recordAnswer(store, answer('q-1.1-001', false))
