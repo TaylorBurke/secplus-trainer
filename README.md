@@ -11,7 +11,7 @@ All study content in this repo is original and written against the public SY0-70
 - **Quizzes**: single- and multi-select questions filtered by domain, objective, weak areas, or unseen. Every option has an explanation.
 - **Cards**: FSRS-scheduled flashcards for acronyms, ports and protocols, and terms.
 - **PBQs**: four interactive exercise types: match / drag-drop, ordering, log and output analysis, config fill-in.
-- **Readiness**: per-objective mastery rolled up per domain and weighted by exam percentage. An estimate, not a predicted score.
+- **Readiness**: per-objective mastery rolled up per domain and weighted by exam percentage. An estimate, not a predicted score. The formula and its tunable constants are in [docs/readiness.md](docs/readiness.md).
 - **Objectives tracker**: coverage and accuracy for all 28 objectives across the 5 domains.
 - **Sync**: local-first; progress merges between devices through one small serverless function.
 
