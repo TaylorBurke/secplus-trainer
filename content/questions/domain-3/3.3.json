@@ -1,0 +1,212 @@
+[
+  {
+    "id": "q-3.3-005",
+    "objective": "3.3",
+    "stem": "Information whose handling is mandated by law or industry standard, such as health records or payment cardholder data, is BEST described as which data type?",
+    "options": ["Trade secret", "Regulated data", "Intellectual property", "Public data"],
+    "answers": [1],
+    "explanations": [
+      "A trade secret is protected by the owner keeping it confidential, not because a regulation dictates how it must be handled.",
+      "Correct. Regulated data is subject to external legal or industry requirements (for example HIPAA or PCI DSS) that dictate how it is stored, protected and reported.",
+      "Intellectual property covers creations such as patents, code and designs; it is not defined by mandated handling rules.",
+      "Public data is approved for open release; health and cardholder data is the opposite."
+    ],
+    "difficulty": 1,
+    "topics": ["Data types"]
+  },
+  {
+    "id": "q-3.3-006",
+    "objective": "3.3",
+    "stem": "A company labels data as Public, Internal, Confidential or Restricted. Its employee handbook is shared with all staff, and a leak would cause only mild embarrassment and no serious harm. Which label fits the handbook?",
+    "options": ["Public", "Restricted", "Internal", "Confidential"],
+    "answers": [2],
+    "explanations": [
+      "The handbook is not approved for release outside the company, so Public is too permissive.",
+      "Restricted is reserved for the most damaging data, limited to a few named people; a handbook does not warrant that.",
+      "Correct. Internal data is meant for all employees but not for outsiders, and exposure has low impact.",
+      "Confidential implies serious harm if disclosed and need-to-know access, which is more than a handbook requires."
+    ],
+    "difficulty": 2,
+    "topics": ["Data classifications"]
+  },
+  {
+    "id": "q-3.3-007",
+    "objective": "3.3",
+    "stem": "An administrator enables TLS 1.3 between a mobile app and its API servers. Which data state does this control protect?",
+    "options": ["Data at rest", "Data in use", "Data in backup", "Data in transit"],
+    "answers": [3],
+    "explanations": [
+      "At-rest protection covers stored data, for example disk or database encryption, not data crossing a network.",
+      "Data in use is being processed in memory or by the CPU; TLS does not protect it there.",
+      "Backup protection concerns stored copies, which TLS on a live API connection does not address.",
+      "Correct. TLS encrypts data as it moves across the network between client and server."
+    ],
+    "difficulty": 1,
+    "topics": ["Data states"]
+  },
+  {
+    "id": "q-3.3-008",
+    "objective": "3.3",
+    "stem": "A national agency requires that citizen records be stored and processed only within its own borders. A cloud provider offers regions around the world with automatic cross-region replication. What should the agency do to satisfy the requirement?",
+    "options": [
+      "Select an in-country region and contractually and technically disable replication outside it",
+      "Encrypt the records and let the provider replicate them anywhere",
+      "Tokenize the records and keep the vault in any region",
+      "Place a CDN in front of the storage bucket"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Correct. Data sovereignty is about which jurisdiction's laws apply, so the data must physically remain in the required country.",
+      "Encryption protects confidentiality but does not change which country's laws govern the stored data.",
+      "The vault still holds the sensitive values and would sit in a foreign jurisdiction, so the residency requirement is not met.",
+      "A CDN caches content at edge locations worldwide and could spread data across borders rather than keep it in one."
+    ],
+    "difficulty": 2,
+    "topics": ["Data sovereignty"]
+  },
+  {
+    "id": "q-3.3-009",
+    "objective": "3.3",
+    "stem": "A support tool must show agents only the last four digits of a customer's national ID, while the database keeps the full value. Which method does this?",
+    "options": ["Tokenization", "Data masking", "Salting", "Hashing"],
+    "answers": [1],
+    "explanations": [
+      "Tokenization swaps the whole value for a surrogate; it does not display a partial, readable version of the original.",
+      "Correct. Masking hides part of a value (for example showing only the last four digits) in what the viewer sees, while the underlying data stays intact.",
+      "Salting adds random data to a value before hashing; it is not a display control.",
+      "Hashing produces a one-way digest, so agents could not see even the last four digits."
+    ],
+    "difficulty": 3,
+    "topics": ["Methods to secure data"]
+  },
+  {
+    "id": "q-3.3-010",
+    "objective": "3.3",
+    "stem": "A company wants to block logins from IP addresses located in countries where it has no staff or customers. Which control BEST achieves this?",
+    "options": [
+      "Network segmentation",
+      "Time-of-day restrictions",
+      "Geofencing or geographic access restrictions",
+      "Port security"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Segmentation divides internal networks into zones; it does not filter logins by where the user is.",
+      "These limit when an account can be used, not where it is used from.",
+      "Correct. Location-based policies allow or deny access according to the geographic origin of the connection.",
+      "Port security limits which MAC addresses may use a switch port and says nothing about geography."
+    ],
+    "difficulty": 2,
+    "topics": ["Geolocation"]
+  },
+  {
+    "id": "q-3.3-011",
+    "objective": "3.3",
+    "stem": "Auditors require that even database administrators must be unable to recover users' original passwords from storage. Which approach meets this?",
+    "options": [
+      "Encrypt passwords with AES-256 and keep the key in a vault",
+      "Base64-encode the passwords",
+      "Use reversible tokenization",
+      "Store a salted hash of each password"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Encryption is reversible; anyone able to use the key, or an administrator with access to it, can recover the plaintext.",
+      "Base64 is an encoding, not protection; it is trivially reversed.",
+      "Tokenization lets the vault map a token back to the original value, so recovery is possible.",
+      "Correct. A salted one-way hash cannot be reversed; logins are verified by hashing the supplied password and comparing."
+    ],
+    "difficulty": 2,
+    "topics": ["Methods to secure data"]
+  },
+  {
+    "id": "q-3.3-012",
+    "objective": "3.3",
+    "stem": "A manufacturer keeps its proprietary alloy formula confidential rather than patenting it. Which data type is the formula?",
+    "options": ["Trade secret", "Regulated data", "Financial information", "Public data"],
+    "answers": [0],
+    "explanations": [
+      "Correct. A trade secret is valuable business information protected by keeping it confidential.",
+      "Regulated data is governed by external laws or standards on its handling; a formula is protected by the owner's own secrecy.",
+      "Financial information relates to accounts, transactions and records of money, not product formulas.",
+      "Public data is freely releasable; disclosing the formula would harm the company."
+    ],
+    "difficulty": 1,
+    "topics": ["Data types"]
+  },
+  {
+    "id": "q-3.3-013",
+    "objective": "3.3",
+    "stem": "A hospital stores patient records in a database and wants to protect the records themselves while they sit in storage. Which TWO controls BEST do this? (Choose two.)",
+    "options": [
+      "Encrypt the database storage or volume",
+      "Require TLS between the application and its users",
+      "Restrict database permissions to roles that need the records",
+      "Increase log retention to two years"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Correct. Encryption at rest makes stolen disks or files unreadable without the key.",
+      "TLS protects data in transit, not the records stored in the database.",
+      "Correct. Permission restrictions limit who can read the stored data.",
+      "Longer logs support investigations but do not protect the stored records."
+    ],
+    "difficulty": 3,
+    "topics": ["Methods to secure data", "Data states"]
+  },
+  {
+    "id": "q-3.3-014",
+    "objective": "3.3",
+    "stem": "To shrink the number of systems an audit must examine, a retailer isolates the servers that store cardholder data into their own network zone with strict firewall rules. Which method is being used?",
+    "options": ["Tokenization", "Segmentation", "Data masking", "Hashing"],
+    "answers": [1],
+    "explanations": [
+      "Tokenization replaces card numbers with surrogates; it does not restrict network paths.",
+      "Correct. Segmentation isolates systems holding sensitive data so access is tightly controlled and the scope is smaller.",
+      "Masking obscures displayed values; it does not isolate systems.",
+      "Hashing creates one-way digests and has no effect on network layout."
+    ],
+    "difficulty": 2,
+    "topics": ["Methods to secure data"]
+  },
+  {
+    "id": "q-3.3-015",
+    "objective": "3.3",
+    "stem": "Which TWO situations describe data in use? (Choose two.)",
+    "options": [
+      "A backup tape stored in an offsite vault",
+      "A spreadsheet open in an application while an employee edits it",
+      "An email passing between two mail servers",
+      "Customer values loaded in a server's RAM while a process calculates totals"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "This is stored data, so it is data at rest.",
+      "Correct. Data being opened and manipulated by an application is in use.",
+      "Data moving across a network is data in transit.",
+      "Correct. Data being processed in memory or by the CPU is in use."
+    ],
+    "difficulty": 2,
+    "topics": ["Data states"]
+  },
+  {
+    "id": "q-3.3-016",
+    "objective": "3.3",
+    "stem": "A data discovery scan finds unlabelled files containing salaries and bonus figures on a drive that is already restricted to the HR team. As part of building a data-handling program, what should the security team do FIRST with these files?",
+    "options": [
+      "Delete the files immediately",
+      "Tokenize every file on the drive",
+      "Classify and label the files under the data policy",
+      "Disable the shared drive for everyone"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Deleting could destroy business records and skips deciding how the data should be handled.",
+      "Applying a method before knowing the sensitivity is wasteful and may break legitimate use.",
+      "Correct. Classification determines the required handling, access and protection, so it comes before applying controls.",
+      "Disabling the drive is disruptive, and access is already restricted, so it does not establish what protection the data needs."
+    ],
+    "difficulty": 3,
+    "topics": ["Data classifications"]
+  }
+]
