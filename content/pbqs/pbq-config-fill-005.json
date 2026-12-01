@@ -5,7 +5,7 @@
   "topics": ["Wireless security settings", "Wireless devices", "Connection methods"],
   "prompt": "Configure the wireless networks on the new access points. Choose the strongest setting that each network's devices can support.",
   "payload": {
-    "scenario": "Corp-WiFi: employees on managed laptops that hold a company-issued certificate; credentials must be per user and checked by the central RADIUS server. Guest-WiFi: visitors use a shared passphrase printed at reception, and the setting must resist offline guessing of a captured handshake; guests must reach the internet only. IoT-WiFi: older sensors that support WPA2 but have no 802.1X supplicant; they must be kept off the corporate network.",
+    "scenario": "Corp-WiFi: employees on managed laptops that hold a company-issued certificate; credentials must be per user and checked by the central RADIUS server. Guest-WiFi: visitor devices all support WPA3; visitors use a shared passphrase printed at reception, and the setting must resist offline guessing of a captured handshake; guests must reach the internet only. IoT-WiFi: older sensors that support WPA2 but have no 802.1X supplicant; they must be kept off the corporate network.",
     "columns": [
       {
         "id": "net",

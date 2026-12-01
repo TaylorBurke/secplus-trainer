@@ -16,7 +16,7 @@
       },
       {
         "id": "swap",
-        "label": "Temporary file systems and swap space"
+        "label": "Temporary file systems, including swap space"
       },
       {
         "id": "disk",
@@ -35,5 +35,5 @@
   "solution": {
     "order": ["cpu-cache", "ram", "swap", "disk", "remote-logs", "tapes"]
   },
-  "explanation": "The order of volatility collects first whatever disappears fastest. CPU registers and cache change in nanoseconds and vanish immediately. RAM, with its process table, ARP cache and routing table, is lost at power-off or reboot. Temporary file systems and swap are less volatile than RAM because they sit on storage, though they are often cleared at shutdown. The local disk persists until it is overwritten. Remote logs survive a compromise of the server (they live elsewhere) but can still rotate out, so they come after the disk. Archival media is the most stable and is collected last. Collecting in this order also preserves evidence that routine actions, such as powering off, would destroy."
+  "explanation": "The order of volatility (RFC 3227) collects first whatever disappears fastest. CPU registers and cache change in nanoseconds and vanish immediately. Next come the routing table, ARP cache, process table, kernel statistics and RAM, all lost at power-off or reboot. Temporary file systems come after RAM: they may live on disk or in RAM-backed tmpfs, and are often cleared at shutdown, so RFC 3227 lists them after memory. The local disk persists until it is overwritten. Remote logs survive a compromise of the server because they live elsewhere, but can still rotate out, so they come after the disk. Archival media is the most stable and is collected last."
 }

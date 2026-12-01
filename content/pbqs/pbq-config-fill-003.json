@@ -57,7 +57,7 @@
           {
             "blank": "db-ale"
           },
-          "Buy a cyber insurance policy that pays out after a breach",
+          "Buy a cyber insurance policy that costs $20,000 a year and pays out after a breach",
           {
             "blank": "db-strategy"
           }
@@ -76,7 +76,7 @@
           {
             "blank": "shop-ale"
           },
-          "Add a second hosting site with automatic failover",
+          "Add a second hosting site with automatic failover, costing $60,000 a year",
           {
             "blank": "shop-strategy"
           }
@@ -95,7 +95,7 @@
           {
             "blank": "lap-ale"
           },
-          "Management decides the cost of further controls is not worth it and keeps the risk as is",
+          "The only further controls would cost $25,000 a year, more than the loss they would prevent, so management keeps the risk as is",
           {
             "blank": "lap-strategy"
           }
@@ -116,5 +116,5 @@
       "lap-strategy": ["Accept"]
     }
   },
-  "explanation": "Customer database: SLE = $400,000 x 50% = $200,000; ALE = $200,000 x 0.25 = $50,000. Insurance shifts the financial loss to another party, so it is transfer. Storefront: SLE = $120,000 x 100% = $120,000; ALE = $120,000 x 2 = $240,000. A failover site reduces the likelihood and impact of an outage, so it is mitigation. Laptops: SLE = $2,000; ALE = $2,000 x 5 = $10,000. Knowingly keeping a risk whose control would cost more than it saves is acceptance. Common slips are forgetting the exposure factor (which would give $400,000 for the database SLE) and forgetting the ARO."
+  "explanation": "Customer database: SLE = $400,000 x 50% = $200,000; ALE = $200,000 x 0.25 = $50,000. Insurance shifts the financial loss to another party, so it is transfer. Storefront: SLE = $120,000 x 100% = $120,000; ALE = $120,000 x 2 = $240,000. A failover site reduces the likelihood and impact of an outage, so it is mitigation. Laptops: SLE = $2,000; ALE = $2,000 x 5 = $10,000. The control would cost $25,000 a year against an ALE of $10,000, so it is not worth buying and knowingly keeping the risk is acceptance. By contrast, insurance at $20,000 is well below the $50,000 ALE and failover at $60,000 is well below $240,000. Common slips are forgetting the exposure factor (which would give $400,000 for the database SLE) and forgetting the ARO."
 }

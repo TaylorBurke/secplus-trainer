@@ -17,7 +17,7 @@
       },
       {
         "id": "fake-it-call",
-        "label": "A caller says they are from the IT help desk and asks an employee to read out the six-digit code just sent to the employee's phone"
+        "label": "A recorded voice message phones staff, says their corporate account will be locked within ten minutes, and asks them to key their account PIN into the phone keypad"
       },
       {
         "id": "sms-parcel",
@@ -79,5 +79,5 @@
       "benign-ext": null
     }
   },
-  "explanation": "Fake payroll email: a deceptive email that harvests credentials is phishing (a message-based vector). Fake help desk call: the attack runs over a voice call, so it is vishing. Parcel text: the same lure delivered by SMS is smishing. Invented auditor story: a fabricated identity and backstory used to extract information is pretexting; the key feature is the elaborate false scenario, not the channel. Mistyped domain: registering a name that differs from a real one by a likely typing error is typosquatting. Compromised forum: infecting a site that a specific group already visits is a watering hole attack. The room-extension call is ordinary, asks for nothing sensitive and invents no authority, so it is not an attack."
+  "explanation": "Fake payroll email: a deceptive email that harvests credentials is phishing (a message-based vector). Recorded urgent call asking for a PIN: the attack is carried by a phone call and relies on urgency rather than an invented identity, so it is vishing. Vishing and pretexting can overlap, but they differ in emphasis: vishing is defined by the voice channel, while pretexting is defined by the elaborate false backstory, whatever channel carries it. Parcel text: the same lure delivered by SMS is smishing. Invented auditor story: a fabricated identity and backstory used to extract information is pretexting; the key feature is the elaborate false scenario, not the channel. Mistyped domain: registering a name that differs from a real one by a likely typing error is typosquatting. Compromised forum: infecting a site that a specific group already visits is a watering hole attack. The room-extension call is ordinary, asks for nothing sensitive and invents no authority, so it is not an attack."
 }

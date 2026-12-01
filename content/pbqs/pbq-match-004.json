@@ -17,11 +17,11 @@
       },
       {
         "id": "hide-backends",
-        "label": "Internet clients should connect to one public address that terminates TLS and forwards to web servers whose real addresses stay hidden"
+        "label": "One public front end caches static pages and routes requests by URL path to different backend web servers, whose real addresses stay hidden from internet clients"
       },
       {
         "id": "spread-load",
-        "label": "Incoming requests must be spread across three identical web servers, and a server that stops answering health checks is taken out of rotation"
+        "label": "Incoming requests are distributed round-robin across three identical web servers, and a server that fails its health checks is taken out of rotation"
       },
       {
         "id": "block-sqli",
@@ -79,5 +79,5 @@
       "mac-limit": null
     }
   },
-  "explanation": "A forward proxy acts for internal clients going out, which is why it can filter and log their web use. A reverse proxy acts for servers coming in: it presents a single public face, terminates TLS and conceals the backends. A load balancer distributes requests and uses health checks to remove failed nodes; hiding addresses is not its defining job. A WAF understands HTTP and blocks application-layer attacks such as SQL injection, which a network firewall does not see. A jump server is the single controlled hop to reach a protected segment. An inline IPS can drop traffic because it is in the path (a passive IDS could only alert). Limiting the MAC addresses on a switch port is port security, a switch feature rather than any of these six appliances."
+  "explanation": "A forward proxy acts for internal clients going out, which is why it can filter and log their web use. A reverse proxy acts for servers coming in: it presents a single public face, can cache content and route by URL path, and conceals the backends. A load balancer spreads requests across identical servers and uses health checks to remove failed nodes; it does not cache or route by content. A WAF understands HTTP and blocks application-layer attacks such as SQL injection, which a network firewall does not see. A jump server is the single controlled hop to reach a protected segment. An inline IPS can drop traffic because it is in the path (a passive IDS could only alert). Limiting the MAC addresses on a switch port is port security, a switch feature rather than any of these six appliances."
 }
