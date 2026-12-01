@@ -145,6 +145,19 @@ Items may be listed in any order; the app shuffles them. If `order` uses only so
 - `solution.blanks` lists the accepted values for every blank; any one of them scores. Each must be one of the column's options.
 - Optional `scenario` text and `image` (`{ "src", "alt" }`) show above the table.
 
+### Scoring
+
+Every PBQ scores one point per unit, so partial credit is `earned / possible` whatever the type (the scorers are in `src/lib/pbq/score.ts`):
+
+| Type | One point per | Scores when |
+|---|---|---|
+| `match` | item, distractors included | a real item is on its target; a distractor is left out. Placing nothing at all scores 0 |
+| `ordering` | position in `solution.order` | that position holds the right item. Entries past `pick` are ignored |
+| `log-analysis` | question | `single`/`dropdown`: the exact option; `multi`/`lines`: exactly the answer set, no partial credit |
+| `config-fill` | blank | the chosen value is one of the accepted values |
+
+Write the solution with this in mind: for example, a `multi` question with five right options is all or nothing, so split it if partial credit matters.
+
 ## Using content in the app
 
 ```ts
