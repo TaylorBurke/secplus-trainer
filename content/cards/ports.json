@@ -1,0 +1,328 @@
+{
+  "deck": "ports",
+  "title": "Ports and protocols",
+  "cards": [
+    {
+      "id": "c-ports-001",
+      "objective": "3.2",
+      "front": "Port 22/TCP?",
+      "back": "SSH (Secure Shell). Also carries SCP and SFTP. It is the secure replacement for Telnet (23) and for plain FTP.",
+      "topics": ["Remote access"]
+    },
+    {
+      "id": "c-ports-002",
+      "objective": "4.5",
+      "front": "Which port does Telnet use, and what should replace it?",
+      "back": "23/TCP. Telnet sends everything, passwords included, in cleartext. Replace it with SSH on 22/TCP.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-003",
+      "objective": "4.5",
+      "front": "FTP: which ports, and which secure alternatives?",
+      "back": "FTP control is 21/TCP and active-mode data is 20/TCP. Secure options: SFTP (runs over SSH on 22/TCP) or FTPS (FTP over TLS; implicit FTPS uses 990/TCP, explicit FTPS starts on 21 and upgrades with TLS).",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-004",
+      "objective": "4.5",
+      "front": "Port 25/TCP?",
+      "back": "SMTP (Simple Mail Transfer Protocol), used for mail transfer between mail servers. Servers usually do not accept client submission here; see 587 and 465.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-005",
+      "objective": "4.5",
+      "front": "Which port is used by mail clients to submit outgoing email, ideally with STARTTLS?",
+      "back": "587/TCP (SMTP submission, IANA 'submission'). The connection starts in cleartext and is upgraded with STARTTLS. IANA plus common practice: this is the standard client-submission port.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-006",
+      "objective": "4.5",
+      "front": "Port 465/TCP?",
+      "back": "SMTPS: SMTP submission over implicit TLS (IANA 'submissions', re-registered in 2018). The TLS session starts immediately, with no STARTTLS upgrade. Older material calls it 'SMTP over SSL'.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-007",
+      "objective": "4.5",
+      "front": "Port 53?",
+      "back": "DNS. UDP for ordinary queries, TCP for zone transfers and large responses (both are registered). Secure options: DNS over TLS (853/TCP) or DNS over HTTPS (443/TCP); DNSSEC signs records but does not encrypt.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-008",
+      "objective": "4.5",
+      "front": "Which port does DNS over TLS (DoT) use?",
+      "back": "853/TCP (IANA 'domain-s'). DNS over HTTPS instead blends into ordinary HTTPS on 443/TCP.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-009",
+      "objective": "3.2",
+      "front": "Which ports do DHCP servers and clients use?",
+      "back": "UDP 67 for the server and UDP 68 for the client (IANA bootps and bootpc). Rogue DHCP servers are a classic risk, which DHCP snooping on switches addresses.",
+      "topics": ["Port security"]
+    },
+    {
+      "id": "c-ports-010",
+      "objective": "4.5",
+      "front": "Port 69/UDP?",
+      "back": "TFTP (Trivial File Transfer Protocol). It has no authentication or encryption, so it only suits things like boot images on trusted segments. Use SFTP where security matters.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-011",
+      "objective": "4.5",
+      "front": "Port 80/TCP?",
+      "back": "HTTP, unencrypted web traffic. Secure alternative: HTTPS on 443/TCP.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-012",
+      "objective": "4.5",
+      "front": "Which port does HTTPS use?",
+      "back": "443/TCP (HTTP over TLS). It is also where DNS over HTTPS travels.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-013",
+      "objective": "4.5",
+      "front": "Port 8080/TCP?",
+      "back": "A common alternate HTTP port (IANA 'http-alt'), often used by proxies and development web servers. It is plain HTTP unless TLS is configured on it.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-014",
+      "objective": "4.6",
+      "front": "Port 88?",
+      "back": "Kerberos, ticket-based authentication used by Active Directory. Registered for both TCP and UDP.",
+      "topics": ["Federation"]
+    },
+    {
+      "id": "c-ports-015",
+      "objective": "4.5",
+      "front": "Which port does POP3 use, and what is its secure version?",
+      "back": "110/TCP for POP3 (retrieves mail, usually removing it from the server). The TLS version, POP3S, is 995/TCP.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-016",
+      "objective": "4.5",
+      "front": "Port 143/TCP?",
+      "back": "IMAP (Internet Message Access Protocol), which keeps mail on the server and syncs it across devices. Secure version: IMAPS on 993/TCP.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-017",
+      "objective": "4.5",
+      "front": "Port 993/TCP?",
+      "back": "IMAPS, IMAP over implicit TLS. The cleartext equivalent is 143/TCP.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-018",
+      "objective": "4.5",
+      "front": "Port 995/TCP?",
+      "back": "POP3S, POP3 over implicit TLS. The cleartext equivalent is 110/TCP.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-019",
+      "objective": "4.9",
+      "front": "Port 123/UDP?",
+      "back": "NTP (Network Time Protocol). Accurate, consistent time matters for log correlation and for Kerberos, which fails when clocks drift too far apart.",
+      "topics": ["Log data"]
+    },
+    {
+      "id": "c-ports-020",
+      "objective": "4.4",
+      "front": "Which ports does SNMP use, and which version is secure?",
+      "back": "161/UDP for queries and 162/UDP for traps. Only SNMPv3 adds authentication and encryption (v1 and v2c send community strings in cleartext). SNMP over TLS/DTLS uses 10161 and 10162.",
+      "topics": ["Alerting and monitoring tools"]
+    },
+    {
+      "id": "c-ports-021",
+      "objective": "4.4",
+      "front": "Port 162/UDP?",
+      "back": "SNMP traps: unsolicited alerts sent from a managed device to the management station. Queries use 161/UDP.",
+      "topics": ["Alerting and monitoring tools"]
+    },
+    {
+      "id": "c-ports-022",
+      "objective": "4.5",
+      "front": "Port 389?",
+      "back": "LDAP (Lightweight Directory Access Protocol), used to query directories such as Active Directory. Cleartext by default; secure options are LDAPS on 636/TCP or STARTTLS on 389.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-023",
+      "objective": "4.5",
+      "front": "Port 636/TCP?",
+      "back": "LDAPS, LDAP over TLS (IANA 'ldaps'). IANA describes it as 'ldap protocol over TLS/SSL'; by common practice it is the implicit-TLS port, while STARTTLS on 389 is the in-band alternative.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-024",
+      "objective": "2.2",
+      "front": "Port 445/TCP?",
+      "back": "SMB (Server Message Block) file sharing directly over TCP, IANA 'microsoft-ds'. Exposing it to the internet is dangerous; it was the route for wormable exploits such as EternalBlue.",
+      "topics": ["Open service ports"]
+    },
+    {
+      "id": "c-ports-025",
+      "objective": "2.2",
+      "front": "Which ports are used by NetBIOS?",
+      "back": "137/UDP (name service), 138/UDP (datagram service) and 139/TCP (session service, legacy SMB). Disable NetBIOS where it is not needed.",
+      "topics": ["Open service ports"]
+    },
+    {
+      "id": "c-ports-026",
+      "objective": "2.2",
+      "front": "Port 135?",
+      "back": "Microsoft RPC endpoint mapper (IANA 'epmap'), used to locate Windows RPC services. Usually blocked at the perimeter.",
+      "topics": ["Open service ports"]
+    },
+    {
+      "id": "c-ports-027",
+      "objective": "4.4",
+      "front": "Port 514/UDP?",
+      "back": "Syslog, the traditional log-forwarding transport. It is unauthenticated and unencrypted. Secure alternative: syslog over TLS on 6514/TCP.",
+      "topics": ["Alerting and monitoring tools"]
+    },
+    {
+      "id": "c-ports-028",
+      "objective": "4.9",
+      "front": "Which port carries syslog over TLS?",
+      "back": "6514/TCP (IANA 'syslog-tls'). It protects log confidentiality and integrity in transit, unlike classic syslog on 514/UDP.",
+      "topics": ["Log data"]
+    },
+    {
+      "id": "c-ports-029",
+      "objective": "3.2",
+      "front": "Port 3389?",
+      "back": "RDP (Remote Desktop Protocol), TCP (with UDP for newer features). Do not expose it directly to the internet; put it behind a VPN or a remote desktop gateway and require MFA.",
+      "topics": ["Remote access"]
+    },
+    {
+      "id": "c-ports-030",
+      "objective": "1.2",
+      "front": "Which ports does RADIUS use?",
+      "back": "1812 for authentication and authorization and 1813 for accounting; UDP is the usual transport. RADIUS over TLS (RadSec) uses 2083/TCP. Older deployments used 1645 and 1646 (exam convention, not the current IANA assignment).",
+      "topics": ["Authentication, authorization, and accounting (AAA)"]
+    },
+    {
+      "id": "c-ports-031",
+      "objective": "1.2",
+      "front": "Port 49/TCP?",
+      "back": "TACACS+, a Cisco-originated AAA protocol commonly used for device administration. Unlike RADIUS it encrypts the whole packet body and separates authentication, authorization and accounting. IANA lists the port as 'tacacs'.",
+      "topics": ["Authentication, authorization, and accounting (AAA)"]
+    },
+    {
+      "id": "c-ports-032",
+      "objective": "4.5",
+      "front": "Which ports does SIP use?",
+      "back": "5060 (TCP or UDP) for SIP signalling in VoIP, and 5061/TCP for SIP over TLS (SIPS). The voice media itself travels separately over RTP.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-033",
+      "objective": "2.2",
+      "front": "Port 1433/TCP?",
+      "back": "Microsoft SQL Server (IANA 'ms-sql-s'). Database ports should be reachable only from the application tier, not from the internet.",
+      "topics": ["Open service ports"]
+    },
+    {
+      "id": "c-ports-034",
+      "objective": "2.2",
+      "front": "Which port does MySQL use?",
+      "back": "3306/TCP. Restrict it to application servers and enable TLS for client connections.",
+      "topics": ["Open service ports"]
+    },
+    {
+      "id": "c-ports-035",
+      "objective": "2.2",
+      "front": "Port 5432/TCP?",
+      "back": "PostgreSQL. As with other database ports, restrict access to the application tier.",
+      "topics": ["Open service ports"]
+    },
+    {
+      "id": "c-ports-036",
+      "objective": "3.2",
+      "front": "Which UDP ports does IPsec's IKE use?",
+      "back": "500/UDP for IKE (ISAKMP) and 4500/UDP for NAT traversal (NAT-T). The ESP payload itself is an IP protocol, not a port.",
+      "topics": ["Virtual private network (VPN)"]
+    },
+    {
+      "id": "c-ports-037",
+      "objective": "3.2",
+      "front": "Port 1701?",
+      "back": "L2TP (Layer 2 Tunneling Protocol), UDP in practice. L2TP provides no encryption of its own, so it is normally paired with IPsec (L2TP/IPsec).",
+      "topics": ["Virtual private network (VPN)"]
+    },
+    {
+      "id": "c-ports-038",
+      "objective": "3.2",
+      "front": "Port 1723/TCP?",
+      "back": "PPTP (Point-to-Point Tunneling Protocol). Considered obsolete and insecure because of weak authentication (MS-CHAPv2); prefer IPsec or TLS-based VPNs.",
+      "topics": ["Virtual private network (VPN)"]
+    },
+    {
+      "id": "c-ports-039",
+      "objective": "3.2",
+      "front": "Which port does OpenVPN use by default?",
+      "back": "1194, UDP by default (TCP is also supported). OpenVPN uses TLS for key exchange.",
+      "topics": ["Virtual private network (VPN)"]
+    },
+    {
+      "id": "c-ports-040",
+      "objective": "3.2",
+      "front": "Which ports does Windows Remote Management (WinRM) use?",
+      "back": "5985/TCP for HTTP and 5986/TCP for HTTPS. Prefer 5986 so management traffic is encrypted with TLS.",
+      "topics": ["Remote access"]
+    },
+    {
+      "id": "c-ports-041",
+      "objective": "3.2",
+      "front": "Port 5900?",
+      "back": "VNC (Virtual Network Computing, IANA 'rfb'), remote desktop sharing. Classic VNC is weakly protected, so tunnel it through SSH or a VPN.",
+      "topics": ["Remote access"]
+    },
+    {
+      "id": "c-ports-042",
+      "objective": "3.1",
+      "front": "Which ports does MQTT use, in cleartext and with TLS?",
+      "back": "1883/TCP in cleartext and 8883/TCP for MQTT over TLS. MQTT is a lightweight publish/subscribe protocol common on IoT devices.",
+      "topics": ["IoT"]
+    },
+    {
+      "id": "c-ports-043",
+      "objective": "2.2",
+      "front": "Port 2049?",
+      "back": "NFS (Network File System), TCP and UDP. NFS versions before v4 rely on host-based trust; v4 can use Kerberos-based authentication.",
+      "topics": ["Open service ports"]
+    },
+    {
+      "id": "c-ports-044",
+      "objective": "3.2",
+      "front": "Port 179/TCP?",
+      "back": "BGP (Border Gateway Protocol), the routing protocol that exchanges routes between autonomous systems on the internet.",
+      "topics": ["Connectivity"]
+    },
+    {
+      "id": "c-ports-045",
+      "objective": "3.2",
+      "front": "Which IP protocol number is ESP (IPsec Encapsulating Security Payload)?",
+      "back": "Protocol 50. ESP provides confidentiality, integrity and authentication. It is an IP protocol number, not a TCP or UDP port.",
+      "topics": ["Virtual private network (VPN)"]
+    },
+    {
+      "id": "c-ports-046",
+      "objective": "3.2",
+      "front": "Which IP protocol number is AH (IPsec Authentication Header)?",
+      "back": "Protocol 51. AH provides integrity and authentication but no encryption. It is an IP protocol number, not a port.",
+      "topics": ["Virtual private network (VPN)"]
+    }
+  ]
+}
