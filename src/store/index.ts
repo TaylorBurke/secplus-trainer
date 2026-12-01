@@ -46,8 +46,18 @@ export {
   useProgressRecord,
   useProgressStore,
   useQuestionProgress,
+  useQuizStats,
   useSettings,
   type ProgressStoreHandle,
   type StoreQuery,
 } from './hooks'
 export { ProgressStoreProvider } from './ProgressStoreProvider'
+export {
+  buildStats,
+  recordAnswer,
+  type DomainStats,
+  type GroupStats,
+  type ObjectiveStats,
+  type QuestionStats,
+  type QuizStats,
+} from '../lib/stats'
