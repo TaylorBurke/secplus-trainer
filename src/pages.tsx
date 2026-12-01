@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { QuizPage } from './quiz/QuizPage'
 import { Badge, Card, EmptyState, ProgressBar } from './components/ui'
+import { CardsPage } from './components/cards/CardsPage'
 import { PbqPage } from './components/pbq/PbqPage'
 
 const linkButton =
@@ -31,8 +33,16 @@ export const Home = () => (
     </Card>
   </Page>
 )
-export const Quiz = () => <Page title="Quiz" />
-export const Cards = () => <Page title="Cards" />
+export const Quiz = () => (
+  <Page title="Quiz">
+    <QuizPage />
+  </Page>
+)
+export const Cards = () => (
+  <Page title="Cards">
+    <CardsPage />
+  </Page>
+)
 export const Pbq = () => (
   <Page title="PBQs">
     <PbqPage />

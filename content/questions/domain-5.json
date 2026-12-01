@@ -289,17 +289,17 @@
     "objective": "5.5",
     "stem": "A company already performs internal audits, but a major customer asks for independent assurance about its controls. Why would an external audit serve this need BETTER than another internal audit?",
     "options": [
-      "It provides independent, objective assurance that customers and regulators can rely on",
+      "It gives independent assurance that customers and regulators can rely on",
       "External auditors understand the company's systems better than its own staff",
-      "An external audit is always cheaper than an internal audit",
-      "An external audit removes the need to remediate any findings"
+      "External audits always examine a broader scope than internal audits can cover",
+      "External auditors can also fix the control gaps they find during the audit"
     ],
     "answers": [0],
     "explanations": [
       "Correct. External auditors are independent of the organization, which is why third parties trust their results.",
       "Internal staff usually know the systems better; the external audit's advantage is independence, not familiarity.",
-      "External audits usually cost more, so cost is not the reason to choose them.",
-      "Findings must still be remediated whichever team performs the audit."
+      "Scope is agreed for each engagement, and an internal audit can be just as broad; scope is not what makes it independent.",
+      "Auditors who fixed what they audit would lose their independence, and remediation remains the company's job."
     ],
     "difficulty": 3,
     "topics": ["External audits and assessments", "Internal audits and assessments"]
@@ -309,17 +309,17 @@
     "objective": "5.6",
     "stem": "A simulated phishing campaign shows that 30% of staff clicked the link. What is the MOST appropriate response?",
     "options": [
-      "Fire the employees who clicked",
-      "Block all external email for the company",
-      "Provide targeted follow-up training and encourage users to report suspicious email",
-      "Ignore the results because it was only a simulation"
+      "Discipline every employee who clicked and place a formal warning on file",
+      "Block the simulation sender so future test campaigns are no longer delivered",
+      "Give targeted follow-up training and make reporting suspicious email easy",
+      "Rerun the identical simulation next week to confirm the click rate"
     ],
     "answers": [2],
     "explanations": [
       "Punitive action discourages reporting and does not address the underlying skill gap.",
-      "This is disproportionate, disrupts the business and does not teach users to recognize phishing.",
+      "Blocking the test only hides the result; the 30% click rate is a user-behavior gap that still needs addressing.",
       "Correct. Targeted training and easy reporting improve recognition and build a positive reporting culture.",
-      "Simulations exist to measure risk and guide training, so ignoring the results wastes their purpose."
+      "Repeating the same test only re-measures the problem; nothing has been done to change behavior."
     ],
     "difficulty": 2,
     "topics": ["Phishing awareness", "User guidance and training"]
