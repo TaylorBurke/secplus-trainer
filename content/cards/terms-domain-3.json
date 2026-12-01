@@ -181,7 +181,7 @@
       "id": "c-terms-domain-3-026",
       "objective": "3.4",
       "front": "Hot, warm and cold site",
-      "back": "Hot: fully equipped with current data, ready almost at once, most costly. Warm: has hardware but needs data restored and setup, so takes days. Cold: only space and power, slowest and cheapest.",
+      "back": "Hot: fully equipped with current data, ready almost at once, most costly. Warm: has hardware but needs data restored and setup, so takes hours to days. Cold: only space and power, slowest and cheapest.",
       "topics": ["Site considerations"]
     },
     {
