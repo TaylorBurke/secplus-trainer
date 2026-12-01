@@ -1074,6 +1074,40 @@
       "front": "ZTA",
       "back": "Zero Trust Architecture. Design that never trusts by network location and verifies every request, user and device explicitly.",
       "topics": ["Zero Trust"]
+    },
+    {
+      "id": "c-acronyms-m-z-155",
+      "objective": "3.2",
+      "front": "NAT",
+      "back": "Network Address Translation. Rewrites private IP addresses to public ones at a gateway, conserving addresses and hiding internal hosts.",
+      "topics": ["Connectivity"]
+    },
+    {
+      "id": "c-acronyms-m-z-156",
+      "objective": "4.1",
+      "front": "OTA",
+      "back": "Over-the-Air. Delivering updates, configuration or provisioning to devices wirelessly, as with phone and IoT firmware updates.",
+      "topics": ["Mobile solutions"]
+    },
+    {
+      "id": "c-acronyms-m-z-157",
+      "objective": "5.2",
+      "front": "RMF",
+      "back": "Risk Management Framework. NIST's structured process for categorizing systems, selecting controls, authorizing and monitoring them.",
+      "topics": ["Risk management strategies"]
+    },
+    {
+      "id": "c-acronyms-m-z-158",
+      "objective": "4.4",
+      "front": "ML",
+      "back": "Machine Learning. Algorithms that learn patterns from data, used in security tools to spot anomalies and malicious behavior."
+    },
+    {
+      "id": "c-acronyms-m-z-159",
+      "objective": "4.1",
+      "front": "RAD",
+      "back": "Rapid Application Development. A development approach that favors quick prototypes and iteration over detailed upfront planning.",
+      "topics": ["Application security"]
     }
   ]
 }
