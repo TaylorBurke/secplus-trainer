@@ -14,6 +14,7 @@ import {
   type Rng,
 } from '../lib/quiz'
 import { recordAnswer, useProgressList, useProgressStore } from '../store'
+import { requestSync } from '../sync'
 import { Button, Card, EmptyState } from '../components/ui'
 import { holdShortcuts } from '../shortcuts'
 import { QuestionView } from './QuestionView'
@@ -63,6 +64,13 @@ export function QuizPage({
     live.current = next
     setSession(next)
   }
+
+  // Session over: sync the answers (debounced, so the last save lands first; does nothing
+  // without a passphrase).
+  const finished = session?.phase === 'summary'
+  useEffect(() => {
+    if (finished) requestSync()
+  }, [finished])
 
   // A guard only matters once a question is on screen.
   const active = session !== null && session.questions.length > 0 && session.phase !== 'summary'

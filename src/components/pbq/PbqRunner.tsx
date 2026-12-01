@@ -4,6 +4,7 @@ import { scoreFraction, type PbqResponse, type PbqScore } from '../../lib/pbq'
 import type { Rng } from '../../lib/quiz/random'
 import { pbqRegistry, pbqTypeDef, type PbqRegistry } from '../../pbq/registry'
 import { recordPbqResult, useProgressStore } from '../../store'
+import { requestSync } from '../../sync'
 import { Badge, Button, Card } from '../ui'
 import { percent } from './format'
 
@@ -45,6 +46,8 @@ export function PbqRunner({ pbq, onExit, registry = pbqRegistry, rng }: PbqRunne
     try {
       await recordPbqResult(store, pbq.id, s, { now: at })
       setSave({ state: 'saved' })
+      // Saved: sync it (debounced; does nothing without a passphrase).
+      requestSync()
     } catch (e) {
       setSave({ state: 'error', message: e instanceof Error ? e.message : String(e) })
     } finally {

@@ -12,6 +12,7 @@ import {
 import type { Deck } from '../../lib/content'
 import { content } from '../../lib/content/loader'
 import { useProgressList, useProgressStore, useSettings } from '../../store'
+import { requestSync } from '../../sync'
 import { Button, Card, EmptyState } from '../ui'
 import { emptyState } from './messages'
 import { ReviewSession } from './ReviewSession'
@@ -87,6 +88,8 @@ export function CardsPage({
   }
 
   const exit = () => {
+    // Leaving a session, finished or not: sync the reviews made (debounced).
+    requestSync()
     setActive(undefined)
     setNow(nowMs())
   }

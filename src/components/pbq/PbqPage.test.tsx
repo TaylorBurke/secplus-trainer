@@ -70,9 +70,13 @@ const stubRegistry: PbqRegistry = {
   },
 }
 
+const { requestSync } = vi.hoisted(() => ({ requestSync: vi.fn() }))
+vi.mock('../../sync', () => ({ requestSync }))
+
 let store: ProgressStore
 
 beforeEach(async () => {
+  requestSync.mockClear()
   globalThis.indexedDB = new IDBFactory()
   store = await openProgressStore({ dbName: 'pbq-ui' })
 })
@@ -162,6 +166,7 @@ describe('PBQ runner', () => {
     // Lock, fence and the unplaced coffee machine score; the ACL is wrong.
     expect(await screen.findByTestId('pbq-score')).toHaveTextContent('You scored 3 of 4 (75%).')
     expect(await screen.findByText('Saved to your progress.')).toBeInTheDocument()
+    expect(requestSync).toHaveBeenCalledTimes(1)
     const breakdown = within(screen.getByRole('list', { name: 'Score breakdown' }))
     const rows = breakdown.getAllByRole('listitem')
     expect(rows.map((r) => within(r).getByText(/^(Correct|Incorrect)$/).textContent)).toEqual([
@@ -222,6 +227,8 @@ describe('PBQ runner', () => {
     await user.click(screen.getByRole('button', { name: 'Put Door lock in Physical' }))
     await user.click(screen.getByRole('button', { name: 'Submit' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('disk full')
+    // A failed save asks for no sync.
+    expect(requestSync).not.toHaveBeenCalled()
     // The score is still shown, and Try again can't drop the unsaved result.
     expect(screen.getByTestId('pbq-score')).toHaveTextContent('2 of 4')
     expect(screen.getByRole('button', { name: 'Try again' })).toBeDisabled()
@@ -229,6 +236,7 @@ describe('PBQ runner', () => {
 
     await user.click(screen.getByRole('button', { name: 'Retry saving' }))
     await screen.findByText('Saved to your progress.')
+    expect(requestSync).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled()
     expect(spy).toHaveBeenCalledTimes(2)
