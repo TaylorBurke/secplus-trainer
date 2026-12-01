@@ -369,14 +369,14 @@
     "stem": "An analyst needs to determine whether a workstation attempted to resolve the hostname of a known command-and-control domain. Which data source is MOST directly useful?",
     "options": [
       "Vulnerability scan results",
-      "Web proxy logs",
+      "NetFlow records from the core router",
       "DNS query logs",
       "DHCP lease logs"
     ],
     "answers": [2],
     "explanations": [
       "Scan results list weaknesses on hosts, not the domains a workstation contacted.",
-      "Proxy logs show web requests that passed through the proxy, not the name lookups the workstation made itself, and command-and-control traffic often bypasses the proxy.",
+      "Flow records show which IP addresses and ports communicated, but not which hostname the workstation asked to resolve.",
       "DNS logs record which hostnames clients asked to resolve, directly answering the question.",
       "DHCP logs map IP addresses to devices but do not show which names were looked up."
     ],

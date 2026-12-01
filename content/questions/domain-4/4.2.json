@@ -64,14 +64,14 @@
     "objective": "4.2",
     "stem": "An organization is building a hardware asset inventory. Which TWO items belong in each record? (Choose two.)",
     "options": [
-      "A copy of the user's signed acceptable use policy",
+      "The laptop's current CPU and memory utilization",
       "The unique asset tag or serial number",
       "The plaintext local administrator password",
       "The assigned owner or custodian"
     ],
     "answers": [1, 3],
     "explanations": [
-      "The signed AUP is an HR record about the person, not an attribute of the hardware asset, and it belongs with personnel records.",
+      "Live utilization is changing telemetry for monitoring tools, not a stable attribute recorded in the asset inventory.",
       "A unique identifier lets the organization tell assets apart and track them through their life.",
       "Passwords must not be stored in an inventory; they belong in a secrets vault.",
       "Naming an owner makes someone accountable for the asset's security and lifecycle."
