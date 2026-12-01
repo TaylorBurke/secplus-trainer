@@ -780,3 +780,52 @@ describe('activity sync', () => {
     expect(await a.mergeRecords(await b.exportAll())).toMatchObject({ applied: 0 })
   })
 })
+
+describe('reviewCardProgress', () => {
+  const at = new Date(2026, 0, 15, 12).getTime()
+  const bump = (prev: JsonValue | undefined): JsonValue => ({
+    reps: ((prev as { reps?: number } | undefined)?.reps ?? 0) + 1,
+  })
+
+  it('replaces the card state and counts one card activity together', async () => {
+    const { store } = await makeStore('review', at)
+    const seen: (JsonValue | undefined)[] = []
+    const changes: StoreChange[] = []
+    store.subscribe((c) => changes.push(c))
+    const track = (prev: JsonValue | undefined) => {
+      seen.push(prev)
+      return bump(prev)
+    }
+    await store.reviewCardProgress('c-1', track, at)
+    const r = await store.reviewCardProgress('c-1', track, at)
+    expect(seen).toEqual([undefined, { reps: 1 }])
+    expect(r.fsrs).toEqual({ reps: 2 })
+    expect((await store.get('cardProgress', 'c-1'))?.fsrs).toEqual({ reps: 2 })
+    expect(activityTotals(await store.get('activity', localDateKey(at))).cards).toBe(2)
+    expect(changes).toContainEqual({ store: 'cardProgress', id: 'c-1' })
+    expect(changes).toContainEqual({ store: 'activity', id: localDateKey(at) })
+  })
+
+  it('writes nothing when build throws or returns non-JSON', async () => {
+    const { store } = await makeStore('review-fail', at)
+    await store.saveCardProgress('c-1', { reps: 1 })
+    const fail = () => {
+      throw new Error('stale')
+    }
+    await expect(store.reviewCardProgress('c-1', fail, at)).rejects.toThrow('stale')
+    const notJson = () => ({ due: new Date(at) }) as unknown as JsonValue
+    await expect(store.reviewCardProgress('c-1', notJson, at)).rejects.toThrow(TypeError)
+    expect((await store.get('cardProgress', 'c-1'))?.fsrs).toEqual({ reps: 1 })
+    expect(await store.get('activity', localDateKey(at))).toBeUndefined()
+  })
+
+  it('runs concurrent reviews of one card one after another', async () => {
+    const { store } = await makeStore('review-race', at)
+    await Promise.all([
+      store.reviewCardProgress('c-1', bump, at),
+      store.reviewCardProgress('c-1', bump, at),
+    ])
+    expect((await store.get('cardProgress', 'c-1'))?.fsrs).toEqual({ reps: 2 })
+    expect(activityTotals(await store.get('activity', localDateKey(at))).cards).toBe(2)
+  })
+})
