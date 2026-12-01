@@ -108,13 +108,15 @@ function ObjectiveItem({ o }: { o: ObjectiveRow }) {
           </ul>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Link
-            to={`/quiz?objective=${encodeURIComponent(o.id)}`}
-            className={actionClass}
-            aria-label={`Quiz this objective: ${o.id}`}
-          >
-            Quiz this objective
-          </Link>
+          {o.questionsTotal > 0 && (
+            <Link
+              to={`/quiz?objective=${encodeURIComponent(o.id)}`}
+              className={actionClass}
+              aria-label={`Quiz this objective: ${o.id}`}
+            >
+              Quiz this objective
+            </Link>
+          )}
           <Link
             to={`/cards?objective=${encodeURIComponent(o.id)}`}
             className={actionClass}

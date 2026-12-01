@@ -92,9 +92,12 @@ export function QuizPage({
       const target = a.getAttribute('target')
       if ((target && target !== '_self') || a.hasAttribute('download')) return
       const url = new URL((a as HTMLAnchorElement).href, window.location.href)
-      // Only in-app navigation away from this page; hash-only links stay, other origins
-      // are covered by beforeunload.
-      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) {
+      // In-app navigation away from this page, including the same path with a different
+      // search (a new quiz link); hash-only links stay, other origins are covered by beforeunload.
+      if (
+        url.origin !== window.location.origin ||
+        (url.pathname === window.location.pathname && url.search === window.location.search)
+      ) {
         return
       }
       if (!window.confirm(LEAVE_MESSAGE)) {
@@ -222,10 +225,7 @@ export function QuizPage({
       )}
       {confirmFinish && (
         <Card role="alertdialog" aria-label="Finish quiz early" className="flex flex-col gap-3">
-          <p className="text-sm">
-            End the quiz now? {session.responses.length} answered so far are saved and counted; the
-            rest are skipped.
-          </p>
+          <p className="text-sm">{finishCopy(session.responses.length, failedSaves)}</p>
           <div className="flex gap-2">
             <Button
               onClick={() => {
@@ -258,4 +258,16 @@ export function QuizPage({
       />
     </div>
   )
+}
+
+function finishCopy(answered: number, failed: number): string {
+  if (answered === 0)
+    return 'End the quiz now? You have not answered anything yet, so nothing is counted.'
+  const failedNow = Math.min(failed, answered)
+  const saved = answered - failedNow
+  const head = `End the quiz now? You answered ${answered} so far.`
+  if (failedNow > 0) {
+    return `${head} ${failedNow} could not be saved to your progress${saved > 0 ? `; the other ${saved} ${saved === 1 ? 'is' : 'are'} saved and counted` : ''}. The rest are skipped.`
+  }
+  return `${head} They are saved and counted; the rest are skipped.`
 }

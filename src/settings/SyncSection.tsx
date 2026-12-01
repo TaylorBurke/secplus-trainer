@@ -23,9 +23,10 @@ function lastSyncAt(status: SyncStatus): number | null {
 }
 
 /** Whether a passphrase is saved on this device; undefined while it loads. */
-function useHasPassphrase(): boolean | undefined {
+function useHasPassphrase(): { has: boolean | undefined; readError: boolean } {
   const { store } = useProgressStore()
   const [has, setHas] = useState<boolean>()
+  const [readError, setReadError] = useState(false)
   useEffect(() => {
     if (!store) return
     let active = true
@@ -33,8 +34,14 @@ function useHasPassphrase(): boolean | undefined {
     const read = () => {
       const mine = ++latest
       return store.getSyncPassphrase().then(
-        (p) => active && mine === latest && setHas(p !== null),
-        () => {},
+        (p) => {
+          if (!active || mine !== latest) return
+          setHas(p !== null)
+          setReadError(false)
+        },
+        () => {
+          if (active && mine === latest) setReadError(true)
+        },
       )
     }
     void read()
@@ -46,19 +53,20 @@ function useHasPassphrase(): boolean | undefined {
       off()
     }
   }, [store])
-  return has
+  return { has, readError }
 }
 
 export function SyncSection() {
   const engine = useSyncEngine()
   const status = useSyncStatus()
-  const saved = useHasPassphrase()
+  const { has: saved, readError } = useHasPassphrase()
   const [changing, setChanging] = useState(false)
   const [value, setValue] = useState('')
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
 
-  const showForm = saved === false || changing
+  // If the saved state can't be read, show the form (with an error) rather than nothing.
+  const showForm = saved === false || changing || (saved === undefined && readError)
 
   async function save(e: FormEvent) {
     e.preventDefault()
@@ -116,7 +124,12 @@ export function SyncSection() {
             autoCapitalize="off"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            error={error}
+            error={
+              error ??
+              (readError && saved === undefined
+                ? 'Could not read the saved passphrase on this device. You can enter one again.'
+                : undefined)
+            }
             hint="It is checked against the server before it is saved."
           />
           <div className="flex flex-wrap gap-2">

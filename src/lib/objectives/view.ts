@@ -115,7 +115,7 @@ const coverageOf = (o: ObjectiveRow) =>
   o.questionsTotal > 0 ? o.questionsSeen / o.questionsTotal : 0
 
 function matches(o: ObjectiveRow, filter: FilterMode): boolean {
-  if (filter === 'unseen') return o.questionsSeen === 0
+  if (filter === 'unseen') return o.questionsTotal > 0 && o.questionsSeen === 0
   if (filter === 'below60') return o.questionsTotal > 0 && o.mastery < 0.6
   return true
 }

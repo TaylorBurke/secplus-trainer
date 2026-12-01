@@ -8,6 +8,8 @@ export interface ReviewShortcuts {
   /** U: undo the last grade. Only called while `canUndo`. */
   onUndo?: () => void
   canUndo?: boolean
+  /** False when the session is done or empty: Space is then left alone. Defaults to true. */
+  canReveal?: boolean
 }
 
 /**
@@ -21,7 +23,7 @@ export function useReviewShortcuts(revealed: boolean, handlers: ReviewShortcuts)
       keys: [' '],
       label: 'Space',
       description: 'Show the answer',
-      when: !revealed,
+      when: !revealed && handlers.canReveal !== false,
       yieldToFocused: true,
       run: () => handlers.onReveal(),
     },

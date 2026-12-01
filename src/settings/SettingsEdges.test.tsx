@@ -127,7 +127,7 @@ describe('import re-stamps records', () => {
     renderPage()
     await user.upload(await fileInput(), jsonFile(backup))
     expect(await screen.findByRole('group', { name: /Import preview/ })).toHaveTextContent(
-      /synced to your other devices/,
+      /may come back from the server on the next sync/,
     )
     await user.click(screen.getByRole('button', { name: /Replace my progress/ }))
     await screen.findByText(/Your progress was replaced/)

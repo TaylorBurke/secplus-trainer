@@ -20,7 +20,7 @@ import { Badge, Button, Card, EmptyState, ProgressBar } from '../ui'
 import { FlagButton } from '../flag/FlagButton'
 import { emptyState, nextLine } from './messages'
 import { useReviewShortcuts } from './useReviewShortcuts'
-import { useSwipeGrade } from './useSwipeGrade'
+import { useCoarsePointer, useSwipeGrade } from './useSwipeGrade'
 
 const GRADE_LABEL: Record<CardGrade, string> = {
   again: 'Again',
@@ -161,12 +161,14 @@ export function ReviewSession({ store, items, summarize, onExit }: ReviewSession
     }
   }
 
+  const coarse = useCoarsePointer()
   const swipe = useSwipeGrade(revealed && !done && !pending, (g) => void grade(g))
 
   useReviewShortcuts(revealed, {
     onReveal: () => {
       if (!done) setRevealed(true)
     },
+    canReveal: !done && items.length > 0,
     onGrade: (i) => void grade(CARD_GRADES[i]),
     onUndo: () => void undo(),
     canUndo: last !== undefined && !pending,
@@ -324,8 +326,8 @@ export function ReviewSession({ store, items, summarize, onExit }: ReviewSession
         </div>
       )}
 
-      {revealed && (
-        <p className="text-center text-xs text-text-muted md:hidden">
+      {revealed && coarse && (
+        <p className="text-center text-xs text-text-muted">
           Swipe the card left for Again or right for Good, or use the buttons.
         </p>
       )}

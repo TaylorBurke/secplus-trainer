@@ -152,6 +152,11 @@ describe('arrangeRows', () => {
     expect(ids(arrangeRows(rows, 'exam', 'unseen'))).toEqual(['1', '1.2'])
   })
 
+  it('unseen excludes objectives that have no questions at all', () => {
+    const data = [dom('1', 0, [obj('1.1', 0, 0, 0), obj('1.2', 0, 0, 4), obj('1.3', 0.5, 2, 4)])]
+    expect(ids(arrangeRows(data, 'exam', 'unseen'))).toEqual(['1', '1.2'])
+  })
+
   it('below 60% excludes objectives at or above 60% and ones with no questions', () => {
     const data = [
       dom('1', 0, [

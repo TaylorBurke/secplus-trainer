@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { IDBFactory } from 'fake-indexeddb'
 import type { Deck } from '../../lib/content'
@@ -111,9 +111,93 @@ describe('swipe to grade', () => {
     expect(screen.getByText('Card 1 of 2')).toBeInTheDocument()
   })
 
-  it('always allows vertical panning on the card', async () => {
-    await start()
-    expect(screen.getByTestId('flashcard')).toHaveStyle({ touchAction: 'pan-y' })
+  it('allows pinch-zoom before the answer, and vertical panning plus pinch-zoom once swiping is on', async () => {
+    const user = await start()
+    expect(screen.getByTestId('flashcard').style.touchAction).toBe('')
+    await user.keyboard(' ')
+    expect(screen.getByTestId('flashcard').style.touchAction).toBe('pan-y pinch-zoom')
+  })
+
+  it('Space does nothing once the session is done', async () => {
+    const user = await start()
+    await user.keyboard(' ')
+    await user.keyboard('3')
+    await screen.findByText('Card 2 of 2')
+    await user.keyboard(' ')
+    await user.keyboard('3')
+    await screen.findByRole('heading', { name: 'Session complete' })
+    expect(fireEvent.keyDown(document.body, { key: ' ' })).toBe(true) // not claimed
+  })
+
+  describe('swipe hint', () => {
+    const original = window.matchMedia
+    afterEach(() => {
+      window.matchMedia = original
+      Reflect.deleteProperty(navigator, 'maxTouchPoints')
+    })
+    const setCoarse = (coarse: boolean) => {
+      window.matchMedia = ((q: string) => ({
+        matches: coarse && q.includes('coarse'),
+        media: q,
+        addEventListener() {},
+        removeEventListener() {},
+      })) as unknown as typeof window.matchMedia
+    }
+
+    it('is shown on a coarse pointer', async () => {
+      setCoarse(true)
+      const user = await start()
+      await user.keyboard(' ')
+      expect(screen.getByText(/Swipe the card left/)).toBeInTheDocument()
+    })
+
+    it('is shown when any input is touch, even if the primary pointer is fine', async () => {
+      window.matchMedia = ((q: string) => ({
+        matches: q.includes('any-pointer') && q.includes('coarse'),
+        media: q,
+        addEventListener() {},
+        removeEventListener() {},
+      })) as unknown as typeof window.matchMedia
+      const user = await start()
+      await user.keyboard(' ')
+      expect(screen.getByText(/Swipe the card left/)).toBeInTheDocument()
+    })
+
+    it('is shown when the device reports touch points', async () => {
+      setCoarse(false)
+      Object.defineProperty(navigator, 'maxTouchPoints', { value: 5, configurable: true })
+      const user = await start()
+      await user.keyboard(' ')
+      expect(screen.getByText(/Swipe the card left/)).toBeInTheDocument()
+    })
+
+    it('follows the media query changing while the card is open', async () => {
+      let listener: (() => void) | undefined
+      let coarse = false
+      window.matchMedia = ((q: string) => ({
+        get matches() {
+          return coarse && q.includes('coarse')
+        },
+        media: q,
+        addEventListener: (_: string, l: () => void) => {
+          listener = l
+        },
+        removeEventListener() {},
+      })) as unknown as typeof window.matchMedia
+      const user = await start()
+      await user.keyboard(' ')
+      expect(screen.queryByText(/Swipe the card left/)).not.toBeInTheDocument()
+      coarse = true
+      act(() => listener?.())
+      expect(screen.getByText(/Swipe the card left/)).toBeInTheDocument()
+    })
+
+    it('is not shown with a fine pointer', async () => {
+      setCoarse(false)
+      const user = await start()
+      await user.keyboard(' ')
+      expect(screen.queryByText(/Swipe the card left/)).not.toBeInTheDocument()
+    })
   })
 
   describe('motion', () => {

@@ -213,6 +213,83 @@ describe('MatchRenderer keyboard drag', () => {
   })
 })
 
+describe('MatchRenderer focus after a move', () => {
+  it('moves focus to the chip in its new zone after tap-to-place and Return to pool', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'Fence' }))
+    await user.click(screen.getByRole('button', { name: 'Place Fence in Physical' }))
+    const placed = within(zone('Physical')).getByRole('button', { name: 'Fence' })
+    expect(placed).toHaveFocus()
+    await user.click(placed)
+    await user.click(screen.getByRole('button', { name: 'Return Fence to the pool' }))
+    expect(within(zone('Pool')).getByRole('button', { name: 'Fence' })).toHaveFocus()
+  })
+
+  it('moves focus to the chip after a keyboard drop', async () => {
+    const spy = mockLayout()
+    render(<Harness />)
+    await keyboardPickUp(screen.getByRole('button', { name: 'Door lock' }))
+    await arrowDown(8)
+    fireEvent.keyDown(document, { code: 'Space', key: ' ' })
+    await waitFor(() => expect(state()).toEqual({ lock: 'physical' }))
+    await tick(50)
+    expect(within(zone('Physical')).getByRole('button', { name: 'Door lock' })).toHaveFocus()
+    spy.mockRestore()
+  })
+})
+
+describe('MatchRenderer click guard', () => {
+  let spy: ReturnType<typeof mockLayout>
+  beforeEach(() => {
+    spy = mockLayout()
+  })
+  afterEach(() => spy.mockRestore())
+
+  it('never swallows a click when no drag came before it (an AT click)', () => {
+    render(<Harness />)
+    const chip = screen.getByRole('button', { name: 'Door lock' })
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('swallows exactly one click after a drag, however long it takes', async () => {
+    render(<Harness />)
+    const chip = screen.getByRole('button', { name: 'Door lock' })
+    await keyboardPickUp(chip)
+    fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' })
+    await tick(600) // no time window
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('a fresh pointerdown or keydown clears a stale flag', async () => {
+    render(<Harness />)
+    const chip = screen.getByRole('button', { name: 'Door lock' })
+    await keyboardPickUp(chip)
+    fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' })
+    await tick(10)
+    fireEvent.keyDown(document, { code: 'Tab', key: 'Tab' })
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('swallows the click that follows a keyboard Space drop', async () => {
+    render(<Harness />)
+    await keyboardPickUp(screen.getByRole('button', { name: 'Door lock' }))
+    await arrowDown(8)
+    fireEvent.keyDown(document, { code: 'Space', key: ' ' })
+    await waitFor(() => expect(state()).toEqual({ lock: 'physical' }))
+    const moved = within(zone('Physical')).getByRole('button', { name: 'Door lock' })
+    fireEvent.keyUp(moved, { code: 'Space', key: ' ' })
+    fireEvent.click(moved) // the click that comes with the key release
+    expect(moved).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('button', { name: /^Return Door lock/ })).toBeNull()
+  })
+})
+
 describe('MatchRenderer back-to-back updates', () => {
   it('keeps both placements when onChange has not re-rendered yet', async () => {
     const user = userEvent.setup()

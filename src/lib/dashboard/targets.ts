@@ -25,8 +25,9 @@ export function questionPool(
 
 /**
  * Daily question target to get through `pool` questions before the exam:
- * the pool spread over the days left (the exam day itself counts), with a
- * floor of 10 and a cap of 50. Past or missing dates use one day.
+ * the pool spread over `daysLeft` days (the exam day itself is not counted;
+ * `daysLeft` of 0 or 1 both mean one day), with a floor of 10 and a cap of 50.
+ * Past or missing dates use one day.
  */
 export function questionTarget(pool: number, daysLeft: number): number {
   const days = Number.isFinite(daysLeft) ? Math.max(1, daysLeft) : 1
