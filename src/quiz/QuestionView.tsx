@@ -84,7 +84,14 @@ export function QuestionView({
   useEffect(() => {
     if (paused) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || isTypingTarget(e.target)) {
+      if (
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        e.defaultPrevented ||
+        e.repeat ||
+        isTypingTarget(e.target)
+      ) {
         return
       }
       if (e.key === 'Enter') {

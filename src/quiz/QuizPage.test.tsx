@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { IDBFactory } from 'fake-indexeddb'
-import { MemoryRouter } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { openProgressStore } from '../lib/store'
 import { makeBank, makeQuestion } from '../lib/quiz/testing'
 import { ProgressStoreProvider, type ProgressStore } from '../store'
@@ -237,6 +237,141 @@ describe('finish early and summary', () => {
     await user.click(screen.getByRole('button', { name: 'Submit answer' }))
     await user.click(screen.getByRole('button', { name: 'See summary' }))
     expect(screen.getByText('1 of 1 correct (100%)')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'New quiz' }))
+    expect(screen.getByRole('button', { name: 'Start quiz' })).toBeInTheDocument()
+  })
+})
+
+describe('double Enter', () => {
+  it('one press is one action: submit once, record once', async () => {
+    const user = setup()
+    await start(user)
+    const spy = vi.spyOn(store, 'answerQuestion')
+    await user.keyboard('1')
+    await user.keyboard('{Enter>2}') // held: one press plus auto-repeat
+    expect(screen.getByRole('status')).toBeInTheDocument()
+    expect(screen.getByText('Question 1 of 3')).toBeInTheDocument()
+    expect(spy).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('leave guard', () => {
+  function withLink() {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/quiz']}>
+        <ProgressStoreProvider store={store}>
+          <Link to="/cards">Away</Link>
+          <a href="#top">Top</a>
+          <Routes>
+            <Route
+              path="/quiz"
+              element={<QuizPage questions={makeBank({ '1.1': 2 })} domains={domains} />}
+            />
+            <Route path="/cards" element={<p>Cards page</p>} />
+          </Routes>
+        </ProgressStoreProvider>
+      </MemoryRouter>,
+    )
+    return user
+  }
+
+  afterEach(() => vi.restoreAllMocks())
+
+  it('registers beforeunload only while a question is active', async () => {
+    const add = vi.spyOn(window, 'addEventListener')
+    const remove = vi.spyOn(window, 'removeEventListener')
+    const user = setup()
+    expect(add).not.toHaveBeenCalledWith('beforeunload', expect.anything())
+    await start(user)
+    expect(add).toHaveBeenCalledWith('beforeunload', expect.anything())
+    await user.click(screen.getByRole('button', { name: 'Finish early' }))
+    await user.click(screen.getByRole('button', { name: 'End quiz' }))
+    expect(remove).toHaveBeenCalledWith('beforeunload', expect.anything())
+  })
+
+  it('is not armed for an empty session', async () => {
+    const add = vi.spyOn(window, 'addEventListener')
+    const user = setup(makeBank({ '1.1': 1 }))
+    await user.click(screen.getByRole('radio', { name: /Weak areas/ }))
+    await start(user)
+    expect(screen.getByRole('heading', { name: 'No questions match' })).toBeInTheDocument()
+    expect(add).not.toHaveBeenCalledWith('beforeunload', expect.anything())
+  })
+
+  it('cancel stays, accept navigates, hash links are ignored', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const user = withLink()
+    await start(user)
+    await user.click(screen.getByRole('link', { name: 'Away' }))
+    expect(confirm).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText('Cards page')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Top' }))
+    expect(confirm).toHaveBeenCalledTimes(1)
+    confirm.mockReturnValue(true)
+    await user.click(screen.getByRole('link', { name: 'Away' }))
+    expect(screen.getByText('Cards page')).toBeInTheDocument()
+  })
+
+  it('does not ask on the setup screen', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const user = withLink()
+    await user.click(screen.getByRole('link', { name: 'Away' }))
+    expect(confirm).not.toHaveBeenCalled()
+    expect(screen.getByText('Cards page')).toBeInTheDocument()
+  })
+})
+
+describe('save failures', () => {
+  it('warns and keeps going when recording rejects', async () => {
+    vi.spyOn(store, 'answerQuestion').mockRejectedValue(new Error('disk full'))
+    const user = setup()
+    await start(user)
+    await answerCorrect(user)
+    await user.click(screen.getByRole('button', { name: 'Submit answer' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/could not be saved/)
+    await user.click(screen.getByRole('button', { name: 'Next question' }))
+    expect(screen.getByText('Question 2 of 3')).toBeInTheDocument()
+  })
+
+  it('lets you practise without a store, with the warning visible', async () => {
+    const failing = Promise.reject(new Error('blocked'))
+    failing.catch(() => {})
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <ProgressStoreProvider store={failing}>
+          <QuizPage questions={makeBank({ '1.1': 2 })} domains={domains} />
+        </ProgressStoreProvider>
+      </MemoryRouter>,
+    )
+    expect(await screen.findByRole('alert')).toHaveTextContent(/can't be saved/)
+    await user.click(screen.getByRole('button', { name: 'Start quiz' }))
+    await answerCorrect(user)
+    await user.click(screen.getByRole('button', { name: 'Submit answer' }))
+    expect(screen.getByRole('alert')).toHaveTextContent(/could not be saved/)
+    expect(screen.getByRole('status')).toHaveTextContent('Correct')
+  })
+})
+
+describe('finish dialog', () => {
+  it('ignores number keys and Enter while open', async () => {
+    const user = setup()
+    await start(user)
+    await user.click(screen.getByRole('button', { name: 'Finish early' }))
+    await user.keyboard('2')
+    expect(screen.getAllByRole('radio').some((r) => (r as HTMLInputElement).checked)).toBe(false)
+    await user.keyboard('{Enter}')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument()
+  })
+
+  it('ending before answering shows the empty summary', async () => {
+    const user = setup()
+    await start(user)
+    await user.click(screen.getByRole('button', { name: 'Finish early' }))
+    await user.click(screen.getByRole('button', { name: 'End quiz' }))
+    expect(screen.getByRole('heading', { name: 'No questions answered' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'New quiz' }))
     expect(screen.getByRole('button', { name: 'Start quiz' })).toBeInTheDocument()
   })

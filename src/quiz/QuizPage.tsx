@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { content } from '../lib/content/loader'
 import type { Question } from '../lib/content/schema'
 import {
@@ -44,7 +44,15 @@ export function QuizPage({
   const [confirmFinish, setConfirmFinish] = useState(false)
   const [recordFailed, setRecordFailed] = useState(false)
 
-  const active = session !== null && session.phase !== 'summary'
+  // The session as of the latest transition, so a repeated key press can't act on a stale render.
+  const live = useRef<QuizSession | null>(null)
+  const commit = (next: QuizSession | null) => {
+    live.current = next
+    setSession(next)
+  }
+
+  // A guard only matters once a question is on screen.
+  const active = session !== null && session.questions.length > 0 && session.phase !== 'summary'
 
   // Leaving mid-session (reload, close, or following an app link) asks first.
   useEffect(() => {
@@ -52,7 +60,16 @@ export function QuizPage({
     const beforeUnload = (e: BeforeUnloadEvent) => e.preventDefault()
     const onClick = (e: MouseEvent) => {
       const a = e.target instanceof Element ? e.target.closest('a[href]') : null
-      if (!a || e.defaultPrevented || a.getAttribute('target') === '_blank') return
+      if (!a || e.defaultPrevented || e.button !== 0) return
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const target = a.getAttribute('target')
+      if ((target && target !== '_self') || a.hasAttribute('download')) return
+      const url = new URL((a as HTMLAnchorElement).href, window.location.href)
+      // Only in-app navigation away from this page; hash-only links stay, other origins
+      // are covered by beforeunload.
+      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) {
+        return
+      }
       if (!window.confirm(LEAVE_MESSAGE)) {
         e.preventDefault()
         e.stopPropagation()
@@ -68,7 +85,7 @@ export function QuizPage({
 
   const start = (filter: QuizFilter, length: number) => {
     setConfirmFinish(false)
-    setSession(
+    commit(
       buildSession({
         questions,
         filter,
@@ -81,9 +98,10 @@ export function QuizPage({
   }
 
   const onSubmit = (selected: number[]) => {
-    if (!session) return
-    const revealed = submit(session, selected)
-    setSession(revealed)
+    const current = live.current
+    if (!current || current.phase !== 'answering') return
+    const revealed = submit(current, selected)
+    commit(revealed)
     const response = currentResponse(revealed)
     if (!response) return
     if (!store) {
@@ -116,7 +134,7 @@ export function QuizPage({
               ? 'No weak areas yet. Answer some questions first, or pick another mode.'
               : 'There are no questions for that choice.'
         }
-        action={<Button onClick={() => setSession(null)}>Change settings</Button>}
+        action={<Button onClick={() => commit(null)}>Change settings</Button>}
       />
     )
   }
@@ -128,9 +146,9 @@ export function QuizPage({
         session={session}
         summary={summary}
         domains={domains}
-        onNewQuiz={() => setSession(null)}
+        onNewQuiz={() => commit(null)}
         onRetryMissed={() =>
-          setSession(
+          commit(
             buildSession({
               questions,
               filter: { kind: 'questions', ids: summary.missed },
@@ -162,7 +180,7 @@ export function QuizPage({
             <Button
               onClick={() => {
                 setConfirmFinish(false)
-                setSession(finish(session))
+                commit(finish(session))
               }}
             >
               End quiz
@@ -182,7 +200,10 @@ export function QuizPage({
         response={currentResponse(session)}
         paused={confirmFinish}
         onSubmit={onSubmit}
-        onNext={() => setSession(next(session))}
+        onNext={() => {
+          const current = live.current
+          if (current?.phase === 'revealed') commit(next(current))
+        }}
         onFinish={() => setConfirmFinish(true)}
       />
     </div>
