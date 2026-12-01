@@ -123,6 +123,68 @@ describe('FlagButton', () => {
     expect(opener).toHaveFocus()
   })
 
+  it('skips disabled controls when trapping focus', async () => {
+    await store.saveFlag('q-1.1-001', { reason: 'typo', note: 'old' })
+    vi.spyOn(store, 'deleteFlag').mockReturnValue(new Promise(() => {}))
+    const user = userEvent.setup()
+    renderButton()
+    await user.click(await screen.findByRole('button', { name: /^Flagged/ }))
+    const dialog = screen.getByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: /^Remove/ })) // busy: Remove, Update disable
+    const disabled = within(dialog)
+      .getAllByRole('button')
+      .filter((b) => (b as HTMLButtonElement).disabled)
+    expect(disabled.length).toBeGreaterThan(0)
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' })
+    const reason = within(dialog).getByLabelText('Reason')
+    reason.focus()
+    await user.tab({ shift: true })
+    expect(cancel).toHaveFocus() // the last enabled control, not the disabled Remove
+    await user.tab()
+    expect(reason).toHaveFocus()
+  })
+
+  describe('backdrop click', () => {
+    const backdrop = () => screen.getByRole('dialog').parentElement!
+    const clickBackdrop = (user: ReturnType<typeof userEvent.setup>) =>
+      user.pointer({ keys: '[MouseLeft]', target: backdrop() })
+
+    it('closes without asking when there is no unsaved note', async () => {
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+      const user = userEvent.setup()
+      renderButton()
+      await user.click(await screen.findByRole('button', { name: 'Flag this item' }))
+      await clickBackdrop(user)
+      expect(confirm).not.toHaveBeenCalled()
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it('with unsaved note text, stays open when the confirm is cancelled', async () => {
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+      const user = userEvent.setup()
+      renderButton()
+      await user.click(await screen.findByRole('button', { name: 'Flag this item' }))
+      await user.type(within(screen.getByRole('dialog')).getByLabelText(/Note/), 'half a thought')
+      await clickBackdrop(user)
+      expect(confirm).toHaveBeenCalledTimes(1)
+      expect(screen.getByRole('dialog')).toBeInTheDocument()
+      expect(within(screen.getByRole('dialog')).getByLabelText(/Note/)).toHaveValue(
+        'half a thought',
+      )
+    })
+
+    it('with unsaved note text, closes when the discard is confirmed', async () => {
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+      const user = userEvent.setup()
+      renderButton()
+      await user.click(await screen.findByRole('button', { name: 'Flag this item' }))
+      await user.type(within(screen.getByRole('dialog')).getByLabelText(/Note/), 'half a thought')
+      await clickBackdrop(user)
+      expect(confirm).toHaveBeenCalledTimes(1)
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+  })
+
   it('shows an error and stays open when saving fails', async () => {
     vi.spyOn(store, 'saveFlag').mockRejectedValueOnce(new Error('disk full'))
     const user = userEvent.setup()

@@ -97,7 +97,9 @@ function FlagDialog({
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== 'Tab') return
-    const items = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])
+    const items = Array.from(
+      dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [],
+    ).filter((el) => !(el as HTMLButtonElement).disabled)
     if (items.length === 0) return
     const first = items[0]
     const last = items[items.length - 1]
@@ -133,7 +135,11 @@ function FlagDialog({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose()
+        if (e.target !== e.currentTarget) return
+        // A stray click outside shouldn't throw away a note that hasn't been saved.
+        const unsaved = note.trim() !== (existing?.note ?? '').trim()
+        if (unsaved && !window.confirm('Discard your unsaved note?')) return
+        onClose()
       }}
     >
       <div

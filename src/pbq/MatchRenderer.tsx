@@ -66,16 +66,37 @@ export function MatchRenderer({
   // (a mouse drag released off the chip produces no click at all).
   const dragActive = useRef(false)
   const skipClick = useRef(false)
+  /** Swallow the one click that follows a drag; it is consumed by the next chip click. No time window. */
+  const armSkipClick = () => {
+    skipClick.current = true
+  }
   useEffect(() => {
-    const clear = () => {
+    const clear = (e: Event) => {
+      // Auto-repeat keydowns from a held Space/Enter belong to the drop itself,
+      // not a fresh press, so they must not clear the flag before the key's click.
+      if (e instanceof KeyboardEvent && e.repeat) return
       if (!dragActive.current) skipClick.current = false
     }
-    const events = ['mousedown', 'touchstart', 'keydown'] as const
+    const events = ['pointerdown', 'mousedown', 'touchstart', 'keydown'] as const
     for (const e of events) document.addEventListener(e, clear, true)
     return () => {
       for (const e of events) document.removeEventListener(e, clear, true)
     }
   }, [])
+
+  // After a move the chip remounts in its new zone; put focus back on it (by item id).
+  const focusAfter = useRef<{ id: string; zone: string | null } | null>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const want = focusAfter.current
+    if (want === null) return
+    // Consumed by the first placements update either way; focus only if that update holds the move.
+    focusAfter.current = null
+    if ((response.placements[want.id] ?? null) !== want.zone) return
+    const id = want.id
+    const chips = rootRef.current?.querySelectorAll<HTMLElement>('[data-item-id]') ?? []
+    for (const c of chips) if (c.dataset.itemId === id) c.focus()
+  }, [response.placements])
 
   // The latest placements, so two updates before a re-render both land.
   const latest = useRef(response.placements)
@@ -85,24 +106,27 @@ export function MatchRenderer({
 
   const commit = (
     change: (current: Record<string, string | null>) => Record<string, string | null>,
+    focusId?: string,
   ) => {
     if (disabled) return
     const next = change(latest.current)
     if (next === latest.current) return
     latest.current = next
+    if (focusId !== undefined) focusAfter.current = { id: focusId, zone: next[focusId] ?? null }
     onChange({ placements: next })
   }
 
   /** Move one item to a target or back to the pool; a full single-slot target sends its occupant back. */
   const place = (itemId: string, zone: string) =>
-    commit((cur) => movePlacement(pbq.payload, cur, itemId, zone))
+    commit((cur) => movePlacement(pbq.payload, cur, itemId, zone), itemId)
 
   const onDragEnd = (e: DragEndEvent) => {
     dragActive.current = false
-    skipClick.current = true
+    armSkipClick()
     setDragging(false)
-    commit((cur) =>
-      applyDrop(pbq.payload, cur, String(e.active.id), e.over ? String(e.over.id) : null),
+    commit(
+      (cur) => applyDrop(pbq.payload, cur, String(e.active.id), e.over ? String(e.over.id) : null),
+      String(e.active.id),
     )
   }
 
@@ -168,11 +192,11 @@ export function MatchRenderer({
       onDragEnd={onDragEnd}
       onDragCancel={() => {
         dragActive.current = false
-        skipClick.current = true
+        armSkipClick()
         setDragging(false)
       }}
     >
-      <div className="flex flex-col gap-4">
+      <div ref={rootRef} className="flex flex-col gap-4">
         {!disabled && (
           <p className="text-sm text-text-muted">
             Drag each item onto a target, or tap an item and then tap a target.
@@ -337,6 +361,7 @@ function Chip({
       <button
         ref={setNodeRef}
         type="button"
+        data-item-id={item.id}
         {...attributes}
         {...listeners}
         aria-pressed={disabled ? undefined : selected}

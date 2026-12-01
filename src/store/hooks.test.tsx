@@ -382,6 +382,24 @@ describe('useReadiness', () => {
       )
     })
 
+    it('resyncs when the clock is enabled after being pinned', async () => {
+      await store.answerQuestion('q-1.1-001', { correct: true, at: T0 })
+      let pinned: number | undefined = T0
+      const { result, rerender } = renderHook(
+        () => useReadiness(content, pinned === undefined ? {} : { now: pinned }),
+        { wrapper },
+      )
+      await waitFor(() => expect(result.current.data).toBeDefined())
+      vi.setSystemTime(T0 + 60 * DAY)
+      pinned = undefined
+      rerender()
+      await waitFor(() =>
+        expect(result.current.data!.byObjective.get('1.1')!.practice.coverageFactor).toBeCloseTo(
+          factorAt(60),
+        ),
+      )
+    })
+
     it('sets no timer when the clock is pinned', async () => {
       const setIntervalSpy = vi.spyOn(globalThis, 'setInterval')
       const { result } = renderHook(() => useReadiness(content, options), { wrapper })

@@ -4,7 +4,7 @@
  * dropdown, and select-the-lines). After submit it marks each choice and line
  * right or wrong from the score and the solution.
  */
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { own, type AnalysisQuestion, type Exhibit } from '../lib/content/schema'
 import type { PbqScore } from '../lib/pbq'
 import type { PbqRendererProps } from './types'
@@ -112,6 +112,26 @@ function Exhibits({ exhibits }: { exhibits: Exhibit[] }) {
   const [active, setActive] = useState(0)
   const current = exhibits[Math.min(active, exhibits.length - 1)]
   const tabs = exhibits.length > 1
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const currentIndex = exhibits.indexOf(current)
+  // Roving tabindex: arrows, Home and End move and select; only the selected tab is in the tab order.
+  const onTabKey = (e: KeyboardEvent) => {
+    const last = exhibits.length - 1
+    const to =
+      e.key === 'ArrowRight'
+        ? (currentIndex + 1) % exhibits.length
+        : e.key === 'ArrowLeft'
+          ? (currentIndex - 1 + exhibits.length) % exhibits.length
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? last
+              : null
+    if (to === null) return
+    e.preventDefault()
+    setActive(to)
+    tabRefs.current[to]?.focus()
+  }
   return (
     <section aria-label="Exhibits" className="flex flex-col gap-2">
       {tabs && (
@@ -122,8 +142,13 @@ function Exhibits({ exhibits }: { exhibits: Exhibit[] }) {
               type="button"
               role="tab"
               id={`${base}-tab-${e.id}`}
+              ref={(el) => {
+                tabRefs.current[i] = el
+              }}
               aria-selected={e === current}
               aria-controls={`${base}-panel`}
+              tabIndex={e === current ? 0 : -1}
+              onKeyDown={onTabKey}
               onClick={() => setActive(i)}
               className={`min-h-11 rounded-md border px-3 py-1 font-mono text-sm ${
                 e === current
@@ -140,6 +165,7 @@ function Exhibits({ exhibits }: { exhibits: Exhibit[] }) {
         role={tabs ? 'tabpanel' : undefined}
         id={`${base}-panel`}
         aria-labelledby={tabs ? `${base}-tab-${current.id}` : undefined}
+        tabIndex={tabs ? 0 : undefined}
       >
         <ExhibitViewer exhibit={current} label={`Exhibit ${current.title}`} />
       </div>

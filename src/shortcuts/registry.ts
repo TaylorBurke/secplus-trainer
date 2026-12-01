@@ -149,6 +149,18 @@ export function getShortcutGroups(): ShortcutGroup[] {
     .sort((a, b) => Number(a.title === GLOBAL_TITLE) - Number(b.title === GLOBAL_TITLE))
 }
 
+/**
+ * The page shortcut that takes a sequence's second key right now (a quiz's A to F
+ * versus `g then c`), or undefined when the sequence works. Mirrors `onKeyDown`,
+ * where a page binding for the key wins over completing the sequence.
+ */
+export function sequenceConflict(s: Shortcut): Shortcut | undefined {
+  if (!s.after) return undefined
+  return entries
+    .flatMap((en) => en.ref.current)
+    .find((o) => !o.after && o.when !== false && s.keys.some((k) => matches(o, k)))
+}
+
 export function subscribeShortcuts(l: () => void) {
   listeners.add(l)
   return () => {

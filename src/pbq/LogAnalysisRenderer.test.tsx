@@ -110,6 +110,40 @@ describe('LogAnalysisRenderer', () => {
     expect(within(panel).queryByText(/login ok/)).toBeNull()
   })
 
+  it('tabs use a roving tabindex with arrow, Home and End keys, and the panel is focusable', async () => {
+    const user = userEvent.setup()
+    const pbq = PbqSchema.parse({
+      ...logAnalysisFixture,
+      payload: {
+        ...logAnalysisFixture.payload,
+        exhibits: [
+          ...logAnalysisFixture.payload.exhibits,
+          { id: 'scan', title: 'nmap output', lines: ['22/tcp open ssh'] },
+        ],
+      },
+    }) as typeof logAnalysisFixture
+    render(<Harness pbq={pbq} />)
+    const first = screen.getByRole('tab', { name: 'auth.log' })
+    const second = screen.getByRole('tab', { name: 'nmap output' })
+    expect(first).toHaveAttribute('tabindex', '0')
+    expect(second).toHaveAttribute('tabindex', '-1')
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('tabindex', '0')
+    first.focus()
+    await user.keyboard('{ArrowRight}')
+    expect(second).toHaveFocus()
+    expect(second).toHaveAttribute('aria-selected', 'true')
+    expect(second).toHaveAttribute('tabindex', '0')
+    expect(first).toHaveAttribute('tabindex', '-1')
+    await user.keyboard('{ArrowRight}')
+    expect(first).toHaveFocus()
+    await user.keyboard('{End}')
+    expect(second).toHaveFocus()
+    await user.keyboard('{Home}')
+    expect(first).toHaveFocus()
+    await user.keyboard('{ArrowLeft}')
+    expect(second).toHaveFocus()
+  })
+
   it('binds a lines question to its own, non-first exhibit', () => {
     const pbq = {
       ...logAnalysisFixture,

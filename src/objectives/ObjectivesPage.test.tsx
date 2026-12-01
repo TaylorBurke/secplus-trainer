@@ -44,12 +44,12 @@ beforeEach(async () => {
 })
 afterEach(() => store.close())
 
-async function renderPage() {
+async function renderPage(qs = questions) {
   const user = userEvent.setup()
   render(
     <MemoryRouter>
       <ProgressStoreProvider store={store}>
-        <ObjectivesPage domains={domains} questions={questions} pbqs={pbqs} cards={cards} />
+        <ObjectivesPage domains={domains} questions={qs} pbqs={pbqs} cards={cards} />
       </ProgressStoreProvider>
     </MemoryRouter>,
   )
@@ -97,6 +97,16 @@ describe('ObjectivesPage', () => {
       'href',
       '/cards?objective=1.1',
     )
+  })
+
+  it('hides Quiz this objective when the objective has no questions', async () => {
+    const user = await renderPage(questions.filter((q) => q.objective !== '1.2'))
+    await user.click(domainButton('1'))
+    const obj = screen.getByRole('button', { name: /^1\.2 Fundamentals/ })
+    await user.click(obj)
+    const p = within(document.getElementById(obj.getAttribute('aria-controls')!)!)
+    expect(p.queryByRole('link', { name: /Quiz this objective/ })).not.toBeInTheDocument()
+    expect(p.getByRole('link', { name: /Study cards/ })).toBeInTheDocument()
   })
 
   it('shows no-attempts accuracy and the PBQ count for an unseen objective', async () => {

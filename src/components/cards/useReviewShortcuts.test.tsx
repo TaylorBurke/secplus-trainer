@@ -5,12 +5,14 @@ function Harness({
   revealed,
   onReveal,
   onGrade,
+  canReveal,
 }: {
+  canReveal?: boolean
   revealed: boolean
   onReveal: () => void
   onGrade: (i: number) => void
 }) {
-  useReviewShortcuts(revealed, { onReveal, onGrade })
+  useReviewShortcuts(revealed, { onReveal, onGrade, canReveal })
   return (
     <div>
       <button>Focusable</button>
@@ -32,6 +34,13 @@ describe('useReviewShortcuts', () => {
     const { onReveal } = setup(false)
     expect(fireEvent.keyDown(document.body, { key: ' ' })).toBe(false) // default prevented
     expect(onReveal).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not register Space when the session is done or empty', () => {
+    const onReveal = vi.fn()
+    render(<Harness revealed={false} onReveal={onReveal} onGrade={vi.fn()} canReveal={false} />)
+    expect(fireEvent.keyDown(document.body, { key: ' ' })).toBe(true) // not claimed
+    expect(onReveal).not.toHaveBeenCalled()
   })
 
   it('leaves Space to a focused button or link', () => {
