@@ -8,6 +8,7 @@
  */
 import type { Pbq, PbqType } from '../lib/content/schema'
 import { initialResponses, scorers } from '../lib/pbq'
+import { OrderingRenderer } from './OrderingRenderer'
 import { PlaceholderRenderer } from './PlaceholderRenderer'
 import type { PbqRegistry, PbqTypeDef } from './types'
 
@@ -23,10 +24,9 @@ export const pbqRegistry: PbqRegistry = {
   },
   ordering: {
     label: 'Ordering',
-    Renderer: PlaceholderRenderer,
+    Renderer: OrderingRenderer,
     score: scorers.ordering,
     initialResponse: initialResponses.ordering,
-    placeholder: true,
   },
   'log-analysis': {
     label: 'Log analysis',
