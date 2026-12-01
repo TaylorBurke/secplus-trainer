@@ -9,6 +9,7 @@
 import {
   parseProgressExport,
   ProgressImportError,
+  ProgressNewerVersionError,
   SYNCED_STORES,
   type ProgressExport,
   type ProgressRecords,
@@ -74,6 +75,8 @@ export async function runSync(options: RunSyncOptions): Promise<SyncResult> {
         remoteRecords = parseProgressExport(remote.data, { now: now() }).records
       } catch (err) {
         // Never upload over a copy this app can't read: it may be from a newer version.
+        if (err instanceof ProgressNewerVersionError)
+          throw new SyncError('app-outdated', { cause: err })
         if (err instanceof ProgressImportError)
           throw new SyncError('remote-invalid', { cause: err })
         throw err

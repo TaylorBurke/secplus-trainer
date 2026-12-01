@@ -217,6 +217,7 @@ describe('Backup section', () => {
     await other.recordQuestionAttempt('q-a', { correct: true })
     await other.recordQuestionAttempt('q-b', { correct: false })
     await other.updateSettings({ newCardLimit: 7 })
+    await other.saveFlag('q-a', { reason: 'typo' })
     const backup = JSON.stringify(await other.exportAll())
     other.close()
     await store.recordQuestionAttempt('q-local', { correct: true })
@@ -225,6 +226,7 @@ describe('Backup section', () => {
     await user.upload(await fileInput(), file(backup))
     const preview = await screen.findByRole('group', { name: /Import preview/ })
     expect(within(preview).getByText('2 questions with attempts')).toBeInTheDocument()
+    expect(within(preview).getByText('1 flagged item')).toBeInTheDocument()
     expect(within(preview).getByText('Study settings included')).toBeInTheDocument()
     expect(preview).toHaveTextContent(/replaces all progress on this device/)
     // Nothing changed yet.

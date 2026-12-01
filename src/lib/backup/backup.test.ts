@@ -15,6 +15,7 @@ describe('backup helpers', () => {
       cards: 0,
       pbqs: 0,
       days: 0,
+      flags: 0,
       settings: false,
     })
   })
@@ -24,7 +25,11 @@ describe('backup helpers', () => {
     const rec = { id: 'x', updatedAt: 1, deviceId: 'd' }
     blob.records.questionProgress.push({ ...rec, attempts: [] }, { ...rec, id: 'y', attempts: [] })
     blob.records.settings.push(rec)
-    expect(exportCounts(blob)).toMatchObject({ questions: 2, settings: true })
+    blob.records.flags.push(
+      { ...rec, id: 'f1', reason: 'typo', note: '', createdAt: 1, resolved: false },
+      { ...rec, id: 'f2', reason: 'typo', note: '', createdAt: 1, resolved: false, deleted: true },
+    )
+    expect(exportCounts(blob)).toMatchObject({ questions: 2, settings: true, flags: 1 })
   })
 })
 

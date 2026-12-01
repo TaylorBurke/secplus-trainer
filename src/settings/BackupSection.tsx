@@ -35,6 +35,9 @@ function Counts({ counts }: { counts: ExportCounts }) {
       <li>
         {counts.days} {counts.days === 1 ? 'day' : 'days'} of study activity
       </li>
+      <li>
+        {counts.flags} flagged {counts.flags === 1 ? 'item' : 'items'}
+      </li>
       <li>{counts.settings ? 'Study settings included' : 'No study settings'}</li>
     </ul>
   )

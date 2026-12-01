@@ -8,6 +8,7 @@ export {
   localDateKey,
   parseProgressExport,
   ProgressImportError,
+  FlagChangedError,
   ProgressStoreBlockedError,
   ProgressStoreClosedError,
   ProgressStoreOutdatedError,

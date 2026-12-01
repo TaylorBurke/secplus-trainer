@@ -19,6 +19,8 @@ export interface ExportCounts {
   pbqs: number
   /** Days with recorded study activity. */
   days: number
+  /** Flags on items (deleted ones not counted). */
+  flags: number
   /** Whether a settings record is included. */
   settings: boolean
 }
@@ -30,6 +32,7 @@ export function exportCounts(blob: Pick<ProgressExport, 'records'>): ExportCount
     cards: r.cardProgress.length,
     pbqs: r.pbqProgress.length,
     days: r.activity.length,
+    flags: r.flags.filter((f) => !f.deleted).length,
     settings: r.settings.length > 0,
   }
 }

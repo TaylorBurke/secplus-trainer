@@ -19,6 +19,8 @@ export type SyncErrorReason =
   | 'unavailable'
   /** The synced copy can't be read (newer app version, or damaged); it is never overwritten. */
   | 'remote-invalid'
+  /** The synced copy is from a newer schema than this app reads; update this device. */
+  | 'app-outdated'
   /** The local progress store failed (for example it closed after an update). */
   | 'store'
   /** Any other unexpected response. */
@@ -37,6 +39,8 @@ export const SYNC_ERROR_MESSAGES: Record<SyncErrorReason, string> = {
   unavailable: 'Sync is not set up on the server.',
   'remote-invalid':
     'The synced copy was saved by a newer version of the app or is damaged. Reload the page to update.',
+  'app-outdated':
+    'The synced copy was saved by a newer version of the app. Update the app on this device (reload the page).',
   store: "Couldn't read your local progress. Reload the page.",
   server: 'The sync server returned an unexpected response.',
   aborted: 'Sync was cancelled because the passphrase changed.',

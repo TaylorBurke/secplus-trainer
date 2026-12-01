@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { holdShortcuts } from '../../shortcuts'
 import { REASON_LABELS } from '../../lib/flags'
-import { FLAG_REASONS, MAX_FLAG_NOTE_LENGTH, useFlag, useProgressStore } from '../../store'
+import {
+  FlagChangedError,
+  FLAG_REASONS,
+  MAX_FLAG_NOTE_LENGTH,
+  useFlag,
+  useProgressStore,
+} from '../../store'
 import type { FlagReason } from '../../store'
 import { requestSync } from '../../sync'
 import { Button } from '../ui'
@@ -115,7 +121,7 @@ function FlagDialog({
       onClose()
     } catch (e) {
       setError(
-        e instanceof RangeError && /changed/.test(e.message)
+        e instanceof FlagChangedError
           ? 'This flag was resolved or removed elsewhere. Save again to raise it afresh.'
           : failure,
       )

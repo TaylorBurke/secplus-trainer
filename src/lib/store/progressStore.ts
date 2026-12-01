@@ -32,7 +32,7 @@ import {
   type SyncedRecordMap,
   type SyncedStoreName,
 } from './types'
-import { ProgressStoreClosedError } from './errors'
+import { FlagChangedError, ProgressStoreClosedError } from './errors'
 import { localDateKey } from '../localDate'
 import {
   isActivityKind,
@@ -127,7 +127,7 @@ export interface ProgressStore {
    * Raises (or updates) the flag on an item. Keeps `createdAt` of an open
    * flag; a resolved or deleted flag raised again starts afresh and is open.
    * With `onlyIfOpen` (an edit of a flag the caller saw open), rejects with a
-   * `RangeError` instead if the flag has since been resolved or deleted, so an
+   * `FlagChangedError` instead if the flag has since been resolved or deleted, so an
    * edit never reopens a flag settled elsewhere.
    */
   saveFlag(
@@ -518,7 +518,7 @@ export async function openProgressStore(
       if (!isFlagNote(note)) throw new RangeError('Flag note must be a short string')
       return update('flags', id, (prev) => {
         const settled = prev === undefined || prev.resolved || prev.deleted === true
-        if (settled && options.onlyIfOpen) throw new RangeError(`The flag on ${id} changed`)
+        if (settled && options.onlyIfOpen) throw new FlagChangedError(id)
         const stamped = stamp(prev)
         return {
           id,

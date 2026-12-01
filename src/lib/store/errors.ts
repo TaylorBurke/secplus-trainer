@@ -25,3 +25,11 @@ export class ProgressStoreOutdatedError extends Error {
     this.name = 'ProgressStoreOutdatedError'
   }
 }
+
+/** `saveFlag` with `onlyIfOpen` found the flag missing, resolved or deleted since the caller saw it. */
+export class FlagChangedError extends RangeError {
+  constructor(id: string) {
+    super(`The flag on ${id} changed`)
+    this.name = 'FlagChangedError'
+  }
+}

@@ -32,6 +32,14 @@ export class ProgressImportError extends Error {
   }
 }
 
+/** The blob comes from a newer schema than this app reads: the app needs updating. */
+export class ProgressNewerVersionError extends ProgressImportError {
+  constructor(message: string) {
+    super(message)
+    this.name = 'ProgressNewerVersionError'
+  }
+}
+
 /** Largest blob accepted, measured as UTF-8 JSON. */
 export const MAX_EXPORT_BYTES = 5 * 1024 * 1024
 /** How far in the future a record's `updatedAt` may be (clock skew allowance). */
@@ -291,7 +299,7 @@ export function parseProgressExport(value: unknown, options: ParseOptions = {}):
     throw new ProgressImportError('Missing or invalid schemaVersion')
   }
   if (schemaVersion > current) {
-    throw new ProgressImportError(
+    throw new ProgressNewerVersionError(
       `Export is from a newer app version (schema ${schemaVersion}, this app reads up to ${current})`,
     )
   }

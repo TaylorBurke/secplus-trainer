@@ -8,6 +8,7 @@ import {
   type ProgressStore,
 } from './progressStore'
 import {
+  FlagChangedError,
   ProgressStoreBlockedError,
   ProgressStoreClosedError,
   ProgressStoreOutdatedError,
@@ -1351,7 +1352,7 @@ describe('flags', () => {
   it('rejects an onlyIfOpen edit of a missing, resolved or deleted flag', async () => {
     const { store } = await makeStore('only-open')
     await expect(store.saveFlag('q-1', { reason: 'typo' }, { onlyIfOpen: true })).rejects.toThrow(
-      RangeError,
+      FlagChangedError,
     )
     await store.saveFlag('q-1', { reason: 'typo' })
     await store.deleteFlag('q-1')
