@@ -154,7 +154,7 @@ describe('MatchRenderer keyboard drag', () => {
     await keyboardPickUp(screen.getByRole('button', { name: 'Door lock' }))
     await arrowDown(8)
     fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' })
-    await tick(20)
+    await tick(80) // dnd-kit swallows clicks for 50 ms after a pointer drag
     expect(state()).toEqual({})
     expect(within(zone('Pool')).getByRole('button', { name: 'Door lock' })).toBeInTheDocument()
   })
@@ -168,16 +168,70 @@ describe('MatchRenderer keyboard drag', () => {
     expect(screen.queryByRole('button', { name: /^Place Door lock/ })).toBeNull()
   })
 
-  it('a mouse drag onto a target places the item; one released outside changes nothing', async () => {
+  async function mouseDrag(chip: HTMLElement, toY: number) {
+    fireEvent.mouseDown(chip, { button: 0, clientX: 10, clientY: 10 })
+    fireEvent.mouseMove(document, { clientX: 10, clientY: toY - 10 })
+    await tick()
+    fireEvent.mouseMove(document, { clientX: 10, clientY: toY })
+    await tick()
+    fireEvent.mouseUp(document, { clientX: 10, clientY: toY })
+    await tick(80) // dnd-kit swallows clicks for 50 ms after a pointer drag
+  }
+
+  it('a mouse drag onto a target places the item', async () => {
+    render(<Harness />)
+    await mouseDrag(screen.getByRole('button', { name: 'Door lock' }), 240)
+    expect(state()).toEqual({ lock: 'physical' })
+  })
+
+  it('a mouse drag released outside every zone changes nothing', async () => {
+    render(<Harness />)
+    // y=175 is the gap between the pool (0-150) and Physical (200-350).
+    await mouseDrag(screen.getByRole('button', { name: 'Door lock' }), 175)
+    expect(state()).toEqual({})
+    expect(within(zone('Pool')).getByRole('button', { name: 'Door lock' })).toBeInTheDocument()
+  })
+
+  it('ignores one click after a drag, then selects normally', async () => {
     render(<Harness />)
     const chip = screen.getByRole('button', { name: 'Door lock' })
-    fireEvent.mouseDown(chip, { button: 0, clientX: 10, clientY: 10 })
-    fireEvent.mouseMove(document, { clientX: 10, clientY: 230 })
-    await tick()
-    fireEvent.mouseMove(document, { clientX: 10, clientY: 240 })
-    await tick()
-    fireEvent.mouseUp(document, { clientX: 10, clientY: 240 })
-    await waitFor(() => expect(state()).toEqual({ lock: 'physical' }))
+    await keyboardPickUp(chip)
+    fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' })
+    await tick(80) // dnd-kit swallows clicks for 50 ms after a pointer drag
+    fireEvent.click(chip) // the click that follows the drag
+    expect(chip).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('a stale flag from a drag with no click does not eat the next real tap', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await mouseDrag(screen.getByRole('button', { name: 'Door lock' }), 175)
+    await user.click(screen.getByRole('button', { name: 'Fence' }))
+    expect(screen.getByRole('button', { name: 'Fence' })).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
+describe('MatchRenderer back-to-back updates', () => {
+  it('keeps both placements when onChange has not re-rendered yet', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(
+      <MatchRenderer
+        pbq={matchFixture}
+        response={{ placements: {} }}
+        onChange={onChange}
+        disabled={false}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Door lock' }))
+    await user.click(screen.getByRole('button', { name: 'Place Door lock in Physical' }))
+    await user.click(screen.getByRole('button', { name: 'Fence' }))
+    await user.click(screen.getByRole('button', { name: 'Place Fence in Physical' }))
+    expect(onChange).toHaveBeenLastCalledWith({
+      placements: { lock: 'physical', fence: 'physical' },
+    })
   })
 })
 

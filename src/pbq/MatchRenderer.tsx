@@ -13,18 +13,27 @@ import {
   KeyboardSensor,
   MouseSensor,
   TouchSensor,
-  closestCenter,
+  pointerWithin,
+  rectIntersection,
   useDraggable,
   useDroppable,
   useSensor,
   useSensors,
   type Announcements,
+  type CollisionDetection,
   type DragEndEvent,
 } from '@dnd-kit/core'
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Badge } from '../components/ui'
 import { applyDrop, movePlacement, POOL, zoneOf } from './matchPlacement'
 import type { PbqRendererProps } from './types'
+
+/**
+ * The zone under the pointer, so a drop in a gap between zones lands nowhere
+ * (`over` is null). Keyboard drags have no pointer; they use rectangle overlap.
+ */
+const collide: CollisionDetection = (args) =>
+  args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args)
 
 type Item = PbqRendererProps<'match'>['pbq']['payload']['items'][number]
 
@@ -51,28 +60,49 @@ export function MatchRenderer({
     id === POOL ? 'the item pool' : (targets.find((t) => t.id === id)?.label ?? String(id))
   const where = (itemId: string): string => zoneOf(pbq.payload, response.placements, itemId)
   const verdict = new Map(score?.items.map((s) => [s.id, s.correct]))
-  // Time of the last drag event: a keyboard-started drag can still be followed
-  // by a click on the chip, which must not toggle selection.
-  const lastDrag = useRef(0)
+  // A drag (keyboard ones especially) can be followed by a click on the chip,
+  // which must not toggle selection: ignore clicks while a drag is active and
+  // the one click after it ends. Any fresh press or key clears a stale flag
+  // (a mouse drag released off the chip produces no click at all).
+  const dragActive = useRef(false)
+  const skipClick = useRef(false)
+  useEffect(() => {
+    const clear = () => {
+      if (!dragActive.current) skipClick.current = false
+    }
+    const events = ['mousedown', 'touchstart', 'keydown'] as const
+    for (const e of events) document.addEventListener(e, clear, true)
+    return () => {
+      for (const e of events) document.removeEventListener(e, clear, true)
+    }
+  }, [])
 
-  const commit = (next: Record<string, string | null>) => {
-    if (!disabled && next !== response.placements) onChange({ placements: next })
+  // The latest placements, so two updates before a re-render both land.
+  const latest = useRef(response.placements)
+  useEffect(() => {
+    latest.current = response.placements
+  }, [response.placements])
+
+  const commit = (
+    change: (current: Record<string, string | null>) => Record<string, string | null>,
+  ) => {
+    if (disabled) return
+    const next = change(latest.current)
+    if (next === latest.current) return
+    latest.current = next
+    onChange({ placements: next })
   }
 
   /** Move one item to a target or back to the pool; a full single-slot target sends its occupant back. */
   const place = (itemId: string, zone: string) =>
-    commit(movePlacement(pbq.payload, response.placements, itemId, zone))
+    commit((cur) => movePlacement(pbq.payload, cur, itemId, zone))
 
   const onDragEnd = (e: DragEndEvent) => {
-    lastDrag.current = Date.now()
+    dragActive.current = false
+    skipClick.current = true
     setDragging(false)
-    commit(
-      applyDrop(
-        pbq.payload,
-        response.placements,
-        String(e.active.id),
-        e.over ? String(e.over.id) : null,
-      ),
+    commit((cur) =>
+      applyDrop(pbq.payload, cur, String(e.active.id), e.over ? String(e.over.id) : null),
     )
   }
 
@@ -100,7 +130,11 @@ export function MatchRenderer({
       verdict={verdict.get(item.id)}
       inPool={where(item.id) === POOL}
       onSelect={() => {
-        if (Date.now() - lastDrag.current < 300) return
+        if (dragActive.current) return
+        if (skipClick.current) {
+          skipClick.current = false
+          return
+        }
         setSelected((cur) => (cur === item.id ? null : item.id))
       }}
     />
@@ -118,7 +152,7 @@ export function MatchRenderer({
     <DndContext
       id={dndId}
       sensors={sensors}
-      collisionDetection={closestCenter}
+      collisionDetection={collide}
       accessibility={{
         announcements,
         screenReaderInstructions: {
@@ -127,13 +161,14 @@ export function MatchRenderer({
         },
       }}
       onDragStart={() => {
-        lastDrag.current = Date.now()
+        dragActive.current = true
         setDragging(true)
         setSelected(null)
       }}
       onDragEnd={onDragEnd}
       onDragCancel={() => {
-        lastDrag.current = Date.now()
+        dragActive.current = false
+        skipClick.current = true
         setDragging(false)
       }}
     >
