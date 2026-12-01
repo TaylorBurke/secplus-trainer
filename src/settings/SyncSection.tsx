@@ -86,6 +86,8 @@ export function SyncSection() {
       setChanging(false)
       setValue('')
       setError(undefined)
+    } catch {
+      setError('Could not remove the passphrase. Try again.')
     } finally {
       setBusy(false)
     }
@@ -144,6 +146,11 @@ export function SyncSection() {
           </Button>
         </div>
       ) : null}
+      {!showForm && error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
 
       <p className="text-xs text-text-muted">
         The passphrase is stored on this device unencrypted. Remove it before sharing this browser.

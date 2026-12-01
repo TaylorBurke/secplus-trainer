@@ -1,17 +1,23 @@
 import { useRef, useState } from 'react'
 import { Button } from '../components/ui'
-import { backupFileName, exportCounts, type ExportCounts } from '../lib/backup'
-import { parseProgressExport, ProgressImportError, useProgressStore } from '../store'
+import { backupFileName, exportCounts, restamp, type ExportCounts } from '../lib/backup'
+import {
+  MAX_EXPORT_BYTES,
+  parseProgressExport,
+  ProgressImportError,
+  useProgressStore,
+  type ProgressExport,
+} from '../store'
 import { Section } from './fields'
 
 interface Pending {
   fileName: string
-  blob: unknown
+  parsed: ProgressExport
   counts: ExportCounts
-  exportedAt: number
 }
 
 function readText(file: File): Promise<string> {
+  if (typeof file.text === 'function') return file.text()
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result))
@@ -26,7 +32,9 @@ function Counts({ counts }: { counts: ExportCounts }) {
       <li>{counts.questions} questions with attempts</li>
       <li>{counts.cards} cards with review history</li>
       <li>{counts.pbqs} PBQs with results</li>
-      <li>{counts.days} days of study activity</li>
+      <li>
+        {counts.days} {counts.days === 1 ? 'day' : 'days'} of study activity
+      </li>
       <li>{counts.settings ? 'Study settings included' : 'No study settings'}</li>
     </ul>
   )
@@ -35,6 +43,7 @@ function Counts({ counts }: { counts: ExportCounts }) {
 export function BackupSection() {
   const { store } = useProgressStore()
   const fileInput = useRef<HTMLInputElement>(null)
+  const pick = useRef(0)
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string }>()
   const [pending, setPending] = useState<Pending>()
   const [busy, setBusy] = useState(false)
@@ -53,7 +62,7 @@ export function BackupSection() {
       document.body.append(a)
       a.click()
       a.remove()
-      setTimeout(() => URL.revokeObjectURL(url), 0)
+      setTimeout(() => URL.revokeObjectURL(url), 60_000)
       setMessage({ kind: 'ok', text: `Exported ${a.download}.` })
     } catch {
       setMessage({ kind: 'error', text: 'Could not export your progress.' })
@@ -61,19 +70,22 @@ export function BackupSection() {
   }
 
   async function choose(file: File | undefined) {
+    const mine = ++pick.current
     setMessage(undefined)
     setPending(undefined)
+    // Reset the input so picking the same file again still fires a change.
+    if (fileInput.current) fileInput.current.value = ''
     if (!file) return
     try {
+      if (file.size > MAX_EXPORT_BYTES) {
+        throw new ProgressImportError('File is larger than 5 MB')
+      }
       const blob: unknown = JSON.parse(await readText(file))
       const parsed = parseProgressExport(blob)
-      setPending({
-        fileName: file.name,
-        blob,
-        counts: exportCounts(parsed),
-        exportedAt: parsed.exportedAt,
-      })
+      if (mine !== pick.current) return // a newer pick replaced this one
+      setPending({ fileName: file.name, parsed, counts: exportCounts(parsed) })
     } catch (e) {
+      if (mine !== pick.current) return
       setMessage({
         kind: 'error',
         text:
@@ -93,7 +105,7 @@ export function BackupSection() {
     if (!store || !pending) return
     setBusy(true)
     try {
-      await store.importAll(pending.blob)
+      await store.importAll(restamp(pending.parsed))
       setMessage({ kind: 'ok', text: `Imported ${pending.fileName}. Your progress was replaced.` })
       clearFile()
     } catch {
@@ -139,12 +151,14 @@ export function BackupSection() {
             Import preview: {pending.fileName}
           </h3>
           <p className="text-sm text-text-muted">
-            Exported {new Date(pending.exportedAt).toLocaleString()}. This file contains:
+            Exported {new Date(pending.parsed.exportedAt).toLocaleString()}. This file contains:
           </p>
           <Counts counts={pending.counts} />
           <p className="text-sm font-medium text-warning">
             Importing replaces all progress on this device with the file&apos;s contents. Anything
-            not in the file is lost. Export first if you want to keep it.
+            not in the file is lost. If sync is on, the restored progress is then synced to your
+            other devices and replaces their copies. Export first if you want to keep your current
+            progress.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => void confirmImport()} disabled={busy}>

@@ -186,6 +186,7 @@ describe('Backup section', () => {
     let captured: Blob | undefined
     const create = vi.fn((b: Blob) => ((captured = b), 'blob:fake'))
     const revoke = vi.fn()
+    const original = { createObjectURL: URL.createObjectURL, revokeObjectURL: URL.revokeObjectURL }
     Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke })
     let name = ''
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
@@ -200,7 +201,9 @@ describe('Backup section', () => {
     expect(captured?.type).toBe('application/json')
     const parsed = JSON.parse(await captured!.text())
     expect(parsed.records.questionProgress).toHaveLength(1)
-    await waitFor(() => expect(revoke).toHaveBeenCalledWith('blob:fake'))
+    // The URL stays valid for a while so the browser can finish the download.
+    expect(revoke).not.toHaveBeenCalled()
+    Object.assign(URL, original)
   })
 
   it('previews counts and replaces progress only after confirming', async () => {
@@ -216,7 +219,7 @@ describe('Backup section', () => {
     await store.recordQuestionAttempt('q-local', { correct: true })
 
     renderPage()
-    await user.upload(await screen.findByLabelText('Import from a backup file'), file(backup))
+    await user.upload(await fileInput(), file(backup))
     const preview = await screen.findByRole('group', { name: /Import preview/ })
     expect(within(preview).getByText('2 questions with attempts')).toBeInTheDocument()
     expect(within(preview).getByText('Study settings included')).toBeInTheDocument()
@@ -235,7 +238,7 @@ describe('Backup section', () => {
     await store.recordQuestionAttempt('q-local', { correct: true })
     const empty = JSON.stringify(await store.exportAll()).replace(/"q-local"/g, '"q-x"')
     renderPage()
-    await user.upload(await screen.findByLabelText('Import from a backup file'), file(empty))
+    await user.upload(await fileInput(), file(empty))
     await user.click(await screen.findByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('group', { name: /Import preview/ })).toBeNull()
     expect((await store.list('questionProgress')).map((r) => r.id)).toEqual(['q-local'])
@@ -247,7 +250,7 @@ describe('Backup section', () => {
   ])('rejects a bad file (%s) with an error and no preview', async (content, expected) => {
     const user = userEvent.setup({ applyAccept: false })
     renderPage()
-    await user.upload(await screen.findByLabelText('Import from a backup file'), file(content))
+    await user.upload(await fileInput(), file(content))
     expect(await screen.findByRole('alert')).toHaveTextContent(expected)
     expect(screen.queryByRole('group', { name: /Import preview/ })).toBeNull()
   })
@@ -295,3 +298,10 @@ describe('Danger zone', () => {
     await act(async () => {})
   })
 })
+
+/** The import input is disabled until the store opens; uploads to a disabled input are ignored. */
+async function fileInput() {
+  const el = await screen.findByLabelText('Import from a backup file')
+  await waitFor(() => expect(el).toBeEnabled())
+  return el
+}

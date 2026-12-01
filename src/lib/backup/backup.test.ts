@@ -1,5 +1,5 @@
 import { parseProgressExport } from '../store'
-import { backupFileName, emptyExport, exportCounts } from '.'
+import { backupFileName, emptyExport, exportCounts, restamp } from '.'
 
 describe('backup helpers', () => {
   it('names the file with the local date, zero padded', () => {
@@ -25,5 +25,19 @@ describe('backup helpers', () => {
     blob.records.questionProgress.push({ ...rec, attempts: [] }, { ...rec, id: 'y', attempts: [] })
     blob.records.settings.push(rec)
     expect(exportCounts(blob)).toMatchObject({ questions: 2, settings: true })
+  })
+})
+
+describe('restamp', () => {
+  it('sets every record updatedAt to now without touching the original', () => {
+    const blob = emptyExport('d')
+    const rec = { id: 'x', updatedAt: 5, deviceId: 'd' }
+    blob.records.questionProgress.push({ ...rec, attempts: [] })
+    blob.records.settings.push({ ...rec, id: 'settings' })
+    const out = restamp(blob, 99)
+    expect(out.records.questionProgress[0].updatedAt).toBe(99)
+    expect(out.records.settings[0]).toEqual({ ...rec, id: 'settings', updatedAt: 99 })
+    expect(blob.records.settings[0].updatedAt).toBe(5)
+    expect(() => parseProgressExport(out, { now: 99 })).not.toThrow()
   })
 })

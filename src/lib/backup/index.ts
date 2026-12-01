@@ -50,3 +50,17 @@ export function emptyExport(deviceId: string, now: number = Date.now()): Progres
     },
   }
 }
+
+/**
+ * Copy of a parsed export with every record's `updatedAt` set to `now`. After
+ * a restore, sync merges per item by `updatedAt`, so records that keep their
+ * old stamps would lose to newer copies on the server; fresh stamps make the
+ * restore win and spread to other devices.
+ */
+export function restamp(blob: ProgressExport, now: number = Date.now()): ProgressExport {
+  const records = {} as Record<string, unknown[]>
+  for (const [store, items] of Object.entries(blob.records)) {
+    records[store] = (items as { updatedAt: number }[]).map((r) => ({ ...r, updatedAt: now }))
+  }
+  return { ...blob, records: records as unknown as ProgressExport['records'] }
+}
