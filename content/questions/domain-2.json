@@ -221,14 +221,14 @@
     "options": [
       "A trojan beaconing to a command-and-control server",
       "A logic bomb waiting for its trigger date",
-      "Ransomware preparing to encrypt the local drive",
+      "Ransomware encrypting the user's files",
       "A worm scanning the subnet for other vulnerable hosts"
     ],
     "answers": [0],
     "explanations": [
       "Regular outbound check-ins from an unknown process are classic beaconing, used by remote access trojans and bots.",
       "A logic bomb stays dormant until a condition or date triggers it; it does not check in with an external server every minute.",
-      "Ransomware reveals itself through encrypted files and a ransom demand, and the stem reports neither.",
+      "Ransomware that is encrypting files would show renamed or unreadable files and a ransom note, and the stem reports neither.",
       "A worm's signs are scanning and infection of other internal hosts, not a fixed check-in to one external address."
     ],
     "difficulty": 2,

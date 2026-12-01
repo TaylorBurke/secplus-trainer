@@ -202,7 +202,7 @@
   {
     "id": "q-2.5-014",
     "objective": "2.5",
-    "stem": "A network engineer adds a rule to a router that permits traffic from the finance subnet to the database subnet and denies all other traffic to it. Which access control mechanism is being used?",
+    "stem": "A network engineer adds a rule to a router that permits traffic from the finance subnet to the database subnet and denies all other traffic to it. Which mechanism is the engineer configuring?",
     "options": [
       "Network address translation",
       "Data masking",
