@@ -1,0 +1,482 @@
+{
+  "deck": "acronyms-core",
+  "title": "Core acronyms",
+  "cards": [
+    {
+      "id": "c-acronyms-core-001",
+      "objective": "1.2",
+      "front": "AAA",
+      "back": "Authentication, Authorization, and Accounting. Prove who you are, decide what you may do, and record what you did.",
+      "topics": ["Authentication, authorization, and accounting (AAA)"]
+    },
+    {
+      "id": "c-acronyms-core-002",
+      "objective": "2.5",
+      "front": "ACL",
+      "back": "Access Control List. An ordered list of allow and deny rules attached to a resource or interface, such as a router, firewall or file.",
+      "topics": ["Access control"]
+    },
+    {
+      "id": "c-acronyms-core-003",
+      "objective": "1.4",
+      "front": "AES",
+      "back": "Advanced Encryption Standard. The standard symmetric block cipher, with 128, 192 or 256-bit keys, used for most bulk encryption today.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-core-004",
+      "objective": "5.2",
+      "front": "ALE",
+      "back": "Annualized Loss Expectancy. Expected yearly cost of a risk, calculated as SLE multiplied by ARO.",
+      "topics": ["Risk analysis"]
+    },
+    {
+      "id": "c-acronyms-core-005",
+      "objective": "2.1",
+      "front": "APT",
+      "back": "Advanced Persistent Threat. A well-resourced attacker, often state-backed, that gets into a network and stays hidden for a long time.",
+      "topics": ["Threat actors"]
+    },
+    {
+      "id": "c-acronyms-core-006",
+      "objective": "5.2",
+      "front": "ARO",
+      "back": "Annualized Rate of Occurrence. How many times per year a given loss event is expected to happen.",
+      "topics": ["Risk analysis"]
+    },
+    {
+      "id": "c-acronyms-core-007",
+      "objective": "3.4",
+      "front": "BCP",
+      "back": "Business Continuity Plan. The plan for keeping critical business functions running during and after a disruption.",
+      "topics": ["Continuity of operations"]
+    },
+    {
+      "id": "c-acronyms-core-008",
+      "objective": "5.2",
+      "front": "BIA",
+      "back": "Business Impact Analysis. A study of which business functions matter most and what an outage of each would cost, used to set recovery priorities.",
+      "topics": ["Business impact analysis"]
+    },
+    {
+      "id": "c-acronyms-core-009",
+      "objective": "4.1",
+      "front": "BYOD",
+      "back": "Bring Your Own Device. A policy letting employees use personal phones and laptops for work, which raises data-separation and control questions.",
+      "topics": ["Mobile solutions"]
+    },
+    {
+      "id": "c-acronyms-core-010",
+      "objective": "1.4",
+      "front": "CA",
+      "back": "Certificate Authority. The trusted party in a PKI that issues and signs digital certificates.",
+      "topics": ["Public key infrastructure (PKI)"]
+    },
+    {
+      "id": "c-acronyms-core-011",
+      "objective": "3.1",
+      "front": "CASB",
+      "back": "Cloud Access Security Broker. A control point between users and cloud services that enforces security policy and gives visibility into cloud use.",
+      "topics": ["Cloud"]
+    },
+    {
+      "id": "c-acronyms-core-012",
+      "objective": "1.2",
+      "front": "CIA",
+      "back": "Confidentiality, Integrity, Availability. The three core security goals: only the right people see data, data stays unaltered, and systems stay usable.",
+      "topics": ["Confidentiality, integrity, availability (CIA)"]
+    },
+    {
+      "id": "c-acronyms-core-013",
+      "objective": "1.4",
+      "front": "CRL",
+      "back": "Certificate Revocation List. A list published by a CA of certificates that must no longer be trusted before they expire.",
+      "topics": ["Certificates"]
+    },
+    {
+      "id": "c-acronyms-core-014",
+      "objective": "1.4",
+      "front": "CSR",
+      "back": "Certificate Signing Request. The request an applicant sends to a CA containing the public key and identity details to be signed into a certificate.",
+      "topics": ["Certificates"]
+    },
+    {
+      "id": "c-acronyms-core-015",
+      "objective": "2.3",
+      "front": "CSRF",
+      "back": "Cross-Site Request Forgery. An attack that tricks a logged-in user's browser into sending an unwanted request to a site that trusts it.",
+      "topics": ["Web-based vulnerabilities"]
+    },
+    {
+      "id": "c-acronyms-core-016",
+      "objective": "4.3",
+      "front": "CVE",
+      "back": "Common Vulnerabilities and Exposures. A public catalogue that gives each known vulnerability a unique identifier.",
+      "topics": ["Identification methods"]
+    },
+    {
+      "id": "c-acronyms-core-017",
+      "objective": "4.3",
+      "front": "CVSS",
+      "back": "Common Vulnerability Scoring System. A 0 to 10 scale for rating how severe a vulnerability is, used to help prioritise fixing.",
+      "topics": ["Analysis"]
+    },
+    {
+      "id": "c-acronyms-core-018",
+      "objective": "4.6",
+      "front": "DAC",
+      "back": "Discretionary Access Control. An access model where the owner of a resource decides who else may access it.",
+      "topics": ["Access controls"]
+    },
+    {
+      "id": "c-acronyms-core-019",
+      "objective": "2.4",
+      "front": "DDoS",
+      "back": "Distributed Denial of Service. An attack that floods a target with traffic from many sources at once so legitimate users cannot reach it.",
+      "topics": ["Network attacks"]
+    },
+    {
+      "id": "c-acronyms-core-020",
+      "objective": "4.5",
+      "front": "DKIM",
+      "back": "DomainKeys Identified Mail. Email authentication that adds a digital signature to outgoing messages, checked against a public key published in DNS.",
+      "topics": ["Email security"]
+    },
+    {
+      "id": "c-acronyms-core-021",
+      "objective": "4.5",
+      "front": "DLP",
+      "back": "Data Loss Prevention. Tools that spot and block sensitive data leaving the organisation through email, uploads, USB drives and similar paths.",
+      "topics": ["Data loss prevention (DLP)"]
+    },
+    {
+      "id": "c-acronyms-core-022",
+      "objective": "4.5",
+      "front": "DMARC",
+      "back": "Domain-based Message Authentication, Reporting and Conformance. A DNS-published policy telling receivers what to do when SPF or DKIM checks fail, and where to send reports.",
+      "topics": ["Email security"]
+    },
+    {
+      "id": "c-acronyms-core-023",
+      "objective": "3.2",
+      "front": "DMZ",
+      "back": "Demilitarized Zone. A network segment between the internet and the internal network that holds public-facing servers (also called a screened subnet).",
+      "topics": ["Security zones"]
+    },
+    {
+      "id": "c-acronyms-core-024",
+      "objective": "4.5",
+      "front": "DNSSEC",
+      "back": "Domain Name System Security Extensions. Adds digital signatures to DNS records so resolvers can confirm the answers are authentic and unaltered; it does not encrypt.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-acronyms-core-025",
+      "objective": "4.1",
+      "front": "EAP",
+      "back": "Extensible Authentication Protocol. A framework that lets Wi-Fi and wired networks use different authentication methods, such as certificates or passwords.",
+      "topics": ["Wireless security settings"]
+    },
+    {
+      "id": "c-acronyms-core-026",
+      "objective": "4.5",
+      "front": "EDR",
+      "back": "Endpoint Detection and Response. Endpoint software that continuously records activity, detects suspicious behaviour and lets analysts investigate and contain threats.",
+      "topics": ["Endpoint detection and response (EDR)/extended detection and response (XDR)"]
+    },
+    {
+      "id": "c-acronyms-core-027",
+      "objective": "4.5",
+      "front": "FIM",
+      "back": "File Integrity Monitoring. Watching critical files and configurations and alerting when they change unexpectedly.",
+      "topics": ["File integrity monitoring"]
+    },
+    {
+      "id": "c-acronyms-core-028",
+      "objective": "5.4",
+      "front": "GDPR",
+      "back": "General Data Protection Regulation. The EU privacy law governing how personal data of people in the EU is collected, processed and protected.",
+      "topics": ["Privacy"]
+    },
+    {
+      "id": "c-acronyms-core-029",
+      "objective": "1.4",
+      "front": "HMAC",
+      "back": "Hash-based Message Authentication Code. A keyed hash that proves a message was not altered and came from someone holding the shared key.",
+      "topics": ["Hashing"]
+    },
+    {
+      "id": "c-acronyms-core-030",
+      "objective": "1.4",
+      "front": "HSM",
+      "back": "Hardware Security Module. A tamper-resistant device that generates, stores and uses cryptographic keys without exposing them.",
+      "topics": ["Cryptographic tools"]
+    },
+    {
+      "id": "c-acronyms-core-031",
+      "objective": "3.1",
+      "front": "IaC",
+      "back": "Infrastructure as Code. Defining and deploying infrastructure through version-controlled configuration files instead of manual setup.",
+      "topics": ["Infrastructure as code (IaC)"]
+    },
+    {
+      "id": "c-acronyms-core-032",
+      "objective": "4.5",
+      "front": "IDS",
+      "back": "Intrusion Detection System. A system that watches traffic or hosts for suspicious activity and alerts, but does not block it.",
+      "topics": ["IDS/IPS"]
+    },
+    {
+      "id": "c-acronyms-core-033",
+      "objective": "2.4",
+      "front": "IoC",
+      "back": "Indicator of Compromise. A piece of evidence, such as a file hash, IP address or odd log entry, that suggests a system has been breached.",
+      "topics": ["Indicators of malicious activity"]
+    },
+    {
+      "id": "c-acronyms-core-034",
+      "objective": "4.5",
+      "front": "IPS",
+      "back": "Intrusion Prevention System. Like an IDS but placed inline so it can actively block or drop malicious traffic.",
+      "topics": ["IDS/IPS"]
+    },
+    {
+      "id": "c-acronyms-core-035",
+      "objective": "3.2",
+      "front": "IPSec",
+      "back": "Internet Protocol Security. A suite of protocols that authenticates and encrypts IP traffic, widely used for VPN tunnels.",
+      "topics": ["Virtual private network (VPN)"]
+    },
+    {
+      "id": "c-acronyms-core-036",
+      "objective": "4.6",
+      "front": "MAC (access control)",
+      "back": "Mandatory Access Control. An access model where the system enforces access using security labels and clearances that users cannot change.",
+      "topics": ["Access controls"]
+    },
+    {
+      "id": "c-acronyms-core-037",
+      "objective": "4.1",
+      "front": "MDM",
+      "back": "Mobile Device Management. A platform that enforces policy on phones and tablets, such as screen locks, encryption and remote wipe.",
+      "topics": ["Mobile solutions"]
+    },
+    {
+      "id": "c-acronyms-core-038",
+      "objective": "4.6",
+      "front": "MFA",
+      "back": "Multifactor Authentication. Requiring two or more different kinds of proof, such as something you know plus something you have.",
+      "topics": ["Multifactor authentication"]
+    },
+    {
+      "id": "c-acronyms-core-039",
+      "objective": "5.3",
+      "front": "MOU",
+      "back": "Memorandum of Understanding. A non-binding document recording the intentions and general terms two parties have agreed on.",
+      "topics": ["Agreement types"]
+    },
+    {
+      "id": "c-acronyms-core-040",
+      "objective": "5.3",
+      "front": "MSA",
+      "back": "Master Service Agreement. A contract setting the overall terms between two parties so later work orders can be added without renegotiating.",
+      "topics": ["Agreement types"]
+    },
+    {
+      "id": "c-acronyms-core-041",
+      "objective": "4.5",
+      "front": "NAC",
+      "back": "Network Access Control. Checks a device's identity and health before letting it onto the network, and can quarantine noncompliant ones.",
+      "topics": ["Network access control (NAC)"]
+    },
+    {
+      "id": "c-acronyms-core-042",
+      "objective": "4.6",
+      "front": "OAuth",
+      "back": "Open Authorization. A framework that lets an app obtain limited access to your data at another service without receiving your password.",
+      "topics": ["Federation"]
+    },
+    {
+      "id": "c-acronyms-core-043",
+      "objective": "4.3",
+      "front": "OSINT",
+      "back": "Open-Source Intelligence. Information gathered from public sources, such as websites, social media and public records.",
+      "topics": ["Identification methods"]
+    },
+    {
+      "id": "c-acronyms-core-044",
+      "objective": "4.6",
+      "front": "PAM",
+      "back": "Privileged Access Management. Tools that control, vault and record the use of powerful administrative accounts.",
+      "topics": ["Privileged access management tools"]
+    },
+    {
+      "id": "c-acronyms-core-045",
+      "objective": "3.3",
+      "front": "PII",
+      "back": "Personally Identifiable Information. Data that can identify a specific person, such as a name, national ID number or home address.",
+      "topics": ["Data types"]
+    },
+    {
+      "id": "c-acronyms-core-046",
+      "objective": "1.4",
+      "front": "PKI",
+      "back": "Public Key Infrastructure. The system of CAs, certificates and policies that manages public keys and the trust attached to them.",
+      "topics": ["Public key infrastructure (PKI)"]
+    },
+    {
+      "id": "c-acronyms-core-047",
+      "objective": "3.4",
+      "front": "RAID",
+      "back": "Redundant Array of Independent Disks. Combining several drives for speed and fault tolerance; it protects against disk failure but is not a backup.",
+      "topics": ["High availability"]
+    },
+    {
+      "id": "c-acronyms-core-048",
+      "objective": "1.2",
+      "front": "RBAC",
+      "back": "Role-Based Access Control. Permissions are attached to roles, and users get access by being assigned to roles.",
+      "topics": ["Authorization models"]
+    },
+    {
+      "id": "c-acronyms-core-049",
+      "objective": "5.2",
+      "front": "RPO",
+      "back": "Recovery Point Objective. The most data loss, measured in time, that the business can tolerate; it drives how often backups run.",
+      "topics": ["Business impact analysis"]
+    },
+    {
+      "id": "c-acronyms-core-050",
+      "objective": "5.2",
+      "front": "RTO",
+      "back": "Recovery Time Objective. The target time within which a system must be restored after an outage.",
+      "topics": ["Business impact analysis"]
+    },
+    {
+      "id": "c-acronyms-core-051",
+      "objective": "3.1",
+      "front": "RTOS",
+      "back": "Real-Time Operating System. An OS that guarantees tasks complete within strict deadlines, common in embedded and industrial devices.",
+      "topics": ["Real-time operating system (RTOS)"]
+    },
+    {
+      "id": "c-acronyms-core-052",
+      "objective": "4.6",
+      "front": "SAML",
+      "back": "Security Assertion Markup Language. An XML-based standard for passing authentication and authorization assertions between an identity provider and a service, enabling SSO.",
+      "topics": ["Federation"]
+    },
+    {
+      "id": "c-acronyms-core-053",
+      "objective": "3.2",
+      "front": "SASE",
+      "back": "Secure Access Service Edge. A cloud-delivered service combining networking (such as SD-WAN) with security functions like firewalling and CASB.",
+      "topics": ["Secure Access Service Edge (SASE)"]
+    },
+    {
+      "id": "c-acronyms-core-054",
+      "objective": "3.1",
+      "front": "SCADA",
+      "back": "Supervisory Control and Data Acquisition. Systems that monitor and control industrial processes such as power grids and water plants.",
+      "topics": ["Industrial control systems (ICS)/SCADA"]
+    },
+    {
+      "id": "c-acronyms-core-055",
+      "objective": "3.2",
+      "front": "SD-WAN",
+      "back": "Software-Defined Wide Area Network. Software-managed routing of traffic across multiple WAN links, such as MPLS, broadband and LTE.",
+      "topics": ["Software-defined wide area network (SD-WAN)"]
+    },
+    {
+      "id": "c-acronyms-core-056",
+      "objective": "3.1",
+      "front": "SDN",
+      "back": "Software-Defined Networking. Separating the network's control plane from the data plane so it can be managed centrally through software.",
+      "topics": ["Software-defined networking (SDN)"]
+    },
+    {
+      "id": "c-acronyms-core-057",
+      "objective": "4.4",
+      "front": "SIEM",
+      "back": "Security Information and Event Management. Collects and correlates logs from many sources to detect threats and raise alerts.",
+      "topics": ["Alerting and monitoring tools"]
+    },
+    {
+      "id": "c-acronyms-core-058",
+      "objective": "5.3",
+      "front": "SLA",
+      "back": "Service Level Agreement. A contract term that defines the performance and availability a provider promises, with remedies if it falls short.",
+      "topics": ["Agreement types"]
+    },
+    {
+      "id": "c-acronyms-core-059",
+      "objective": "5.2",
+      "front": "SLE",
+      "back": "Single Loss Expectancy. The expected cost of a single occurrence of a loss event (asset value times exposure factor).",
+      "topics": ["Risk analysis"]
+    },
+    {
+      "id": "c-acronyms-core-060",
+      "objective": "4.7",
+      "front": "SOAR",
+      "back": "Security Orchestration, Automation, and Response. Platforms that automate response steps through playbooks that tie security tools together.",
+      "topics": ["Automation use cases"]
+    },
+    {
+      "id": "c-acronyms-core-061",
+      "objective": "4.5",
+      "front": "SPF",
+      "back": "Sender Policy Framework. A DNS record listing which servers may send mail for a domain, helping receivers spot spoofed senders.",
+      "topics": ["Email security"]
+    },
+    {
+      "id": "c-acronyms-core-062",
+      "objective": "4.6",
+      "front": "SSO",
+      "back": "Single Sign-On. Log in once and gain access to multiple applications without authenticating again for each one.",
+      "topics": ["Single sign-on (SSO)"]
+    },
+    {
+      "id": "c-acronyms-core-063",
+      "objective": "1.4",
+      "front": "TLS",
+      "back": "Transport Layer Security. The protocol that encrypts and authenticates data in transit, the successor to SSL and the basis of HTTPS.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-core-064",
+      "objective": "1.4",
+      "front": "TPM",
+      "back": "Trusted Platform Module. A chip on the motherboard that securely stores keys and measurements, used for features such as full-disk encryption.",
+      "topics": ["Cryptographic tools"]
+    },
+    {
+      "id": "c-acronyms-core-065",
+      "objective": "4.5",
+      "front": "UEBA",
+      "back": "User and Entity Behavior Analytics. Establishes normal behaviour for users and devices and flags deviations that may indicate compromise or insider threats.",
+      "topics": ["User behavior analytics"]
+    },
+    {
+      "id": "c-acronyms-core-066",
+      "objective": "3.2",
+      "front": "WAF",
+      "back": "Web Application Firewall. A firewall that inspects HTTP traffic to block web attacks such as SQL injection and cross-site scripting.",
+      "topics": ["Network appliances"]
+    },
+    {
+      "id": "c-acronyms-core-067",
+      "objective": "4.5",
+      "front": "XDR",
+      "back": "Extended Detection and Response. Detection and response that correlates data across endpoints, network, email and cloud, not just endpoints.",
+      "topics": ["Endpoint detection and response (EDR)/extended detection and response (XDR)"]
+    },
+    {
+      "id": "c-acronyms-core-068",
+      "objective": "2.3",
+      "front": "XSS",
+      "back": "Cross-Site Scripting. A flaw that lets an attacker inject script into a web page that other users' browsers then run.",
+      "topics": ["Web-based vulnerabilities"]
+    }
+  ]
+}
