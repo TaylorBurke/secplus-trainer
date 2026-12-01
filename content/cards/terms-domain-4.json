@@ -1,0 +1,356 @@
+{
+  "deck": "terms-domain-4",
+  "title": "Terms: security operations (domain 4)",
+  "cards": [
+    {
+      "id": "c-terms-domain-4-001",
+      "objective": "4.1",
+      "front": "Secure baseline: establish, deploy, maintain",
+      "back": "Define the approved secure configuration, apply it to systems, then keep checking and updating it. Drift from the baseline is a finding.",
+      "topics": ["Secure baselines"]
+    },
+    {
+      "id": "c-terms-domain-4-002",
+      "objective": "4.1",
+      "front": "System hardening",
+      "back": "Reducing the attack surface of a device by removing unneeded software, closing unused ports and services, changing defaults and applying patches.",
+      "topics": ["Hardening targets"]
+    },
+    {
+      "id": "c-terms-domain-4-003",
+      "objective": "4.1",
+      "front": "MDM vs. MAM",
+      "back": "Mobile device management controls the whole device (enrolment, policy, remote wipe). Mobile application management controls only the managed apps and their data, leaving the personal side alone.",
+      "topics": ["Mobile solutions"]
+    },
+    {
+      "id": "c-terms-domain-4-004",
+      "objective": "4.1",
+      "front": "BYOD vs. COPE vs. CYOD",
+      "back": "BYOD: the user's own device. COPE: company-owned, personally enabled. CYOD: the user chooses from a company-approved list. The more the company owns, the more control it has.",
+      "topics": ["Mobile solutions"]
+    },
+    {
+      "id": "c-terms-domain-4-005",
+      "objective": "4.1",
+      "front": "WPA3 improvement over WPA2",
+      "back": "WPA3 replaces the pre-shared key handshake with SAE (Simultaneous Authentication of Equals), which resists offline password guessing. Enterprise mode still uses 802.1X.",
+      "topics": ["Wireless security settings"]
+    },
+    {
+      "id": "c-terms-domain-4-006",
+      "objective": "4.1",
+      "front": "Sandboxing",
+      "back": "Running code in an isolated environment so it cannot touch the rest of the system. Used to test untrusted files or applications safely.",
+      "topics": ["Sandboxing"]
+    },
+    {
+      "id": "c-terms-domain-4-007",
+      "objective": "4.2",
+      "front": "Procurement and supply chain security",
+      "back": "Check vendors and the origin of hardware and software before purchase, to reduce the risk of counterfeit or tampered products.",
+      "topics": ["Acquisition and procurement process"]
+    },
+    {
+      "id": "c-terms-domain-4-008",
+      "objective": "4.2",
+      "front": "Ownership, classification and inventory",
+      "back": "Each asset needs a named owner, a classification and an entry in the inventory. Without an inventory, unknown assets go unpatched.",
+      "topics": ["Assignment and accounting"]
+    },
+    {
+      "id": "c-terms-domain-4-009",
+      "objective": "4.2",
+      "front": "Sanitization vs. destruction",
+      "back": "Sanitization wipes data so a device can be reused. Destruction (shredding, pulverizing, incineration) physically ruins the media. Choose by data sensitivity and reuse plans.",
+      "topics": ["Disposal and decommissioning"]
+    },
+    {
+      "id": "c-terms-domain-4-010",
+      "objective": "4.2",
+      "front": "Certification of destruction",
+      "back": "A document from the destruction vendor recording that media was destroyed. It is evidence for audits.",
+      "topics": ["Disposal and decommissioning"]
+    },
+    {
+      "id": "c-terms-domain-4-011",
+      "objective": "4.3",
+      "front": "Vulnerability scan vs. penetration test",
+      "back": "A vulnerability scan automatically lists potential weaknesses without exploiting them. A penetration test is a manual attempt to exploit them to show what an attacker could really do.",
+      "topics": ["Identification methods"]
+    },
+    {
+      "id": "c-terms-domain-4-012",
+      "objective": "4.3",
+      "front": "Credentialed vs. non-credentialed scan",
+      "back": "Credentialed scans log into the target, so they find more and give fewer false positives. Non-credentialed scans see only what an outside attacker would.",
+      "topics": ["Identification methods"]
+    },
+    {
+      "id": "c-terms-domain-4-013",
+      "objective": "4.3",
+      "front": "CVSS",
+      "back": "Common Vulnerability Scoring System: a 0 to 10 severity score for a vulnerability. Severity alone is not risk, which also depends on exploitability and exposure.",
+      "topics": ["Analysis"]
+    },
+    {
+      "id": "c-terms-domain-4-014",
+      "objective": "4.3",
+      "front": "False positive vs. false negative",
+      "back": "A false positive reports a vulnerability that is not there. A false negative misses one that is. False negatives are the more dangerous.",
+      "topics": ["Analysis"]
+    },
+    {
+      "id": "c-terms-domain-4-015",
+      "objective": "4.3",
+      "front": "Compensating control vs. exception",
+      "back": "When a vulnerability cannot be patched, add a compensating control (for example network isolation) to reduce risk. An exception or exemption is a formal acceptance of the leftover risk.",
+      "topics": ["Vulnerability response and remediation"]
+    },
+    {
+      "id": "c-terms-domain-4-016",
+      "objective": "4.3",
+      "front": "Rescan and verification",
+      "back": "After a fix, rescan or audit to confirm the vulnerability is gone. Do not just assume a patch worked.",
+      "topics": ["Validation of remediation"]
+    },
+    {
+      "id": "c-terms-domain-4-017",
+      "objective": "4.4",
+      "front": "SIEM",
+      "back": "Security information and event management: collects logs from many sources, normalizes and correlates them, and raises alerts. Correlation across sources is what makes it more than a log store.",
+      "topics": ["Alerting and monitoring tools"]
+    },
+    {
+      "id": "c-terms-domain-4-018",
+      "objective": "4.4",
+      "front": "SNMP traps",
+      "back": "Messages a managed device sends on its own to a monitoring system when something happens, rather than waiting to be polled.",
+      "topics": ["Alerting and monitoring tools"]
+    },
+    {
+      "id": "c-terms-domain-4-019",
+      "objective": "4.4",
+      "front": "NetFlow",
+      "back": "Records metadata about traffic flows (source, destination, ports, volume) and not their content. It reveals who talks to whom and how much.",
+      "topics": ["Alerting and monitoring tools"]
+    },
+    {
+      "id": "c-terms-domain-4-020",
+      "objective": "4.4",
+      "front": "SCAP",
+      "back": "Security Content Automation Protocol: standard formats for checking system configuration and vulnerabilities, so compliance scans are consistent across tools.",
+      "topics": ["Alerting and monitoring tools"]
+    },
+    {
+      "id": "c-terms-domain-4-021",
+      "objective": "4.4",
+      "front": "Agent-based vs. agentless monitoring",
+      "back": "Agent-based: software on each host, with deeper data. Agentless: collects remotely over protocols such as SNMP or WMI, with nothing to install.",
+      "topics": ["Monitoring computing resources"]
+    },
+    {
+      "id": "c-terms-domain-4-022",
+      "objective": "4.5",
+      "front": "Firewall rule order and implicit deny",
+      "back": "Rules run top to bottom and the first match wins. A rule at the end denies anything not explicitly allowed, which is the implicit deny.",
+      "topics": ["Firewall"]
+    },
+    {
+      "id": "c-terms-domain-4-023",
+      "objective": "4.5",
+      "front": "Signature-based vs. anomaly-based detection",
+      "back": "Signature-based matches known attack patterns: precise, but blind to new attacks. Anomaly-based flags deviations from a baseline: can catch new attacks, but gives more false positives.",
+      "topics": ["IDS/IPS"]
+    },
+    {
+      "id": "c-terms-domain-4-024",
+      "objective": "4.5",
+      "front": "SPF, DKIM and DMARC",
+      "back": "SPF lists which servers may send for a domain. DKIM signs messages with a key so tampering is detectable. DMARC tells receivers what to do when SPF or DKIM fails, and sends reports.",
+      "topics": ["Email security"]
+    },
+    {
+      "id": "c-terms-domain-4-025",
+      "objective": "4.5",
+      "front": "File integrity monitoring (FIM)",
+      "back": "Detects unauthorized change to critical files by comparing their hashes with a known-good baseline.",
+      "topics": ["File integrity monitoring"]
+    },
+    {
+      "id": "c-terms-domain-4-026",
+      "objective": "4.5",
+      "front": "Network DLP vs. endpoint DLP",
+      "back": "Network DLP inspects traffic leaving the network. Endpoint DLP runs on the device and can control USB copies and printing, even when off the corporate network.",
+      "topics": ["Data loss prevention (DLP)"]
+    },
+    {
+      "id": "c-terms-domain-4-027",
+      "objective": "4.5",
+      "front": "NAC posture assessment",
+      "back": "Network access control checks a device's health (patches, antivirus) before letting it on. A failing device can be quarantined in a remediation VLAN.",
+      "topics": ["Network access control (NAC)"]
+    },
+    {
+      "id": "c-terms-domain-4-028",
+      "objective": "4.5",
+      "front": "EDR vs. XDR",
+      "back": "EDR monitors and responds on endpoints. XDR extends detection and response across endpoints, network, email and cloud, correlating them in one place.",
+      "topics": ["Endpoint detection and response (EDR)/extended detection and response (XDR)"]
+    },
+    {
+      "id": "c-terms-domain-4-029",
+      "objective": "4.5",
+      "front": "Secure replacements for insecure protocols",
+      "back": "Telnet to SSH, HTTP to HTTPS, FTP to SFTP or FTPS, SNMPv2 to SNMPv3, LDAP to LDAPS. The replacement adds encryption, authentication or both.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-terms-domain-4-030",
+      "objective": "4.6",
+      "front": "Deprovisioning",
+      "back": "Disabling or removing a user's accounts and access promptly when they leave or change roles. Late deprovisioning leaves orphaned accounts.",
+      "topics": ["Provisioning and de-provisioning user accounts"]
+    },
+    {
+      "id": "c-terms-domain-4-031",
+      "objective": "4.6",
+      "front": "Permission creep",
+      "back": "Gradual build-up of access as users change roles without losing old rights. Regular access reviews and recertification correct it.",
+      "topics": ["Permission assignments and implications"]
+    },
+    {
+      "id": "c-terms-domain-4-032",
+      "objective": "4.6",
+      "front": "Federation",
+      "back": "Trust between separate organizations' identity systems so a user from one can sign in to another's services. SAML and OpenID Connect are common.",
+      "topics": ["Federation"]
+    },
+    {
+      "id": "c-terms-domain-4-033",
+      "objective": "4.6",
+      "front": "SAML vs. OAuth",
+      "back": "SAML is an XML-based standard for authentication assertions, often used in enterprise SSO. OAuth is an authorization framework for delegated access to resources; OpenID Connect adds authentication on top of OAuth.",
+      "topics": ["Single sign-on (SSO)"]
+    },
+    {
+      "id": "c-terms-domain-4-034",
+      "objective": "4.6",
+      "front": "RBAC, ABAC, MAC, DAC",
+      "back": "Role-based: access by job role. Attribute-based: access by attributes and conditions. Mandatory: labels set by the system, not the owner. Discretionary: the owner decides who gets access.",
+      "topics": ["Access controls"]
+    },
+    {
+      "id": "c-terms-domain-4-035",
+      "objective": "4.6",
+      "front": "Authentication factors",
+      "back": "Something you know, something you have, something you are, and somewhere you are. Two passwords are still one factor, so MFA needs different categories.",
+      "topics": ["Multifactor authentication"]
+    },
+    {
+      "id": "c-terms-domain-4-036",
+      "objective": "4.6",
+      "front": "Password length vs. complexity (NIST view)",
+      "back": "Current guidance prefers longer passwords or passphrases and a ban list of known-compromised ones over forced complexity and frequent rotation. Change only on evidence of compromise.",
+      "topics": ["Password concepts"]
+    },
+    {
+      "id": "c-terms-domain-4-037",
+      "objective": "4.6",
+      "front": "Privileged access management (PAM)",
+      "back": "Controls and records the use of administrator accounts, with just-in-time access, a password vault and session recording.",
+      "topics": ["Privileged access management tools"]
+    },
+    {
+      "id": "c-terms-domain-4-038",
+      "objective": "4.7",
+      "front": "Security orchestration, automation and response (SOAR)",
+      "back": "A platform that runs playbooks that link tools and automate response steps, such as disabling an account when an alert fires.",
+      "topics": ["Automation use cases"]
+    },
+    {
+      "id": "c-terms-domain-4-039",
+      "objective": "4.7",
+      "front": "Benefits of automation",
+      "back": "Faster response, consistent enforcement, fewer human errors and reduced repetitive work, which lets staff spend time on harder problems.",
+      "topics": ["Benefits of automation"]
+    },
+    {
+      "id": "c-terms-domain-4-040",
+      "objective": "4.7",
+      "front": "Risks of automation",
+      "back": "Complexity, cost, a single point of failure and technical debt. A faulty automated rule can do damage quickly, so test before use and keep humans able to override.",
+      "topics": ["Automation considerations"]
+    },
+    {
+      "id": "c-terms-domain-4-041",
+      "objective": "4.8",
+      "front": "Incident response phases in order",
+      "back": "Preparation, detection, analysis, containment, eradication, recovery, lessons learned.",
+      "topics": ["Incident response process"]
+    },
+    {
+      "id": "c-terms-domain-4-042",
+      "objective": "4.8",
+      "front": "Containment vs. eradication vs. recovery",
+      "back": "Containment limits the spread. Eradication removes the cause, such as malware or a backdoor. Recovery restores systems to normal service and confirms they are clean.",
+      "topics": ["Incident response process"]
+    },
+    {
+      "id": "c-terms-domain-4-043",
+      "objective": "4.8",
+      "front": "Root cause analysis",
+      "back": "Finds the underlying reason an incident happened, so the cause is fixed and not just the symptoms.",
+      "topics": ["Root cause analysis"]
+    },
+    {
+      "id": "c-terms-domain-4-044",
+      "objective": "4.8",
+      "front": "Threat hunting",
+      "back": "Proactively searching for signs of compromise that alerts have not found, often starting from a hypothesis.",
+      "topics": ["Threat hunting"]
+    },
+    {
+      "id": "c-terms-domain-4-045",
+      "objective": "4.8",
+      "front": "Order of volatility",
+      "back": "Collect the most volatile evidence first: CPU registers and cache, RAM, temp files and swap, disk, remote logs, then archival media.",
+      "topics": ["Digital forensics"]
+    },
+    {
+      "id": "c-terms-domain-4-046",
+      "objective": "4.8",
+      "front": "Chain of custody",
+      "back": "A record of who handled evidence, when and why. It shows the evidence was not changed, so it stays admissible.",
+      "topics": ["Digital forensics"]
+    },
+    {
+      "id": "c-terms-domain-4-047",
+      "objective": "4.9",
+      "front": "Firewall, application and endpoint logs",
+      "back": "Firewall logs show allowed and blocked connections. Application logs record app events and errors. Endpoint logs show process and user activity on a host.",
+      "topics": ["Log data"]
+    },
+    {
+      "id": "c-terms-domain-4-048",
+      "objective": "4.9",
+      "front": "Vulnerability scans as a data source",
+      "back": "Scan results show missing patches and misconfigurations, which can help an investigator see how an attacker may have got in.",
+      "topics": ["Log data"]
+    },
+    {
+      "id": "c-terms-domain-4-049",
+      "objective": "4.9",
+      "front": "Packet capture",
+      "back": "A full recording of network traffic, including contents. It gives the most detail, but needs a lot of storage and may hold sensitive data.",
+      "topics": ["Data sources"]
+    },
+    {
+      "id": "c-terms-domain-4-050",
+      "objective": "4.9",
+      "front": "Dashboards, automated reports and metadata",
+      "back": "Dashboards give a live view of alerts. Reports summarize trends. Metadata, such as a file's author or timestamps, can be vital evidence.",
+      "topics": ["Data sources"]
+    }
+  ]
+}

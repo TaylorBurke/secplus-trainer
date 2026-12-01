@@ -323,6 +323,62 @@
       "front": "Which IP protocol number is AH (IPsec Authentication Header)?",
       "back": "Protocol 51. AH provides integrity and authentication but no encryption. It is an IP protocol number, not a port.",
       "topics": ["Virtual private network (VPN)"]
+    },
+    {
+      "id": "c-ports-047",
+      "objective": "2.4",
+      "front": "Which ports do mDNS and LLMNR use, and why disable them?",
+      "back": "mDNS is 5353/UDP and LLMNR is 5355 (UDP and TCP). Both are local name-resolution fallbacks that an attacker on the same segment can answer falsely to capture credentials (poisoning), so disable them where they are not needed.",
+      "topics": ["Network attacks"]
+    },
+    {
+      "id": "c-ports-048",
+      "objective": "2.2",
+      "front": "Which ports do Redis and MongoDB use by default, and why must they not be exposed?",
+      "back": "Redis is 6379/TCP and MongoDB is 27017/TCP. Many deployments ship with weak or no authentication, so databases exposed to the internet are a common cause of data theft. Bind them to internal interfaces only.",
+      "topics": ["Open service ports"]
+    },
+    {
+      "id": "c-ports-049",
+      "objective": "4.5",
+      "front": "Port 8443/TCP?",
+      "back": "A common alternate HTTPS port, often used by management consoles and application servers (IANA lists it as 'pcsync-https'). It is a convention, not a fixed standard.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-050",
+      "objective": "4.5",
+      "front": "What uses 443/UDP?",
+      "back": "QUIC, the transport under HTTP/3, which runs over UDP instead of TCP and is always encrypted. Firewalls that allow only 443/TCP will block it, so clients fall back to HTTPS over TCP.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-051",
+      "objective": "3.2",
+      "front": "Which IP protocol number is GRE (Generic Routing Encapsulation)?",
+      "back": "Protocol 47. GRE is a tunneling protocol that provides no encryption itself, so it is often paired with IPsec. It is an IP protocol number, not a port. Compare ESP (50) and AH (51).",
+      "topics": ["Tunneling"]
+    },
+    {
+      "id": "c-ports-052",
+      "objective": "3.2",
+      "front": "Which IP protocol number is ICMP?",
+      "back": "Protocol 1. ICMP carries ping and error messages and has no ports. Firewalls filter it by message type, because blocking all ICMP breaks things like path MTU discovery.",
+      "topics": ["Connectivity"]
+    },
+    {
+      "id": "c-ports-053",
+      "objective": "4.5",
+      "front": "Which ports does DHCPv6 use?",
+      "back": "546/UDP for clients and 547/UDP for servers and relays. It is the IPv6 counterpart of DHCP (UDP 67 and 68).",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-ports-054",
+      "objective": "4.5",
+      "front": "Port 989/TCP?",
+      "back": "FTPS data connection (IANA 'ftps-data'), the companion to 990/TCP control for implicit FTPS. Both carry FTP over TLS.",
+      "topics": ["Implementation of secure protocols"]
     }
   ]
 }
