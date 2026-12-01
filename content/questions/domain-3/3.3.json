@@ -167,7 +167,7 @@
       "Hashing creates one-way digests and has no effect on network layout."
     ],
     "difficulty": 2,
-    "topics": ["Methods to secure data", "Data types"]
+    "topics": ["Methods to secure data"]
   },
   {
     "id": "q-3.3-015",
@@ -192,7 +192,7 @@
   {
     "id": "q-3.3-016",
     "objective": "3.3",
-    "stem": "A data discovery scan finds unlabelled files containing salaries and bonus figures on a widely shared drive. What should the security team do FIRST?",
+    "stem": "A data discovery scan finds unlabelled files containing salaries and bonus figures on a drive that is already restricted to the HR team. As part of building a data-handling program, what should the security team do FIRST with these files?",
     "options": [
       "Delete the files immediately",
       "Tokenize every file on the drive",
@@ -204,7 +204,7 @@
       "Deleting could destroy business records and skips deciding how the data should be handled.",
       "Applying a method before knowing the sensitivity is wasteful and may break legitimate use.",
       "Correct. Classification determines the required handling, access and protection, so it comes before applying controls.",
-      "This is disruptive and does not establish what protection the data needs."
+      "Disabling the drive is disruptive, and access is already restricted, so it does not establish what protection the data needs."
     ],
     "difficulty": 3,
     "topics": ["Data classifications"]
