@@ -10,7 +10,11 @@ export function isTypingTarget(t: EventTarget | null): boolean {
 
 /** Buttons and links act on Space/Enter themselves, so those keys are left to them. */
 export function isActivatable(t: EventTarget | null): boolean {
-  return t instanceof HTMLButtonElement || t instanceof HTMLAnchorElement
+  return (
+    t instanceof HTMLButtonElement ||
+    t instanceof HTMLAnchorElement ||
+    (t instanceof HTMLInputElement && ['button', 'submit', 'reset'].includes(t.type))
+  )
 }
 
 /**

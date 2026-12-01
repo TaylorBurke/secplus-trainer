@@ -1,6 +1,7 @@
 export { GlobalShortcuts } from './GlobalShortcuts'
 export { NAV_SHORTCUTS } from './nav'
 export { isTypingTarget, shouldIgnore } from './guard'
+export { holdShortcuts } from './registry'
 export { usePbqShortcuts } from './pbq'
 export type { Shortcut } from './registry'
 export { useShortcuts } from './useShortcuts'

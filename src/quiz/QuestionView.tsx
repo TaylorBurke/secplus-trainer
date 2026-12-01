@@ -71,16 +71,18 @@ export function QuestionView({
   }
   const act = () => (revealed ? onNext() : canSubmit && onSubmit(selected))
 
+  const count = Math.min(question.options.length, MAX_KEY_OPTIONS)
+  const optionKeys = [...'123456'.slice(0, count), ...'abcdef'.slice(0, count)]
   useShortcuts(
     'Quiz',
     [
       {
-        keys: ['1', '2', '3', '4', '5', '6', 'a', 'b', 'c', 'd', 'e', 'f'],
-        label: '1 to 6 or A to F',
+        keys: optionKeys,
+        label: `1 to ${count} or A to ${String.fromCharCode(64 + count)}`,
         description: 'Select an answer option',
         run: (key) => {
           const i = /^\d$/.test(key) ? Number(key) - 1 : key.toLowerCase().charCodeAt(0) - 97
-          if (i < question.options.length) toggle(i)
+          toggle(i)
         },
       },
       {

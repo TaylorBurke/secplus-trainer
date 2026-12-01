@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { NAV_SHORTCUTS } from './nav'
 import { ShortcutHelp } from './ShortcutHelp'
@@ -8,7 +8,8 @@ import { useShortcuts } from './useShortcuts'
 /** Global navigation (`g` then a letter) and the `?` help overlay. Render once, inside the router. */
 export function GlobalShortcuts() {
   const navigate = useNavigate()
-  const [helpOpen, setHelpOpen] = useState(false)
+  const [opener, setOpener] = useState<{ el: Element | null } | null>(null)
+  const close = useCallback(() => setOpener(null), [])
 
   const shortcuts: Shortcut[] = [
     ...NAV_SHORTCUTS.map((n): Shortcut => ({
@@ -22,10 +23,10 @@ export function GlobalShortcuts() {
       keys: ['?'],
       label: '?',
       description: 'Show this list of shortcuts',
-      run: () => setHelpOpen(true),
+      run: () => setOpener({ el: document.activeElement }),
     },
   ]
   useShortcuts(GLOBAL_TITLE, shortcuts)
 
-  return helpOpen ? <ShortcutHelp onClose={() => setHelpOpen(false)} /> : null
+  return opener ? <ShortcutHelp onClose={close} opener={opener.el} /> : null
 }

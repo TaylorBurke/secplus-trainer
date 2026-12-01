@@ -4,28 +4,42 @@ import { holdShortcuts, getShortcutGroups, shortcutsVersion, subscribeShortcuts 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
 /** Accessible modal listing every shortcut that applies to the current page. */
-export function ShortcutHelp({ onClose }: { onClose: () => void }) {
+export function ShortcutHelp({
+  onClose,
+  opener,
+}: {
+  onClose: () => void
+  /** Element to refocus on close, captured where the overlay was opened. */
+  opener: Element | null
+}) {
   useSyncExternalStore(subscribeShortcuts, shortcutsVersion)
   const groups = getShortcutGroups()
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const opener = document.activeElement
-    const release = holdShortcuts()
+    // Escape and ? close it wherever focus is; the registry sends keys here while it is open.
+    const release = holdShortcuts((e) => {
+      if (e.key === 'Escape' || e.key === '?') {
+        e.preventDefault()
+        onClose()
+      }
+    })
+    // Keep focus inside the dialog even if something outside grabs it.
+    const onFocusIn = (e: FocusEvent) => {
+      if (!dialogRef.current?.contains(e.target as Node)) closeRef.current?.focus()
+    }
+    document.addEventListener('focusin', onFocusIn)
     closeRef.current?.focus()
     return () => {
+      document.removeEventListener('focusin', onFocusIn)
       release()
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
     }
-  }, [])
+  }, [onClose, opener])
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape' || (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey)) {
-      e.preventDefault()
-      e.stopPropagation()
-      onClose()
-    } else if (e.key === 'Tab') {
+    if (e.key === 'Tab') {
       const items = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])
       if (items.length === 0) return
       const first = items[0]

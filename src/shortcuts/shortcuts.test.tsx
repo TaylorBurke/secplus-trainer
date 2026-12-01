@@ -1,8 +1,14 @@
+import { StrictMode } from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
+import App from '../App'
+import { routes } from '../routes'
+import { NAV_SHORTCUTS } from './nav'
+import { usePbqShortcuts } from './pbq'
 import { GlobalShortcuts } from './GlobalShortcuts'
-import { isTypingTarget, shouldIgnore } from './guard'
+import { isActivatable, isTypingTarget, shouldIgnore } from './guard'
+import { holdShortcuts } from './registry'
 import { useShortcuts } from './useShortcuts'
 import type { Shortcut } from './registry'
 
@@ -39,6 +45,26 @@ describe('guard', () => {
     expect(isTypingTarget(mk('<input type="radio">'))).toBe(false)
     expect(isTypingTarget(mk('<button></button>'))).toBe(false)
     expect(isTypingTarget(null)).toBe(false)
+  })
+
+  it('treats buttons, links and button-type inputs as activatable', () => {
+    const mk = (html: string) => {
+      const d = document.createElement('div')
+      d.innerHTML = html
+      return d.firstElementChild
+    }
+    for (const html of [
+      '<button></button>',
+      '<a href="#x">x</a>',
+      '<input type="button">',
+      '<input type="submit">',
+      '<input type="reset">',
+    ]) {
+      expect(isActivatable(mk(html))).toBe(true)
+    }
+    expect(isActivatable(mk('<input type="text">'))).toBe(false)
+    expect(isActivatable(mk('<input type="checkbox">'))).toBe(false)
+    expect(isActivatable(null)).toBe(false)
   })
 
   it('ignores modifiers and composition but allows shift', () => {
@@ -255,5 +281,135 @@ describe('help overlay', () => {
     await user.click(screen.getByLabelText('Field'))
     await user.keyboard('?')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('precedence and modifiers', () => {
+  it('the page wins over a global shortcut on the same key', () => {
+    const page = vi.fn()
+    render(
+      <MemoryRouter>
+        <GlobalShortcuts />
+        <Page shortcuts={[sc({ keys: ['?'], label: '?', description: 'Page help', run: page })]} />
+      </MemoryRouter>,
+    )
+    fireEvent.keyDown(document.body, { key: '?' })
+    expect(page).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('a pending g survives bare modifier key presses', () => {
+    renderApp('/start')
+    fireEvent.keyDown(document.body, { key: 'g' })
+    fireEvent.keyDown(document.body, { key: 'Shift' })
+    fireEvent.keyDown(document.body, { key: 'Control' })
+    fireEvent.keyDown(document.body, { key: 'q' })
+    expect(screen.getByTestId('where')).toHaveTextContent('/quiz')
+  })
+
+  it('holdShortcuts switches everything off until released', () => {
+    renderApp('/start')
+    const release = holdShortcuts()
+    fireEvent.keyDown(document.body, { key: 'g' })
+    fireEvent.keyDown(document.body, { key: 'q' })
+    expect(screen.getByTestId('where')).toHaveTextContent('/start')
+    release()
+    fireEvent.keyDown(document.body, { key: 'g' })
+    fireEvent.keyDown(document.body, { key: 'q' })
+    expect(screen.getByTestId('where')).toHaveTextContent('/quiz')
+  })
+})
+
+describe('overlay focus', () => {
+  it('closes with Escape or ? even when focus is outside the dialog', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await user.keyboard('?')
+    ;(document.activeElement as HTMLElement).blur()
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await user.keyboard('?')
+    ;(document.activeElement as HTMLElement).blur()
+    fireEvent.keyDown(document.body, { key: '?' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('pulls focus back when something outside takes it', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await user.keyboard('?')
+    screen.getByRole('button', { name: 'Focusable' }).focus()
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
+  })
+
+  it('restores focus to the opener under StrictMode', async () => {
+    const user = userEvent.setup()
+    render(
+      <StrictMode>
+        <MemoryRouter>
+          <GlobalShortcuts />
+          <Page shortcuts={[]} />
+        </MemoryRouter>
+      </StrictMode>,
+    )
+    const opener = screen.getByRole('button', { name: 'Focusable' })
+    opener.focus()
+    await user.keyboard('?')
+    await user.keyboard('{Escape}')
+    expect(opener).toHaveFocus()
+  })
+})
+
+describe('navigation matches the routes', () => {
+  it('every destination is a real route, and every route is reachable', () => {
+    const paths = routes.map((r) => r.path)
+    for (const n of NAV_SHORTCUTS) expect(paths).toContain(n.to)
+    expect(NAV_SHORTCUTS.map((n) => n.to).sort()).toEqual([...paths].sort())
+    expect(new Set(NAV_SHORTCUTS.map((n) => n.key)).size).toBe(NAV_SHORTCUTS.length)
+  })
+
+  it('the app layout mounts the shortcuts: g then q opens the quiz', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+    await user.keyboard('gq')
+    expect(screen.getByRole('heading', { level: 1, name: 'Quiz' })).toBeInTheDocument()
+    await user.keyboard('?')
+    expect(screen.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeInTheDocument()
+  })
+})
+
+describe('usePbqShortcuts', () => {
+  function Pbq({ enabled, run }: { enabled?: boolean; run: () => void }) {
+    usePbqShortcuts([sc({ keys: ['m'], label: 'M', description: 'Mark item', run })], enabled)
+    return null
+  }
+
+  it('registers a PBQ group, listed in the overlay and passed through enabled', async () => {
+    const user = userEvent.setup()
+    const run = vi.fn()
+    const { rerender } = render(
+      <MemoryRouter>
+        <GlobalShortcuts />
+        <Pbq run={run} />
+      </MemoryRouter>,
+    )
+    fireEvent.keyDown(document.body, { key: 'm' })
+    expect(run).toHaveBeenCalledTimes(1)
+    await user.keyboard('?')
+    expect(screen.getByRole('dialog')).toHaveTextContent('Performance-based questions')
+    expect(screen.getByRole('dialog')).toHaveTextContent('Mark item')
+    await user.keyboard('{Escape}')
+    rerender(
+      <MemoryRouter>
+        <GlobalShortcuts />
+        <Pbq run={run} enabled={false} />
+      </MemoryRouter>,
+    )
+    fireEvent.keyDown(document.body, { key: 'm' })
+    expect(run).toHaveBeenCalledTimes(1)
   })
 })

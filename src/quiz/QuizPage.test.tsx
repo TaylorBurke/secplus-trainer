@@ -1,10 +1,11 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { IDBFactory } from 'fake-indexeddb'
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { openProgressStore } from '../lib/store'
 import { makeBank, makeQuestion } from '../lib/quiz/testing'
 import { ProgressStoreProvider, type ProgressStore } from '../store'
+import { GlobalShortcuts } from '../shortcuts'
 import { QuizPage } from './QuizPage'
 import type { DomainInfo } from './types'
 
@@ -360,10 +361,47 @@ describe('letter keys', () => {
     await start(user)
     await user.keyboard('b')
     expect((screen.getAllByRole('radio')[1] as HTMLInputElement).checked).toBe(true)
+    await user.keyboard('D') // upper case works too
+    expect((screen.getAllByRole('radio')[3] as HTMLInputElement).checked).toBe(true)
+  })
+
+  it('letters past the option count are not claimed', async () => {
+    const user = setup() // four options
+    await start(user)
+    for (const key of ['e', 'f', '5', '6']) {
+      expect(fireEvent.keyDown(document.body, { key })).toBe(true) // not default-prevented
+    }
+    expect(screen.getAllByRole('radio').some((r) => (r as HTMLInputElement).checked)).toBe(false)
   })
 })
 
 describe('finish dialog', () => {
+  it('also holds global shortcuts: no navigation or help behind it', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/quiz']}>
+        <GlobalShortcuts />
+        <ProgressStoreProvider store={store}>
+          <Routes>
+            <Route
+              path="/quiz"
+              element={<QuizPage questions={makeBank({ '1.1': 3 })} domains={domains} rng={1} />}
+            />
+            <Route path="/cards" element={<p>Cards route</p>} />
+          </Routes>
+        </ProgressStoreProvider>
+      </MemoryRouter>,
+    )
+    await start(user)
+    await user.click(screen.getByRole('button', { name: 'Finish early' }))
+    await user.keyboard('gc?')
+    expect(screen.queryByText('Cards route')).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Keep going' }))
+    await user.keyboard('gc')
+    expect(screen.getByText('Cards route')).toBeInTheDocument()
+  })
+
   it('ignores number keys and Enter while open', async () => {
     const user = setup()
     await start(user)

@@ -28,7 +28,7 @@ const SEQUENCE_MS = 1500
 
 let entries: Entry[] = []
 let version = 0
-let modalDepth = 0
+const modals: ((e: KeyboardEvent) => void)[] = []
 let pending: { key: string; timer: ReturnType<typeof setTimeout> } | null = null
 const listeners = new Set<() => void>()
 let installed = false
@@ -46,8 +46,17 @@ function clearPending() {
   pending = null
 }
 
+const MODIFIER_KEYS = ['Shift', 'Control', 'Alt', 'Meta']
+
 function onKeyDown(e: KeyboardEvent) {
-  if (modalDepth > 0 || shouldIgnore(e)) return
+  // A bare modifier press (the Shift of `?`, say) must not break a pending sequence.
+  if (MODIFIER_KEYS.includes(e.key)) return
+  if (modals.length > 0) {
+    // Only the topmost modal sees keys; everything behind it is off.
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) modals[modals.length - 1](e)
+    return
+  }
+  if (shouldIgnore(e)) return
   const key = e.key
   const all = entries.flatMap((en) => en.ref.current).filter((s) => s.when !== false)
   const usable = (s: Shortcut) =>
@@ -105,12 +114,17 @@ export function registerShortcuts(title: string, ref: { current: Shortcut[] }): 
   }
 }
 
-/** Switch every shortcut off while a modal is open (the modal handles its own keys). */
-export function holdShortcuts(): () => void {
-  modalDepth++
+/**
+ * Switch every shortcut off while a modal is open. The optional handler gets
+ * each key press instead (for the modal's own Escape and the like). Returns
+ * the release function.
+ */
+export function holdShortcuts(onKey: (e: KeyboardEvent) => void = () => {}): () => void {
+  modals.push(onKey)
   clearPending()
   return () => {
-    modalDepth--
+    const i = modals.lastIndexOf(onKey)
+    if (i >= 0) modals.splice(i, 1)
   }
 }
 
