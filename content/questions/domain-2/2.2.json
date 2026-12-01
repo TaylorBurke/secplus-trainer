@@ -177,7 +177,7 @@
   {
     "id": "q-2.2-014",
     "objective": "2.2",
-    "stem": "A caller emails a new hire claiming to be from the IT audit team. Using an invented story about a failed compliance check, the caller pressures the new hire to reveal login details to avoid a penalty. Which social engineering technique is this?",
+    "stem": "An attacker emails a new hire claiming to be from the IT audit team. Using an invented story about a failed compliance check, the attacker pressures the new hire to reveal login details to avoid a penalty. Which social engineering technique is this?",
     "options": ["Shoulder surfing", "Typosquatting", "Pretexting", "Watering hole"],
     "answers": [2],
     "explanations": [
@@ -260,14 +260,14 @@
     "stem": "Which TWO network configurations expose an organization to unsecure network vectors? (Choose two.)",
     "options": [
       "A guest wireless network with no authentication or encryption",
-      "Bluetooth left discoverable on company phones with the default pairing code",
+      "An unused switch port in a public lobby left enabled on the internal network VLAN",
       "Separate VLANs with access control lists between them",
       "A wireless network using WPA3 with 802.1X authentication"
     ],
     "answers": [0, 1],
     "explanations": [
       "Anyone nearby can join and capture traffic, which makes the network an easy entry point.",
-      "Discoverable devices with predictable pairing codes can be paired with by nearby attackers.",
+      "Anyone who plugs into the live lobby port lands on the internal network without any authentication, an unsecure wired network vector.",
       "Segmentation with ACLs reduces exposure rather than creating it.",
       "This is a strong, authenticated and encrypted configuration."
     ],
