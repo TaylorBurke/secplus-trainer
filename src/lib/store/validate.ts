@@ -9,9 +9,15 @@ import {
   EXPORT_FORMAT,
   PBQ_ATTEMPT_CAP,
   QUESTION_ATTEMPT_CAP,
+  SETTINGS_ID,
   SYNCED_STORES,
+  type ActivityCounts,
+  type ActivityKind,
+  type DailyGoals,
+  type JsonValue,
   type ProgressExport,
   type ProgressRecords,
+  type SettingsFields,
   type SyncedStoreName,
 } from './types'
 
@@ -27,46 +33,182 @@ export class ProgressImportError extends Error {
 export const MAX_EXPORT_BYTES = 5 * 1024 * 1024
 /** How far in the future a record's `updatedAt` may be (clock skew allowance). */
 export const MAX_FUTURE_SKEW_MS = 24 * 60 * 60 * 1000
+/** Longest question, card or PBQ ID accepted. */
+export const MAX_ID_LENGTH = 200
+export const MAX_NEW_CARD_LIMIT = 1000
+export const MAX_DAILY_GOAL = 10_000
+
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['questions', 'cards', 'pbqs']
+
+// ---------------------------------------------------------------------------
+// Predicates shared by import checks and the store's write APIs.
 
 type Obj = Record<string, unknown>
 
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
-const isOptNum = (v: unknown) => v === undefined || isNum(v)
 
-function checkAttempts(v: unknown, check: (a: Obj) => boolean): boolean {
-  return Array.isArray(v) && v.every((a) => isObj(a) && isNum(a.at) && check(a))
+/** Epoch ms: a non-negative safe integer. */
+export const isTimestamp = (v: unknown): v is number =>
+  Number.isSafeInteger(v) && (v as number) >= 0
+
+/** A tally: a non-negative safe integer. */
+export const isCount = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0
+
+export const isActivityKind = (v: unknown): v is ActivityKind =>
+  ACTIVITY_KINDS.includes(v as ActivityKind)
+
+/** A PBQ score: 0 <= earned <= possible, possible > 0. */
+export const isScore = (earned: unknown, possible: unknown): boolean =>
+  isNum(earned) && isNum(possible) && possible > 0 && earned >= 0 && earned <= possible
+
+/** Local date key, `YYYY-MM-DD`. */
+export const DATE_KEY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
+
+const DEVICE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/
+const RESERVED_KEYS = new Set(Object.getOwnPropertyNames(Object.prototype))
+
+/**
+ * A device ID is a slug or UUID (letters, digits, `-`, `_`; up to 64 chars,
+ * starting with a letter or digit) that can't collide with an object built-in.
+ * They are used as object keys in `activity.byDevice`.
+ */
+export const isDeviceId = (v: unknown): v is string =>
+  typeof v === 'string' && DEVICE_ID.test(v) && !RESERVED_KEYS.has(v)
+
+/**
+ * True for plain JSON: null, booleans, strings, finite numbers, arrays and
+ * plain objects of those, without cycles. Anything else (undefined,
+ * functions, `Date`, `Map`, NaN, class instances) would not survive a JSON
+ * export unchanged.
+ */
+export function isJsonValue(v: unknown, seen = new Set<object>()): v is JsonValue {
+  if (v === null || typeof v === 'string' || typeof v === 'boolean') return true
+  if (typeof v === 'number') return Number.isFinite(v)
+  if (typeof v !== 'object') return false
+  if (seen.has(v)) return false
+  seen.add(v)
+  let ok: boolean
+  if (Array.isArray(v)) {
+    ok = v.every((x) => isJsonValue(x, seen))
+  } else {
+    const proto = Object.getPrototypeOf(v) as unknown
+    ok =
+      (proto === Object.prototype || proto === null) &&
+      Object.values(v).every((x) => isJsonValue(x, seen))
+  }
+  seen.delete(v)
+  return ok
 }
 
-const recordChecks: Record<SyncedStoreName, (r: Obj) => boolean> = {
-  questionProgress: (r) => checkAttempts(r.attempts, (a) => typeof a.correct === 'boolean'),
-  cardProgress: (r) => 'fsrs' in r && r.fsrs !== undefined,
-  pbqProgress: (r) =>
-    checkAttempts(
+function cleanDailyGoals(v: unknown): DailyGoals | undefined {
+  if (!isObj(v)) return undefined
+  const out: DailyGoals = {}
+  for (const k of ACTIVITY_KINDS) {
+    const n = v[k]
+    if (n === undefined) continue
+    if (!isCount(n) || n > MAX_DAILY_GOAL) return undefined
+    out[k] = n
+  }
+  return out
+}
+
+/**
+ * One validator per settings field; each returns the cleaned value, or
+ * undefined if it is invalid. The mapped type makes adding a field to
+ * `SettingsFields` without a validator a compile error.
+ */
+export const settingsFields: {
+  [K in keyof Required<SettingsFields>]: (v: unknown) => SettingsFields[K] | undefined
+} = {
+  examDate: (v) => (typeof v === 'string' && DATE_KEY.test(v) ? v : undefined),
+  dailyGoals: cleanDailyGoals,
+  newCardLimit: (v) => (isCount(v) && v <= MAX_NEW_CARD_LIMIT ? v : undefined),
+}
+
+const SETTINGS_KEYS = Object.keys(settingsFields) as (keyof SettingsFields)[]
+
+// ---------------------------------------------------------------------------
+// Per-store record cleaning. Each returns a copy holding only known fields, or
+// undefined if the record is invalid. Unknown fields are dropped.
+
+type Head = { id: string; updatedAt: number; deviceId: string }
+
+function cleanAttempts<T extends { at: number }>(
+  v: unknown,
+  pick: (a: Obj) => T | undefined,
+  cap: number,
+): T[] | undefined {
+  if (!Array.isArray(v)) return undefined
+  const out: T[] = []
+  for (const a of v) {
+    const picked = isObj(a) && isTimestamp(a.at) ? pick(a) : undefined
+    if (!picked) return undefined
+    out.push(picked)
+  }
+  // Oldest first, keeping the most recent `cap`.
+  return out.sort((x, y) => x.at - y.at).slice(-cap)
+}
+
+const isRecordId = (v: unknown): v is string =>
+  typeof v === 'string' && v.length > 0 && v.length <= MAX_ID_LENGTH
+
+const idChecks: Record<SyncedStoreName, (id: unknown) => boolean> = {
+  questionProgress: isRecordId,
+  cardProgress: isRecordId,
+  pbqProgress: isRecordId,
+  settings: (id) => id === SETTINGS_ID,
+  activity: (id) => typeof id === 'string' && DATE_KEY.test(id),
+}
+
+const cleaners: Record<SyncedStoreName, (r: Obj, head: Head) => object | undefined> = {
+  questionProgress(r, head) {
+    const attempts = cleanAttempts(
       r.attempts,
-      (a) => isNum(a.earned) && isNum(a.possible) && a.possible > 0 && a.earned >= 0,
-    ) && (r.attempts as Obj[]).every((a) => (a.earned as number) <= (a.possible as number)),
-  settings: (r) =>
-    (r.examDate === undefined || typeof r.examDate === 'string') &&
-    (r.dailyGoals === undefined ||
-      (isObj(r.dailyGoals) && Object.values(r.dailyGoals).every(isOptNum))) &&
-    isOptNum(r.newCardLimit),
-  activity: (r) =>
-    isObj(r.byDevice) &&
-    Object.values(r.byDevice).every(
-      (c) => isObj(c) && isNum(c.questions) && isNum(c.cards) && isNum(c.pbqs),
-    ),
-}
-
-/** Keeps the most recent `cap` attempts, oldest first. */
-function capAttempts(r: Obj, cap: number): Obj {
-  const attempts = [...(r.attempts as { at: number }[])].sort((a, b) => a.at - b.at)
-  return attempts.length > cap ? { ...r, attempts: attempts.slice(-cap) } : { ...r, attempts }
-}
-
-const normalise: Partial<Record<SyncedStoreName, (r: Obj) => Obj>> = {
-  questionProgress: (r) => capAttempts(r, QUESTION_ATTEMPT_CAP),
-  pbqProgress: (r) => capAttempts(r, PBQ_ATTEMPT_CAP),
+      (a) =>
+        typeof a.correct === 'boolean' ? { at: a.at as number, correct: a.correct } : undefined,
+      QUESTION_ATTEMPT_CAP,
+    )
+    return attempts && { ...head, attempts }
+  },
+  cardProgress(r, head) {
+    return isJsonValue(r.fsrs) ? { ...head, fsrs: r.fsrs } : undefined
+  },
+  pbqProgress(r, head) {
+    const attempts = cleanAttempts(
+      r.attempts,
+      (a) =>
+        isScore(a.earned, a.possible)
+          ? { at: a.at as number, earned: a.earned as number, possible: a.possible as number }
+          : undefined,
+      PBQ_ATTEMPT_CAP,
+    )
+    return attempts && { ...head, attempts }
+  },
+  settings(r, head) {
+    const out: Obj = { ...head }
+    for (const key of SETTINGS_KEYS) {
+      if (r[key] === undefined) continue
+      const value = settingsFields[key](r[key])
+      if (value === undefined) return undefined
+      out[key] = value
+    }
+    return out
+  },
+  activity(r, head) {
+    if (!isObj(r.byDevice)) return undefined
+    const byDevice: Record<string, ActivityCounts> = Object.create(null)
+    for (const [device, c] of Object.entries(r.byDevice)) {
+      if (!isDeviceId(device) || !isObj(c)) return undefined
+      if (!ACTIVITY_KINDS.every((k) => isCount(c[k]))) return undefined
+      byDevice[device] = {
+        questions: c.questions as number,
+        cards: c.cards as number,
+        pbqs: c.pbqs as number,
+      }
+    }
+    return { ...head, byDevice }
+  },
 }
 
 function serialisedBytes(value: unknown): number {
@@ -85,12 +227,13 @@ export interface ParseOptions {
 }
 
 /**
- * Checks that `value` is a progress export this app can read and returns it
- * typed, upgraded to the current schema, with attempt histories sorted and
- * capped. Stores missing from the blob are treated as empty. Throws
- * `ProgressImportError` for anything else: blobs over `MAX_EXPORT_BYTES`,
- * blobs from a newer schema, malformed records, and records stamped more
- * than `MAX_FUTURE_SKEW_MS` in the future (they would win every later merge).
+ * Checks that `value` is a progress export this app can read and returns a
+ * cleaned copy, upgraded to the current schema: unknown fields are dropped and
+ * attempt histories are sorted and capped. Stores missing from the blob are
+ * treated as empty. Throws `ProgressImportError` for anything else: blobs over
+ * `MAX_EXPORT_BYTES`, blobs from a newer schema, malformed or out-of-range
+ * records, and records stamped more than `MAX_FUTURE_SKEW_MS` in the future
+ * (they would win every later merge).
  */
 export function parseProgressExport(value: unknown, options: ParseOptions = {}): ProgressExport {
   const list = options.migrations ?? defaultMigrations
@@ -111,7 +254,7 @@ export function parseProgressExport(value: unknown, options: ParseOptions = {}):
       `Export is from a newer app version (schema ${schemaVersion}, this app reads up to ${current})`,
     )
   }
-  if (!isNum(exportedAt) || typeof deviceId !== 'string' || !isObj(records)) {
+  if (!isTimestamp(exportedAt) || !isDeviceId(deviceId) || !isObj(records)) {
     throw new ProgressImportError('Malformed export header')
   }
   for (const [store, items] of Object.entries(records)) {
@@ -125,18 +268,21 @@ export function parseProgressExport(value: unknown, options: ParseOptions = {}):
     const items = upgraded[store] ?? []
     out[store] = items.map((r, i) => {
       const where = `records.${store}[${i}]`
-      const ok =
-        isObj(r) &&
-        typeof r.id === 'string' &&
-        r.id !== '' &&
-        Number.isSafeInteger(r.updatedAt) &&
-        typeof r.deviceId === 'string' &&
-        recordChecks[store](r)
-      if (!ok) throw new ProgressImportError(`${where} is malformed`)
-      if ((r.updatedAt as number) > now + MAX_FUTURE_SKEW_MS) {
+      if (
+        !isObj(r) ||
+        !idChecks[store](r.id) ||
+        !isTimestamp(r.updatedAt) ||
+        !isDeviceId(r.deviceId)
+      ) {
+        throw new ProgressImportError(`${where} has an invalid id, updatedAt or deviceId`)
+      }
+      if (r.updatedAt > now + MAX_FUTURE_SKEW_MS) {
         throw new ProgressImportError(`${where} has an updatedAt too far in the future`)
       }
-      return normalise[store]?.(r) ?? r
+      const head: Head = { id: r.id as string, updatedAt: r.updatedAt, deviceId: r.deviceId }
+      const cleaned = cleaners[store](r, head)
+      if (!cleaned) throw new ProgressImportError(`${where} is malformed`)
+      return cleaned
     })
   }
 

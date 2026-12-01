@@ -5,18 +5,30 @@ import {
   getProgressStore,
   localDateKey,
   openProgressStore,
-  ProgressStoreClosedError,
   type ProgressStore,
 } from './progressStore'
+import {
+  ProgressStoreBlockedError,
+  ProgressStoreClosedError,
+  ProgressStoreOutdatedError,
+} from './errors'
 import { DEFAULT_DB_NAME, migrations, SCHEMA_VERSION, type Migration } from './schema'
 import {
   EXPORT_FORMAT,
   PBQ_ATTEMPT_CAP,
   QUESTION_ATTEMPT_CAP,
+  type ActivityKind,
+  type JsonValue,
   type ProgressExport,
+  type SettingsFields,
   type StoreChange,
 } from './types'
-import { ProgressImportError, parseProgressExport } from './validate'
+import {
+  MAX_ID_LENGTH,
+  MAX_NEW_CARD_LIMIT,
+  ProgressImportError,
+  parseProgressExport,
+} from './validate'
 
 let open: ProgressStore[] = []
 
@@ -321,11 +333,11 @@ describe('mergeRecords', () => {
         activity: [],
       },
     })
-    // Device IDs are UUIDs (hex), so '0…' sorts below and '~' above any of them.
+    // Device IDs are UUIDs (hex), so '0' sorts below and 'z' above any of them.
     expect(await store.mergeRecords(tie('0'))).toEqual({ applied: 0, skipped: 1 })
     expect((await store.get('cardProgress', 'c-1'))?.fsrs).toBe('local')
-    expect(await store.mergeRecords(tie('~'))).toEqual({ applied: 1, skipped: 0 })
-    expect((await store.get('cardProgress', 'c-1'))?.fsrs).toBe('~')
+    expect(await store.mergeRecords(tie('z'))).toEqual({ applied: 1, skipped: 0 })
+    expect((await store.get('cardProgress', 'c-1'))?.fsrs).toBe('z')
   })
 
   it('converges two devices that studied independently', async () => {
@@ -399,30 +411,25 @@ describe('subscribe', () => {
 })
 
 describe('schema upgrades', () => {
-  // A hypothetical v2 that adds a `tags` field to question progress.
+  // A hypothetical v2 that gives settings an explicit newCardLimit of 20.
+  const withDefault = <T extends object>(s: T) => ({ newCardLimit: 20, ...s })
   const v2: Migration = {
     version: 2,
     async upgrade(_db, tx) {
-      let cursor = await tx.objectStore('questionProgress').openCursor()
+      let cursor = await tx.objectStore('settings').openCursor()
       while (cursor) {
-        await cursor.update({ ...cursor.value, tags: ['migrated'] } as never)
+        await cursor.update(withDefault(cursor.value))
         cursor = await cursor.continue()
       }
     },
     upgradeExport(records) {
-      return {
-        ...records,
-        questionProgress: (records.questionProgress ?? []).map((r) => ({
-          ...(r as object),
-          tags: ['migrated'],
-        })),
-      }
+      return { ...records, settings: (records.settings ?? []).map((r) => withDefault(r as object)) }
     },
   }
 
   it('runs new migrations on open, keeping data and device ID', async () => {
     const { store } = await makeStore('up')
-    await store.recordQuestionAttempt('q-1', { correct: true })
+    await store.updateSettings({ examDate: '2027-03-01' })
     const { deviceId } = store
     const v1Blob = await store.exportAll()
     store.close()
@@ -430,12 +437,39 @@ describe('schema upgrades', () => {
     const upgraded = await openProgressStore({ dbName: 'up', migrations: [...migrations, v2] })
     open.push(upgraded)
     expect(await upgraded.getMeta()).toMatchObject({ deviceId, schemaVersion: 2 })
-    expect(await upgraded.get('questionProgress', 'q-1')).toMatchObject({ tags: ['migrated'] })
+    expect(await upgraded.getSettings()).toMatchObject({
+      examDate: '2027-03-01',
+      newCardLimit: 20,
+    })
 
     // A v1 backup is upgraded on the way in.
+    await upgraded.updateSettings({ newCardLimit: undefined })
     await upgraded.importAll(v1Blob)
-    expect(await upgraded.get('questionProgress', 'q-1')).toMatchObject({ tags: ['migrated'] })
+    expect((await upgraded.getSettings())?.newCardLimit).toBe(20)
     expect((await upgraded.exportAll()).schemaVersion).toBe(2)
+  })
+
+  it('merges an export from an older schema version', async () => {
+    const { store: old, clock } = await makeStore('old-device', 1_000)
+    clock.set(5_000)
+    await old.updateSettings({ examDate: '2027-06-01' })
+    await old.recordQuestionAttempt('q-1', { correct: false })
+    const v1Blob = await old.exportAll()
+    expect(v1Blob.schemaVersion).toBe(1)
+
+    const upgraded = await openProgressStore({
+      dbName: 'new-device',
+      migrations: [...migrations, v2],
+      now: () => 5_000,
+    })
+    open.push(upgraded)
+    expect(await upgraded.mergeRecords(v1Blob)).toEqual({ applied: 2, skipped: 0 })
+    expect(await upgraded.getSettings()).toMatchObject({
+      examDate: '2027-06-01',
+      newCardLimit: 20,
+      deviceId: old.deviceId,
+    })
+    expect((await upgraded.get('questionProgress', 'q-1'))?.attempts).toHaveLength(1)
   })
 
   it('rolls back a migration that fails part way', async () => {
@@ -530,8 +564,29 @@ describe('closing', () => {
 
     expect(old.closed).toBe(true)
     expect(onClosed).toHaveBeenCalledTimes(1)
-    expect(changes.map((c) => c.store)).toContain('questionProgress')
+    expect(changes).toEqual([{ store: 'meta' }])
     await expect(old.list('questionProgress')).rejects.toThrow(/Reload the page/)
+  })
+
+  it('fails with a clear error instead of hanging when another tab blocks an upgrade', async () => {
+    // An old tab that doesn't close its connection on versionchange.
+    const stubborn = await openDB('blocked', SCHEMA_VERSION)
+    const attempt = openProgressStore({
+      dbName: 'blocked',
+      migrations: [...migrations, { version: SCHEMA_VERSION + 1, upgrade() {} }],
+    })
+    await expect(attempt).rejects.toThrow(ProgressStoreBlockedError)
+    await expect(attempt).rejects.toThrow(/Close the other tabs/)
+    stubborn.close()
+  })
+
+  it('explains when the saved data is from a newer app version', async () => {
+    const newer = await openProgressStore({
+      dbName: 'newer',
+      migrations: [...migrations, { version: SCHEMA_VERSION + 1, upgrade() {} }],
+    })
+    newer.close()
+    await expect(openProgressStore({ dbName: 'newer' })).rejects.toThrow(ProgressStoreOutdatedError)
   })
 
   it('closes the database when meta is missing', async () => {
@@ -570,6 +625,69 @@ describe('input checks', () => {
       await expect(store.setLastSyncAt(bad)).rejects.toThrow(RangeError)
     }
     expect(await store.list('activity')).toEqual([])
+  })
+
+  it('rejects negative or fractional activity counts and unknown kinds', async () => {
+    const { store } = await makeStore()
+    await expect(store.recordActivity('cards', -1)).rejects.toThrow(RangeError)
+    await expect(store.recordActivity('cards', 1.5)).rejects.toThrow(RangeError)
+    await expect(store.recordActivity('cards', 1, 1.5)).rejects.toThrow(RangeError)
+    await expect(store.recordActivity('__proto__' as unknown as ActivityKind, 1)).rejects.toThrow(
+      RangeError,
+    )
+    expect(await store.list('activity')).toEqual([])
+  })
+
+  it('rejects out-of-range PBQ scores and over-long IDs', async () => {
+    const { store } = await makeStore()
+    await expect(store.recordPbqAttempt('p', { earned: -1, possible: 4 })).rejects.toThrow(
+      RangeError,
+    )
+    await expect(store.recordPbqAttempt('p', { earned: 5, possible: 4 })).rejects.toThrow(
+      RangeError,
+    )
+    await expect(
+      store.recordQuestionAttempt('x'.repeat(MAX_ID_LENGTH + 1), { correct: true }),
+    ).rejects.toThrow(TypeError)
+  })
+
+  it('validates settings', async () => {
+    const { store } = await makeStore()
+    const bad: Partial<SettingsFields>[] = [
+      { newCardLimit: -1 },
+      { newCardLimit: 2.5 },
+      { newCardLimit: MAX_NEW_CARD_LIMIT + 1 },
+      { examDate: 'next week' },
+      { dailyGoals: { cards: -3 } },
+    ]
+    for (const patch of bad) {
+      await expect(store.updateSettings(patch)).rejects.toThrow(RangeError)
+    }
+    await expect(
+      store.updateSettings({ theme: 'dark' } as unknown as Partial<SettingsFields>),
+    ).rejects.toThrow(TypeError)
+    expect(await store.getSettings()).toBeUndefined()
+    await store.updateSettings({ newCardLimit: MAX_NEW_CARD_LIMIT, dailyGoals: { cards: 0 } })
+    expect(await store.getSettings()).toMatchObject({ newCardLimit: MAX_NEW_CARD_LIMIT })
+  })
+
+  it('rejects card scheduler state that is not plain JSON', async () => {
+    const { store } = await makeStore()
+    const cyclic: Record<string, unknown> = {}
+    cyclic.self = cyclic
+    const bad: unknown[] = [
+      undefined,
+      { due: new Date(0) },
+      { stability: NaN },
+      { fn: () => 1 },
+      new Map(),
+      [1, undefined],
+      cyclic,
+    ]
+    for (const fsrs of bad) {
+      await expect(store.saveCardProgress('c', fsrs as JsonValue)).rejects.toThrow(TypeError)
+    }
+    expect(await store.list('cardProgress')).toEqual([])
   })
 })
 

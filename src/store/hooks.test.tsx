@@ -100,9 +100,32 @@ describe('progress hooks', () => {
     })
     const { result, unmount } = renderHook(() => useQuestionProgress('q-1'), { wrapper })
     await waitFor(() => expect(result.current.loading).toBe(false))
-    expect(store.subscribe).toHaveBeenCalledTimes(1)
+    // One subscription for the store itself (useProgressStore), one for the query.
+    expect(store.subscribe).toHaveBeenCalledTimes(2)
     unmount()
-    expect(unsubscribe).toHaveBeenCalledTimes(1)
+    expect(unsubscribe).toHaveBeenCalledTimes(2)
+  })
+
+  it('moves to a fresh shared store after the old one closes', async () => {
+    // No provider: the hooks use getProgressStore().
+    const { result } = renderHook(() => ({
+      handle: useProgressStore(),
+      settings: useSettings(),
+    }))
+    await waitFor(() => expect(result.current.handle.store).toBeDefined())
+    const first = result.current.handle.store!
+    await act(() => first.updateSettings({ newCardLimit: 12 }))
+
+    act(() => first.close())
+    await waitFor(() => {
+      expect(result.current.handle.store).toBeDefined()
+      expect(result.current.handle.store).not.toBe(first)
+    })
+    const second = result.current.handle.store!
+    expect(second.closed).toBe(false)
+    await waitFor(() => expect(result.current.settings.data?.newCardLimit).toBe(12))
+    expect(result.current.settings.error).toBeUndefined()
+    second.close()
   })
 
   it('reports an error from useProgressStore when the store fails to open', async () => {

@@ -29,7 +29,17 @@ import {
   type SyncedRecordMap,
   type SyncedStoreName,
 } from './types'
-import { parseProgressExport } from './validate'
+import { ProgressStoreClosedError } from './errors'
+import {
+  isActivityKind,
+  isCount,
+  isJsonValue,
+  isScore,
+  isTimestamp,
+  MAX_ID_LENGTH,
+  parseProgressExport,
+  settingsFields,
+} from './validate'
 
 export interface ProgressStoreOptions {
   /** IndexedDB database name; tests pass a unique one. */
@@ -90,7 +100,10 @@ export interface ProgressStore {
    */
   mergeRecords(remote: unknown): Promise<MergeResult>
 
-  /** Called after every write, import and merge. Returns an unsubscribe function. */
+  /**
+   * Called after every write, import and merge, and once more when the store
+   * closes (check `closed`). Returns an unsubscribe function.
+   */
   subscribe(listener: (change: StoreChange) => void): () => void
   /** True once closed; every call then rejects with `ProgressStoreClosedError`. */
   readonly closed: boolean
@@ -127,27 +140,17 @@ function appendCapped<T extends { at: number }>(list: readonly T[], item: T, cap
   return [...list, item].sort((a, b) => a.at - b.at).slice(-cap)
 }
 
+// Local writes are checked with the same rules as imports, so anything this
+// device stores can be exported and imported again.
+
 function requireId(id: string): void {
-  if (typeof id !== 'string' || id === '')
-    throw new TypeError('Record ID must be a non-empty string')
-}
-
-function requireFinite(name: string, value: number): void {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw new RangeError(`${name} must be a finite number`)
+  if (typeof id !== 'string' || id === '' || id.length > MAX_ID_LENGTH) {
+    throw new TypeError(`Record ID must be a non-empty string of at most ${MAX_ID_LENGTH} chars`)
   }
 }
 
-/** Thrown by a store whose database connection has been closed. */
-export class ProgressStoreClosedError extends Error {
-  constructor(reason: 'closed' | 'versionchange') {
-    super(
-      reason === 'versionchange'
-        ? 'The progress store was closed because a newer version of the app opened it. Reload the page.'
-        : 'The progress store has been closed.',
-    )
-    this.name = 'ProgressStoreClosedError'
-  }
+function requireTimestamp(name: string, value: number): void {
+  if (!isTimestamp(value)) throw new RangeError(`${name} must be epoch ms (a non-negative integer)`)
 }
 
 /** Opens a progress store backed by IndexedDB. */
@@ -157,27 +160,26 @@ export async function openProgressStore(
   const now = options.now ?? Date.now
   const migrationList = options.migrations ?? defaultMigrations
   const listeners = new Set<(change: StoreChange) => void>()
-  let closedBy: 'closed' | 'versionchange' | undefined
+  let closed = false
 
   const emit = (change: StoreChange) => {
     for (const l of listeners) l(change)
   }
 
-  const markClosed = (reason: 'closed' | 'versionchange') => {
-    if (closedBy) return
-    closedBy = reason
-    if (reason === 'versionchange') {
-      // Let subscribers re-read, so they surface the "reload" error.
-      for (const store of SYNCED_STORES) emit({ store })
-    }
-    listeners.clear()
+  const markClosed = () => {
+    if (closed) return
+    closed = true
+    // First, so getProgressStore() hands out a fresh store to anyone who asks…
     options.onClosed?.()
+    // …then one last change so subscribers notice `closed` and move on.
+    emit({ store: 'meta' })
+    listeners.clear()
   }
 
   const db: ProgressDb = await openProgressDb(
     options.dbName ?? DEFAULT_DB_NAME,
     migrationList,
-    () => markClosed('versionchange'),
+    markClosed,
   )
   const meta = await db.get('meta', META_KEY)
   if (!meta) {
@@ -187,7 +189,7 @@ export async function openProgressStore(
   const deviceId = meta.deviceId
 
   const assertOpen = () => {
-    if (closedBy) throw new ProgressStoreClosedError(closedBy)
+    if (closed) throw new ProgressStoreClosedError()
   }
   const parse = (blob: unknown) =>
     parseProgressExport(blob, { migrations: migrationList, now: now() })
@@ -222,7 +224,7 @@ export async function openProgressStore(
     deviceId,
 
     get closed() {
-      return closedBy !== undefined
+      return closed
     },
 
     async get(store, id) {
@@ -238,7 +240,7 @@ export async function openProgressStore(
 
     async recordQuestionAttempt(id, { correct, at = now() }) {
       if (typeof correct !== 'boolean') throw new TypeError('correct must be a boolean')
-      requireFinite('at', at)
+      requireTimestamp('at', at)
       return update('questionProgress', id, (prev) => ({
         id,
         attempts: appendCapped(prev?.attempts ?? [], { at, correct }, QUESTION_ATTEMPT_CAP),
@@ -247,16 +249,17 @@ export async function openProgressStore(
     },
 
     async saveCardProgress(id, fsrs) {
-      // Deep copy through JSON, so what is stored is exactly what export/import carries.
+      if (!isJsonValue(fsrs)) {
+        throw new TypeError('Card scheduler state must be plain JSON (no Date, undefined, NaN)')
+      }
+      // Deep copy, so later changes to the caller's object don't leak in.
       const plain = JSON.parse(JSON.stringify(fsrs)) as JsonValue
       return update('cardProgress', id, (prev) => ({ id, fsrs: plain, ...stamp(prev) }))
     },
 
     async recordPbqAttempt(id, { earned, possible, at = now() }) {
-      requireFinite('earned', earned)
-      requireFinite('possible', possible)
-      requireFinite('at', at)
-      if (!(possible > 0) || !(earned >= 0) || earned > possible) {
+      requireTimestamp('at', at)
+      if (!isScore(earned, possible)) {
         throw new RangeError('PBQ score needs possible > 0 and 0 <= earned <= possible')
       }
       return update('pbqProgress', id, (prev) => ({
@@ -272,24 +275,37 @@ export async function openProgressStore(
     },
 
     async updateSettings(patch) {
-      return update('settings', SETTINGS_ID, (prev) => {
-        const next: Settings = { ...prev, ...patch, id: SETTINGS_ID, ...stamp(prev) }
-        const fields = next as unknown as Record<string, unknown>
-        for (const key of Object.keys(fields)) {
-          if (fields[key] === undefined) delete fields[key]
+      const set: Record<string, unknown> = {}
+      const unset: string[] = []
+      for (const [key, value] of Object.entries(patch)) {
+        if (!Object.hasOwn(settingsFields, key)) throw new TypeError(`Unknown setting: ${key}`)
+        if (value === undefined) {
+          unset.push(key)
+          continue
         }
-        return next
+        const clean = settingsFields[key as keyof SettingsFields](value)
+        if (clean === undefined) throw new RangeError(`Invalid value for setting ${key}`)
+        set[key] = clean
+      }
+      return update('settings', SETTINGS_ID, (prev) => {
+        const next = { ...prev, ...set, id: SETTINGS_ID, ...stamp(prev) } as Record<string, unknown>
+        for (const key of unset) delete next[key]
+        return next as unknown as Settings
       })
     },
 
     async recordActivity(kind, count = 1, at = now()) {
-      requireFinite('count', count)
-      requireFinite('at', at)
+      if (!isActivityKind(kind)) throw new RangeError(`Unknown activity kind: ${String(kind)}`)
+      if (!isCount(count)) throw new RangeError('count must be a non-negative integer')
+      requireTimestamp('at', at)
       const date = localDateKey(at)
       return update('activity', date, (prev): ActivityRecord => {
-        const mine = { ...(prev?.byDevice[deviceId] ?? emptyCounts()) }
+        const byDevice: Record<string, ActivityCounts> = Object.create(null)
+        Object.assign(byDevice, prev?.byDevice)
+        const mine = { ...(byDevice[deviceId] ?? emptyCounts()) }
         mine[kind] += count
-        return { id: date, byDevice: { ...prev?.byDevice, [deviceId]: mine }, ...stamp(prev) }
+        byDevice[deviceId] = mine
+        return { id: date, byDevice, ...stamp(prev) }
       })
     },
 
@@ -301,7 +317,7 @@ export async function openProgressStore(
     },
 
     async setLastSyncAt(at) {
-      requireFinite('at', at)
+      requireTimestamp('at', at)
       assertOpen()
       const tx = db.transaction('meta', 'readwrite')
       const m = await tx.store.get(META_KEY)
@@ -372,7 +388,7 @@ export async function openProgressStore(
 
     close() {
       db.close()
-      markClosed('closed')
+      markClosed()
     },
   }
 }

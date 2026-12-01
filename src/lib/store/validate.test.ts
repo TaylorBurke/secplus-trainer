@@ -9,7 +9,11 @@ import {
 import {
   MAX_EXPORT_BYTES,
   MAX_FUTURE_SKEW_MS,
+  MAX_ID_LENGTH,
+  MAX_NEW_CARD_LIMIT,
   ProgressImportError,
+  isDeviceId,
+  isJsonValue,
   parseProgressExport,
 } from './validate'
 
@@ -144,5 +148,123 @@ describe('parseProgressExport normalisation and limits', () => {
   it('rejects a blob over 5 MB', () => {
     const big = { ...valid.cardProgress, fsrs: 'x'.repeat(MAX_EXPORT_BYTES) }
     expect(() => parse('cardProgress', big)).toThrow(/5 MB/)
+  })
+})
+
+const counts = { questions: 1, cards: 0, pbqs: 0 }
+
+describe('parseProgressExport IDs and fields', () => {
+  it.each([
+    ['settings', 'id other than SETTINGS_ID', { ...valid.settings, id: 'prefs' }],
+    ['activity', 'id not a date', { ...valid.activity, id: 'yesterday' }],
+    ['activity', 'id with an impossible month', { ...valid.activity, id: '2026-13-01' }],
+    [
+      'questionProgress',
+      'id over the length limit',
+      { ...valid.questionProgress, id: 'q'.repeat(MAX_ID_LENGTH + 1) },
+    ],
+    ['questionProgress', 'non-string id', { ...valid.questionProgress, id: 7 }],
+    ['settings', 'negative newCardLimit', { ...valid.settings, newCardLimit: -1 }],
+    ['settings', 'fractional newCardLimit', { ...valid.settings, newCardLimit: 1.5 }],
+    [
+      'settings',
+      'newCardLimit over the max',
+      { ...valid.settings, newCardLimit: MAX_NEW_CARD_LIMIT + 1 },
+    ],
+    ['settings', 'examDate not YYYY-MM-DD', { ...valid.settings, examDate: 'March' }],
+    [
+      'activity',
+      'negative count',
+      { ...valid.activity, byDevice: { d: { ...counts, questions: -1 } } },
+    ],
+    [
+      'activity',
+      'fractional count',
+      { ...valid.activity, byDevice: { d: { ...counts, questions: 0.5 } } },
+    ],
+  ] as [SyncedStoreName, string, object][])('rejects %s with %s', (store, _why, record) => {
+    expect(() => parse(store, record)).toThrow(ProgressImportError)
+  })
+
+  it.each([
+    '__proto__',
+    'constructor',
+    'toString',
+    'hasOwnProperty',
+    '-x',
+    'a b',
+    'x'.repeat(65),
+    '',
+  ])('rejects device ID %j in byDevice and on the record', (device) => {
+    // JSON.parse makes "__proto__" an own key, as a hostile blob would.
+    const byDevice = JSON.parse(`{${JSON.stringify(device)}:${JSON.stringify(counts)}}`) as object
+    expect(Object.keys(byDevice)).toEqual([device])
+    expect(() => parse('activity', { ...valid.activity, byDevice })).toThrow(ProgressImportError)
+    expect(() => parse('cardProgress', { ...valid.cardProgress, deviceId: device })).toThrow(
+      ProgressImportError,
+    )
+  })
+
+  it('accepts UUID and slug device IDs and builds byDevice without a prototype', () => {
+    const uuid = '0b6f7c1e-2d3a-4f5b-9c8d-1e2f3a4b5c6d'
+    expect(isDeviceId(uuid)).toBe(true)
+    const [r] = parse('activity', {
+      ...valid.activity,
+      deviceId: uuid,
+      byDevice: { [uuid]: counts, desk_1: counts },
+    }).records.activity
+    expect(Object.getPrototypeOf(r.byDevice)).toBeNull()
+    expect(Object.keys(r.byDevice)).toEqual([uuid, 'desk_1'])
+  })
+
+  it('drops unknown fields', () => {
+    const parsed = parseProgressExport(
+      {
+        ...blob('settings', []),
+        records: {
+          settings: [{ ...valid.settings, theme: 'dark', dailyGoals: { cards: 5, naps: 2 } }],
+          questionProgress: [
+            {
+              ...valid.questionProgress,
+              extra: 1,
+              attempts: [{ at: 1, correct: true, note: 'x' }],
+            },
+          ],
+          activity: [{ ...valid.activity, byDevice: { d: { ...counts, naps: 4 } } }],
+        },
+      },
+      { now: NOW },
+    )
+    expect(parsed.records.settings[0]).not.toHaveProperty('theme')
+    expect(parsed.records.settings[0].dailyGoals).toEqual({ cards: 5 })
+    expect(parsed.records.questionProgress[0]).not.toHaveProperty('extra')
+    expect(parsed.records.questionProgress[0].attempts[0]).toEqual({ at: 1, correct: true })
+    expect(parsed.records.activity[0].byDevice.d).toEqual(counts)
+  })
+
+  it('rejects card state that is not plain JSON', () => {
+    expect(() => parse('cardProgress', { ...valid.cardProgress, fsrs: { due: NaN } })).toThrow(
+      ProgressImportError,
+    )
+  })
+})
+
+describe('isJsonValue', () => {
+  it('accepts plain JSON and rejects everything else', () => {
+    expect(isJsonValue({ a: [1, 'x', null, true, { b: 2 }] })).toBe(true)
+    expect(isJsonValue(Object.create(null))).toBe(true)
+    const shared = { n: 1 }
+    expect(isJsonValue([shared, shared])).toBe(true) // repeated, not cyclic
+    const bad: unknown[] = [
+      undefined,
+      NaN,
+      Infinity,
+      () => 1,
+      new Date(),
+      new Map(),
+      1n,
+      [undefined],
+    ]
+    for (const v of bad) expect(isJsonValue(v)).toBe(false)
   })
 })

@@ -36,10 +36,11 @@ const KINDS = ['questions', 'cards', 'pbqs'] as const
  */
 export function mergeActivity(local: ActivityRecord, remote: ActivityRecord): ActivityRecord {
   const devices = [...new Set([...Object.keys(local.byDevice), ...Object.keys(remote.byDevice)])]
-  const byDevice: Record<string, ActivityCounts> = {}
+  // No prototype, so a device ID can never reach an inherited property.
+  const byDevice: Record<string, ActivityCounts> = Object.create(null)
   for (const d of devices.sort()) {
-    const a = local.byDevice[d]
-    const b = remote.byDevice[d]
+    const a = Object.hasOwn(local.byDevice, d) ? local.byDevice[d] : undefined
+    const b = Object.hasOwn(remote.byDevice, d) ? remote.byDevice[d] : undefined
     byDevice[d] = {
       questions: Math.max(a?.questions ?? 0, b?.questions ?? 0),
       cards: Math.max(a?.cards ?? 0, b?.cards ?? 0),
@@ -54,7 +55,7 @@ function sameCounts(a: ActivityRecord['byDevice'], b: ActivityRecord['byDevice']
   const keys = Object.keys(a)
   return (
     keys.length === Object.keys(b).length &&
-    keys.every((d) => KINDS.every((k) => b[d]?.[k] === a[d][k]))
+    keys.every((d) => Object.hasOwn(b, d) && KINDS.every((k) => b[d][k] === a[d][k]))
   )
 }
 

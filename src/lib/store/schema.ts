@@ -5,6 +5,7 @@ import {
   type IDBPTransaction,
   type StoreNames,
 } from 'idb'
+import { ProgressStoreBlockedError, ProgressStoreOutdatedError } from './errors'
 import type {
   ActivityRecord,
   CardProgress,
@@ -98,7 +99,19 @@ export function openProgressDb(
   const steps = [...list].sort((a, b) => a.version - b.version)
   const version = latestVersion(steps)
   let failure: unknown
-  return openDB<ProgressDbSchema>(name, version, {
+  let rejectBlocked: ((err: Error) => void) | undefined
+  let gaveUp = false
+  const blocked = new Promise<never>((_, reject) => {
+    rejectBlocked = reject
+  })
+
+  const opening = openDB<ProgressDbSchema>(name, version, {
+    blocked() {
+      // An older tab holds the database open and isn't letting go; without
+      // this the open would hang until that tab closes.
+      gaveUp = true
+      rejectBlocked?.(new ProgressStoreBlockedError())
+    },
     async upgrade(db, oldVersion, _newVersion, tx) {
       // idb doesn't await this callback, so a failure after an await would
       // otherwise let the half-done upgrade commit. Abort it instead: the
@@ -129,10 +142,11 @@ export function openProgressDb(
     },
   }).then(
     (db) => {
-      if (failure !== undefined) {
-        // The upgrade committed before it failed; don't hand out a half-migrated database.
+      if (failure !== undefined || gaveUp) {
+        // Either the upgrade committed before it failed (don't hand out a
+        // half-migrated database), or the caller already got a "blocked" error.
         db.close()
-        throw failure
+        throw failure ?? new ProgressStoreBlockedError()
       }
       // Another tab wants a newer schema: step aside so its upgrade can run.
       db.addEventListener('versionchange', () => {
@@ -142,7 +156,14 @@ export function openProgressDb(
       return db
     },
     (err: unknown) => {
-      throw failure ?? err
+      if (failure !== undefined) throw failure
+      if ((err as { name?: unknown } | null)?.name === 'VersionError')
+        throw new ProgressStoreOutdatedError()
+      throw err
     },
   )
+  // Whichever loses the race has nobody listening.
+  opening.catch(() => {})
+  blocked.catch(() => {})
+  return Promise.race([opening, blocked])
 }

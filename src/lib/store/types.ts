@@ -64,7 +64,12 @@ export interface DailyGoals {
   pbqs?: number
 }
 
-/** User-editable settings. All optional, so later tickets can add fields without a migration. */
+/**
+ * User-editable settings. All optional, so later tickets can add fields
+ * without a migration. Each field needs a validator in `settingsFields`
+ * (validate.ts; the compiler enforces it), since writes and imports drop or
+ * reject anything it doesn't know.
+ */
 export interface SettingsFields {
   /** Exam date as a local `YYYY-MM-DD`. */
   examDate?: string
