@@ -3,7 +3,9 @@
  *
  * Every synced record is per item, keyed by a stable content ID, and carries
  * `updatedAt` (epoch ms) plus the `deviceId` that last wrote it. Sync (#24)
- * merges these per item, last write wins, with ties broken by `deviceId`.
+ * merges these per item: last write wins (ties broken by `deviceId`), except
+ * attempt histories and activity, which take the union of both sides (see
+ * `mergeRecord`).
  */
 
 /**
@@ -106,7 +108,11 @@ export interface SyncedRecordMap {
 
 export type SyncedStoreName = keyof SyncedRecordMap
 
-/** Device-local state. Never exported, imported or merged. */
+/**
+ * Device-local state. Never exported, imported or merged. The sync passphrase
+ * also lives in the meta record but is left out of this type and of
+ * `getMeta()`; read it with `getSyncPassphrase()`.
+ */
 export interface Meta {
   deviceId: string
   /** Epoch ms of the last successful sync, or null if never synced. */

@@ -25,9 +25,13 @@ const decks: Deck[] = [
   { deck: 'beta', title: 'Beta deck', cards: [card('c-beta-001', '2.2', 'Beta one')] },
 ]
 
+const { requestSync } = vi.hoisted(() => ({ requestSync: vi.fn() }))
+vi.mock('../../sync', () => ({ requestSync }))
+
 let store: ProgressStore
 
 beforeEach(async () => {
+  requestSync.mockClear()
   globalThis.indexedDB = new IDBFactory()
   store = await openProgressStore({ dbName: 'cards-ui' })
 })
@@ -233,8 +237,10 @@ describe('review session', () => {
     await screen.findByText('Card 2 of 3')
     await user.keyboard(' 3')
     await screen.findByText('Card 3 of 3')
+    expect(requestSync).not.toHaveBeenCalled()
     await user.keyboard(' 1')
     await screen.findByText('Session complete')
+    expect(requestSync).toHaveBeenCalledTimes(1)
     expect(screen.getByText('You reviewed 3 cards.')).toBeInTheDocument()
     expect(screen.getByText(/Next review is due in/)).toBeInTheDocument()
     expect(tallies()).toEqual({ Again: '1', Hard: '0', Good: '2', Easy: '0' })
@@ -319,6 +325,7 @@ describe('review session', () => {
     const user = await startAll()
     await user.click(screen.getByRole('button', { name: 'End session' }))
     expect(await screen.findByRole('list', { name: 'Decks' })).toBeInTheDocument()
+    expect(requestSync).toHaveBeenCalledTimes(1)
   })
 })
 
