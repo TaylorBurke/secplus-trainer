@@ -1,0 +1,317 @@
+[
+  {
+    "id": "q-5.1-004",
+    "objective": "5.1",
+    "stem": "Which type of governance document offers recommended, non-mandatory advice that staff may adapt to their situation?",
+    "options": ["Guideline", "Standard", "Policy", "Procedure"],
+    "answers": [0],
+    "explanations": [
+      "Guidelines suggest good practice and leave room for judgment, so following them is optional.",
+      "Standards state mandatory, specific requirements, so they are not optional.",
+      "A policy is a mandatory high-level statement of management intent, not optional advice.",
+      "A procedure gives required step-by-step instructions for performing a task."
+    ],
+    "difficulty": 1,
+    "topics": ["Guidelines"]
+  },
+  {
+    "id": "q-5.1-005",
+    "objective": "5.1",
+    "stem": "A new help desk technician needs written, ordered instructions for verifying a caller's identity and then resetting a forgotten password. Which document type provides this?",
+    "options": ["Policy", "Guideline", "Procedure", "Standard"],
+    "answers": [2],
+    "explanations": [
+      "A policy says that identity must be verified but does not give the click-by-click steps.",
+      "A guideline is optional advice and would not give the required sequence of steps.",
+      "A procedure lists the exact steps to carry out a specific task consistently.",
+      "A standard defines required settings or measurements, such as minimum password length, rather than task steps."
+    ],
+    "difficulty": 2,
+    "topics": ["Procedures"]
+  },
+  {
+    "id": "q-5.1-006",
+    "objective": "5.1",
+    "stem": "A company's remote access policy was written in 2018 and has not changed. Since then the company has moved most workloads to the cloud and adopted a hybrid workforce. What should governance do?",
+    "options": [
+      "Leave it unchanged because stable policies are easier to enforce",
+      "Review the policy and revise it to reflect the new environment",
+      "Replace the policy with an optional guideline",
+      "Update only the procedures and keep the policy text as is"
+    ],
+    "answers": [1],
+    "explanations": [
+      "An outdated policy may not address current risks, and age is not a virtue when the environment has changed.",
+      "Policies must be reviewed on a schedule and after major changes so they stay accurate and enforceable.",
+      "Downgrading to a guideline removes the mandatory force and does not fix the outdated content.",
+      "Procedures follow the policy, so they cannot compensate for a policy that no longer matches the environment."
+    ],
+    "difficulty": 2,
+    "topics": ["Monitoring and revision", "Policies"]
+  },
+  {
+    "id": "q-5.1-007",
+    "objective": "5.1",
+    "stem": "In a centralized governance structure, who makes security decisions?",
+    "options": [
+      "Each business unit decides independently for itself",
+      "Only external regulators, with no input from the company",
+      "Individual employees vote on each control",
+      "One body or team sets decisions for the whole organization"
+    ],
+    "answers": [3],
+    "explanations": [
+      "That describes decentralized governance.",
+      "Regulators set external requirements but do not run the company's own governance structure.",
+      "Governance structures place authority in defined bodies, not in per-employee voting.",
+      "Centralized governance concentrates authority, which gives consistent policy across all units."
+    ],
+    "difficulty": 1,
+    "topics": ["Types of governance structures"]
+  },
+  {
+    "id": "q-5.1-008",
+    "objective": "5.1",
+    "stem": "In a publicly traded company, which group is ultimately accountable for overseeing cybersecurity risk on behalf of shareholders?",
+    "options": [
+      "The help desk team",
+      "The external penetration testing firm",
+      "The system administrators",
+      "The board of directors"
+    ],
+    "answers": [3],
+    "explanations": [
+      "The help desk handles support requests and has no governance authority over enterprise risk.",
+      "A testing firm provides findings but does not own accountability for the company's risk.",
+      "Administrators operate systems under direction from governance, they do not oversee it.",
+      "The board holds ultimate oversight responsibility and delegates execution to executives and committees."
+    ],
+    "difficulty": 1,
+    "topics": ["Types of governance structures", "Roles and responsibilities for systems and data"]
+  },
+  {
+    "id": "q-5.1-009",
+    "objective": "5.1",
+    "stem": "Which role is accountable for deciding how a dataset is classified and who may be granted access to it?",
+    "options": ["Data processor", "Data owner", "Data custodian", "Data subject"],
+    "answers": [1],
+    "explanations": [
+      "A processor handles personal data on behalf of another party and does not decide classification.",
+      "The data owner is a senior person accountable for the data and makes classification and access decisions.",
+      "A custodian implements and maintains protections, but follows the owner's decisions.",
+      "The data subject is the individual the personal data is about."
+    ],
+    "difficulty": 1,
+    "topics": ["Roles and responsibilities for systems and data"]
+  },
+  {
+    "id": "q-5.1-010",
+    "objective": "5.1",
+    "stem": "A database administrator performs nightly backups, applies the encryption settings and manages file permissions for a finance dataset, following direction from the finance director. Which role is the administrator filling?",
+    "options": ["Data custodian", "Data owner", "Data controller", "Data subject"],
+    "answers": [0],
+    "explanations": [
+      "Custodians carry out technical protection and handling of data according to the owner's decisions.",
+      "The finance director who sets the direction is the owner, not the person implementing controls.",
+      "A controller determines the purposes and means of processing personal data, which is not this technical role.",
+      "A data subject is the person whom the data describes."
+    ],
+    "difficulty": 2,
+    "topics": ["Roles and responsibilities for systems and data"]
+  },
+  {
+    "id": "q-5.1-011",
+    "objective": "5.1",
+    "stem": "The database team has received a request to grant a contractor read access to the HR records database. Before making the change, whose approval does the governance model require?",
+    "options": [
+      "The database team lead, since they run the server",
+      "The contractor's own manager",
+      "The data owner for the HR records",
+      "The external auditor"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Technical custodians carry out access decisions but do not make them for the data.",
+      "A requester's manager may support the need but does not own the HR data.",
+      "The owner is accountable for access decisions, so the team should obtain that approval first.",
+      "Auditors assess controls afterward and do not approve individual access requests."
+    ],
+    "difficulty": 3,
+    "topics": ["Roles and responsibilities for systems and data", "Policies"]
+  },
+  {
+    "id": "q-5.1-012",
+    "objective": "5.1",
+    "stem": "A US clinic that stores patient health records is building its security program. Which type of external consideration most directly requires safeguards for those records?",
+    "options": [
+      "Internal budget cycle",
+      "Employee preference",
+      "Regulatory requirements",
+      "Hardware refresh schedule"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Budget is an internal factor and does not come from outside the organization.",
+      "Staff preferences are internal and do not carry legal force.",
+      "Healthcare privacy law such as HIPAA imposes legally enforceable safeguards on patient data.",
+      "Equipment planning is an internal operational matter."
+    ],
+    "difficulty": 2,
+    "topics": ["External considerations"]
+  },
+  {
+    "id": "q-5.1-013",
+    "objective": "5.1",
+    "stem": "Which TWO of the following are external considerations that influence a company's security governance? (Choose two.)",
+    "options": [
+      "A newly enacted national data-protection law",
+      "The IT department's annual hardware refresh cycle",
+      "A customer contract that requires alignment with ISO 27001",
+      "The executive team's internal bonus structure"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Laws and regulations come from outside the organization and can compel policy changes.",
+      "This is an internal planning matter.",
+      "Contractual obligations to outside parties are external drivers of required controls.",
+      "This is an internal management decision, not an outside requirement."
+    ],
+    "difficulty": 2,
+    "topics": ["External considerations"]
+  },
+  {
+    "id": "q-5.1-014",
+    "objective": "5.1",
+    "stem": "Which ordering lists governance documents from the broadest statement of intent to the most detailed task-level instructions?",
+    "options": [
+      "Policy, then standard, then procedure",
+      "Procedure, then standard, then policy",
+      "Standard, then policy, then procedure",
+      "Procedure, then policy, then standard"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Policies state intent, standards set measurable requirements to meet it, and procedures give the steps.",
+      "This reverses the hierarchy, putting task steps above management intent.",
+      "Standards derive from policies, so they do not come first.",
+      "Procedures implement policies and standards, so they sit at the bottom."
+    ],
+    "difficulty": 3,
+    "topics": ["Policies", "Standards", "Procedures"]
+  },
+  {
+    "id": "q-5.1-015",
+    "objective": "5.1",
+    "stem": "A policy states that all known vulnerabilities must be remediated promptly. An auditor finds that staff have no defined remediation deadlines and no documented steps for applying fixes. Which TWO documents are missing? (Choose two.)",
+    "options": [
+      "A guideline recommending that teams consider patching",
+      "A standard defining required remediation timelines by severity",
+      "A second policy restating the first in different words",
+      "A procedure describing the steps for testing and deploying patches"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "Optional advice would not close an audit finding about mandatory requirements.",
+      "Standards turn the policy's vague 'promptly' into measurable requirements.",
+      "Repeating the policy adds no measurable timelines or steps.",
+      "Procedures supply the repeatable task steps the staff lack."
+    ],
+    "difficulty": 3,
+    "topics": ["Policies", "Standards", "Procedures"]
+  },
+  {
+    "id": "q-5.1-016",
+    "objective": "5.1",
+    "stem": "After an incident, a review shows analysts could not follow the existing escalation procedure because it referenced a retired ticketing tool. What is the BEST governance response?",
+    "options": [
+      "Tell analysts to improvise next time and remember what worked",
+      "Archive the procedure without replacing it",
+      "Wait until the next scheduled annual review to change it",
+      "Revise the procedure through change control and communicate the update"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Relying on memory undermines consistency and leaves the document wrong.",
+      "Removing it leaves staff with no defined escalation path.",
+      "A known defect that caused trouble in a real incident should be fixed promptly.",
+      "Lessons learned should feed documented revisions so staff use current, approved instructions."
+    ],
+    "difficulty": 2,
+    "topics": ["Monitoring and revision", "Procedures"]
+  },
+  {
+    "id": "q-5.1-017",
+    "objective": "5.1",
+    "stem": "A contractor installs a cryptocurrency miner on a company laptop. Which policy has the contractor MOST directly violated?",
+    "options": [
+      "Business continuity policy",
+      "Acceptable use policy",
+      "Data retention policy",
+      "Clean desk policy"
+    ],
+    "answers": [1],
+    "explanations": [
+      "This addresses keeping operations running during disruption, not misuse of devices.",
+      "An AUP defines permitted use of company systems and prohibits personal or unauthorized workloads like mining.",
+      "This governs how long records are kept, which is unrelated to running a miner.",
+      "This covers protecting paper and visible information in work areas."
+    ],
+    "difficulty": 2,
+    "topics": ["Policies"]
+  },
+  {
+    "id": "q-5.1-018",
+    "objective": "5.1",
+    "stem": "A retailer accepts card payments and is told by its acquiring bank that it must comply with PCI DSS. Which statement best describes PCI DSS as an external consideration?",
+    "options": [
+      "A federal law enforced by criminal prosecution",
+      "An industry standard enforced through contractual agreements",
+      "An internal guideline the retailer may adopt voluntarily",
+      "A government-issued license for payment processing"
+    ],
+    "answers": [1],
+    "explanations": [
+      "PCI DSS is not a statute, so it is not enforced as criminal law.",
+      "PCI DSS is set by the payment card industry and applies through merchant agreements rather than statute.",
+      "It originates outside the retailer and is required by contract.",
+      "It is a security standard, not a license issued by a government body."
+    ],
+    "difficulty": 3,
+    "topics": ["External considerations", "Standards"]
+  },
+  {
+    "id": "q-5.1-019",
+    "objective": "5.1",
+    "stem": "A multinational lets each regional business unit set its own security controls to suit local conditions and laws. Which TWO statements describe this decentralized approach? (Choose two.)",
+    "options": [
+      "Controls can be tailored to local needs and regulations",
+      "Control quality and policy can become inconsistent across units",
+      "One office must approve every control change worldwide",
+      "All units are forced to use the same policy text"
+    ],
+    "answers": [0, 1],
+    "explanations": [
+      "Local ownership lets regions adapt to their own legal and operational context.",
+      "Without a single authority, units may diverge, creating gaps and uneven protection.",
+      "That describes a centralized structure.",
+      "Uniform mandates come from centralized governance, not decentralized."
+    ],
+    "difficulty": 2,
+    "topics": ["Types of governance structures"]
+  },
+  {
+    "id": "q-5.1-020",
+    "objective": "5.1",
+    "stem": "An online retailer decides which customer personal data to collect and why, and uses a payment company to process it on its behalf. Under common privacy terminology, what is the retailer's role?",
+    "options": ["Data processor", "Data subject", "Data custodian", "Data controller"],
+    "answers": [3],
+    "explanations": [
+      "The processor acts on the controller's instructions, which describes the payment company.",
+      "The data subject is the individual the data describes.",
+      "A custodian maintains technical protections but does not decide why data is collected.",
+      "The controller determines the purposes and means of processing personal data."
+    ],
+    "difficulty": 2,
+    "topics": ["Roles and responsibilities for systems and data"]
+  }
+]

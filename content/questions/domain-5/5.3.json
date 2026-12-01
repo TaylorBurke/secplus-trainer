@@ -1,0 +1,217 @@
+[
+  {
+    "id": "q-5.3-004",
+    "objective": "5.3",
+    "stem": "Which agreement defines measurable service levels, such as uptime percentage, and the remedies if the vendor falls short?",
+    "options": [
+      "Service level agreement (SLA)",
+      "Non-disclosure agreement (NDA)",
+      "Business partners agreement (BPA)",
+      "Memorandum of understanding (MOU)"
+    ],
+    "answers": [0],
+    "explanations": [
+      "An SLA sets the performance targets and consequences for missing them.",
+      "An NDA protects confidential information and does not set performance levels.",
+      "A BPA defines how partners share profits and responsibilities.",
+      "An MOU records shared intentions rather than measurable service levels."
+    ],
+    "difficulty": 1,
+    "topics": ["Agreement types"]
+  },
+  {
+    "id": "q-5.3-005",
+    "objective": "5.3",
+    "stem": "A company wants to share its unreleased product roadmap with a prospective vendor during evaluation. Which document should be signed FIRST?",
+    "options": [
+      "Service level agreement",
+      "Work order",
+      "Non-disclosure agreement",
+      "Business partners agreement"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Service levels apply once a contract exists and do not protect shared secrets.",
+      "A work order authorizes specific work after selection.",
+      "An NDA legally restricts disclosure of the confidential material before it is shared.",
+      "A BPA governs the partnership structure, not early confidentiality."
+    ],
+    "difficulty": 2,
+    "topics": ["Agreement types", "Vendor selection"]
+  },
+  {
+    "id": "q-5.3-006",
+    "objective": "5.3",
+    "stem": "Two partner organizations want a document that records their general intentions to cooperate on a project, without creating legally binding obligations. Which agreement fits BEST?",
+    "options": [
+      "Service level agreement (SLA)",
+      "Memorandum of understanding (MOU)",
+      "Master service agreement (MSA)",
+      "Non-disclosure agreement (NDA)"
+    ],
+    "answers": [1],
+    "explanations": [
+      "An SLA sets enforceable performance terms.",
+      "An MOU expresses a common intent and is typically non-binding.",
+      "An MSA establishes binding terms for future work.",
+      "An NDA is a binding confidentiality contract."
+    ],
+    "difficulty": 3,
+    "topics": ["Agreement types"]
+  },
+  {
+    "id": "q-5.3-007",
+    "objective": "5.3",
+    "stem": "Two companies form a joint venture and need to document how profits, losses and responsibilities will be shared. Which agreement is designed for this?",
+    "options": [
+      "Service level agreement (SLA)",
+      "Statement of work (SOW)",
+      "Rules of engagement (ROE)",
+      "Business partners agreement (BPA)"
+    ],
+    "answers": [3],
+    "explanations": [
+      "This defines service performance, not profit sharing.",
+      "A SOW lists deliverables for a project, not ownership terms.",
+      "ROE sets limits for activities such as penetration tests.",
+      "A BPA sets partner roles, contributions and how returns and obligations are divided."
+    ],
+    "difficulty": 2,
+    "topics": ["Agreement types"]
+  },
+  {
+    "id": "q-5.3-008",
+    "objective": "5.3",
+    "stem": "A company has shortlisted three cloud vendors. Which activity belongs in the selection phase, before any contract is signed?",
+    "options": [
+      "Reviewing the vendor's quarterly service reports",
+      "Enforcing SLA penalties for missed uptime",
+      "Offboarding data from a terminated vendor",
+      "Performing due diligence on each vendor's security posture and financial stability"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Ongoing reports exist only after service has started and belong to monitoring.",
+      "There is no SLA to enforce before the contract exists.",
+      "Offboarding happens at the end of a relationship, not the start.",
+      "Selection should rely on evidence about risk before committing to a vendor."
+    ],
+    "difficulty": 2,
+    "topics": ["Vendor selection", "Vendor assessment"]
+  },
+  {
+    "id": "q-5.3-009",
+    "objective": "5.3",
+    "stem": "A company must quickly gather comparable information about the security controls of 40 prospective vendors. Which tool BEST supports this first pass?",
+    "options": [
+      "An on-site penetration test of each vendor",
+      "A standardized security questionnaire",
+      "A signed non-compete agreement",
+      "A review of the vendors' marketing websites"
+    ],
+    "answers": [1],
+    "explanations": [
+      "This is too slow and costly for an initial screening, and requires permission.",
+      "A common set of questions produces consistent, comparable answers at low cost.",
+      "A non-compete does not provide information about controls.",
+      "Marketing material is not structured, comparable or verified."
+    ],
+    "difficulty": 1,
+    "topics": ["Questionnaires", "Vendor assessment"]
+  },
+  {
+    "id": "q-5.3-010",
+    "objective": "5.3",
+    "stem": "A vendor completed a security questionnaire claiming strong controls. Which TWO items would BEST help the customer verify those claims? (Choose two.)",
+    "options": [
+      "An independent audit report such as SOC 2 Type II",
+      "The vendor's marketing brochure",
+      "Penetration test results performed by an independent firm",
+      "A signed copy of the vendor's own questionnaire answers"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "A third-party attestation tests whether controls operated over time.",
+      "Promotional material is not independent evidence.",
+      "Independent testing provides evidence rather than self-reporting.",
+      "A signature confirms what the vendor says but does not verify it."
+    ],
+    "difficulty": 3,
+    "topics": ["Vendor assessment", "Questionnaires"]
+  },
+  {
+    "id": "q-5.3-011",
+    "objective": "5.3",
+    "stem": "A contract clause lets the customer inspect the vendor's security controls and records. What is this clause called?",
+    "options": ["Right to audit", "Right to be forgotten", "Force majeure", "Non-compete"],
+    "answers": [0],
+    "explanations": [
+      "This clause gives the customer authority to verify the vendor's compliance.",
+      "That is a privacy right about deleting personal data, not a contract inspection clause.",
+      "That clause excuses performance during extraordinary events.",
+      "This restricts competing activity and does not grant inspection rights."
+    ],
+    "difficulty": 2,
+    "topics": ["Vendor monitoring", "Agreement types"]
+  },
+  {
+    "id": "q-5.3-012",
+    "objective": "5.3",
+    "stem": "A company hires a third party to run a penetration test. Which TWO items belong in the rules of engagement? (Choose two.)",
+    "options": [
+      "The invoice payment terms",
+      "The authorized IP ranges and systems in scope",
+      "The warranty on the tester's final report",
+      "The permitted testing window and emergency contacts"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "Payment terms belong in the commercial contract, not the testing rules.",
+      "ROE must state exactly what the testers may and may not touch.",
+      "Warranties are contract terms and do not define test limits.",
+      "Timing and contacts let the test run safely and be halted if needed."
+    ],
+    "difficulty": 2,
+    "topics": ["Rules of engagement"]
+  },
+  {
+    "id": "q-5.3-013",
+    "objective": "5.3",
+    "stem": "A vendor passed assessment at onboarding two years ago. Which approach BEST keeps the customer aware of the vendor's changing risk?",
+    "options": [
+      "Rely on the onboarding assessment for the full contract term",
+      "Reassess only if the vendor's price changes",
+      "Reassess periodically and track risk indicators such as breach news or security ratings",
+      "Wait for the vendor to volunteer security problems"
+    ],
+    "answers": [2],
+    "explanations": [
+      "An old assessment can't reflect new risks.",
+      "Price changes are unrelated to the vendor's security posture.",
+      "Vendor risk changes over time, so monitoring must continue after onboarding.",
+      "Waiting leaves the customer blind to unreported issues."
+    ],
+    "difficulty": 2,
+    "topics": ["Vendor monitoring"]
+  },
+  {
+    "id": "q-5.3-014",
+    "objective": "5.3",
+    "stem": "A cloud vendor subcontracts part of its service to a fourth party that will handle the customer's data. Which action BEST manages this risk?",
+    "options": [
+      "Assume the vendor's own certification covers all subcontractors",
+      "Ignore it because the customer has no contract with the fourth party",
+      "Require contract terms that flow security requirements down to subcontractors and give visibility into them",
+      "Ask only that the fourth party sign an NDA"
+    ],
+    "answers": [2],
+    "explanations": [
+      "A certification may not cover the subcontractor's environment.",
+      "The customer still bears the risk, so ignoring it leaves exposure.",
+      "Contractual flow-down and transparency extend the customer's requirements through the supply chain.",
+      "An NDA covers confidentiality but not the broader security obligations."
+    ],
+    "difficulty": 3,
+    "topics": ["Vendor assessment", "Agreement types"]
+  }
+]
