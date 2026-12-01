@@ -1,0 +1,382 @@
+[
+  {
+    "id": "q-3.1-001",
+    "objective": "3.1",
+    "stem": "A company runs virtual machines in an Infrastructure-as-a-Service (IaaS) cloud. Under the shared responsibility model, who is responsible for patching the guest operating system on those virtual machines?",
+    "options": [
+      "The cloud provider",
+      "The customer",
+      "The hypervisor vendor",
+      "The colocation facility operator"
+    ],
+    "answers": [1],
+    "explanations": [
+      "The provider patches the physical hosts and hypervisor, not the guest operating systems customers install and manage.",
+      "In IaaS the provider supplies the hardware and hypervisor, but everything inside the VM, including the guest OS and its patches, belongs to the customer.",
+      "The hypervisor vendor ships patches for its own software, but applying them to the provider's hosts is the provider's job, and it has no role inside a customer's guest OS.",
+      "A facility operator handles power, cooling and physical access to the building, not the software running on any tenant's systems."
+    ],
+    "difficulty": 1,
+    "topics": ["Cloud", "Responsibility matrix"]
+  },
+  {
+    "id": "q-3.1-002",
+    "objective": "3.1",
+    "stem": "A utility wants its SCADA control network to be unreachable from the corporate network and the Internet, even if a firewall rule is misconfigured or a remote attacker gains a foothold on the corporate side. Which architecture BEST meets this goal?",
+    "options": [
+      "A separate VLAN on the same switches as the corporate network",
+      "A stateful firewall between the two networks",
+      "A site-to-site VPN with strong encryption",
+      "An air-gapped network with no physical connection to other networks"
+    ],
+    "answers": [3],
+    "explanations": [
+      "VLANs are logical segmentation. A switch misconfiguration or VLAN-hopping attack can still bridge them, so this does not survive a firewall or switch error.",
+      "A firewall is still a connected path controlled by rules, so a misconfigured rule or exploited firewall reopens access.",
+      "A VPN deliberately creates connectivity between the networks, which is the opposite of isolating them.",
+      "With no physical or wireless path, a software misconfiguration or remote attack cannot cross the boundary. Data moves only by deliberate, controlled physical transfer."
+    ],
+    "difficulty": 2,
+    "topics": ["Physical isolation (air-gapped)", "Industrial control systems (ICS)/SCADA"]
+  },
+  {
+    "id": "q-3.1-003",
+    "objective": "3.1",
+    "stem": "A team keeps finding that servers built by hand differ slightly from one another, and nobody can say who changed what. Which practice BEST gives repeatable, reviewable and auditable builds?",
+    "options": [
+      "Define the infrastructure in IaC templates kept in version control and deploy from them",
+      "Write a detailed manual build checklist for administrators",
+      "Take a snapshot of one correctly built server and copy it to others",
+      "Lengthen the change window for server builds"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Declarative templates produce the same result each time, and version control gives peer review, history and rollback, which removes configuration drift.",
+      "A checklist still depends on people following it correctly, so builds can drift and changes remain hard to audit.",
+      "A snapshot clones one state at one moment. It does not document how it was built or track later changes, and it spreads any flaw it contains.",
+      "More time does not make builds consistent or auditable; the same manual variation just happens more slowly."
+    ],
+    "difficulty": 2,
+    "topics": ["Infrastructure as code (IaC)"]
+  },
+  {
+    "id": "q-3.1-004",
+    "objective": "3.1",
+    "stem": "Which TWO statements correctly describe security trade-offs of containers compared with full virtual machines? (Choose two.)",
+    "options": [
+      "Each container runs its own separate kernel, so a kernel flaw on the host is irrelevant",
+      "Containers share the host kernel, so a kernel vulnerability or container escape can affect other containers on that host",
+      "Using containers removes the need to patch the base image because the host patches it",
+      "Images pulled from untrusted or unscanned registries can bring in vulnerable or malicious components"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "This describes virtual machines. Containers use the host's kernel, so host kernel flaws matter a great deal.",
+      "Because there is no separate guest kernel per workload, the isolation boundary is thinner than a hypervisor's, and one escape can expose neighbours.",
+      "Patching the host does not update libraries inside an image. Base images must be rebuilt or updated regularly.",
+      "Container images bundle libraries and tooling, so image provenance and scanning are essential parts of container security."
+    ],
+    "difficulty": 3,
+    "topics": ["Containerization", "Virtualization"]
+  },
+  {
+    "id": "q-3.1-005",
+    "objective": "3.1",
+    "stem": "An industrial controller runs a real-time operating system (RTOS) that must respond within strict, predictable time limits. Why is installing a conventional host-based scanning agent on it often a poor choice?",
+    "options": [
+      "An RTOS cannot be connected to any network, so a scanning agent could never report",
+      "All scanning agents only run on Linux kernels and an RTOS is closed source",
+      "The agent's processing overhead can break the deterministic timing and exhaust the device's limited resources",
+      "An RTOS has no vulnerabilities, so scanning is unnecessary"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Many RTOS devices are networked. The problem is resource and timing limits, not a lack of connectivity.",
+      "Agent compatibility can be an issue, but being closed source or non-Linux is not the core reason; the timing and resource impact is.",
+      "RTOS devices have small CPU and memory budgets, and unpredictable extra load can miss timing deadlines, which can be a safety problem, so compensating controls such as network monitoring are preferred.",
+      "RTOS firmware can contain flaws and is frequently hard to patch, which is why other controls are needed around it."
+    ],
+    "difficulty": 2,
+    "topics": ["Real-time operating system (RTOS)", "Embedded systems"]
+  },
+  {
+    "id": "q-3.1-006",
+    "objective": "3.1",
+    "stem": "A development team moves an application to a serverless function platform. Which security task remains the customer's responsibility?",
+    "options": [
+      "Securing the function code and limiting the permissions of the role the function runs as",
+      "Patching the operating system that runs the functions",
+      "Maintaining the physical servers in the data center",
+      "Updating the hypervisor on the provider's hosts"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Even in serverless, the customer writes the code and assigns its permissions, so injection flaws and over-privileged roles are still theirs to fix.",
+      "In serverless the provider manages the underlying servers and OS; the customer has no access to patch them.",
+      "Physical infrastructure is always the provider's responsibility in a cloud service model.",
+      "The hypervisor is part of the provider's platform and is never customer-managed."
+    ],
+    "difficulty": 2,
+    "topics": ["Serverless", "Cloud"]
+  },
+  {
+    "id": "q-3.2-001",
+    "objective": "3.2",
+    "stem": "A company must host a public web server reachable from the Internet. If it is compromised, the attacker must not gain direct access to the internal user network. Where should it be placed?",
+    "options": [
+      "On the same VLAN as the internal database servers",
+      "Outside the firewall directly on the Internet with no filtering",
+      "In a screened subnet (DMZ) with firewall rules limiting traffic between it and the internal network",
+      "On the management VLAN so administrators can reach it easily"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Sharing a segment with internal systems gives a compromised web server direct reach to them.",
+      "Removing all filtering exposes the server to unnecessary attack and gives no containment for the rest of the design.",
+      "A screened subnet separates exposed services from internal systems, so a compromised web server still has to pass a firewall to reach the LAN.",
+      "The management network should be tightly restricted; placing an Internet-facing server there puts critical administrative access at risk."
+    ],
+    "difficulty": 2,
+    "topics": ["Device placement", "Security zones"]
+  },
+  {
+    "id": "q-3.2-002",
+    "objective": "3.2",
+    "stem": "An inline firewall protects a data center that stores regulated records. Policy states that, if the firewall fails, no traffic may pass, even if that causes an outage. Which failure mode should be configured?",
+    "options": ["Fail-open", "Active-active", "Promiscuous mode", "Fail-closed"],
+    "answers": [3],
+    "explanations": [
+      "A fail-open device passes traffic unfiltered after a failure, which prioritises availability and violates the policy.",
+      "This is a high-availability clustering design for sharing load, not a rule about what happens when a device fails.",
+      "This is a network interface setting that captures all frames on a segment, and has nothing to do with failure behaviour.",
+      "A fail-closed device blocks all traffic when it fails, favouring confidentiality and integrity over availability, which matches the policy."
+    ],
+    "difficulty": 2,
+    "topics": ["Failure modes", "Network appliances"]
+  },
+  {
+    "id": "q-3.2-003",
+    "objective": "3.2",
+    "stem": "An organization wants a switch port to allow traffic only after the connecting device has authenticated against a central server. Which control provides this?",
+    "options": [
+      "DHCP snooping",
+      "BPDU guard",
+      "Jumbo frames",
+      "IEEE 802.1X port-based network access control"
+    ],
+    "answers": [3],
+    "explanations": [
+      "This validates DHCP messages to stop rogue DHCP servers. It does not authenticate a connecting device.",
+      "This protects spanning tree by disabling ports that receive unexpected bridge protocol messages. It does not authenticate users or devices.",
+      "This is a setting that allows larger Ethernet frames for performance and has no authentication function.",
+      "802.1X blocks a port until the supplicant authenticates through an authentication server, commonly using RADIUS, before normal traffic is allowed."
+    ],
+    "difficulty": 2,
+    "topics": ["Port security"]
+  },
+  {
+    "id": "q-3.2-004",
+    "objective": "3.2",
+    "stem": "A company requires all traffic from remote laptops, including Internet browsing, to pass through the corporate web filter and inspection tools. Which VPN configuration BEST meets this requirement?",
+    "options": [
+      "Split-tunnel VPN",
+      "Full-tunnel VPN",
+      "Site-to-site IPsec tunnel between two offices",
+      "A reverse proxy publishing internal web apps"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A split tunnel sends only corporate-bound traffic through the VPN, so Internet browsing bypasses the corporate controls.",
+      "A full tunnel sends all of the client's traffic through the corporate network, so the filter and inspection tools see it.",
+      "This connects entire networks to one another and does not govern traffic from individual remote laptops.",
+      "A reverse proxy exposes selected applications but does not route the laptop's general Internet traffic through the corporate filter."
+    ],
+    "difficulty": 3,
+    "topics": ["Remote access", "Tunneling", "Virtual private network (VPN)"]
+  },
+  {
+    "id": "q-3.2-005",
+    "objective": "3.2",
+    "stem": "Which description BEST matches Secure Access Service Edge (SASE)?",
+    "options": [
+      "A hardware-only firewall cluster placed at the data center edge",
+      "A cloud-delivered service that combines wide area networking such as SD-WAN with security functions like secure web gateway and zero trust access",
+      "A tape-based backup rotation scheme",
+      "A wireless authentication standard for access points"
+    ],
+    "answers": [1],
+    "explanations": [
+      "SASE is delivered primarily as a cloud service, not as on-premises edge hardware.",
+      "SASE converges network connectivity and security services into one cloud-based offering, applied to users wherever they connect from.",
+      "This is unrelated to networking or security architecture.",
+      "This describes something like WPA3-Enterprise or 802.1X, not SASE."
+    ],
+    "difficulty": 1,
+    "topics": ["Secure Access Service Edge (SASE)", "Software-defined wide area network (SD-WAN)"]
+  },
+  {
+    "id": "q-3.2-006",
+    "objective": "3.2",
+    "stem": "Which TWO capabilities distinguish a next-generation firewall (NGFW) from a traditional stateful packet-filtering firewall? (Choose two.)",
+    "options": [
+      "Identifying and controlling applications regardless of the port they use",
+      "Maintaining a connection state table",
+      "Integrating features such as intrusion prevention and inspection of encrypted traffic",
+      "Filtering by source and destination IP address and port number"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "NGFWs perform deep packet inspection to recognise the application itself, so blocking a specific app works even on non-standard ports.",
+      "Stateful firewalls already track connection state, so this does not set an NGFW apart.",
+      "These added functions at the application layer are typical NGFW features that a basic stateful firewall lacks.",
+      "Basic packet filters and stateful firewalls do this already, so it is not a distinguishing feature."
+    ],
+    "difficulty": 3,
+    "topics": ["Firewall types"]
+  },
+  {
+    "id": "q-3.3-001",
+    "objective": "3.3",
+    "stem": "A database server is actively processing customer records that are currently loaded into its memory. In which data state are these records?",
+    "options": ["At rest", "In transit", "In use", "Archived"],
+    "answers": [2],
+    "explanations": [
+      "Data at rest sits in storage such as disks or databases and is not currently being accessed or processed.",
+      "Data in transit is moving across a network between systems, which is not the case for data loaded in local memory.",
+      "Data that is being processed or held in memory or CPU registers by an application is in use.",
+      "Archived data is stored for long-term retention, which is a storage situation, not active processing."
+    ],
+    "difficulty": 1,
+    "topics": ["Data states"]
+  },
+  {
+    "id": "q-3.3-002",
+    "objective": "3.3",
+    "stem": "A retailer wants analysts to work with customer payment records without ever seeing real card numbers. Each card number is replaced with a random surrogate value, and the real numbers are held in a separate, tightly controlled vault. Which method is this?",
+    "options": [
+      "Data masking",
+      "Tokenization",
+      "Full-disk encryption",
+      "Hashing the card numbers with an unsalted algorithm"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Masking obscures part of a value, such as showing only the last four digits, but it does not keep a vault-based mapping to a surrogate value.",
+      "Tokenization swaps sensitive data for a random surrogate with no mathematical relationship to the original, and the mapping lives in a secured vault.",
+      "This protects data only while the drive is locked or powered off. Once mounted, analysts would still see real card numbers.",
+      "Hashing is one-way, and unsalted hashes of short numeric values can be brute-forced. It does not provide a retrievable vault mapping."
+    ],
+    "difficulty": 3,
+    "topics": ["Methods to secure data"]
+  },
+  {
+    "id": "q-3.3-003",
+    "objective": "3.3",
+    "stem": "A European company learns that its cloud provider replicates customer data to a data center in another country. Which concept describes the concern that the data may now be subject to that country's laws?",
+    "options": ["Data sovereignty", "Data minimization", "Data retention", "Data masking"],
+    "answers": [0],
+    "explanations": [
+      "Data sovereignty holds that data is subject to the laws of the country where it is stored or processed, which affects where data may be located.",
+      "This means collecting only the data that is needed, and does not concern which country's laws apply.",
+      "This governs how long data is kept, not where it is stored or which jurisdiction applies.",
+      "This hides parts of a value from viewers and does not address legal jurisdiction."
+    ],
+    "difficulty": 2,
+    "topics": ["Data sovereignty", "Geolocation"]
+  },
+  {
+    "id": "q-3.3-004",
+    "objective": "3.3",
+    "stem": "A company must reduce the risk of stolen backup media exposing customer records and also prevent database administrators from reading a column of national ID numbers. Which TWO measures address these needs? (Choose two.)",
+    "options": [
+      "Require TLS between web clients and the application",
+      "Enable geofencing on user logins",
+      "Encrypt the backup volumes",
+      "Apply column-level encryption with keys that administrators cannot access"
+    ],
+    "answers": [2, 3],
+    "explanations": [
+      "TLS protects data in transit, so it does not protect stored backups or stop administrators reading a column.",
+      "This restricts where sign-ins can occur and does not protect stored data from stolen media or from administrators.",
+      "Encrypting backups protects data at rest, so stolen media is unreadable without the keys.",
+      "Column-level encryption means even users with database access see only ciphertext for that field unless they hold the key."
+    ],
+    "difficulty": 3,
+    "topics": ["Methods to secure data", "Data states"]
+  },
+  {
+    "id": "q-3.4-001",
+    "objective": "3.4",
+    "stem": "A bank's recovery plan calls for resuming critical operations within minutes of a disaster, using a duplicate facility with equipment installed and data continuously replicated. Which site type fits?",
+    "options": ["Cold site", "Warm site", "Reciprocal agreement with another firm", "Hot site"],
+    "answers": [3],
+    "explanations": [
+      "A cold site provides only space and basic utilities, so equipment and data would have to be brought in, taking far longer than minutes.",
+      "A warm site has some equipment but needs data restored and configuration work, so recovery is slower than the target here.",
+      "This depends on another organization's spare capacity and cannot guarantee a ready, continuously replicated duplicate.",
+      "A hot site is fully equipped and has near-current data, so it can take over in minutes or hours, at the highest cost."
+    ],
+    "difficulty": 2,
+    "topics": ["Site considerations"]
+  },
+  {
+    "id": "q-3.4-002",
+    "objective": "3.4",
+    "stem": "A company takes a full backup every Sunday. It wants restores to need only two backup sets: the last full backup and one other set. Which type of backup should it take on the other days?",
+    "options": [
+      "Incremental",
+      "Differential",
+      "Full only on Sundays with no backups on other days",
+      "Snapshot of the backup server"
+    ],
+    "answers": [1],
+    "explanations": [
+      "An incremental backup copies only changes since the previous backup of any kind, so a restore needs the full backup plus every incremental in order.",
+      "A differential backup copies everything changed since the last full backup, so a restore needs the last full plus the latest differential.",
+      "This leaves up to six days of changes unprotected and is not a way to restore with two sets.",
+      "A snapshot of the backup server itself does not create a series of change-based backups from the production data."
+    ],
+    "difficulty": 3,
+    "topics": ["Backups"]
+  },
+  {
+    "id": "q-3.4-003",
+    "objective": "3.4",
+    "stem": "A company wants to be able to recover from a ransomware attack that encrypts everything reachable from the file server. Which TWO practices BEST support recovery? (Choose two.)",
+    "options": [
+      "Keep an offline or immutable copy of backups",
+      "Store the only backup on a drive mapped to the file server",
+      "Rely on RAID mirroring of the production disks",
+      "Test restores from backups on a regular schedule"
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "Ransomware cannot encrypt or delete a copy it cannot reach or modify, so an offline or immutable copy survives the attack.",
+      "A mapped drive is reachable by the malware, so it can be encrypted along with the primary data.",
+      "RAID protects against disk failure, but mirrors instantly replicate encryption or deletion, so it is not a backup.",
+      "A backup is only useful if it can be restored, and regular tests confirm the data is intact and the process works in time."
+    ],
+    "difficulty": 3,
+    "topics": ["Backups", "Testing"]
+  },
+  {
+    "id": "q-3.4-004",
+    "objective": "3.4",
+    "stem": "An organization runs its redundant web tier on two different operating systems hosted with two different cloud providers, so that a single software flaw or provider outage cannot take down everything. Which strategy is it applying?",
+    "options": [
+      "Capacity planning",
+      "Vertical scaling",
+      "Platform diversity",
+      "Session persistence"
+    ],
+    "answers": [2],
+    "explanations": [
+      "This forecasts the resources needed to meet future demand and is not about avoiding a single common failure.",
+      "This adds more resources to one system and does not diversify platforms.",
+      "Using different operating systems, technologies and providers reduces the chance that one common vulnerability or failure affects every system at once.",
+      "This keeps a user's requests on the same server, which says nothing about redundancy across platforms."
+    ],
+    "difficulty": 2,
+    "topics": ["Platform diversity", "Multi-cloud systems"]
+  }
+]
