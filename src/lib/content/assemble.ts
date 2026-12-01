@@ -1,0 +1,55 @@
+/**
+ * Turn the raw JSON files under `content/` into typed collections for the app.
+ * The data is trusted here: `npm run validate:content` checks it in CI and
+ * before every build, so this only sorts it into place. Type-only schema
+ * imports keep Zod out of the app bundle.
+ */
+import { classifyPath } from './files'
+import type { Card, DeckFile, ObjectivesFile, Pbq, Question } from './schema'
+
+export interface Deck {
+  deck: string
+  title: string
+  cards: Card[]
+}
+
+export interface Content {
+  /** Null until `content/objectives.json` exists. */
+  objectives: ObjectivesFile | null
+  questions: Question[]
+  decks: Deck[]
+  /** Every card from every deck. */
+  cards: Card[]
+  pbqs: Pbq[]
+}
+
+const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
+
+/** Build the content collections from files keyed by path relative to `content/`. */
+export function assembleContent(files: Record<string, unknown>): Content {
+  const content: Content = { objectives: null, questions: [], decks: [], cards: [], pbqs: [] }
+  for (const [path, data] of Object.entries(files)) {
+    switch (classifyPath(path)?.kind) {
+      case 'objectives':
+        content.objectives = data as ObjectivesFile
+        break
+      case 'questions':
+        content.questions.push(...(data as Question[]))
+        break
+      case 'deck': {
+        const deck = data as DeckFile
+        content.decks.push(deck)
+        content.cards.push(...deck.cards)
+        break
+      }
+      case 'pbq':
+        content.pbqs.push(data as Pbq)
+        break
+    }
+  }
+  content.questions.sort(byId)
+  content.decks.sort((a, b) => a.deck.localeCompare(b.deck))
+  content.cards.sort(byId)
+  content.pbqs.sort(byId)
+  return content
+}

@@ -1,0 +1,19 @@
+{
+  "deck": "acronyms",
+  "title": "Acronyms",
+  "cards": [
+    {
+      "id": "c-acronyms-001",
+      "objective": "1.1",
+      "front": "MFA",
+      "back": "Multifactor authentication"
+    },
+    {
+      "id": "c-acronyms-002",
+      "objective": "1.2",
+      "front": "PoLP",
+      "back": "Principle of least privilege",
+      "topics": ["Least privilege"]
+    }
+  ]
+}
