@@ -1,0 +1,851 @@
+{
+  "deck": "acronyms-a-l",
+  "title": "Acronyms A–L",
+  "cards": [
+    {
+      "id": "c-acronyms-a-l-001",
+      "objective": "1.4",
+      "front": "3DES",
+      "back": "Triple Data Encryption Standard. Runs the legacy DES cipher three times with different keys; it is deprecated because of its small 64-bit block size.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-a-l-002",
+      "objective": "1.4",
+      "front": "AES-256",
+      "back": "Advanced Encryption Standard with a 256-bit key. The strongest AES key size, commonly used for data at rest.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-a-l-003",
+      "objective": "3.2",
+      "front": "AH",
+      "back": "Authentication Header. An IPSec protocol that gives integrity and origin authentication for packets, but no encryption.",
+      "topics": ["Virtual private network (VPN)"]
+    },
+    {
+      "id": "c-acronyms-a-l-004",
+      "objective": "2.2",
+      "front": "AI",
+      "back": "Artificial Intelligence. Systems that perform tasks such as classification or generation; they are used both to defend and to attack, for example in deepfake voice calls."
+    },
+    {
+      "id": "c-acronyms-a-l-005",
+      "objective": "4.3",
+      "front": "AIS",
+      "back": "Automated Indicator Sharing. A US government service that exchanges machine-readable threat indicators between organizations in near real time.",
+      "topics": ["Identification methods"]
+    },
+    {
+      "id": "c-acronyms-a-l-006",
+      "objective": "4.1",
+      "front": "AP",
+      "back": "Access Point. A device that connects wireless clients to a wired network.",
+      "topics": ["Wireless security settings"]
+    },
+    {
+      "id": "c-acronyms-a-l-007",
+      "objective": "4.7",
+      "front": "API",
+      "back": "Application Programming Interface. A defined way for software to request data or actions from other software; a frequent integration point for automation and a target for attacks.",
+      "topics": ["Automation use cases"]
+    },
+    {
+      "id": "c-acronyms-a-l-008",
+      "objective": "2.4",
+      "front": "ARP",
+      "back": "Address Resolution Protocol. Maps an IP address to a MAC address on a local network; its lack of authentication enables ARP poisoning.",
+      "topics": ["Network attacks"]
+    },
+    {
+      "id": "c-acronyms-a-l-009",
+      "objective": "2.5",
+      "front": "ASLR",
+      "back": "Address Space Layout Randomization. Places memory regions at random addresses on each run so exploits cannot rely on fixed locations.",
+      "topics": ["Hardening techniques"]
+    },
+    {
+      "id": "c-acronyms-a-l-010",
+      "objective": "4.8",
+      "front": "ATT&CK",
+      "back": "MITRE ATT&CK. A public knowledge base of adversary tactics and techniques observed in real attacks, used to describe and hunt threats.",
+      "topics": ["Incident response process"]
+    },
+    {
+      "id": "c-acronyms-a-l-011",
+      "objective": "5.1",
+      "front": "AUP",
+      "back": "Acceptable Use Policy. States what users may and may not do with company systems, data and networks.",
+      "topics": ["Policies"]
+    },
+    {
+      "id": "c-acronyms-a-l-012",
+      "objective": "2.4",
+      "front": "AV",
+      "back": "Antivirus. Software that detects and removes known malware, typically by signatures and behavior checks.",
+      "topics": ["Malware attacks"]
+    },
+    {
+      "id": "c-acronyms-a-l-013",
+      "objective": "4.1",
+      "front": "BASH",
+      "back": "Bourne Again Shell. The default command-line shell and scripting language on most Linux systems."
+    },
+    {
+      "id": "c-acronyms-a-l-014",
+      "objective": "3.1",
+      "front": "BGP",
+      "back": "Border Gateway Protocol. The routing protocol that exchanges reachability between autonomous systems on the internet; vulnerable to route hijacking.",
+      "topics": ["Network infrastructure"]
+    },
+    {
+      "id": "c-acronyms-a-l-015",
+      "objective": "2.3",
+      "front": "BIOS",
+      "back": "Basic Input/Output System. Legacy firmware that initializes hardware and starts the boot process; firmware attacks here persist below the OS.",
+      "topics": ["Hardware vulnerabilities"]
+    },
+    {
+      "id": "c-acronyms-a-l-016",
+      "objective": "5.3",
+      "front": "BPA",
+      "back": "Business Partners Agreement. Defines how two business partners will work together, share profits and responsibilities, and handle disputes.",
+      "topics": ["Agreement types"]
+    },
+    {
+      "id": "c-acronyms-a-l-017",
+      "objective": "3.2",
+      "front": "BPDU",
+      "back": "Bridge Protocol Data Unit. Spanning Tree messages exchanged between switches; BPDU guard blocks rogue switches that send them on edge ports.",
+      "topics": ["Port security"]
+    },
+    {
+      "id": "c-acronyms-a-l-018",
+      "objective": "4.1",
+      "front": "BSSID",
+      "back": "Basic Service Set Identifier. The MAC address of a wireless access point's radio, which identifies one specific AP.",
+      "topics": ["Wireless security settings"]
+    },
+    {
+      "id": "c-acronyms-a-l-019",
+      "objective": "1.2",
+      "front": "CAC",
+      "back": "Common Access Card. A smart card that carries a certificate and photo ID, used for physical and logical access, notably in US defense.",
+      "topics": ["Authenticating people and systems"]
+    },
+    {
+      "id": "c-acronyms-a-l-020",
+      "objective": "2.2",
+      "front": "CAPTCHA",
+      "back": "Completely Automated Public Turing test to tell Computers and Humans Apart. A challenge meant to separate people from bots, for example before a login or sign-up."
+    },
+    {
+      "id": "c-acronyms-a-l-021",
+      "objective": "4.8",
+      "front": "CAR",
+      "back": "Corrective Action Report. A document that records a problem, its root cause and the steps taken to fix it and prevent a repeat."
+    },
+    {
+      "id": "c-acronyms-a-l-022",
+      "objective": "1.4",
+      "front": "CBC",
+      "back": "Cipher Block Chaining. A block cipher mode where each plaintext block is XORed with the previous ciphertext block before encryption, needing an initialization vector.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-a-l-023",
+      "objective": "5.6",
+      "front": "CBT",
+      "back": "Computer-Based Training. Self-paced online instruction, commonly used for security awareness.",
+      "topics": ["Phishing awareness"]
+    },
+    {
+      "id": "c-acronyms-a-l-024",
+      "objective": "4.1",
+      "front": "CCMP",
+      "back": "Counter Mode with Cipher Block Chaining Message Authentication Code Protocol. The AES-based encryption and integrity protocol used by WPA2.",
+      "topics": ["Wireless security settings"]
+    },
+    {
+      "id": "c-acronyms-a-l-025",
+      "objective": "1.2",
+      "front": "CCTV",
+      "back": "Closed-Circuit Television. A camera system used for surveillance as a detective and deterrent physical control.",
+      "topics": ["Physical security"]
+    },
+    {
+      "id": "c-acronyms-a-l-026",
+      "objective": "4.8",
+      "front": "CERT",
+      "back": "Computer Emergency Response Team. A group that coordinates handling of security incidents, often shared across organizations or a country.",
+      "topics": ["Incident response process"]
+    },
+    {
+      "id": "c-acronyms-a-l-027",
+      "objective": "1.4",
+      "front": "CFB",
+      "back": "Cipher Feedback. A block cipher mode that turns a block cipher into a stream cipher by feeding ciphertext back into the encryption step.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-a-l-028",
+      "objective": "1.2",
+      "front": "CHAP",
+      "back": "Challenge-Handshake Authentication Protocol. Authenticates a user by having the server send a challenge that the client answers with a hash, so the password is not sent.",
+      "topics": ["Authenticating people and systems"]
+    },
+    {
+      "id": "c-acronyms-a-l-029",
+      "objective": "5.1",
+      "front": "CIO",
+      "back": "Chief Information Officer. The executive responsible for the organization's IT strategy and systems.",
+      "topics": ["Policies"]
+    },
+    {
+      "id": "c-acronyms-a-l-030",
+      "objective": "4.8",
+      "front": "CIRT",
+      "back": "Computer Incident Response Team. The group that responds to and manages security incidents.",
+      "topics": ["Incident response process"]
+    },
+    {
+      "id": "c-acronyms-a-l-031",
+      "objective": "4.1",
+      "front": "CIS",
+      "back": "Center for Internet Security. A nonprofit that publishes hardening benchmarks and the CIS Controls.",
+      "topics": ["Secure baselines"]
+    },
+    {
+      "id": "c-acronyms-a-l-032",
+      "objective": "5.4",
+      "front": "CMMC",
+      "back": "Cybersecurity Maturity Model Certification. A US Department of Defense program requiring contractors to prove a level of cybersecurity practice.",
+      "topics": ["Compliance reporting"]
+    },
+    {
+      "id": "c-acronyms-a-l-033",
+      "objective": "4.1",
+      "front": "CMS",
+      "back": "Content Management System. Software for creating and managing website content; plugins and themes are a common source of vulnerabilities."
+    },
+    {
+      "id": "c-acronyms-a-l-034",
+      "objective": "1.4",
+      "front": "CN",
+      "back": "Common Name. The certificate field, usually a hostname, that identifies the subject; modern browsers rely on the Subject Alternative Name instead.",
+      "topics": ["Certificates"]
+    },
+    {
+      "id": "c-acronyms-a-l-035",
+      "objective": "3.4",
+      "front": "COOP",
+      "back": "Continuity of Operations Planning. Planning to keep essential functions running during and after a disruption.",
+      "topics": ["Continuity of operations"]
+    },
+    {
+      "id": "c-acronyms-a-l-036",
+      "objective": "4.1",
+      "front": "COPE",
+      "back": "Corporate-Owned, Personally Enabled. A mobile model where the company buys and manages the device but allows personal use.",
+      "topics": ["Mobile solutions"]
+    },
+    {
+      "id": "c-acronyms-a-l-037",
+      "objective": "3.4",
+      "front": "CP",
+      "back": "Contingency Planning. Preparing responses and alternatives for disruptive events, covering recovery and continuity.",
+      "topics": ["Continuity of operations"]
+    },
+    {
+      "id": "c-acronyms-a-l-038",
+      "objective": "1.4",
+      "front": "CRC",
+      "back": "Cyclic Redundancy Check. An error-detection code that finds accidental data changes but gives no protection against deliberate tampering.",
+      "topics": ["Hashing"]
+    },
+    {
+      "id": "c-acronyms-a-l-039",
+      "objective": "3.1",
+      "front": "CSA",
+      "back": "Cloud Security Alliance. An organization that publishes cloud security guidance, including the Cloud Controls Matrix.",
+      "topics": ["Cloud"]
+    },
+    {
+      "id": "c-acronyms-a-l-040",
+      "objective": "4.8",
+      "front": "CSIRT",
+      "back": "Computer Security Incident Response Team. A team that prepares for, detects, and responds to security incidents.",
+      "topics": ["Incident response process"]
+    },
+    {
+      "id": "c-acronyms-a-l-041",
+      "objective": "5.1",
+      "front": "CSO",
+      "back": "Chief Security Officer. The executive responsible for overall security, often covering both physical and information security.",
+      "topics": ["Policies"]
+    },
+    {
+      "id": "c-acronyms-a-l-042",
+      "objective": "3.1",
+      "front": "CSP",
+      "back": "Cloud Service Provider. A company that offers cloud computing services, such as AWS, Azure or Google Cloud.",
+      "topics": ["Cloud"]
+    },
+    {
+      "id": "c-acronyms-a-l-043",
+      "objective": "3.1",
+      "front": "CSU",
+      "back": "Channel Service Unit. A device that terminates a digital line, such as a T1, at the customer's site and works with a DSU.",
+      "topics": ["Network infrastructure"]
+    },
+    {
+      "id": "c-acronyms-a-l-044",
+      "objective": "1.4",
+      "front": "CTM",
+      "back": "Counter Mode. A block cipher mode that encrypts an incrementing counter to build a keystream, allowing parallel processing; also written CTR.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-a-l-045",
+      "objective": "5.1",
+      "front": "CTO",
+      "back": "Chief Technology Officer. The executive in charge of technology direction and development.",
+      "topics": ["Policies"]
+    },
+    {
+      "id": "c-acronyms-a-l-046",
+      "objective": "4.1",
+      "front": "CYOD",
+      "back": "Choose Your Own Device. A mobile model where employees pick a company-owned device from an approved list.",
+      "topics": ["Mobile solutions"]
+    },
+    {
+      "id": "c-acronyms-a-l-047",
+      "objective": "5.1",
+      "front": "DBA",
+      "back": "Database Administrator. The person who manages and secures databases, including access and backups.",
+      "topics": ["Policies"]
+    },
+    {
+      "id": "c-acronyms-a-l-048",
+      "objective": "2.5",
+      "front": "DEP",
+      "back": "Data Execution Prevention. An OS protection that marks memory regions as non-executable, blocking code from running in data areas.",
+      "topics": ["Hardening techniques"]
+    },
+    {
+      "id": "c-acronyms-a-l-049",
+      "objective": "1.4",
+      "front": "DER",
+      "back": "Distinguished Encoding Rules. A binary format for encoding certificates and keys; PEM is its Base64 text wrapper.",
+      "topics": ["Certificates"]
+    },
+    {
+      "id": "c-acronyms-a-l-050",
+      "objective": "1.4",
+      "front": "DES",
+      "back": "Data Encryption Standard. An old symmetric cipher with a 56-bit key, now broken and replaced by AES.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-a-l-051",
+      "objective": "3.1",
+      "front": "DHCP",
+      "back": "Dynamic Host Configuration Protocol. Automatically gives hosts an IP address and network settings; rogue servers and starvation are known attacks.",
+      "topics": ["Network infrastructure"]
+    },
+    {
+      "id": "c-acronyms-a-l-052",
+      "objective": "1.4",
+      "front": "DHE",
+      "back": "Diffie-Hellman Ephemeral. Key exchange that creates a fresh key pair for each session, providing forward secrecy.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-a-l-053",
+      "objective": "2.3",
+      "front": "DLL",
+      "back": "Dynamic-Link Library. A Windows shared code file loaded by programs; attackers abuse DLL injection and sideloading.",
+      "topics": ["Operating system (OS)-based vulnerabilities"]
+    },
+    {
+      "id": "c-acronyms-a-l-054",
+      "objective": "3.2",
+      "front": "DNAT",
+      "back": "Destination Network Address Translation. Rewrites a packet's destination address, for example to forward outside traffic to an internal server.",
+      "topics": ["Network appliances"]
+    },
+    {
+      "id": "c-acronyms-a-l-055",
+      "objective": "4.5",
+      "front": "DNS",
+      "back": "Domain Name System. Resolves hostnames to IP addresses; targets include poisoning and tunneling.",
+      "topics": ["DNS filtering"]
+    },
+    {
+      "id": "c-acronyms-a-l-056",
+      "objective": "2.4",
+      "front": "DoS",
+      "back": "Denial of Service. An attack that makes a system or service unavailable to its users.",
+      "topics": ["Network attacks"]
+    },
+    {
+      "id": "c-acronyms-a-l-057",
+      "objective": "5.4",
+      "front": "DPO",
+      "back": "Data Protection Officer. The person responsible for overseeing privacy compliance, a role required under GDPR in some cases.",
+      "topics": ["Privacy"]
+    },
+    {
+      "id": "c-acronyms-a-l-058",
+      "objective": "3.4",
+      "front": "DRP",
+      "back": "Disaster Recovery Plan. Documented steps to restore IT systems and data after a major disruption.",
+      "topics": ["Continuity of operations"]
+    },
+    {
+      "id": "c-acronyms-a-l-059",
+      "objective": "1.4",
+      "front": "DSA",
+      "back": "Digital Signature Algorithm. A US standard algorithm for creating and verifying digital signatures.",
+      "topics": ["Digital signatures"]
+    },
+    {
+      "id": "c-acronyms-a-l-060",
+      "objective": "3.2",
+      "front": "DSL",
+      "back": "Digital Subscriber Line. Broadband access delivered over a telephone line."
+    },
+    {
+      "id": "c-acronyms-a-l-061",
+      "objective": "1.4",
+      "front": "ECB",
+      "back": "Electronic Codebook. The simplest block cipher mode; identical plaintext blocks give identical ciphertext blocks, so patterns leak and it should be avoided.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-a-l-062",
+      "objective": "1.4",
+      "front": "ECC",
+      "back": "Elliptic Curve Cryptography. Asymmetric cryptography based on elliptic curves that gives strong security with much shorter keys than RSA.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-a-l-063",
+      "objective": "1.4",
+      "front": "ECDHE",
+      "back": "Elliptic Curve Diffie-Hellman Ephemeral. Elliptic-curve key exchange using temporary keys per session, giving forward secrecy efficiently.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-a-l-064",
+      "objective": "1.4",
+      "front": "ECDSA",
+      "back": "Elliptic Curve Digital Signature Algorithm. The digital signature algorithm built on elliptic curve cryptography.",
+      "topics": ["Digital signatures"]
+    },
+    {
+      "id": "c-acronyms-a-l-065",
+      "objective": "3.3",
+      "front": "EFS",
+      "back": "Encrypting File System. A Windows feature that encrypts individual files and folders on NTFS volumes.",
+      "topics": ["Data states"]
+    },
+    {
+      "id": "c-acronyms-a-l-066",
+      "objective": "4.2",
+      "front": "EOL",
+      "back": "End of Life. The point at which a vendor stops selling a product, often shortly before support ends.",
+      "topics": ["Disposal and decommissioning"]
+    },
+    {
+      "id": "c-acronyms-a-l-067",
+      "objective": "2.2",
+      "front": "EOSL",
+      "back": "End of Service Life. The point at which a vendor stops providing support and security patches, leaving the product exposed.",
+      "topics": ["Unsupported systems and applications"]
+    },
+    {
+      "id": "c-acronyms-a-l-068",
+      "objective": "3.1",
+      "front": "ERP",
+      "back": "Enterprise Resource Planning. Integrated software that manages core business functions such as finance, HR and supply chain."
+    },
+    {
+      "id": "c-acronyms-a-l-069",
+      "objective": "3.2",
+      "front": "ESN",
+      "back": "Electronic Serial Number. A unique identifier assigned to a mobile device, historically used on CDMA phones."
+    },
+    {
+      "id": "c-acronyms-a-l-070",
+      "objective": "3.2",
+      "front": "ESP",
+      "back": "Encapsulating Security Payload. An IPSec protocol that provides confidentiality, integrity and authentication for packets.",
+      "topics": ["Virtual private network (VPN)"]
+    },
+    {
+      "id": "c-acronyms-a-l-071",
+      "objective": "2.5",
+      "front": "FACL",
+      "back": "File System Access Control List. A list of permissions on files and folders that says which users or groups may read, write or execute them.",
+      "topics": ["Access control"]
+    },
+    {
+      "id": "c-acronyms-a-l-072",
+      "objective": "1.2",
+      "front": "FAR",
+      "back": "False Acceptance Rate. How often a biometric system wrongly accepts an unauthorized person.",
+      "topics": ["Authenticating people and systems"]
+    },
+    {
+      "id": "c-acronyms-a-l-073",
+      "objective": "3.3",
+      "front": "FDE",
+      "back": "Full Disk Encryption. Encrypts the entire storage volume so data at rest is unreadable if the device is lost or stolen.",
+      "topics": ["Data states"]
+    },
+    {
+      "id": "c-acronyms-a-l-074",
+      "objective": "3.1",
+      "front": "FPGA",
+      "back": "Field Programmable Gate Array. An integrated circuit that can be reconfigured after manufacture; common in embedded systems and specialized hardware.",
+      "topics": ["Embedded systems"]
+    },
+    {
+      "id": "c-acronyms-a-l-075",
+      "objective": "3.2",
+      "front": "FQDN",
+      "back": "Fully Qualified Domain Name. The complete hostname including every label up to the root, such as www.example.com."
+    },
+    {
+      "id": "c-acronyms-a-l-076",
+      "objective": "1.2",
+      "front": "FRR",
+      "back": "False Rejection Rate. How often a biometric system wrongly rejects an authorized user.",
+      "topics": ["Authenticating people and systems"]
+    },
+    {
+      "id": "c-acronyms-a-l-077",
+      "objective": "4.5",
+      "front": "FTP",
+      "back": "File Transfer Protocol. Transfers files in clear text, including credentials, so secure alternatives are preferred.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-acronyms-a-l-078",
+      "objective": "4.5",
+      "front": "FTPS",
+      "back": "File Transfer Protocol Secure. FTP protected with TLS.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-acronyms-a-l-079",
+      "objective": "1.4",
+      "front": "GCM",
+      "back": "Galois/Counter Mode. A block cipher mode, usually with AES, that provides both encryption and authentication.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-a-l-080",
+      "objective": "1.4",
+      "front": "GPG",
+      "back": "GNU Privacy Guard. A free implementation of OpenPGP used to encrypt and sign files and email.",
+      "topics": ["Cryptographic tools"]
+    },
+    {
+      "id": "c-acronyms-a-l-081",
+      "objective": "2.5",
+      "front": "GPO",
+      "back": "Group Policy Object. A set of Windows settings pushed centrally to users and computers in Active Directory.",
+      "topics": ["Hardening techniques"]
+    },
+    {
+      "id": "c-acronyms-a-l-082",
+      "objective": "3.3",
+      "front": "GPS",
+      "back": "Global Positioning System. A satellite system that gives location; used for geolocation and geofencing."
+    },
+    {
+      "id": "c-acronyms-a-l-083",
+      "objective": "2.4",
+      "front": "GPU",
+      "back": "Graphics Processing Unit. A processor good at parallel work, used to speed up password cracking and cryptocurrency mining."
+    },
+    {
+      "id": "c-acronyms-a-l-084",
+      "objective": "5.1",
+      "front": "GRC",
+      "back": "Governance, Risk, and Compliance. The combined discipline of directing security, managing risk and meeting obligations.",
+      "topics": ["Policies"]
+    },
+    {
+      "id": "c-acronyms-a-l-085",
+      "objective": "3.4",
+      "front": "HA",
+      "back": "High Availability. Designing systems to stay up with minimal downtime, using redundancy and failover.",
+      "topics": ["High availability"]
+    },
+    {
+      "id": "c-acronyms-a-l-086",
+      "objective": "3.3",
+      "front": "HDD",
+      "back": "Hard Disk Drive. A magnetic spinning-platter storage device, sanitized by overwriting, degaussing or shredding."
+    },
+    {
+      "id": "c-acronyms-a-l-087",
+      "objective": "4.5",
+      "front": "HIDS",
+      "back": "Host-based Intrusion Detection System. Monitors a single host for suspicious activity and alerts without blocking."
+    },
+    {
+      "id": "c-acronyms-a-l-088",
+      "objective": "5.4",
+      "front": "HIPAA",
+      "back": "Health Insurance Portability and Accountability Act. A US law protecting the privacy and security of health information.",
+      "topics": ["Compliance reporting"]
+    },
+    {
+      "id": "c-acronyms-a-l-089",
+      "objective": "4.5",
+      "front": "HIPS",
+      "back": "Host-based Intrusion Prevention System. Monitors one host and actively blocks malicious activity."
+    },
+    {
+      "id": "c-acronyms-a-l-090",
+      "objective": "4.6",
+      "front": "HOTP",
+      "back": "HMAC-based One-Time Password. A one-time code generated from a shared secret and an incrementing counter.",
+      "topics": ["Multifactor authentication"]
+    },
+    {
+      "id": "c-acronyms-a-l-091",
+      "objective": "3.1",
+      "front": "HSMaaS",
+      "back": "Hardware Security Module as a Service. A cloud-hosted HSM that provides protected key storage and cryptographic operations.",
+      "topics": ["Cloud"]
+    },
+    {
+      "id": "c-acronyms-a-l-092",
+      "objective": "2.3",
+      "front": "HTML",
+      "back": "Hypertext Markup Language. The markup language that structures web pages; unsafe handling of it enables cross-site scripting.",
+      "topics": ["Web-based vulnerabilities"]
+    },
+    {
+      "id": "c-acronyms-a-l-093",
+      "objective": "4.5",
+      "front": "HTTP",
+      "back": "Hypertext Transfer Protocol. The web protocol on port 80; it sends data in clear text.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-acronyms-a-l-094",
+      "objective": "4.5",
+      "front": "HTTPS",
+      "back": "Hypertext Transfer Protocol Secure. HTTP carried over TLS, normally on port 443.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-acronyms-a-l-095",
+      "objective": "3.4",
+      "front": "HVAC",
+      "back": "Heating, Ventilation, and Air Conditioning. Environmental systems that keep equipment cool; connected HVAC controls can be an attack path."
+    },
+    {
+      "id": "c-acronyms-a-l-096",
+      "objective": "3.1",
+      "front": "IaaS",
+      "back": "Infrastructure as a Service. Cloud model providing virtual machines, storage and networks while the customer manages the OS and above.",
+      "topics": ["Cloud"]
+    },
+    {
+      "id": "c-acronyms-a-l-097",
+      "objective": "4.6",
+      "front": "IAM",
+      "back": "Identity and Access Management. The processes and tools that manage digital identities and control what each can access.",
+      "topics": ["Privileged access management tools"]
+    },
+    {
+      "id": "c-acronyms-a-l-098",
+      "objective": "3.1",
+      "front": "ICMP",
+      "back": "Internet Control Message Protocol. A network layer protocol for errors and diagnostics such as ping and traceroute.",
+      "topics": ["Network infrastructure"]
+    },
+    {
+      "id": "c-acronyms-a-l-099",
+      "objective": "3.1",
+      "front": "ICS",
+      "back": "Industrial Control System. Equipment and software that monitors and controls industrial processes such as power or manufacturing.",
+      "topics": ["Industrial control systems (ICS)/SCADA"]
+    },
+    {
+      "id": "c-acronyms-a-l-100",
+      "objective": "1.4",
+      "front": "IDEA",
+      "back": "International Data Encryption Algorithm. A symmetric block cipher with a 128-bit key and 64-bit blocks.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-a-l-101",
+      "objective": "3.2",
+      "front": "IDF",
+      "back": "Intermediate Distribution Frame. A wiring closet that connects a floor or area to the main distribution frame."
+    },
+    {
+      "id": "c-acronyms-a-l-102",
+      "objective": "4.6",
+      "front": "IdP",
+      "back": "Identity Provider. A service that authenticates users and vouches for them to other applications in federation or SSO.",
+      "topics": ["Federation"]
+    },
+    {
+      "id": "c-acronyms-a-l-103",
+      "objective": "4.1",
+      "front": "IEEE",
+      "back": "Institute of Electrical and Electronics Engineers. The body that publishes networking standards such as 802.11 for Wi-Fi."
+    },
+    {
+      "id": "c-acronyms-a-l-104",
+      "objective": "3.2",
+      "front": "IKE",
+      "back": "Internet Key Exchange. The protocol that negotiates security associations and keys for IPSec.",
+      "topics": ["Virtual private network (VPN)"]
+    },
+    {
+      "id": "c-acronyms-a-l-105",
+      "objective": "2.2",
+      "front": "IM",
+      "back": "Instant Messaging. Real-time text chat, which can be a vector for phishing and malware."
+    },
+    {
+      "id": "c-acronyms-a-l-106",
+      "objective": "4.5",
+      "front": "IMAP4",
+      "back": "Internet Message Access Protocol version 4. Retrieves email while leaving it on the server; port 143, or 993 with TLS.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-acronyms-a-l-107",
+      "objective": "3.1",
+      "front": "IoT",
+      "back": "Internet of Things. Everyday devices with network connectivity, often with weak default security.",
+      "topics": ["IoT"]
+    },
+    {
+      "id": "c-acronyms-a-l-108",
+      "objective": "3.1",
+      "front": "IP",
+      "back": "Internet Protocol. The network layer protocol that addresses and routes packets between networks.",
+      "topics": ["Network infrastructure"]
+    },
+    {
+      "id": "c-acronyms-a-l-109",
+      "objective": "4.8",
+      "front": "IR",
+      "back": "Incident Response. The process of preparing for, detecting, containing and recovering from security incidents.",
+      "topics": ["Incident response process"]
+    },
+    {
+      "id": "c-acronyms-a-l-110",
+      "objective": "2.4",
+      "front": "IRC",
+      "back": "Internet Relay Chat. A text chat protocol that botnets have often used for command and control."
+    },
+    {
+      "id": "c-acronyms-a-l-111",
+      "objective": "4.8",
+      "front": "IRP",
+      "back": "Incident Response Plan. The documented procedure and roles for handling security incidents.",
+      "topics": ["Incident response process"]
+    },
+    {
+      "id": "c-acronyms-a-l-112",
+      "objective": "5.3",
+      "front": "ISA",
+      "back": "Interconnection Security Agreement. Defines the technical and security requirements for connecting two organizations' systems.",
+      "topics": ["Agreement types"]
+    },
+    {
+      "id": "c-acronyms-a-l-113",
+      "objective": "2.5",
+      "front": "ISFW",
+      "back": "Internal Segmentation Firewall. A firewall placed inside the network to separate internal segments and limit lateral movement.",
+      "topics": ["Segmentation"]
+    },
+    {
+      "id": "c-acronyms-a-l-114",
+      "objective": "5.4",
+      "front": "ISO",
+      "back": "International Organization for Standardization. The body that publishes standards such as ISO 27001 and 27002.",
+      "topics": ["Compliance reporting"]
+    },
+    {
+      "id": "c-acronyms-a-l-115",
+      "objective": "3.2",
+      "front": "ISP",
+      "back": "Internet Service Provider. The company that supplies internet connectivity."
+    },
+    {
+      "id": "c-acronyms-a-l-116",
+      "objective": "5.1",
+      "front": "ISSO",
+      "back": "Information Systems Security Officer. The person responsible for the security of a specific information system.",
+      "topics": ["Policies"]
+    },
+    {
+      "id": "c-acronyms-a-l-117",
+      "objective": "1.3",
+      "front": "ITIL",
+      "back": "Information Technology Infrastructure Library. A framework of IT service management practices, including change and incident management."
+    },
+    {
+      "id": "c-acronyms-a-l-118",
+      "objective": "1.4",
+      "front": "IV",
+      "back": "Initialization Vector. A random or unique value used with a key so that identical plaintexts encrypt differently; reuse weakens encryption.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-a-l-119",
+      "objective": "1.2",
+      "front": "KDC",
+      "back": "Key Distribution Center. The Kerberos service that issues tickets and holds the authentication and ticket-granting servers.",
+      "topics": ["Authenticating people and systems"]
+    },
+    {
+      "id": "c-acronyms-a-l-120",
+      "objective": "1.4",
+      "front": "KEK",
+      "back": "Key Encryption Key. A key used to encrypt other keys, such as data encryption keys, to protect them in storage or transit.",
+      "topics": ["Public key infrastructure (PKI)"]
+    },
+    {
+      "id": "c-acronyms-a-l-121",
+      "objective": "3.2",
+      "front": "L2TP",
+      "back": "Layer 2 Tunneling Protocol. Creates a tunnel for VPNs but provides no encryption itself, so it is paired with IPSec.",
+      "topics": ["Tunneling"]
+    },
+    {
+      "id": "c-acronyms-a-l-122",
+      "objective": "3.2",
+      "front": "LAN",
+      "back": "Local Area Network. A network covering a small area such as an office or building."
+    },
+    {
+      "id": "c-acronyms-a-l-123",
+      "objective": "4.6",
+      "front": "LDAP",
+      "back": "Lightweight Directory Access Protocol. Queries and updates directory services such as Active Directory; port 389, or 636 with TLS."
+    },
+    {
+      "id": "c-acronyms-a-l-124",
+      "objective": "4.1",
+      "front": "LEAP",
+      "back": "Lightweight Extensible Authentication Protocol. A Cisco wireless authentication method now considered insecure.",
+      "topics": ["Wireless security settings"]
+    }
+  ]
+}
