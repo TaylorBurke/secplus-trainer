@@ -1,0 +1,437 @@
+[
+  {
+    "id": "q-3.1-007",
+    "objective": "3.1",
+    "stem": "Which challenge is MOST characteristic of a hybrid cloud architecture?",
+    "options": [
+      "Keeping identity, policy and monitoring consistent across on-premises systems and one or more cloud providers.",
+      "The organization has no control over any hardware, because the provider operates every layer of the stack.",
+      "Every workload must run on the same hypervisor and operating system in both environments so policies can match.",
+      "Encryption cannot be applied to traffic moving between the data center and the cloud, so links must be kept private."
+    ],
+    "answers": [0],
+    "explanations": [
+      "Hybrid designs split workloads across environments that have different tooling, so consistent policy, identity and visibility are the hard part.",
+      "That describes a purely public, provider-run model; a hybrid design keeps some infrastructure under the organization's own control.",
+      "Hybrid cloud, a mix of on-premises and public services mixes platforms; there is no single-hypervisor requirement.",
+      "Site-to-site VPNs, private links and TLS commonly protect hybrid connectivity, so encryption is fully possible."
+    ],
+    "difficulty": 1,
+    "topics": ["Hybrid considerations"]
+  },
+  {
+    "id": "q-3.1-008",
+    "objective": "3.1",
+    "stem": "A payroll vendor needs ongoing access to a few internal servers. The security team wants to limit the damage if the vendor's own network is breached. Which design is BEST?",
+    "options": [
+      "Accept the vendor's independent audit report and allow its staff to connect directly into the internal network.",
+      "Give the vendor domain administrator rights so it never needs to request changes.",
+      "Let the vendor share a single generic account to simplify access management.",
+      "Give the vendor access only through a segmented, monitored entry point with least-privilege, time-limited accounts."
+    ],
+    "answers": [3],
+    "explanations": [
+      "An audit report describes the vendor's controls but does not technically limit what a compromised vendor account can reach.",
+      "Excess privilege is the opposite of containment; a stolen vendor credential would then control the whole domain.",
+      "Shared accounts remove accountability and make it hard to revoke or trace one person's access.",
+      "Restricting where, what and when the vendor can reach contains a compromise on the vendor side."
+    ],
+    "difficulty": 3,
+    "topics": ["Third-party vendors"]
+  },
+  {
+    "id": "q-3.1-009",
+    "objective": "3.1",
+    "stem": "A monolithic application is split into dozens of microservices that call each other over internal APIs. Which new security concern MOST directly follows from this change?",
+    "options": [
+      "A flaw in one module now necessarily crashes the entire application, because all code shares one process.",
+      "Many service-to-service calls enlarge the attack surface, so each call needs authentication and authorization such as mutual TLS.",
+      "Individual components can no longer be patched separately from the rest of the application.",
+      "Encryption cannot be used between internal services because they share one trusted internal network."
+    ],
+    "answers": [1],
+    "explanations": [
+      "That is a characteristic of a monolith; microservices run as separate processes and can fail independently.",
+      "Internal API traffic that was once in-process now crosses the network and must be authenticated and protected.",
+      "Independent patching and deployment is one of the main operational benefits of microservices.",
+      "Services can use TLS or mutual TLS; encryption is possible, and often recommended."
+    ],
+    "difficulty": 2,
+    "topics": ["Microservices"]
+  },
+  {
+    "id": "q-3.1-010",
+    "objective": "3.1",
+    "stem": "An architect reviewing network infrastructure finds that core switches and routers still use default administrator credentials and are managed over Telnet from user VLANs. Which action BEST addresses this?",
+    "options": [
+      "Replace Telnet with FTP for configuration backups and keep managing devices from the user VLANs.",
+      "Add more wireless access points to the user VLANs so administrators can reach devices from anywhere.",
+      "Enable port mirroring on all access ports and send the copies to a central analysis server.",
+      "Change the default credentials, replace Telnet with SSH, and restrict management to a dedicated management network."
+    ],
+    "answers": [3],
+    "explanations": [
+      "FTP is also cleartext and does nothing about management access or default credentials.",
+      "This increases the attack surface and does not touch device management.",
+      "Mirroring copies traffic for analysis but does not harden the management plane.",
+      "Hardening the devices and isolating their management plane addresses both weak credentials and cleartext administration."
+    ],
+    "difficulty": 2,
+    "topics": ["Network infrastructure"]
+  },
+  {
+    "id": "q-3.1-011",
+    "objective": "3.1",
+    "stem": "Which TWO measures provide logical (not physical) segmentation of a network? Choose two.",
+    "options": [
+      "Placing departments in separate VLANs with firewall or ACL rules between them.",
+      "Dividing hosts into separate IP subnets with access control lists between them.",
+      "Running a separate set of switches and cabling for the finance network with no link to others.",
+      "Disconnecting the control network from every other network so no path exists."
+    ],
+    "answers": [0, 1],
+    "explanations": [
+      "VLANs separate broadcast domains in software on shared hardware, and inter-VLAN rules control what crosses.",
+      "Subnets with ACLs enforce separation by addressing and policy rather than by distinct hardware.",
+      "Dedicated hardware and cabling is physical separation.",
+      "A complete disconnection is an air gap, which is physical isolation."
+    ],
+    "difficulty": 2,
+    "topics": ["Logical segmentation"]
+  },
+  {
+    "id": "q-3.1-012",
+    "objective": "3.1",
+    "stem": "Which statement BEST describes software-defined networking (SDN)?",
+    "options": [
+      "Each switch independently decides forwarding using only its own local configuration and routing tables.",
+      "The control plane is separated from the data plane and managed centrally by a controller that programs the forwarding devices.",
+      "All network devices are replaced by virtual machines running on a single central server.",
+      "Network traffic is encrypted end to end by default between all of the connected endpoints."
+    ],
+    "answers": [1],
+    "explanations": [
+      "That is the traditional, distributed model SDN moves away from.",
+      "SDN centralizes decision-making in a controller while switches and routers simply forward according to the rules pushed to them.",
+      "SDN does not require replacing hardware with one VM; it is about separating control from forwarding.",
+      "Encryption is not part of the SDN definition."
+    ],
+    "difficulty": 1,
+    "topics": ["Software-defined networking (SDN)"]
+  },
+  {
+    "id": "q-3.1-013",
+    "objective": "3.1",
+    "stem": "A hospital keeps a legacy imaging system in its own data center so it controls the hardware, data location and patch schedule. Which trade-off comes with that choice?",
+    "options": [
+      "The hospital carries the full cost and responsibility for physical security, patching, capacity and disaster recovery.",
+      "A provider automatically patches the hypervisor and the underlying hardware for the hospital.",
+      "Capacity scales automatically during demand spikes without any new hardware purchases or lead time.",
+      "The hospital gives up control over where its data physically resides."
+    ],
+    "answers": [0],
+    "explanations": [
+      "On-premises gives maximum control, and with it the whole operational and security burden.",
+      "That is cloud provider responsibility, not on-premises.",
+      "Elastic scaling is a cloud benefit; on-premises capacity must be bought and installed.",
+      "Data location is something on-premises keeps in the organization's hands."
+    ],
+    "difficulty": 2,
+    "topics": ["On-premises"]
+  },
+  {
+    "id": "q-3.1-014",
+    "objective": "3.1",
+    "stem": "A retailer with 200 stores is deciding between central log collection and identity management or leaving each store to run its own. Which is a security advantage of the centralized approach?",
+    "options": [
+      "It removes any single point of failure from the design.",
+      "Policy is applied uniformly and analysts can monitor and correlate events from a single place.",
+      "A compromise is naturally contained to one store.",
+      "Each store can tune controls to local needs with no risk of inconsistency."
+    ],
+    "answers": [1],
+    "explanations": [
+      "Centralization tends to create a single point of failure or concentrated target.",
+      "Central management gives consistency and visibility, though it also creates a concentrated target and dependency.",
+      "Containment of a breach to one site is an advantage of decentralization.",
+      "Local tuning is closer to decentralization, and it brings inconsistency rather than avoiding it."
+    ],
+    "difficulty": 2,
+    "topics": ["Centralized vs. decentralized"]
+  },
+  {
+    "id": "q-3.1-015",
+    "objective": "3.1",
+    "stem": "Which TWO are typical drawbacks of a decentralized architecture compared with a centralized one? Choose two.",
+    "options": [
+      "One failure or compromise of the management platform can affect every site.",
+      "All data sits in one place, making a single breach more damaging.",
+      "Security policy and patch levels tend to drift between sites.",
+      "Correlating logs and gaining unified visibility is harder."
+    ],
+    "answers": [2, 3],
+    "explanations": [
+      "That is a drawback of centralization, where the platform is a shared dependency.",
+      "Concentration of data is a risk of centralized designs.",
+      "Without central control, each site makes its own choices and consistency suffers.",
+      "Data stays scattered across sites, so building one view needs extra effort."
+    ],
+    "difficulty": 3,
+    "topics": ["Centralized vs. decentralized"]
+  },
+  {
+    "id": "q-3.1-016",
+    "objective": "3.1",
+    "stem": "A team builds containers from public base images pulled from the Internet. Which action BEST reduces the supply-chain risk?",
+    "options": [
+      "Scan images for known vulnerabilities and pull only from a trusted, signed registry.",
+      "Run every container as root so that file permission and compatibility problems are avoided.",
+      "Always pull the latest tag and skip version pinning so images stay current without review.",
+      "Mount the host's container runtime socket into each container for easier management."
+    ],
+    "answers": [0],
+    "explanations": [
+      "Verifying provenance and scanning contents catches tampered or outdated images before deployment.",
+      "Running as root increases the impact of a container compromise.",
+      "Unpinned images make builds unpredictable and can silently pull in vulnerable or malicious changes.",
+      "This gives a compromised container control over the host runtime."
+    ],
+    "difficulty": 2,
+    "topics": ["Containerization"]
+  },
+  {
+    "id": "q-3.1-017",
+    "objective": "3.1",
+    "stem": "What is a VM escape?",
+    "options": [
+      "Creating so many virtual machines that nobody tracks or patches them.",
+      "An attack in which code in a guest virtual machine breaks out to interact with the hypervisor or other guests.",
+      "Moving a running virtual machine from one host to another.",
+      "Saving the state of a virtual machine so it can be restored later."
+    ],
+    "answers": [1],
+    "explanations": [
+      "That describes VM sprawl.",
+      "Because guests share a host, breaking isolation can expose the hypervisor and neighboring VMs.",
+      "That is live migration, a normal management operation.",
+      "That describes a snapshot."
+    ],
+    "difficulty": 1,
+    "topics": ["Virtualization"]
+  },
+  {
+    "id": "q-3.1-018",
+    "objective": "3.1",
+    "stem": "Over several years, project teams have launched virtual machines that were never documented, patched or retired, and some now hold outdated software with Internet access. Which term BEST describes this problem?",
+    "options": ["VM escape", "Hypervisor hardening", "VM sprawl", "Live migration"],
+    "answers": [2],
+    "explanations": [
+      "A VM escape is an attack technique, not a management problem of forgotten machines.",
+      "Hardening is a defensive practice for the hypervisor and does not describe a pile of forgotten machines.",
+      "Uncontrolled growth of unmanaged VMs leaves forgotten, unpatched systems that widen the attack surface.",
+      "Moving running VMs between hosts is a legitimate operation unrelated to forgotten machines."
+    ],
+    "difficulty": 2,
+    "topics": ["Virtualization"]
+  },
+  {
+    "id": "q-3.1-019",
+    "objective": "3.1",
+    "stem": "Smart cameras with hard-coded default credentials and no firmware updates are installed on the corporate LAN. Which response is BEST?",
+    "options": [
+      "Put them on the same VLAN as the servers so that the cameras are easy to manage and monitor.",
+      "Place them on an isolated VLAN with restrictive firewall rules, change the default credentials, and disable unneeded services.",
+      "Rely on the cameras' built-in encryption alone and leave the credentials and firmware as they are.",
+      "Install an endpoint antivirus agent on each camera and schedule weekly scans of the devices."
+    ],
+    "answers": [1],
+    "explanations": [
+      "This lets a compromised camera reach servers directly.",
+      "Isolation and hardening reduce what a compromised device can reach when it cannot be fully patched.",
+      "Encryption does not fix default credentials or unpatched firmware.",
+      "IoT devices typically cannot run third-party agents."
+    ],
+    "difficulty": 2,
+    "topics": ["IoT"]
+  },
+  {
+    "id": "q-3.1-020",
+    "objective": "3.1",
+    "stem": "A plant wants analysts on the corporate network to see production data from its control systems, without exposing the controllers. Which design is BEST?",
+    "options": [
+      "Connect the corporate network directly to the control network with a flat switch so analysts can query controllers.",
+      "Allow inbound remote desktop connections from the Internet to the controllers for vendor support.",
+      "Replicate data to a historian in a DMZ between the OT and corporate networks, with firewalls limiting each direction.",
+      "Put the historian on the corporate network and open all ports into the control network."
+    ],
+    "answers": [2],
+    "explanations": [
+      "A flat connection exposes controllers to corporate threats.",
+      "This exposes control devices to the Internet.",
+      "A buffer zone lets data flow outward without giving corporate hosts a direct path to the controllers.",
+      "Opening all ports to the control network removes the protection the separation was meant to provide."
+    ],
+    "difficulty": 3,
+    "topics": ["Industrial control systems (ICS)/SCADA"]
+  },
+  {
+    "id": "q-3.1-021",
+    "objective": "3.1",
+    "stem": "Which TWO characteristics make embedded systems hard to secure? Choose two.",
+    "options": [
+      "Limited processing power and memory leave little room for security agents or heavy cryptography.",
+      "They always run a full desktop operating system with automatic updates.",
+      "They are always managed from a central cloud console that enforces policy.",
+      "Long lifecycles with updates that are infrequent or unavailable."
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "Constrained resources restrict which controls can run on the device.",
+      "Embedded devices generally run purpose-built firmware, not a full desktop OS.",
+      "Many embedded devices have no central management at all.",
+      "Devices often remain in service for years after the vendor stops issuing patches."
+    ],
+    "difficulty": 3,
+    "topics": ["Embedded systems"]
+  },
+  {
+    "id": "q-3.1-022",
+    "objective": "3.1",
+    "stem": "A hospital cannot patch the firmware of an infusion pump because the vendor requires re-certification for any change. Which compensating measure is BEST?",
+    "options": [
+      "Enable automatic operating system updates on the pump so it stays current with vendor releases.",
+      "Install a host endpoint detection agent on the pump to catch malicious activity locally.",
+      "Isolate the pump on its own segment with tight firewall rules and monitor its traffic.",
+      "Allow the pump to reach the Internet so that the vendor can push updates whenever needed."
+    ],
+    "answers": [2],
+    "explanations": [
+      "The vendor does not allow changes, so automatic updates are not available.",
+      "Closed, certified firmware generally cannot accept third-party agents.",
+      "Segmentation and monitoring limit exposure when the device cannot be patched.",
+      "This adds exposure and does not provide a certified patch path."
+    ],
+    "difficulty": 2,
+    "topics": ["Embedded systems", "Architecture considerations"]
+  },
+  {
+    "id": "q-3.1-023",
+    "objective": "3.1",
+    "stem": "Which design BEST provides high availability for a critical web application?",
+    "options": [
+      "A nightly full backup stored at a secure off-site location.",
+      "Disconnecting the servers from the network whenever they are not in active use.",
+      "Redundant servers behind a load balancer with automatic failover.",
+      "Taking a snapshot of the server before every change and keeping it for rollback."
+    ],
+    "answers": [2],
+    "explanations": [
+      "Backups support recovery, not continuous availability.",
+      "This reduces availability rather than improving it.",
+      "Multiple instances mean one failure does not interrupt service.",
+      "Snapshots help with rollback, not with staying online during a failure."
+    ],
+    "difficulty": 1,
+    "topics": ["High availability"]
+  },
+  {
+    "id": "q-3.1-024",
+    "objective": "3.1",
+    "stem": "Two servers in an active-active cluster each run at 80 percent of capacity. One fails. What is the MOST likely result?",
+    "options": [
+      "The surviving server is overloaded, so capacity planning must leave headroom for failover.",
+      "Service continues unaffected because the cluster doubles capacity automatically.",
+      "The failed node's data is automatically restored from a backup.",
+      "The remaining server switches to fail-closed mode and drops all traffic."
+    ],
+    "answers": [0],
+    "explanations": [
+      "With both nodes busy, one cannot absorb the other's load; designs need N+1 capacity.",
+      "Failover does not create capacity that does not exist.",
+      "Active-active clustering is about shared load, not data restoration.",
+      "Fail-closed describes how an inline security device behaves on failure and does not describe overload."
+    ],
+    "difficulty": 3,
+    "topics": ["High availability"]
+  },
+  {
+    "id": "q-3.1-025",
+    "objective": "3.1",
+    "stem": "A company moves its email to a SaaS provider and assumes it has transferred all liability for a data breach. Which statement is MOST accurate?",
+    "options": [
+      "All liability transfers to the provider regardless of the company's own configuration choices.",
+      "The provider becomes the data owner and the company has no compliance duties.",
+      "Moving to SaaS eliminates the need to classify or protect data.",
+      "The contract can shift some risk, but the company stays accountable for its data and regulatory obligations."
+    ],
+    "answers": [3],
+    "explanations": [
+      "Customer misconfiguration and data-handling duties remain the customer's.",
+      "The company retains legal duties for its data.",
+      "Customers still classify data and manage access to it.",
+      "Risk transference through contracts has limits; accountability for data remains with its owner."
+    ],
+    "difficulty": 3,
+    "topics": ["Architecture considerations", "Responsibility matrix"]
+  },
+  {
+    "id": "q-3.1-026",
+    "objective": "3.1",
+    "stem": "Which cloud deployment model is shared by several organizations with common requirements, such as the same compliance rules?",
+    "options": [
+      "Public cloud, open to any customer of the provider",
+      "Private cloud, built for one organization alone",
+      "Hybrid cloud",
+      "Community cloud, shared by a group with common requirements"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Public cloud serves the general public or many unrelated tenants, not a defined group.",
+      "Private cloud is dedicated to a single organization.",
+      "Hybrid combines two or more distinct models; it is not defined by shared membership.",
+      "A community cloud serves a defined group with shared concerns."
+    ],
+    "difficulty": 1,
+    "topics": ["Cloud"]
+  },
+  {
+    "id": "q-3.1-027",
+    "objective": "3.1",
+    "stem": "An air-gapped analysis network is found to be infected with malware. What is the MOST likely infection route?",
+    "options": [
+      "Removable media such as a USB drive carried in by a user.",
+      "A misconfigured Internet-facing firewall rule that lets an attacker connect inbound.",
+      "DNS tunneling to an external command server over the organization's resolver.",
+      "A remote VPN connection opened by an employee working from home."
+    ],
+    "answers": [0],
+    "explanations": [
+      "With no network path, people and portable media are the main route in.",
+      "An air gap has no network link to the firewall in question.",
+      "DNS tunneling needs a network path to the outside, which an air gap lacks.",
+      "A VPN would be a network connection that the air gap rules out."
+    ],
+    "difficulty": 2,
+    "topics": ["Physical isolation (air-gapped)"]
+  },
+  {
+    "id": "q-3.1-028",
+    "objective": "3.1",
+    "stem": "Which TWO responsibilities stay with the customer in every cloud service model, including SaaS? Choose two.",
+    "options": [
+      "Classifying and protecting its own data.",
+      "Physical security of the provider's data center.",
+      "Patching the hypervisor underneath the service.",
+      "Managing its users' accounts and access rights."
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "Data ownership and protection remain the customer's duty in IaaS, PaaS and SaaS.",
+      "The provider handles the facility in all models.",
+      "Hypervisor and underlying infrastructure are provider responsibilities.",
+      "The customer decides who may access the service and with which privileges."
+    ],
+    "difficulty": 2,
+    "topics": ["Cloud", "Responsibility matrix"]
+  }
+]

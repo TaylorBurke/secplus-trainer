@@ -1,0 +1,251 @@
+[
+  {
+    "id": "q-1.2-007",
+    "objective": "1.2",
+    "stem": "Which security concept prevents a person from successfully denying that they performed an action, such as sending a signed message?",
+    "options": ["Availability", "Confidentiality", "Non-repudiation", "Authorization"],
+    "answers": [2],
+    "explanations": [
+      "Availability means systems and data are accessible when needed. It does not prove who did something.",
+      "Confidentiality restricts who can read data. It does not tie an action to a person.",
+      "Non-repudiation provides proof of origin or action, commonly through digital signatures and tamper-resistant audit logs.",
+      "Authorization decides what an authenticated identity may do. It does not give proof that an action took place."
+    ],
+    "difficulty": 1,
+    "topics": ["Non-repudiation"]
+  },
+  {
+    "id": "q-1.2-008",
+    "objective": "1.2",
+    "stem": "A company wants only company-managed laptops, rather than merely valid users on any device, to be able to reach an internal application. Which approach BEST authenticates the system itself?",
+    "options": [
+      "Issue each managed laptop a device certificate from the internal CA and require it at connection time",
+      "Enforce a stronger password policy for users",
+      "Run more security awareness training",
+      "Lock the account after five failed attempts"
+    ],
+    "answers": [0],
+    "explanations": [
+      "A device certificate proves the machine's identity, so the application can verify the system as well as the user.",
+      "Stronger user passwords authenticate people, but any personal device could still be used with them.",
+      "Training changes user behavior but does not authenticate a device.",
+      "Account lockout slows password guessing. It does not identify which device is connecting."
+    ],
+    "difficulty": 2,
+    "topics": ["Authenticating people and systems"]
+  },
+  {
+    "id": "q-1.2-009",
+    "objective": "1.2",
+    "stem": "In a file-sharing platform, each document's owner decides who else may read or edit it by granting permissions directly. Which access control model is this?",
+    "options": [
+      "Mandatory access control (MAC)",
+      "Discretionary access control (DAC)",
+      "Role-based access control (RBAC)",
+      "Rule-based access control"
+    ],
+    "answers": [1],
+    "explanations": [
+      "MAC uses system-enforced labels and clearances, and owners cannot grant access on their own.",
+      "In DAC the resource owner has discretion to grant access to others.",
+      "RBAC assigns permissions to roles, and users get access through role membership instead of owner decisions.",
+      "Rule-based control applies system-wide rules, such as time-of-day restrictions, not per-owner decisions."
+    ],
+    "difficulty": 2,
+    "topics": ["Authorization models"]
+  },
+  {
+    "id": "q-1.2-010",
+    "objective": "1.2",
+    "stem": "A records system allows access only when the user's department matches the record's department, the device is compliant, and the request is made during business hours. Which model BEST describes this?",
+    "options": [
+      "Role-based access control (RBAC)",
+      "Mandatory access control (MAC)",
+      "Discretionary access control (DAC)",
+      "Attribute-based access control (ABAC)"
+    ],
+    "answers": [3],
+    "explanations": [
+      "RBAC grants access by role membership alone. It does not natively weigh device state or time of day.",
+      "MAC relies on classification labels and clearances set by the system, not a mix of contextual attributes.",
+      "DAC lets the resource owner decide who gets access. Here a policy evaluates attributes automatically.",
+      "ABAC evaluates attributes of the user, resource and environment, such as department, device state and time, to make each decision."
+    ],
+    "difficulty": 3,
+    "topics": ["Authorization models"]
+  },
+  {
+    "id": "q-1.2-011",
+    "objective": "1.2",
+    "stem": "An access system normally lets employees in with a password, but it demands an additional authentication factor when a sign-in comes from an unfamiliar country or a new device. Which concept is this?",
+    "options": ["Role-based access control", "Federation", "Adaptive identity", "Gap analysis"],
+    "answers": [2],
+    "explanations": [
+      "RBAC assigns permissions by job function and does not vary authentication with context.",
+      "Federation lets one organization's identities be trusted by another. It is not about adjusting checks by risk.",
+      "Adaptive identity adjusts authentication requirements based on context and risk, such as location and device.",
+      "Gap analysis compares current controls with a target. It does not change authentication at sign-in."
+    ],
+    "difficulty": 2,
+    "topics": ["Adaptive identity"]
+  },
+  {
+    "id": "q-1.2-012",
+    "objective": "1.2",
+    "stem": "A gateway receives a request and forwards the user, device posture and location to a separate engine. The engine checks them against defined policy and tells the gateway whether to allow the session. What role does that engine play?",
+    "options": ["Policy decision point", "Policy enforcement point", "Subject", "Untrusted zone"],
+    "answers": [0],
+    "explanations": [
+      "The policy engine and administrator evaluate the request against policy and decide, which makes up the policy decision point in the control plane.",
+      "The enforcement point is the gateway that carries out the decision in the data plane. It does not make the decision.",
+      "The subject is the user or system requesting access, not the component that evaluates the request.",
+      "The untrusted zone is where requests originate. It does not evaluate policy."
+    ],
+    "difficulty": 3,
+    "topics": [
+      "Policy enforcement point and policy decision point",
+      "Policy-driven access control",
+      "Control plane and data plane"
+    ]
+  },
+  {
+    "id": "q-1.2-013",
+    "objective": "1.2",
+    "stem": "Which physical control is specifically designed to let only one person pass at a time and so prevent tailgating into a secure area?",
+    "options": ["Bollard", "Access control vestibule", "Motion sensor", "Security camera"],
+    "answers": [1],
+    "explanations": [
+      "Bollards stop vehicles from approaching a building. They do not control individuals entering the door.",
+      "A vestibule (mantrap) has two interlocked doors, so only authenticated people pass and followers are held back.",
+      "A motion sensor detects movement and alerts, but it does not stop someone following through the door.",
+      "A camera records events and may deter, but it does not physically limit passage."
+    ],
+    "difficulty": 1,
+    "topics": ["Physical security"]
+  },
+  {
+    "id": "q-1.2-014",
+    "objective": "1.2",
+    "stem": "Which two of the following would primarily DETECT unauthorized presence rather than prevent it? (Choose two.)",
+    "options": [
+      "Infrared motion sensors",
+      "A perimeter fence",
+      "A high-security door lock",
+      "Video surveillance"
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "Sensors detect movement and trigger an alert, which is detection and not prevention.",
+      "A fence is a barrier that prevents or delays entry.",
+      "A lock prevents entry rather than reporting that someone is present.",
+      "Cameras record and let staff identify intruders after or as it happens, so they are detective."
+    ],
+    "difficulty": 2,
+    "topics": ["Physical security"]
+  },
+  {
+    "id": "q-1.2-015",
+    "objective": "1.2",
+    "stem": "A security team places a fake spreadsheet named \"admin-passwords.xlsx\" on a file server. No legitimate user needs it, and any access to it generates an alert. Which deception technology is this?",
+    "options": ["Honeypot", "Honeynet", "Honeyfile", "Honeytoken"],
+    "answers": [2],
+    "explanations": [
+      "A honeypot is a decoy system or service, not a single bait file.",
+      "A honeynet is a whole network of decoy systems, which is far larger than one file.",
+      "A honeyfile is a decoy file that exists only to attract and detect unauthorized access.",
+      "A honeytoken is a fake data element such as a credential or database record. This scenario describes a decoy file."
+    ],
+    "difficulty": 3,
+    "topics": ["Deception and disruption technology"]
+  },
+  {
+    "id": "q-1.2-016",
+    "objective": "1.2",
+    "stem": "A distributed denial-of-service attack leaves a company's online store unreachable for several hours. Which part of the CIA triad is MOST directly affected?",
+    "options": ["Confidentiality", "Integrity", "Non-repudiation", "Availability"],
+    "answers": [3],
+    "explanations": [
+      "No data was disclosed to unauthorized parties in this scenario.",
+      "Nothing was altered or corrupted. The service was simply unreachable.",
+      "Non-repudiation concerns proof of actions, which is not what a denial of service disrupts.",
+      "Availability means authorized users can reach systems and data when needed, and the attack prevents exactly that."
+    ],
+    "difficulty": 1,
+    "topics": ["Confidentiality, integrity, availability (CIA)"]
+  },
+  {
+    "id": "q-1.2-017",
+    "objective": "1.2",
+    "stem": "Which two measures primarily support confidentiality? (Choose two.)",
+    "options": [
+      "RAID 1 mirroring of the file server disks",
+      "Encrypting backup tapes with AES",
+      "Granting access on a need-to-know basis",
+      "Publishing SHA-256 checksums for downloads"
+    ],
+    "answers": [1, 2],
+    "explanations": [
+      "Mirroring improves availability by keeping a second copy if a disk fails.",
+      "Encryption keeps the contents unreadable to anyone without the key, which protects confidentiality.",
+      "Limiting who can see data directly protects confidentiality.",
+      "Checksums let users confirm a file has not changed, which supports integrity."
+    ],
+    "difficulty": 2,
+    "topics": ["Confidentiality, integrity, availability (CIA)"]
+  },
+  {
+    "id": "q-1.2-018",
+    "objective": "1.2",
+    "stem": "After a router misconfiguration, auditors need to know which administrator changed the configuration and when. Which AAA function provides this record?",
+    "options": ["Accounting", "Authentication", "Authorization", "Federation"],
+    "answers": [0],
+    "explanations": [
+      "Accounting tracks and logs what authenticated users did and when, giving an audit trail.",
+      "Authentication proves who someone is at sign-in. It does not record what they later did.",
+      "Authorization defines what a user is allowed to do, not a log of what was done.",
+      "Federation extends trust across organizations and is not one of the AAA functions."
+    ],
+    "difficulty": 2,
+    "topics": ["Authentication, authorization, and accounting (AAA)"]
+  },
+  {
+    "id": "q-1.2-019",
+    "objective": "1.2",
+    "stem": "An attacker compromises a laptop that is connected over VPN and then moves freely between internal servers. Which Zero Trust principle would MOST directly limit this movement?",
+    "options": [
+      "Implicit trust for any device on the internal network",
+      "A larger rule set on the perimeter firewall",
+      "Longer VPN session timeouts",
+      "Continuous verification with access granted per resource instead of per network"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Implicit trust based on network location is exactly the assumption Zero Trust rejects.",
+      "Perimeter controls do not stop traffic that is already inside the network.",
+      "Longer sessions give an attacker more time and do not restrict lateral movement.",
+      "Zero Trust re-evaluates trust for each request and limits a session to specific resources, so a compromised device cannot roam."
+    ],
+    "difficulty": 3,
+    "topics": ["Zero Trust"]
+  },
+  {
+    "id": "q-1.2-020",
+    "objective": "1.2",
+    "stem": "In a Zero Trust architecture, which statement BEST describes the control plane?",
+    "options": [
+      "It carries user traffic between the subject and the resource",
+      "It holds the components that define and evaluate access policy, such as the policy engine and administrator",
+      "It is the network area where untrusted requests originate",
+      "It stores the application data requested by users"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Carrying and enforcing traffic is the data plane.",
+      "The control plane decides how access is granted, while the data plane carries traffic and enforces those decisions.",
+      "That describes an untrusted zone, which is not what the control plane is.",
+      "The control plane manages policy. Stored application data belongs to the resource itself."
+    ],
+    "difficulty": 2,
+    "topics": ["Control plane and data plane", "Zero Trust"]
+  }
+]

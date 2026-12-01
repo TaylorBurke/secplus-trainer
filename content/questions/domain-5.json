@@ -1,0 +1,367 @@
+[
+  {
+    "id": "q-5.1-001",
+    "objective": "5.1",
+    "stem": "Security leadership wants a document that sets mandatory, measurable requirements, such as a minimum password length of 14 characters on all corporate systems. Which type of governance document is this?",
+    "options": ["Guideline", "Policy", "Standard", "Procedure"],
+    "answers": [2],
+    "explanations": [
+      "A guideline is a recommendation that people may adapt, so it cannot enforce a fixed minimum such as a 14-character password.",
+      "A policy states high-level management intent and direction (for example, 'passwords must be strong'); it normally leaves specific values to standards.",
+      "Correct. A standard turns policy into specific, mandatory, measurable requirements such as a minimum password length.",
+      "A procedure gives step-by-step instructions for carrying out a task, such as how to reset a password, rather than defining the required value."
+    ],
+    "difficulty": 1,
+    "topics": ["Standards", "Policies"]
+  },
+  {
+    "id": "q-5.1-002",
+    "objective": "5.1",
+    "stem": "A retailer hires a payroll company to process employee personal data strictly on the retailer's instructions. Under common privacy-law terminology, what is the payroll company's role?",
+    "options": ["Data processor", "Data controller", "Data subject", "Data protection officer"],
+    "answers": [0],
+    "explanations": [
+      "Correct. A processor handles personal data on behalf of, and under instructions from, the controller.",
+      "The retailer decides the purposes and means of processing, so the retailer is the controller, not the payroll company.",
+      "The data subjects are the employees whose personal data is being processed.",
+      "A DPO is an internal oversight role that advises on and monitors compliance; it is not the outside party doing the processing."
+    ],
+    "difficulty": 2,
+    "topics": ["Roles and responsibilities for systems and data"]
+  },
+  {
+    "id": "q-5.1-003",
+    "objective": "5.1",
+    "stem": "A company opens an office in a new country and must update its security policies. Which TWO external considerations most directly drive this change? (Choose two.)",
+    "options": [
+      "Local data protection and data residency laws in the new country",
+      "The company's own plan to refresh laptops every four years",
+      "Industry standards that customers require by contract, such as PCI DSS for card payments",
+      "A new internal wiki platform chosen by the IT team"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Correct. Legal and regulatory requirements in each jurisdiction are external considerations that shape policy content.",
+      "This is an internal hardware lifecycle decision, not an external requirement imposed on the company.",
+      "Correct. Industry and contractual requirements are external drivers that policies and standards must reflect.",
+      "This is an internal tooling choice and does not come from regulators, customers or the industry."
+    ],
+    "difficulty": 2,
+    "topics": ["External considerations", "Policies"]
+  },
+  {
+    "id": "q-5.2-001",
+    "objective": "5.2",
+    "stem": "Executives say the company is willing to accept a moderate level of risk overall in pursuit of its growth strategy. What is this broad, strategic level of acceptable risk called?",
+    "options": ["Risk tolerance", "Risk appetite", "Residual risk", "Inherent risk"],
+    "answers": [1],
+    "explanations": [
+      "Tolerance is the acceptable deviation around specific objectives or metrics, not the organization-wide strategic stance.",
+      "Correct. Risk appetite is the overall amount and type of risk an organization is willing to pursue or accept to meet its goals.",
+      "Residual risk is what remains after controls are applied, not a statement of how much risk leadership will accept.",
+      "Inherent risk is the level of risk before any controls are applied."
+    ],
+    "difficulty": 1,
+    "topics": ["Risk appetite", "Risk tolerance"]
+  },
+  {
+    "id": "q-5.2-002",
+    "objective": "5.2",
+    "stem": "A hospital cannot fully prevent ransomware losses, so it purchases a cyber insurance policy that covers recovery costs. Which risk management strategy is this?",
+    "options": ["Mitigate", "Avoid", "Accept", "Transfer"],
+    "answers": [3],
+    "explanations": [
+      "Mitigation reduces likelihood or impact with controls such as backups or EDR; insurance does not reduce either, it shifts the cost.",
+      "Avoidance would mean stopping the risky activity altogether, which the hospital has not done.",
+      "Acceptance means knowingly keeping the risk without shifting it, but here the financial impact is passed to an insurer.",
+      "Correct. Transferring risk moves some or all of the financial impact to a third party, such as an insurer."
+    ],
+    "difficulty": 2,
+    "topics": ["Risk management strategies"]
+  },
+  {
+    "id": "q-5.2-003",
+    "objective": "5.2",
+    "stem": "A server is valued at $200,000. A single incident would damage 25% of its value, and the incident is expected once every two years. What is the annualized loss expectancy (ALE)?",
+    "options": ["$25,000", "$50,000", "$100,000", "$12,500"],
+    "answers": [0],
+    "explanations": [
+      "Correct. SLE = $200,000 x 0.25 = $50,000; ARO = 0.5 per year; ALE = $50,000 x 0.5 = $25,000.",
+      "This is the single loss expectancy (SLE); it has not been multiplied by the annualized rate of occurrence.",
+      "This multiplies asset value by the ARO and ignores the exposure factor.",
+      "This multiplies the SLE by 0.25 (the exposure factor again) instead of by the ARO of 0.5."
+    ],
+    "difficulty": 3,
+    "topics": ["Risk analysis", "Risk assessment"]
+  },
+  {
+    "id": "q-5.2-004",
+    "objective": "5.2",
+    "stem": "A company is running a business impact analysis (BIA). Which TWO outputs would it normally produce? (Choose two.)",
+    "options": [
+      "A list of exploitable CVEs for every host on the network",
+      "Identification of mission-essential functions and their recovery priority",
+      "A review of the firewall rule base for overly permissive entries",
+      "Recovery targets such as RTO and RPO for those functions"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "That is the output of vulnerability scanning, not a BIA, which focuses on business functions rather than technical flaws.",
+      "Correct. A BIA identifies critical functions and the order in which they must be restored.",
+      "That is a configuration review, which does not measure the business effect of an outage.",
+      "Correct. A BIA establishes how quickly systems must recover (RTO) and how much data loss is tolerable (RPO)."
+    ],
+    "difficulty": 2,
+    "topics": ["Business impact analysis"]
+  },
+  {
+    "id": "q-5.2-005",
+    "objective": "5.2",
+    "stem": "After MFA and training reduce the likelihood of credential phishing, the risk register shows a lower rating that the risk owner accepts. What is this lower rating called?",
+    "options": ["Inherent risk", "Exposure factor", "Risk appetite", "Residual risk"],
+    "answers": [3],
+    "explanations": [
+      "Inherent risk is the rating before controls, so it would be the higher original figure.",
+      "The exposure factor is the percentage of an asset's value lost in one event; it is not a remaining risk rating.",
+      "Appetite is the level of risk leadership is willing to take on, not the measured result after controls.",
+      "Correct. Residual risk is what remains after controls are applied, and it is compared with tolerance and recorded in the risk register."
+    ],
+    "difficulty": 2,
+    "topics": ["Risk register", "Risk reporting"]
+  },
+  {
+    "id": "q-5.3-001",
+    "objective": "5.3",
+    "stem": "A company already has a master services agreement with a software vendor. For a new project it needs a document that lists specific deliverables, milestones and pricing for that project only. Which document fits BEST?",
+    "options": [
+      "Memorandum of understanding (MOU)",
+      "Statement of work (SOW)",
+      "Master services agreement (MSA)",
+      "Service-level agreement (SLA)"
+    ],
+    "answers": [1],
+    "explanations": [
+      "An MOU describes shared intent in general terms and usually lacks the detailed deliverables and pricing needed here.",
+      "Correct. A SOW defines the scope, deliverables, timelines and costs for a specific piece of work under an existing agreement.",
+      "The MSA already exists and sets general terms; it does not list the details of one project.",
+      "An SLA defines measurable service levels such as uptime, not project deliverables and milestones."
+    ],
+    "difficulty": 3,
+    "topics": ["Agreement types"]
+  },
+  {
+    "id": "q-5.3-002",
+    "objective": "5.3",
+    "stem": "A company has signed a contract with a cloud provider. Which TWO activities are part of ongoing vendor monitoring? (Choose two.)",
+    "options": [
+      "Reviewing the provider's updated independent attestation report each year",
+      "Scoring competing proposals against the selection criteria",
+      "Negotiating the initial price and payment terms",
+      "Tracking the provider's performance against SLA metrics and security incident notices"
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "Correct. Periodic review of attestation reports and refreshed security questionnaires shows whether the vendor still meets its obligations.",
+      "This is part of vendor selection, which happens before the contract is signed.",
+      "This takes place during contracting, before monitoring begins.",
+      "Correct. Measuring ongoing service levels and incidents is core to monitoring a vendor after onboarding."
+    ],
+    "difficulty": 2,
+    "topics": ["Vendor monitoring", "Questionnaires", "Vendor assessment"]
+  },
+  {
+    "id": "q-5.3-003",
+    "objective": "5.3",
+    "stem": "Before a third-party firm tests the company's production web application, the security manager wants a document that defines the scope, permitted techniques, testing windows and emergency contacts. Which document is this?",
+    "options": [
+      "Service-level agreement",
+      "Non-disclosure agreement",
+      "Rules of engagement",
+      "Business partners agreement"
+    ],
+    "answers": [2],
+    "explanations": [
+      "An SLA sets service performance targets and does not define what testers may attack or when.",
+      "An NDA protects confidential information but does not set the scope or technical limits of the test.",
+      "Correct. Rules of engagement set what is in scope, which techniques are allowed, when testing happens and whom to contact.",
+      "A BPA defines the relationship and responsibilities between business partners, not the technical limits of a test."
+    ],
+    "difficulty": 2,
+    "topics": ["Rules of engagement"]
+  },
+  {
+    "id": "q-5.4-001",
+    "objective": "5.4",
+    "stem": "A company that processes card payments fails a PCI DSS assessment. Which TWO outcomes are realistic consequences of this non-compliance? (Choose two.)",
+    "options": [
+      "Lower cyber insurance premiums",
+      "Fines or penalties from the acquirer or payment brands",
+      "Loss of the ability to process card payments or damage to reputation",
+      "Automatic exemption from future assessments"
+    ],
+    "answers": [1, 2],
+    "explanations": [
+      "Non-compliance usually raises perceived risk, so premiums tend to rise, not fall.",
+      "Correct. Payment brands can impose fines and increase transaction costs on non-compliant merchants.",
+      "Correct. Severe or repeated non-compliance can lead to suspended card processing and reputational harm.",
+      "Failing an assessment does not exempt a company from future ones, and more scrutiny is likely."
+    ],
+    "difficulty": 1,
+    "topics": ["Consequences of non-compliance"]
+  },
+  {
+    "id": "q-5.4-002",
+    "objective": "5.4",
+    "stem": "A customer in the European Union asks a company to delete all personal data it holds about them. Which privacy right is the customer exercising?",
+    "options": [
+      "Right to erasure",
+      "Right of access",
+      "Right to data portability",
+      "Right to rectification"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Correct. The right to erasure (also called the right to be forgotten) lets individuals request deletion of their personal data in certain circumstances.",
+      "This lets a person obtain a copy of the data held about them; it does not require deletion.",
+      "This lets a person receive their data in a reusable format to move to another provider.",
+      "This lets a person have inaccurate data corrected, not removed."
+    ],
+    "difficulty": 2,
+    "topics": ["Privacy"]
+  },
+  {
+    "id": "q-5.4-003",
+    "objective": "5.4",
+    "stem": "A company currently proves control compliance with one annual snapshot and wants continuous evidence that configurations stay compliant between audits. Which approach is BEST?",
+    "options": [
+      "Commissioning an additional annual external audit",
+      "Collecting signed policy acknowledgements from staff",
+      "Running a one-time attestation with the auditor",
+      "Automated compliance monitoring that checks configurations against baselines and reports drift"
+    ],
+    "answers": [3],
+    "explanations": [
+      "More frequent annual audits still give point-in-time evidence and do not provide ongoing visibility.",
+      "Acknowledgements show employees have read policy, but they do not show that systems remain configured correctly.",
+      "A one-time attestation is a snapshot of a single date and shares the same weakness as the annual review.",
+      "Correct. Automated, continuous monitoring produces ongoing evidence and feeds compliance reporting."
+    ],
+    "difficulty": 3,
+    "topics": ["Compliance monitoring", "Compliance reporting"]
+  },
+  {
+    "id": "q-5.5-001",
+    "objective": "5.5",
+    "stem": "An independent accounting firm issues a formal statement of opinion on whether a service provider's controls operated effectively. Which term describes this?",
+    "options": ["Penetration test", "Attestation", "Vulnerability scan", "Self-assessment"],
+    "answers": [1],
+    "explanations": [
+      "A penetration test actively tries to exploit weaknesses; it does not produce a formal opinion on control effectiveness.",
+      "Correct. An attestation is a formal statement by an independent party verifying that controls or claims meet stated criteria.",
+      "A vulnerability scan lists known weaknesses on systems and is not an opinion by an auditor.",
+      "A self-assessment is completed by the organization itself, so it is not an independent opinion."
+    ],
+    "difficulty": 1,
+    "topics": ["Attestation"]
+  },
+  {
+    "id": "q-5.5-002",
+    "objective": "5.5",
+    "stem": "A company hires a tester to simulate an outside attacker who knows only the company's name and has been given no network diagrams or credentials. Which type of penetration test is this?",
+    "options": [
+      "Known environment",
+      "Partially known environment",
+      "Unknown environment",
+      "Active reconnaissance"
+    ],
+    "answers": [2],
+    "explanations": [
+      "In a known-environment test the tester receives detailed information, such as diagrams and credentials.",
+      "A partially known test gives the tester limited details, such as a user account or a network range, which was not provided here.",
+      "Correct. In an unknown-environment test the tester starts with no inside knowledge, like a real outside attacker.",
+      "Active reconnaissance is a technique of directly probing targets, not a classification of how much the tester knows in advance."
+    ],
+    "difficulty": 2,
+    "topics": ["Penetration testing"]
+  },
+  {
+    "id": "q-5.5-003",
+    "objective": "5.5",
+    "stem": "A company already performs internal audits, but a major customer asks for independent assurance about its controls. Why would an external audit serve this need BETTER than another internal audit?",
+    "options": [
+      "It provides independent, objective assurance that customers and regulators can rely on",
+      "External auditors understand the company's systems better than its own staff",
+      "An external audit is always cheaper than an internal audit",
+      "An external audit removes the need to remediate any findings"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Correct. External auditors are independent of the organization, which is why third parties trust their results.",
+      "Internal staff usually know the systems better; the external audit's advantage is independence, not familiarity.",
+      "External audits usually cost more, so cost is not the reason to choose them.",
+      "Findings must still be remediated whichever team performs the audit."
+    ],
+    "difficulty": 3,
+    "topics": ["External audits and assessments", "Internal audits and assessments"]
+  },
+  {
+    "id": "q-5.6-001",
+    "objective": "5.6",
+    "stem": "A simulated phishing campaign shows that 30% of staff clicked the link. What is the MOST appropriate response?",
+    "options": [
+      "Fire the employees who clicked",
+      "Block all external email for the company",
+      "Provide targeted follow-up training and encourage users to report suspicious email",
+      "Ignore the results because it was only a simulation"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Punitive action discourages reporting and does not address the underlying skill gap.",
+      "This is disproportionate, disrupts the business and does not teach users to recognize phishing.",
+      "Correct. Targeted training and easy reporting improve recognition and build a positive reporting culture.",
+      "Simulations exist to measure risk and guide training, so ignoring the results wastes their purpose."
+    ],
+    "difficulty": 2,
+    "topics": ["Phishing awareness", "User guidance and training"]
+  },
+  {
+    "id": "q-5.6-002",
+    "objective": "5.6",
+    "stem": "A security team is developing an awareness program for a new year. Which TWO practices would make it more effective? (Choose two.)",
+    "options": [
+      "Tailoring content to roles, such as teaching finance staff about business email compromise",
+      "Giving everyone identical content once at hiring and never repeating it",
+      "Measuring results, such as phishing-simulation click and report rates, and adjusting the program",
+      "Restricting training to IT staff only"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Correct. Role-based content addresses the threats each group is most likely to face.",
+      "One-time training fades quickly and does not keep pace with new threats.",
+      "Correct. Metrics show whether behavior is improving and where content needs to change.",
+      "Every employee is a target, so limiting training to IT leaves most of the organization untrained."
+    ],
+    "difficulty": 2,
+    "topics": ["Development", "Execution"]
+  },
+  {
+    "id": "q-5.6-003",
+    "objective": "5.6",
+    "stem": "An employee finds a USB drive labelled 'Payroll Q3' in the parking lot. According to good security awareness guidance, what should the employee do?",
+    "options": [
+      "Plug it into a personal laptop to see who owns it",
+      "Hand it to the security team or report it through the designated channel without plugging it in",
+      "Plug it into a shared kiosk so it can be scanned",
+      "Leave it where it is and say nothing"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A found drive can contain malware, and using a personal device still exposes that device and any network it joins.",
+      "Correct. Unknown media should be reported and examined by security staff in a controlled way.",
+      "Using a shared machine still risks infecting a system on the corporate network.",
+      "Reporting it lets security investigate a possible attack attempt, so saying nothing misses that chance."
+    ],
+    "difficulty": 1,
+    "topics": ["User guidance and training", "Reporting and monitoring"]
+  }
+]

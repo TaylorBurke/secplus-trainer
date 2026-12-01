@@ -1,0 +1,277 @@
+[
+  {
+    "id": "q-2.5-004",
+    "objective": "2.5",
+    "stem": "A technician installs a new wireless router and notices that it still uses the vendor's default administrator username and password. Which hardening step should be done FIRST?",
+    "options": [
+      "Enable WPS push-button setup",
+      "Change the default credentials",
+      "Increase the transmit power",
+      "Install a second router as backup"
+    ],
+    "answers": [1],
+    "explanations": [
+      "WPS makes pairing easier but weakens security, so enabling it is the opposite of hardening.",
+      "Default credentials are published and trivially guessed, so replacing them is a baseline hardening step.",
+      "Signal strength has no bearing on credential security.",
+      "Redundancy affects availability and leaves the default password issue in place."
+    ],
+    "difficulty": 1,
+    "topics": ["Hardening techniques"]
+  },
+  {
+    "id": "q-2.5-005",
+    "objective": "2.5",
+    "stem": "A server build team is hardening a new file server. Which TWO actions are hardening measures? (Choose two.)",
+    "options": [
+      "Install a web browser and media player for administrators",
+      "Remove software the server does not need",
+      "Disable unused services and close unnecessary ports",
+      "Enable the guest account for troubleshooting"
+    ],
+    "answers": [1, 2],
+    "explanations": [
+      "Extra applications increase the attack surface and are not part of a hardened server build.",
+      "Every extra program is another potential vulnerability, so removing unneeded software hardens the host.",
+      "Reducing the attack surface by turning off what is not needed is a core hardening step.",
+      "A guest account adds an easy way in and is typically disabled during hardening."
+    ],
+    "difficulty": 1,
+    "topics": ["Hardening techniques"]
+  },
+  {
+    "id": "q-2.5-006",
+    "objective": "2.5",
+    "stem": "A sales manager's laptop containing customer records is stolen from a car. The company wants to be sure the records cannot be read from the drive even if the thief removes it and attaches it to another computer. Which control would have provided this?",
+    "options": [
+      "A cable lock",
+      "A host-based firewall",
+      "Screen-lock timeout",
+      "Full-disk encryption"
+    ],
+    "answers": [3],
+    "explanations": [
+      "A cable lock deters theft but does nothing once a laptop has been taken and opened.",
+      "A firewall filters network traffic and does not protect stored data from direct disk access.",
+      "A lock screen blocks casual access to a running session but does not protect a removed drive.",
+      "Encrypting the whole volume protects data at rest, so a removed drive is unreadable without the key."
+    ],
+    "difficulty": 2,
+    "topics": ["Encryption"]
+  },
+  {
+    "id": "q-2.5-007",
+    "objective": "2.5",
+    "stem": "Remote workers frequently connect to the corporate network from hotel and coffee-shop Wi-Fi. Which measure BEST protects the confidentiality of their traffic while it crosses those networks?",
+    "options": [
+      "A VPN or TLS-protected connections",
+      "Full-disk encryption on the laptop",
+      "Disabling Bluetooth",
+      "MAC address filtering"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Encrypting data in transit prevents other users of the shared network from reading what is sent.",
+      "This protects data at rest on the device and does not encrypt the traffic leaving it.",
+      "Bluetooth is a separate channel and is unrelated to traffic sent over Wi-Fi.",
+      "MAC filtering restricts which devices join a network and does not encrypt traffic."
+    ],
+    "difficulty": 2,
+    "topics": ["Encryption"]
+  },
+  {
+    "id": "q-2.5-008",
+    "objective": "2.5",
+    "stem": "A company has firewalls, servers and applications that each keep their own local logs, and incidents take hours to piece together. Which mitigation BEST improves the ability to detect suspicious activity across all of them?",
+    "options": [
+      "Lengthen the retention period on each local log",
+      "Forward logs to a SIEM that correlates events and alerts on patterns",
+      "Disable verbose logging to reduce noise",
+      "Increase the size of the local log files"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Longer retention helps investigation after the fact but does not correlate or alert.",
+      "Centralizing and correlating logs lets analysts see related events from many sources and be alerted quickly.",
+      "Reducing logs removes evidence and weakens detection.",
+      "Larger local files still leave events scattered and unmonitored."
+    ],
+    "difficulty": 2,
+    "topics": ["Monitoring"]
+  },
+  {
+    "id": "q-2.5-009",
+    "objective": "2.5",
+    "stem": "A developer needs to read application logs on a production server to troubleshoot errors but never needs to change anything on it. Which access is MOST consistent with the principle of least privilege?",
+    "options": [
+      "Local administrator rights on the server",
+      "Membership in the Domain Admins group",
+      "A role granting read-only access to the log directory",
+      "The shared production service account password"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Administrator rights go far beyond reading logs.",
+      "This grants broad control over the whole domain and is excessive for the task.",
+      "Least privilege gives only the access needed for the task, here reading logs and nothing more.",
+      "A shared privileged credential is excessive and prevents accountability."
+    ],
+    "difficulty": 2,
+    "topics": ["Least privilege"]
+  },
+  {
+    "id": "q-2.5-010",
+    "objective": "2.5",
+    "stem": "A company wants to apply least privilege to its administrators. Which TWO practices support this? (Choose two.)",
+    "options": [
+      "Review permissions regularly and remove those no longer needed",
+      "Let all administrators share one account for ease of management",
+      "Grant everyone broad access to avoid help desk tickets",
+      "Give administrators a separate standard account for day-to-day work and elevate only when needed"
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "Periodic access reviews stop privilege creep and keep rights aligned to current duties.",
+      "Shared accounts remove accountability and over-grant access.",
+      "Over-provisioning is the opposite of least privilege.",
+      "Limiting the use of privileged accounts to the moments they are needed reduces exposure."
+    ],
+    "difficulty": 2,
+    "topics": ["Least privilege"]
+  },
+  {
+    "id": "q-2.5-011",
+    "objective": "2.5",
+    "stem": "Auditors find that servers deployed from the same secure baseline have gradually drifted: some have local admin groups changed and firewall rules relaxed by hand. Which mitigation BEST ensures the baseline is maintained automatically?",
+    "options": [
+      "Configuration management tooling or group policy that continually reapplies the approved baseline",
+      "An annual security awareness course for administrators",
+      "A larger penetration testing budget",
+      "A more detailed written baseline document"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Automated enforcement detects and corrects deviations so systems return to the secure standard.",
+      "Training helps but does not technically prevent or correct drift.",
+      "Testing identifies weaknesses at a point in time and does not enforce settings.",
+      "Documentation defines the standard but does not enforce it on running systems."
+    ],
+    "difficulty": 3,
+    "topics": ["Configuration enforcement"]
+  },
+  {
+    "id": "q-2.5-012",
+    "objective": "2.5",
+    "stem": "A vendor releases a patch for a vulnerability that is being actively exploited in the wild and that affects the company's internet-facing web servers. The company's normal policy deploys patches on the first Saturday of each month, which is three weeks away. What is the BEST action?",
+    "options": [
+      "Wait for the scheduled monthly window",
+      "Treat it as an emergency, test it quickly in staging and deploy out of cycle",
+      "Deploy it to production immediately with no testing",
+      "Ignore the patch and rely on antivirus"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Three more weeks of exposure to a known active exploit is an unacceptable risk.",
+      "Active exploitation of exposed systems justifies expediting the normal cycle while still testing to avoid outages.",
+      "Skipping all testing risks breaking the services; a fast test is a better balance.",
+      "Antivirus does not reliably stop exploitation of a server vulnerability, and the fix is available."
+    ],
+    "difficulty": 3,
+    "topics": ["Patching"]
+  },
+  {
+    "id": "q-2.5-013",
+    "objective": "2.5",
+    "stem": "Employees' laptops regularly connect to unfamiliar networks at conferences. The security team wants each laptop to block unsolicited inbound connections regardless of the network it is on. Which control should be deployed?",
+    "options": [
+      "A perimeter network firewall",
+      "A load balancer",
+      "A host-based firewall",
+      "A web application firewall"
+    ],
+    "answers": [2],
+    "explanations": [
+      "The laptop is outside the corporate network, so the perimeter device never sees its traffic.",
+      "A load balancer distributes traffic across servers and is not a security filter for an endpoint.",
+      "A firewall running on the endpoint filters traffic wherever the laptop is, unlike a perimeter device.",
+      "A WAF protects web applications from attacks and does not filter all inbound traffic to a laptop."
+    ],
+    "difficulty": 2,
+    "topics": ["Hardening techniques"]
+  },
+  {
+    "id": "q-2.5-014",
+    "objective": "2.5",
+    "stem": "A network engineer adds a rule to a router that permits traffic from the finance subnet to the database subnet and denies all other traffic to it. Which access control mechanism is being used?",
+    "options": ["Key stretching", "Data masking", "Tokenization", "An access control list (ACL)"],
+    "answers": [3],
+    "explanations": [
+      "Key stretching strengthens stored passwords and is unrelated to traffic filtering.",
+      "Masking obscures sensitive values within data, not network traffic.",
+      "Tokenization replaces sensitive data with surrogates, not a means of filtering traffic.",
+      "An ACL is a set of permit and deny rules that decides which traffic or users may reach a resource."
+    ],
+    "difficulty": 1,
+    "topics": ["Access control"]
+  },
+  {
+    "id": "q-2.5-015",
+    "objective": "2.5",
+    "stem": "A company retires an old application server after migrating to the cloud. The drives have been securely wiped. Which TWO additional steps belong in a proper decommissioning process? (Choose two.)",
+    "options": [
+      "Revoke its certificates and delete its DNS records and service accounts",
+      "Remove the server from the asset inventory and update the CMDB",
+      "Keep its IP address reserved and firewall rules open",
+      "Leave its accounts enabled in case it is needed again"
+    ],
+    "answers": [0, 1],
+    "explanations": [
+      "Leftover credentials and records could be abused or lead to an attack such as subdomain takeover.",
+      "Records must show the asset is gone so it is not mistakenly managed, patched or relied on.",
+      "Stale rules and reservations can be exploited and leave unneeded exposure.",
+      "Dormant active accounts are an unnecessary risk once the system is retired."
+    ],
+    "difficulty": 2,
+    "topics": ["Decommissioning"]
+  },
+  {
+    "id": "q-2.5-016",
+    "objective": "2.5",
+    "stem": "A security team debates blocking known malicious programs from running on kiosks versus permitting only approved programs. Because the kiosks need only three applications, which approach is MOST effective and why?",
+    "options": [
+      "A block list, because it covers every threat once updated",
+      "An application allow list, because everything not explicitly approved is denied",
+      "Antivirus signatures alone, because they detect all malware",
+      "A password policy, because it limits who can log in"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A block list only stops what is already known and misses new or unlisted malware.",
+      "Default deny stops unknown and new malware that no signature covers, which suits a fixed set of needed programs.",
+      "Signature detection misses novel malware and offers no default-deny control.",
+      "Passwords control sign-in and do not restrict which programs can execute."
+    ],
+    "difficulty": 3,
+    "topics": ["Application allow list"]
+  },
+  {
+    "id": "q-2.5-017",
+    "objective": "2.5",
+    "stem": "An EDR platform detects ransomware behavior on an employee's workstation. The analyst wants to stop it spreading while keeping the machine powered on so memory and logs can be collected. What is the BEST first response?",
+    "options": [
+      "Power off the workstation immediately",
+      "Reimage the workstation straight away",
+      "Use the EDR to network-isolate the host",
+      "Reboot the machine to clear the process"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Shutting down loses volatile memory evidence and is less preferable than network isolation.",
+      "Reimaging destroys evidence and skips analysis of how the infection happened.",
+      "Isolating the endpoint from the network contains the threat while preserving volatile evidence for investigation.",
+      "A reboot loses volatile data and the malware may persist or relaunch."
+    ],
+    "difficulty": 2,
+    "topics": ["Isolation", "Monitoring"]
+  }
+]

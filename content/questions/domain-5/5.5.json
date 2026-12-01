@@ -1,0 +1,172 @@
+[
+  {
+    "id": "q-5.5-004",
+    "objective": "5.5",
+    "stem": "During the early phase of a penetration test, the tester studies the target's public website, job postings, and third-party WHOIS and passive DNS data without sending any traffic to the target's systems. Which activity is this?",
+    "options": ["Active reconnaissance", "Exploitation", "Pivoting", "Passive reconnaissance"],
+    "answers": [3],
+    "explanations": [
+      "Active reconnaissance touches the target, for example with port scans, which the tester is not doing.",
+      "Exploitation means leveraging a vulnerability, which has not begun.",
+      "Pivoting means using a compromised host to reach other systems, which requires a foothold first.",
+      "Gathering publicly available information without interacting with the target is passive reconnaissance."
+    ],
+    "difficulty": 1,
+    "topics": ["Penetration testing"]
+  },
+  {
+    "id": "q-5.5-005",
+    "objective": "5.5",
+    "stem": "A tester receives network diagrams, application source code and valid credentials before starting. Which type of penetration test is this?",
+    "options": [
+      "Known environment",
+      "Unknown environment",
+      "Partially known environment",
+      "Passive reconnaissance"
+    ],
+    "answers": [0],
+    "explanations": [
+      "The tester has full knowledge of the target, which defines a known-environment (white-box) test.",
+      "An unknown-environment test gives the tester little or no prior information.",
+      "A partially known test gives limited information, not full diagrams and source code.",
+      "This is a reconnaissance technique, not a test type defined by the knowledge given."
+    ],
+    "difficulty": 2,
+    "topics": ["Penetration testing"]
+  },
+  {
+    "id": "q-5.5-006",
+    "objective": "5.5",
+    "stem": "A company wants its attackers and defenders to work side by side during testing, sharing techniques in real time so detections improve immediately. Which penetration testing approach is this?",
+    "options": ["Offensive", "Integrated", "Defensive", "Physical"],
+    "answers": [1],
+    "explanations": [
+      "Offensive testing focuses on attacking and does not include defenders in the loop.",
+      "Integrated testing combines offensive and defensive efforts collaboratively for rapid improvement.",
+      "Defensive testing focuses on evaluating detection and response, not on a joint attack and defense exercise.",
+      "Physical testing targets locks, badges and buildings rather than a collaborative approach."
+    ],
+    "difficulty": 3,
+    "topics": ["Penetration testing"]
+  },
+  {
+    "id": "q-5.5-007",
+    "objective": "5.5",
+    "stem": "Which TWO statements accurately describe attestation? (Choose two.)",
+    "options": [
+      "It is a formal declaration that controls or statements are accurate or meet stated criteria",
+      "It can be given by an independent third party to add assurance",
+      "It is an automated scan that lists vulnerabilities",
+      "It is an exploit exercise to prove business impact"
+    ],
+    "answers": [0, 1],
+    "explanations": [
+      "Attestation is a formal assertion of conformity or accuracy.",
+      "Independent attestation, such as by a CPA firm, increases trust in the statement.",
+      "That describes a vulnerability scan, not attestation.",
+      "That describes a penetration test."
+    ],
+    "difficulty": 2,
+    "topics": ["Attestation"]
+  },
+  {
+    "id": "q-5.5-008",
+    "objective": "5.5",
+    "stem": "A company's internal audit department reports directly to the board's audit committee instead of to IT management. What is the MOST likely reason?",
+    "options": [
+      "To give the department authority to change firewall rules",
+      "To avoid the need for external audits",
+      "To preserve independence and objectivity when reviewing IT controls",
+      "To speed up patch deployment"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Auditors assess controls; they should not operate them.",
+      "Internal reporting lines do not remove external audit requirements.",
+      "Reporting outside the audited function reduces the risk of influence over findings.",
+      "Patching is an operational task, unrelated to the audit reporting line."
+    ],
+    "difficulty": 2,
+    "topics": ["Internal audits and assessments"]
+  },
+  {
+    "id": "q-5.5-009",
+    "objective": "5.5",
+    "stem": "A retailer sends its own security staff on site to review a supplier's controls under a right-to-audit clause in the contract. From the supplier's point of view, what is this?",
+    "options": [
+      "An internal audit",
+      "A self-assessment",
+      "A penetration test",
+      "An external assessment"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Internal audits are run by the organization's own staff.",
+      "A self-assessment is performed by the supplier on itself.",
+      "Nothing in the scenario involves exploiting systems; it is a controls review.",
+      "The reviewers come from outside the supplier, so for the supplier it is an external assessment."
+    ],
+    "difficulty": 2,
+    "topics": ["External audits and assessments"]
+  },
+  {
+    "id": "q-5.5-010",
+    "objective": "5.5",
+    "stem": "A tester has been hired to assess a company's web application. What should the tester obtain FIRST?",
+    "options": [
+      "Written authorization that defines scope and rules of engagement",
+      "Administrator credentials from a staff member",
+      "A list of exploits for the application",
+      "A clean log of all systems"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Testing without explicit permission is unauthorized and potentially illegal, so authorization comes first.",
+      "Credentials may be useful later, but permission and scope must be settled first.",
+      "Preparing tooling is premature before authorization exists.",
+      "Tampering with logs is not part of testing and would harm the engagement."
+    ],
+    "difficulty": 2,
+    "topics": ["Penetration testing"]
+  },
+  {
+    "id": "q-5.5-011",
+    "objective": "5.5",
+    "stem": "Which TWO statements correctly compare a penetration test with a vulnerability assessment? (Choose two.)",
+    "options": [
+      "A penetration test attempts to exploit weaknesses to show real impact",
+      "A vulnerability assessment typically identifies and prioritizes weaknesses without exploiting them",
+      "A vulnerability assessment always needs a human attacker to chain exploits",
+      "A penetration test is only an automated scan"
+    ],
+    "answers": [0, 1],
+    "explanations": [
+      "Exploitation to demonstrate impact is what separates a penetration test.",
+      "Assessments find and rank weaknesses, often with automated scanning, and do not exploit them.",
+      "Chaining exploits is a penetration testing activity.",
+      "A penetration test involves manual, goal-driven effort, not just a scan."
+    ],
+    "difficulty": 3,
+    "topics": ["Penetration testing"]
+  },
+  {
+    "id": "q-5.5-012",
+    "objective": "5.5",
+    "stem": "A bank expects a regulator's on-site examination next quarter. Which activity would BEST help it find and fix gaps beforehand?",
+    "options": [
+      "Waiting for the examiner to report findings",
+      "An internal readiness audit against the regulator's requirements",
+      "Removing the controls that have findings",
+      "Asking the examiner to skip the scope"
+    ],
+    "answers": [1],
+    "explanations": [
+      "This leaves gaps uncorrected until the examination reveals them.",
+      "An internal audit lets the bank find and correct deficiencies before outside examiners arrive.",
+      "Removing controls would weaken security and hide nothing from an examiner.",
+      "Examination scope is set by the regulator, not the bank."
+    ],
+    "difficulty": 2,
+    "topics": ["Internal audits and assessments"]
+  }
+]

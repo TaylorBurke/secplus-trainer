@@ -1,0 +1,317 @@
+[
+  {
+    "id": "q-4.3-003",
+    "objective": "4.3",
+    "stem": "A security analyst wants a vulnerability scan to identify missing patches and insecure local settings on Windows servers, not just what is visible from the network. Which scan type should be used?",
+    "options": [
+      "A credentialed scan using a read-only service account",
+      "A non-credentialed scan from outside the firewall",
+      "A scan that only checks whether hosts respond to ping",
+      "A passive scan that only looks at DNS queries"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Authenticating lets the scanner inspect installed patches and local configuration, giving deeper and more accurate results.",
+      "A non-credentialed scan sees only what an unauthenticated outsider sees, so it misses local patch and setting issues.",
+      "A ping check only shows that hosts are alive, not which flaws exist.",
+      "Passive DNS observation does not examine the servers' patches or settings."
+    ],
+    "difficulty": 2,
+    "topics": ["Identification methods"]
+  },
+  {
+    "id": "q-4.3-004",
+    "objective": "4.3",
+    "stem": "A scanner flags a server as running a vulnerable web server version, but a manual check shows the server has been patched and is not vulnerable. What is this finding called?",
+    "options": ["A true positive", "A false negative", "A false positive", "A true negative"],
+    "answers": [2],
+    "explanations": [
+      "A true positive would be a real vulnerability that was correctly reported; here the server is not vulnerable.",
+      "A false negative is a real vulnerability the scanner missed; here the scanner reported something that does not exist.",
+      "A false positive is a reported vulnerability that does not actually exist.",
+      "A true negative means no vulnerability exists and none is reported, but here one was reported."
+    ],
+    "difficulty": 1,
+    "topics": ["Analysis"]
+  },
+  {
+    "id": "q-4.3-005",
+    "objective": "4.3",
+    "stem": "An analyst is deciding which of four findings to remediate FIRST. All have a CVSS base score of 8.8. Which one should be fixed first?",
+    "options": [
+      "A flaw on an internal test server, with no known exploit",
+      "A flaw on an internet-facing customer database server, with a public exploit in active use",
+      "A flaw on a decommissioned lab workstation, powered off",
+      "A flaw on an internal printer, reachable only from the guest VLAN"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A test server with no known exploit has lower likelihood and lower business impact than the alternatives.",
+      "Exposure, exploit availability and asset criticality all raise priority above the base score, so this finding carries the greatest real risk.",
+      "A powered-off, decommissioned system is not exposed and can be handled later.",
+      "A printer limited to a guest VLAN is lower value and less exposed than a customer database."
+    ],
+    "difficulty": 3,
+    "topics": ["Analysis"]
+  },
+  {
+    "id": "q-4.3-006",
+    "objective": "4.3",
+    "stem": "What does a CVE identifier provide?",
+    "options": [
+      "A severity score for the flaw",
+      "A patch for the flaw",
+      "A prediction of when the flaw will be exploited",
+      "A unique, standard name for a publicly disclosed vulnerability"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Severity scores come from CVSS, not from the CVE identifier itself.",
+      "A CVE entry is a record that names the flaw; it does not supply a fix.",
+      "CVE does not predict exploitation.",
+      "CVE gives each publicly known vulnerability a unique ID so different tools and teams can refer to the same flaw."
+    ],
+    "difficulty": 1,
+    "topics": ["Identification methods", "Analysis"]
+  },
+  {
+    "id": "q-4.3-007",
+    "objective": "4.3",
+    "stem": "A company publishes a policy that invites outside researchers to report vulnerabilities in its products and offers rewards for valid findings. What is this program called?",
+    "options": [
+      "A bug bounty program",
+      "A red team engagement",
+      "An internal code review",
+      "A tabletop exercise"
+    ],
+    "answers": [0],
+    "explanations": [
+      "A bug bounty rewards external researchers who responsibly disclose valid vulnerabilities.",
+      "A red team engagement is a contracted adversary simulation with defined scope, not an open call for researchers.",
+      "Internal code review is done by the company's own staff.",
+      "A tabletop exercise is a discussion-based incident response drill."
+    ],
+    "difficulty": 1,
+    "topics": ["Identification methods"]
+  },
+  {
+    "id": "q-4.3-008",
+    "objective": "4.3",
+    "stem": "A hospital joins an industry information-sharing organization that distributes details of new threats and vulnerabilities seen at member organizations. In vulnerability identification terms, what is this?",
+    "options": [
+      "A penetration test",
+      "A credentialed scan",
+      "A threat feed from an information-sharing organization",
+      "A system audit"
+    ],
+    "answers": [2],
+    "explanations": [
+      "A penetration test is an authorized attack by testers, not a feed of shared intelligence.",
+      "A credentialed scan is an active check of a system using login access.",
+      "Threat feeds, including ones from information-sharing organizations, help identify vulnerabilities and threats that others have seen.",
+      "A system audit checks compliance with a standard or policy, rather than sharing threat information."
+    ],
+    "difficulty": 2,
+    "topics": ["Identification methods"]
+  },
+  {
+    "id": "q-4.3-009",
+    "objective": "4.3",
+    "stem": "A manager asks how a penetration test differs from a vulnerability scan. Which statement is accurate?",
+    "options": [
+      "A vulnerability scan exploits flaws to prove impact, while a penetration test only lists them",
+      "A penetration test actively attempts to exploit weaknesses to show real impact, while a scan identifies and reports them",
+      "They are the same activity, performed by different tools",
+      "A penetration test can only be run by the internal IT team"
+    ],
+    "answers": [1],
+    "explanations": [
+      "This reverses the two: scans generally do not exploit flaws.",
+      "A penetration test goes further than a scan by attempting exploitation, usually chaining weaknesses, to show what an attacker could do.",
+      "They differ in depth, intent and methodology, not just the tool.",
+      "Pen tests are commonly performed by outside specialists and require authorization, not just the internal team."
+    ],
+    "difficulty": 2,
+    "topics": ["Identification methods"]
+  },
+  {
+    "id": "q-4.3-010",
+    "objective": "4.3",
+    "stem": "A manufacturing plant runs a legacy controller that has a critical vulnerability, but the vendor no longer provides patches and the controller cannot be taken offline. Which response is BEST?",
+    "options": [
+      "Ignore the finding because no patch exists",
+      "Disable logging on the controller to reduce noise",
+      "Increase the frequency of the vulnerability scans",
+      "Segment the controller onto an isolated network and restrict access with compensating controls, such as allow-listed hosts and monitoring"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Ignoring the finding leaves the risk unmanaged and undocumented.",
+      "Disabling logging removes visibility and does nothing to reduce the vulnerability.",
+      "More scans only report the same flaw more often; they do not reduce the risk.",
+      "Segmentation and compensating controls reduce exposure when patching is not possible."
+    ],
+    "difficulty": 3,
+    "topics": ["Vulnerability response and remediation"]
+  },
+  {
+    "id": "q-4.3-011",
+    "objective": "4.3",
+    "stem": "A vulnerability in a vendor-supported application cannot be fixed this quarter because the patch breaks a critical business process. The application owner, with the CISO's agreement, accepts the risk for six months and records interim safeguards. What has been created?",
+    "options": [
+      "A documented exception (or exemption) with compensating controls and an expiry date",
+      "A false positive",
+      "A completed remediation",
+      "A change freeze"
+    ],
+    "answers": [0],
+    "explanations": [
+      "A formal, approved and time-limited exception records the accepted risk and the safeguards used in the meantime.",
+      "A false positive means the finding is not real; here the flaw is real.",
+      "The flaw still exists, so remediation has not happened.",
+      "A change freeze blocks changes; it does not record acceptance of a risk."
+    ],
+    "difficulty": 3,
+    "topics": ["Vulnerability response and remediation"]
+  },
+  {
+    "id": "q-4.3-012",
+    "objective": "4.3",
+    "stem": "A web application flaw was reported by a tester and the developers say they have fixed it. Which action gives the STRONGEST evidence that the flaw can no longer be exploited?",
+    "options": [
+      "Reading the developers' commit message",
+      "Retesting by repeating the original exploit steps against the updated application",
+      "Checking that the ticket was moved to Done",
+      "Waiting to see whether customers report problems"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A commit message states intent but does not prove the fix works.",
+      "Replaying the original attack on the fixed system is direct proof that the issue is closed.",
+      "A ticket status shows workflow progress, not technical results.",
+      "Waiting for customers to find issues is not a verification method."
+    ],
+    "difficulty": 2,
+    "topics": ["Validation of remediation"]
+  },
+  {
+    "id": "q-4.3-013",
+    "objective": "4.3",
+    "stem": "A CISO asks for a vulnerability report to present to the board. Which content is MOST appropriate for this audience?",
+    "options": [
+      "Raw scanner output listing every finding with its plugin ID",
+      "A summary of risk trends, the number of critical findings still open, and how quickly they are being fixed",
+      "The exploit code for each critical vulnerability",
+      "A list of every host's open ports"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Raw output is for technical teams and would overwhelm an executive audience.",
+      "A board needs a concise view of risk, trends and remediation performance to make decisions.",
+      "Exploit code is neither useful nor safe to hand out to a general audience.",
+      "Port lists are low-level data that does not tell the board what risk the organization faces."
+    ],
+    "difficulty": 2,
+    "topics": ["Reporting"]
+  },
+  {
+    "id": "q-4.3-014",
+    "objective": "4.3",
+    "stem": "A security manager wants one metric to show how quickly the team removes vulnerabilities once they are found. Which is the BEST choice?",
+    "options": [
+      "Total number of hosts scanned each month",
+      "Number of scanner licenses in use",
+      "Average CVSS score of all published CVEs",
+      "Mean time to remediate, broken out by severity"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Hosts scanned shows scan coverage, not how fast flaws get fixed.",
+      "License count is an operational detail and says nothing about remediation speed.",
+      "Averaging all published CVEs is unrelated to this organization's performance.",
+      "Mean time to remediate measures how long vulnerabilities stay open, and splitting it by severity shows whether critical items are fixed faster."
+    ],
+    "difficulty": 3,
+    "topics": ["Reporting"]
+  },
+  {
+    "id": "q-4.3-015",
+    "objective": "4.3",
+    "stem": "When prioritizing vulnerabilities, which TWO factors should adjust the priority beyond the CVSS base score? (Choose two.)",
+    "options": [
+      "The version of the scanner software that found the flaw",
+      "Whether the affected system is exposed to the internet",
+      "How critical the affected asset is to business operations",
+      "The color scheme of the scan report"
+    ],
+    "answers": [1, 2],
+    "explanations": [
+      "The scanner's version does not change how risky the flaw is for the organization.",
+      "Internet exposure raises the likelihood of an attacker reaching and exploiting the flaw.",
+      "Asset criticality determines business impact if the flaw is exploited.",
+      "Report formatting has no bearing on risk."
+    ],
+    "difficulty": 2,
+    "topics": ["Analysis"]
+  },
+  {
+    "id": "q-4.3-016",
+    "objective": "4.3",
+    "stem": "A widely used open-source logging library is announced to have a critical flaw. The security team needs to find out quickly which of the company's applications include it. Which resource BEST helps?",
+    "options": [
+      "The disaster recovery plan",
+      "The company's firewall rule base",
+      "The most recent penetration test report for the network",
+      "The software bill of materials (SBOM) for each application"
+    ],
+    "answers": [3],
+    "explanations": [
+      "A DR plan covers recovery procedures, not software composition.",
+      "Firewall rules describe traffic policy, not what libraries applications contain.",
+      "A network pen test report may not list libraries inside applications.",
+      "An SBOM lists the components and versions in an application, so affected software can be found fast."
+    ],
+    "difficulty": 2,
+    "topics": ["Identification methods"]
+  },
+  {
+    "id": "q-4.3-017",
+    "objective": "4.3",
+    "stem": "A team wants to test a running web application for flaws such as reflected XSS by sending crafted requests to it and examining the responses, without access to its source code. Which technique is this?",
+    "options": [
+      "Software composition analysis",
+      "Static code analysis",
+      "Dynamic application security testing (DAST)",
+      "A tabletop exercise"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Software composition analysis inventories third-party components; it does not send test requests.",
+      "Static analysis reads code, which this team does not have.",
+      "DAST tests a running application from the outside by sending requests and examining responses.",
+      "A tabletop exercise is a discussion drill, not a technical test."
+    ],
+    "difficulty": 2,
+    "topics": ["Identification methods"]
+  },
+  {
+    "id": "q-4.3-018",
+    "objective": "4.3",
+    "stem": "A critical patch must be applied to production database servers that require a reboot. Which TWO actions BEST reduce the risk of the remediation itself? (Choose two.)",
+    "options": [
+      "Apply it immediately to all production servers with no testing",
+      "Test the patch in a staging environment that mirrors production",
+      "Skip change control because the patch is urgent",
+      "Schedule deployment in an approved maintenance window with a rollback plan"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "Skipping testing risks outages if the patch breaks something.",
+      "Testing in a staging environment reveals compatibility problems before they hit production.",
+      "Bypassing change control removes approval and rollback planning and increases risk.",
+      "A maintenance window and a rollback plan limit disruption and allow recovery if the patch fails."
+    ],
+    "difficulty": 2,
+    "topics": ["Vulnerability response and remediation"]
+  }
+]

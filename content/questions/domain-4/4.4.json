@@ -1,0 +1,267 @@
+[
+  {
+    "id": "q-4.4-003",
+    "objective": "4.4",
+    "stem": "Which statement best describes an SNMP trap?",
+    "options": [
+      "An unsolicited message a managed device sends to the management station when a defined event occurs",
+      "A request the management station sends on a schedule to read counters from a device",
+      "A summary record of the conversations between hosts, exported from a router",
+      "An encrypted tunnel used to carry management traffic between sites"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Correct. A trap is pushed by the device (for example on a link-down or a threshold breach) rather than waiting to be polled.",
+      "This describes SNMP polling (a GET request); a trap is initiated by the device, not the manager.",
+      "That describes flow data such as NetFlow or IPFIX, which is a separate technology.",
+      "A trap is a notification message, not a tunnel; SNMPv3 can add encryption but that is not what a trap is."
+    ],
+    "difficulty": 1,
+    "topics": ["Alerting and monitoring tools"]
+  },
+  {
+    "id": "q-4.4-004",
+    "objective": "4.4",
+    "stem": "A network team suspects that an internal workstation is sending an unusually large volume of data to an unfamiliar external address. They want to see which hosts talked to which destinations, on which ports and how many bytes moved, without capturing full packet contents. Which data source fits BEST?",
+    "options": [
+      "SNMP traps from the access switches",
+      "SCAP scan results for the workstation",
+      "NetFlow or IPFIX records exported from the routers",
+      "Antivirus signature update logs"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Traps announce device events such as link changes; they do not describe who talked to whom or how much data moved.",
+      "SCAP checks configuration and vulnerability state against benchmarks; it does not show network conversations.",
+      "Correct. Flow records summarize source, destination, ports and byte counts per conversation, which is exactly what is needed to find a heavy talker without storing payloads.",
+      "These show when signatures were updated, which says nothing about outbound traffic volume."
+    ],
+    "difficulty": 2,
+    "topics": ["Alerting and monitoring tools", "Monitoring computing resources"]
+  },
+  {
+    "id": "q-4.4-005",
+    "objective": "4.4",
+    "stem": "An organization wants to check its servers automatically against a standardized, machine-readable set of configuration and vulnerability checks so that results are comparable across tools. Which technology is designed for this?",
+    "options": [
+      "NetFlow",
+      "SNMP polling",
+      "Syslog forwarding",
+      "Security Content Automation Protocol (SCAP)"
+    ],
+    "answers": [3],
+    "explanations": [
+      "NetFlow exports traffic flow metadata; it does not evaluate system configuration.",
+      "SNMP reads device status and counters, but it is not a standard for compliance and vulnerability checks.",
+      "Syslog transports log messages; it does not define or run configuration checks.",
+      "Correct. SCAP is a suite of specifications for expressing and exchanging configuration and vulnerability checks in a standard, automatable way."
+    ],
+    "difficulty": 1,
+    "topics": ["Alerting and monitoring tools"]
+  },
+  {
+    "id": "q-4.4-006",
+    "objective": "4.4",
+    "stem": "A company's laptops are frequently off the corporate network, yet the security team needs detailed host telemetry such as process starts, file changes and local logins even while the laptops are offline. Which monitoring approach BEST meets this need?",
+    "options": [
+      "Agentless monitoring that polls each laptop from a central server",
+      "A SPAN port on the headquarters core switch",
+      "Agent-based monitoring, with software installed on each laptop that records locally and reports when it can",
+      "Periodic SNMP queries to each laptop"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Polling only works while the laptop is reachable and gives shallower data than software running on the host.",
+      "A SPAN port only sees traffic crossing that switch, so it never sees activity on laptops that are away from the network.",
+      "Correct. An installed agent can observe host-level activity continuously and buffer it until a connection is available.",
+      "SNMP gives coarse counters and needs reachability; it does not provide process or file activity."
+    ],
+    "difficulty": 3,
+    "topics": ["Alerting and monitoring tools", "Monitoring computing resources"]
+  },
+  {
+    "id": "q-4.4-007",
+    "objective": "4.4",
+    "stem": "A security analyst is preparing a new SIEM deployment. Firewalls, servers, domain controllers and cloud services each keep their logs locally in different formats. The analyst wants to collect them centrally so events can be correlated. What is this activity called?",
+    "options": ["Alert tuning", "Log aggregation", "Quarantine", "Validation"],
+    "answers": [1],
+    "explanations": [
+      "Tuning adjusts rule thresholds to reduce false positives; it presupposes that logs are already being collected.",
+      "Correct. Aggregation collects and normalizes logs from many sources into one place so they can be searched and correlated.",
+      "Quarantine isolates a suspect system or file from the network; it does not collect logs.",
+      "Validation confirms that a remediation worked or an alert is real; it is not about gathering logs."
+    ],
+    "difficulty": 1,
+    "topics": ["Alerting and monitoring activities", "Alerting and monitoring tools"]
+  },
+  {
+    "id": "q-4.4-008",
+    "objective": "4.4",
+    "stem": "A regulation requires a company to retain security logs for seven years. The logs will almost never be searched but must be kept intact for audits. Which approach is MOST appropriate?",
+    "options": [
+      "Archive the logs to low-cost, access-controlled, tamper-evident storage",
+      "Keep all seven years on the SIEM's fast search tier",
+      "Reduce logging verbosity so fewer logs exist",
+      "Raise alert thresholds so fewer alerts are produced"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Correct. Archiving moves older logs to cheaper long-term storage while protecting their integrity for later retrieval.",
+      "This works technically but is needlessly expensive for data that is rarely queried; archiving is the appropriate activity.",
+      "Dropping events risks missing data the regulation requires; the requirement is about retention, not volume.",
+      "Alert thresholds affect alerting noise and have no bearing on how long logs are retained."
+    ],
+    "difficulty": 2,
+    "topics": ["Alerting and monitoring activities"]
+  },
+  {
+    "id": "q-4.4-009",
+    "objective": "4.4",
+    "stem": "A vulnerability scanner repeatedly flagged a critical flaw on a web server. The administrator applied the vendor patch. Which activity should the analyst perform NEXT to confirm the problem is actually fixed?",
+    "options": [
+      "Validation, by rescanning the server and confirming the finding no longer appears",
+      "Alert tuning, by raising the severity threshold for this finding",
+      "Archiving, by moving the old scan report to long-term storage",
+      "Quarantine, by isolating the server from the network"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Correct. After remediation, validation confirms the fix worked and the alert condition is gone.",
+      "Suppressing the alert would hide the finding without proving it was fixed.",
+      "Archiving preserves the report but does not show whether the vulnerability still exists.",
+      "Isolation is a containment action; it does not verify that the patch took effect."
+    ],
+    "difficulty": 3,
+    "topics": ["Alerting and monitoring activities", "Alerting and monitoring tools"]
+  },
+  {
+    "id": "q-4.4-010",
+    "objective": "4.4",
+    "stem": "An endpoint protection agent reports active malware on a user's laptop. The security team wants to stop it from spreading but keep the machine intact for later analysis. Which action BEST fits?",
+    "options": [
+      "Wipe and reimage the laptop immediately",
+      "Lower the alert severity for this malware family",
+      "Archive the laptop's logs and take no further action",
+      "Quarantine the laptop by isolating it from the network"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Reimaging destroys evidence and does not match the goal of keeping the machine for analysis.",
+      "Tuning an alert down does nothing to stop the infection from spreading.",
+      "Archiving preserves records but leaves the infected laptop connected and able to spread malware.",
+      "Correct. Isolation contains the threat and preserves the host and its evidence for investigation."
+    ],
+    "difficulty": 2,
+    "topics": ["Alerting and monitoring activities"]
+  },
+  {
+    "id": "q-4.4-011",
+    "objective": "4.4",
+    "stem": "A database server has begun to slow down every afternoon. The administrator wants an early warning before the server runs out of capacity and fails. Which monitoring practice would help MOST?",
+    "options": [
+      "Review failed login counts once a month",
+      "Archive database logs to cold storage nightly",
+      "Run a quarterly configuration benchmark scan",
+      "Track CPU, memory, disk and storage utilization against a baseline and alert when thresholds are crossed"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Failed logins relate to authentication attacks, not to capacity trends.",
+      "Archiving retains data but gives no warning about resource exhaustion.",
+      "A benchmark scan checks hardening, not live resource consumption.",
+      "Correct. Monitoring resource utilization with threshold alerts gives advance notice of capacity problems."
+    ],
+    "difficulty": 2,
+    "topics": ["Monitoring computing resources"]
+  },
+  {
+    "id": "q-4.4-012",
+    "objective": "4.4",
+    "stem": "A server shows sustained, abnormal resource use overnight, and the team suspects cryptocurrency-mining malware. Which TWO monitoring signals would MOST directly support that suspicion? (Choose two.)",
+    "options": [
+      "The date the server's TLS certificate expires",
+      "Outbound connections to unfamiliar external hosts",
+      "The server's patch level reported by the last scan",
+      "CPU utilization staying far above its normal baseline"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "Certificate expiry matters for availability and trust but is unrelated to runtime mining behavior.",
+      "Correct. Miners must contact a pool or controller over the network, so unusual outbound connections support the theory.",
+      "Patch level describes exposure, not what the server is doing right now.",
+      "Correct. Mining software consumes processor cycles continuously, so a sustained baseline deviation is a strong indicator."
+    ],
+    "difficulty": 2,
+    "topics": ["Monitoring computing resources"]
+  },
+  {
+    "id": "q-4.4-013",
+    "objective": "4.4",
+    "stem": "A SOC analyst reviews an incident in which an attacker's activity was captured in the logs but produced no alert at all. How should this detection outcome be classified?",
+    "options": ["False positive", "False negative", "True positive", "True negative"],
+    "answers": [1],
+    "explanations": [
+      "A false positive is an alert on benign activity; here there was no alert at all.",
+      "Correct. A false negative is a real malicious event the monitoring failed to alert on.",
+      "A true positive requires that an alert actually fired on the real attack.",
+      "A true negative means no alert on benign activity; this activity was malicious."
+    ],
+    "difficulty": 2,
+    "topics": ["Alerting and monitoring activities"]
+  },
+  {
+    "id": "q-4.4-014",
+    "objective": "4.4",
+    "stem": "The CISO asks for a monthly summary for senior leadership showing alert volumes, average time to respond and recurring incident types. Which monitoring activity produces this?",
+    "options": ["Scanning", "Quarantine", "Reporting", "Log aggregation"],
+    "answers": [2],
+    "explanations": [
+      "Scanning probes systems for vulnerabilities; it generates findings, not management summaries.",
+      "Quarantine isolates a threat and does not summarize anything.",
+      "Correct. Reporting turns collected monitoring data into summaries and trends for stakeholders.",
+      "Aggregation gathers the raw logs that reports may draw on, but it is not itself the summary for leadership."
+    ],
+    "difficulty": 1,
+    "topics": ["Alerting and monitoring activities"]
+  },
+  {
+    "id": "q-4.4-015",
+    "objective": "4.4",
+    "stem": "Which TWO benefits come from sending logs from many systems to a central SIEM? (Choose two.)",
+    "options": [
+      "Copies of logs survive even if an attacker wipes the local logs on a compromised host",
+      "Events from different sources can be correlated to reveal an attack pattern",
+      "Alert tuning is no longer required",
+      "Malicious traffic is automatically blocked inline without any other control"
+    ],
+    "answers": [0, 1],
+    "explanations": [
+      "Correct. Centrally stored logs preserve evidence that a local log clearing cannot erase.",
+      "Correct. Correlation across firewalls, servers and identity systems is a core SIEM advantage.",
+      "SIEM rules still generate false positives that need ongoing tuning.",
+      "A SIEM analyzes and alerts on data; blocking inline is the role of an IPS or firewall."
+    ],
+    "difficulty": 2,
+    "topics": ["Alerting and monitoring tools", "Alerting and monitoring activities"]
+  },
+  {
+    "id": "q-4.4-016",
+    "objective": "4.4",
+    "stem": "A team hardening its Linux servers wants vetted, consensus-developed guidance on recommended secure settings for the operating system. Which resource BEST fits?",
+    "options": [
+      "An SNMP trap definition file",
+      "A CIS Benchmark for that operating system",
+      "A NetFlow collector template",
+      "An antivirus signature database"
+    ],
+    "answers": [1],
+    "explanations": [
+      "This describes device event notifications, not hardening settings.",
+      "Correct. CIS Benchmarks are consensus-developed secure configuration guides that scanners can also check against.",
+      "This defines how flow records are parsed, not how a system should be configured.",
+      "Signatures identify known malware; they say nothing about recommended system configuration."
+    ],
+    "difficulty": 1,
+    "topics": ["Alerting and monitoring tools"]
+  }
+]

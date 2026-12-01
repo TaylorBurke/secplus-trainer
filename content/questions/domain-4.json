@@ -1,0 +1,406 @@
+[
+  {
+    "id": "q-4.1-001",
+    "objective": "4.1",
+    "stem": "A security engineer is hardening a new Linux web server before it goes into production. Which TWO actions are part of hardening the server? (Choose two.)",
+    "options": [
+      "Change or remove default accounts and default credentials.",
+      "Open additional inbound ports so the monitoring team can troubleshoot more easily.",
+      "Enable password-less root login over SSH so automation tools can connect.",
+      "Disable network services that the server does not need to fulfil its role."
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "Default credentials are published and are among the first things attackers try, so they must be changed or removed.",
+      "This enlarges the attack surface; troubleshooting access should be limited to what is required and to specific sources.",
+      "This removes authentication on the most privileged account and is the opposite of hardening; automation should use scoped keys or service accounts.",
+      "Every running service is attack surface; removing unneeded ones is a core hardening step."
+    ],
+    "difficulty": 2,
+    "topics": ["Hardening targets", "Secure baselines"]
+  },
+  {
+    "id": "q-4.1-002",
+    "objective": "4.1",
+    "stem": "A company with 300 employees is replacing its shared-passphrase Wi-Fi. Requirements: each employee signs in with their own credentials, and access must be revoked for one person without affecting anyone else. Which configuration BEST meets these requirements?",
+    "options": [
+      "WPA3-Enterprise with 802.1X authentication against a RADIUS server",
+      "WPA3-Personal with a long passphrase that is rotated each quarter",
+      "An open network that redirects users to a captive portal for a guest login",
+      "WPA2-PSK with the SSID hidden from broadcast"
+    ],
+    "answers": [0],
+    "explanations": [
+      "802.1X gives each user individual credentials that can be disabled centrally, leaving other users unaffected.",
+      "Everyone still shares one passphrase; revoking one person means changing it for all, and a leaver keeps access until the rotation.",
+      "An open network provides no encryption of the wireless link, and a captive portal is not a per-user enterprise authentication method for staff.",
+      "Hiding the SSID is not a security control, and PSK mode still relies on a single shared secret."
+    ],
+    "difficulty": 3,
+    "topics": ["Wireless security settings", "Connection methods"]
+  },
+  {
+    "id": "q-4.2-001",
+    "objective": "4.2",
+    "stem": "A company is donating retired laptops that contain solid-state drives which once held sensitive customer data. The laptops must still be usable by the recipient. Which method BEST ensures the data cannot be recovered?",
+    "options": [
+      "Perform a quick format and reinstall the operating system",
+      "Use the drive's secure erase or cryptographic erase function, then verify the result",
+      "Delete all files and empty the recycle bin",
+      "Degauss the drives"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A quick format leaves the underlying data in place and does not sanitize the drive.",
+      "Secure erase or crypto-erase sanitizes flash storage in a way that deleting files cannot, and the drive remains usable.",
+      "Deleting only removes file system references; the data remains recoverable.",
+      "Degaussing works on magnetic media; it does not erase flash memory in SSDs."
+    ],
+    "difficulty": 2,
+    "topics": ["Disposal and decommissioning"]
+  },
+  {
+    "id": "q-4.2-002",
+    "objective": "4.2",
+    "stem": "During a network scan, a security analyst finds a device that is not listed in the organization's asset inventory. Which practice would MOST directly prevent unknown devices from going unnoticed in the future?",
+    "options": [
+      "Continuous asset discovery that is reconciled against the inventory, with a named owner for each asset",
+      "Labelling all data with classification markings",
+      "Requiring every change to be approved by a change advisory board",
+      "Deploying data loss prevention agents on all servers"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Regularly comparing discovered devices to the inventory exposes unknown devices, and assigned ownership gives someone accountability for each one.",
+      "Data classification protects information handling but does not reveal which hardware is on the network.",
+      "Change control governs planned changes; a device plugged in outside the process would bypass it.",
+      "DLP monitors data movement and does not inventory hardware."
+    ],
+    "difficulty": 2,
+    "topics": ["Monitoring and asset tracking", "Assignment and accounting"]
+  },
+  {
+    "id": "q-4.3-001",
+    "objective": "4.3",
+    "stem": "A vulnerability scanner reports a flaw with a CVSS base score of 9.8. What does this score represent?",
+    "options": [
+      "The estimated financial loss if the flaw is exploited",
+      "The number of hosts in the organization affected by the flaw",
+      "The probability that attackers will exploit the flaw in the next 30 days",
+      "A standardized rating of the vulnerability's severity based on its intrinsic characteristics"
+    ],
+    "answers": [3],
+    "explanations": [
+      "CVSS does not measure money; loss estimates come from risk analysis such as ALE.",
+      "CVSS describes the vulnerability, not how many of your systems have it.",
+      "Exploit likelihood is the goal of other models such as EPSS; the CVSS base score does not predict it.",
+      "CVSS base scores describe how severe a vulnerability is in itself, on a scale from 0 to 10."
+    ],
+    "difficulty": 1,
+    "topics": ["Analysis"]
+  },
+  {
+    "id": "q-4.3-002",
+    "objective": "4.3",
+    "stem": "A team has deployed a patch for a critical vulnerability to a group of servers. Which TWO actions BEST validate that the remediation worked? (Choose two.)",
+    "options": [
+      "Close the ticket because the patch tool reported a successful deployment.",
+      "Wait for the next quarterly vulnerability report to see whether the finding returns.",
+      "Rescan the servers and confirm the finding no longer appears.",
+      "Verify the patched version or configuration directly on a sample of hosts."
+    ],
+    "answers": [2, 3],
+    "explanations": [
+      "Deployment success can mask partial installs or required reboots; it is not validation.",
+      "This leaves the risk unconfirmed for months; validation should happen promptly after remediation.",
+      "A follow-up scan is the standard way to confirm the vulnerability is gone.",
+      "Direct verification on the hosts confirms the patch applied, independent of what the deployment tool reported."
+    ],
+    "difficulty": 2,
+    "topics": ["Validation of remediation"]
+  },
+  {
+    "id": "q-4.4-001",
+    "objective": "4.4",
+    "stem": "What is the PRIMARY function of a security information and event management (SIEM) system?",
+    "options": [
+      "Encrypt data in transit between branch offices",
+      "Aggregate logs from many sources and correlate them to generate alerts",
+      "Sit inline on the network and drop malicious packets",
+      "Scan hosts for missing patches and misconfigurations"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Site-to-site encryption is provided by VPNs, not by a SIEM.",
+      "A SIEM collects, normalizes and correlates events from across the environment to surface suspicious activity.",
+      "Inline blocking is the job of an intrusion prevention system or firewall.",
+      "That is the role of a vulnerability scanner."
+    ],
+    "difficulty": 1,
+    "topics": ["Alerting and monitoring tools"]
+  },
+  {
+    "id": "q-4.4-002",
+    "objective": "4.4",
+    "stem": "Analysts at a SOC are overwhelmed: a login-failure alert fires hundreds of times a day, almost always for a known vulnerability scanner that authenticates to many hosts. Which action is BEST?",
+    "options": [
+      "Disable the rule entirely",
+      "Raise the alert threshold so high that it rarely fires for anyone",
+      "Hire more analysts to review every alert",
+      "Tune the rule, for example by excluding the scanner's known address, while keeping detection for other sources"
+    ],
+    "answers": [3],
+    "explanations": [
+      "This removes detection of genuine brute-force activity along with the noise.",
+      "This would also blind the SOC to real attacks, not just the scanner.",
+      "This treats the symptom at high cost and leaves the false positives in place.",
+      "Tuning removes the known benign noise but preserves detection for real attacks, reducing alert fatigue."
+    ],
+    "difficulty": 2,
+    "topics": ["Alerting and monitoring activities"]
+  },
+  {
+    "id": "q-4.5-001",
+    "objective": "4.5",
+    "stem": "A security team wants a sensor that receives a copy of network traffic from a switch SPAN port, alerts on suspicious patterns, and does NOT interfere with traffic flow. Which technology is described?",
+    "options": [
+      "Web application firewall deployed inline",
+      "Network access control (NAC) server",
+      "Intrusion detection system (IDS)",
+      "Intrusion prevention system (IPS)"
+    ],
+    "answers": [2],
+    "explanations": [
+      "A WAF is placed in the path of web traffic and can block requests.",
+      "NAC decides whether devices may join the network; it does not analyze mirrored traffic for attack patterns.",
+      "A passive IDS analyzes a copy of the traffic and generates alerts without blocking anything.",
+      "An IPS sits inline and can drop traffic, which is not what is described here."
+    ],
+    "difficulty": 2,
+    "topics": ["IDS/IPS"]
+  },
+  {
+    "id": "q-4.5-002",
+    "objective": "4.5",
+    "stem": "A company wants to stop employees from emailing spreadsheets that contain customer credit card numbers to outside addresses. Which control BEST addresses this?",
+    "options": [
+      "User behavior analytics baselines for login times",
+      "Data loss prevention (DLP) with content inspection rules for card number patterns",
+      "File integrity monitoring on the mail server",
+      "Network access control on the wireless network"
+    ],
+    "answers": [1],
+    "explanations": [
+      "UBA detects anomalous behavior but does not enforce content rules on outbound email.",
+      "DLP inspects content leaving the organization and can block or quarantine messages matching card number patterns.",
+      "FIM detects unauthorized changes to files; it does not inspect outbound message content.",
+      "NAC governs which devices connect, not what data they send."
+    ],
+    "difficulty": 2,
+    "topics": ["Data loss prevention (DLP)", "Email security"]
+  },
+  {
+    "id": "q-4.5-003",
+    "objective": "4.5",
+    "stem": "An organization's domain is being spoofed in phishing emails sent to its customers. Which TWO measures help receiving mail servers detect and reject mail that falsely claims to come from the domain? (Choose two.)",
+    "options": [
+      "Publish a DMARC policy that tells receivers how to handle mail failing authentication",
+      "Require TLS between mail servers",
+      "Sandbox every attachment on the inbound gateway",
+      "Publish an SPF record listing the servers authorized to send mail for the domain"
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "DMARC ties SPF/DKIM results to the visible From domain and instructs receivers to quarantine or reject failures.",
+      "Transport encryption protects messages in transit but does not verify that the sender is authorized to use the domain.",
+      "Attachment sandboxing detects malicious files in mail you receive; it does nothing about others spoofing your domain.",
+      "SPF lets receivers check whether the sending server is authorized for the domain."
+    ],
+    "difficulty": 3,
+    "topics": ["Email security"]
+  },
+  {
+    "id": "q-4.6-001",
+    "objective": "4.6",
+    "stem": "An employee moves from accounting to marketing but still has access to accounting systems from the old role. Which process is designed to find and correct this kind of excess access?",
+    "options": [
+      "Periodic access review and recertification (attestation) by resource owners",
+      "Single sign-on",
+      "Password rotation",
+      "Identity proofing"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Managers or owners periodically confirm who should have access, which catches permissions that accumulated after role changes.",
+      "SSO simplifies authentication across applications but does not review whether the access is still appropriate.",
+      "Changing passwords does not remove permissions the account should no longer hold.",
+      "Identity proofing verifies who someone is when accounts are created; it does not audit existing permissions."
+    ],
+    "difficulty": 2,
+    "topics": [
+      "Attestation",
+      "Permission assignments and implications",
+      "Provisioning and de-provisioning user accounts"
+    ]
+  },
+  {
+    "id": "q-4.6-002",
+    "objective": "4.6",
+    "stem": "A company wants employees of a partner organization to sign in to its customer portal using the partner's own corporate credentials, without the company creating and managing accounts for those users. Which approach BEST fits?",
+    "options": [
+      "Federation using SAML or OpenID Connect with the partner's identity provider",
+      "Creating local accounts for each partner user with a shared initial password",
+      "Replicating the company's directory to the partner's network",
+      "Enabling a guest account with no password on the portal"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Federation lets the portal trust assertions from the partner's identity provider, so users authenticate with their home credentials.",
+      "This makes the company manage the accounts and shares a password, which is the opposite of the requirement.",
+      "This does not let partner users use their own credentials and exposes internal directory data.",
+      "This provides no accountability or authentication of partner users."
+    ],
+    "difficulty": 2,
+    "topics": ["Federation", "Single sign-on (SSO)"]
+  },
+  {
+    "id": "q-4.6-003",
+    "objective": "4.6",
+    "stem": "A company wants to reduce the risk from its administrators' powerful accounts. Which TWO capabilities are typical of privileged access management (PAM) tools? (Choose two.)",
+    "options": [
+      "A shared administrator account whose password is known to the whole team",
+      "Just-in-time elevation that grants administrative rights only for a limited time",
+      "A credential vault with automatic password rotation and recorded privileged sessions",
+      "Giving every administrator a permanent domain admin account for convenience"
+    ],
+    "answers": [1, 2],
+    "explanations": [
+      "Shared accounts destroy accountability and make leavers' access hard to revoke.",
+      "JIT access removes standing privilege, shrinking the window in which a stolen account is useful.",
+      "Vaulting and rotation protect the credentials, and session recording provides accountability for what was done.",
+      "Permanent broad privilege is what PAM aims to eliminate."
+    ],
+    "difficulty": 3,
+    "topics": ["Privileged access management tools"]
+  },
+  {
+    "id": "q-4.7-001",
+    "objective": "4.7",
+    "stem": "Which statement BEST describes a security orchestration, automation and response (SOAR) platform?",
+    "options": [
+      "It collects network traffic and stores full packets for later review",
+      "It is a hardware appliance that encrypts data at rest",
+      "It assigns users to groups based on their job titles",
+      "It integrates security tools and runs playbooks to automate response steps"
+    ],
+    "answers": [3],
+    "explanations": [
+      "That describes packet capture, not SOAR.",
+      "Encryption appliances such as HSMs are unrelated to workflow orchestration.",
+      "That is a role-based identity management function.",
+      "SOAR connects tools through integrations and executes defined playbooks, such as enriching an alert and isolating a host."
+    ],
+    "difficulty": 1,
+    "topics": ["Automation use cases"]
+  },
+  {
+    "id": "q-4.7-002",
+    "objective": "4.7",
+    "stem": "A team automates its response so that any IP address generating repeated failed logins is blocked at the firewall immediately. An attacker then spoofs the addresses of the company's payment processor and triggers the rule, causing an outage. Which change BEST addresses this weakness while keeping most of the speed benefit?",
+    "options": [
+      "Add an allow list of critical addresses and require human approval for blocks affecting critical services",
+      "Remove all automation and block addresses manually",
+      "Make the block permanent so the attacker cannot retry",
+      "Lower the failed-login threshold so the rule fires sooner"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Guardrails and approval for high-impact actions keep automation fast for routine cases but prevent it from being weaponized against critical dependencies.",
+      "This gives up the speed and consistency benefits and still leaves the same decision to be made correctly.",
+      "A permanent block does nothing about spoofed legitimate addresses and would worsen the outage.",
+      "This would trigger the rule more easily and increase the false positives and the attacker's leverage."
+    ],
+    "difficulty": 3,
+    "topics": ["Automation considerations", "Benefits of automation"]
+  },
+  {
+    "id": "q-4.8-001",
+    "objective": "4.8",
+    "stem": "An analyst confirms that a file server is actively encrypting files with ransomware. According to the incident response process, what should be done FIRST?",
+    "options": [
+      "Write the lessons-learned report",
+      "Isolate the server from the network to contain the incident while preserving its state",
+      "Reimage the server immediately",
+      "Restore the files from last night's backup"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Lessons learned is the final phase, once the incident has been handled.",
+      "Containment stops the spread; isolating (rather than powering off) also preserves volatile evidence.",
+      "Reimaging is eradication/recovery and would destroy evidence before the incident is contained and understood.",
+      "Recovery comes after containment and eradication; restoring now would just be encrypted again."
+    ],
+    "difficulty": 2,
+    "topics": ["Incident response process"]
+  },
+  {
+    "id": "q-4.8-002",
+    "objective": "4.8",
+    "stem": "A forensic investigator arrives at a compromised server that is still running. According to the order of volatility, which data should be collected FIRST?",
+    "options": [
+      "The contents of system memory (RAM)",
+      "A forensic image of the hard drive",
+      "Backup tapes stored offsite",
+      "Log files archived to a remote log server"
+    ],
+    "answers": [0],
+    "explanations": [
+      "RAM is highly volatile and is lost on shutdown, so it is captured before disk and other persistent data.",
+      "Disk data persists through a power loss, so it is collected after more volatile data.",
+      "Archived backups are among the least volatile sources and can wait.",
+      "Logs already stored remotely are persistent and not at risk of vanishing with the compromised host."
+    ],
+    "difficulty": 2,
+    "topics": ["Digital forensics"]
+  },
+  {
+    "id": "q-4.9-001",
+    "objective": "4.9",
+    "stem": "An analyst needs to determine whether a workstation attempted to resolve the hostname of a known command-and-control domain. Which data source is MOST directly useful?",
+    "options": [
+      "Vulnerability scan results",
+      "Badge reader logs",
+      "DNS query logs",
+      "DHCP lease logs"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Scan results list weaknesses on hosts, not the domains a workstation contacted.",
+      "Badge logs track physical entry and say nothing about network activity.",
+      "DNS logs record which hostnames clients asked to resolve, directly answering the question.",
+      "DHCP logs map IP addresses to devices but do not show which names were looked up."
+    ],
+    "difficulty": 2,
+    "topics": ["Log data", "Data sources"]
+  },
+  {
+    "id": "q-4.9-002",
+    "objective": "4.9",
+    "stem": "A company suspects that attackers used SQL injection against its public web application. Which TWO data sources would MOST directly help the investigation? (Choose two.)",
+    "options": [
+      "The vulnerability scanner's policy template",
+      "Web server access logs showing the requests received",
+      "Web application firewall logs",
+      "Physical badge reader logs"
+    ],
+    "answers": [1, 2],
+    "explanations": [
+      "A scan template shows how scans are configured, not what happened to the application.",
+      "Request logs reveal injection strings in URLs or parameters and the source addresses.",
+      "WAF logs show which requests matched attack signatures and whether they were blocked.",
+      "Badge entries relate to physical access, not requests to a web application."
+    ],
+    "difficulty": 2,
+    "topics": ["Log data", "Data sources"]
+  }
+]

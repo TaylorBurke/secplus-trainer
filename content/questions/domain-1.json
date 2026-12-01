@@ -1,0 +1,356 @@
+[
+  {
+    "id": "q-1.1-001",
+    "objective": "1.1",
+    "stem": "A SIEM correlation rule raises an alert whenever a service account signs in from two different countries within ten minutes. Which control type does this rule BEST represent?",
+    "options": ["Preventive", "Detective", "Corrective", "Deterrent"],
+    "answers": [1],
+    "explanations": [
+      "Preventive controls stop an event from happening. The rule only raises an alert and does not block the sign-in.",
+      "Correct. A detective control identifies and flags suspicious activity as it occurs or afterwards, which is what the alert does.",
+      "Corrective controls fix damage or restore normal operation. The alert alone does not remediate anything.",
+      "Deterrent controls discourage people from attempting an action, usually by being visible. A silent backend alert does not discourage anyone."
+    ],
+    "difficulty": 1,
+    "topics": ["Detective controls"]
+  },
+  {
+    "id": "q-1.1-002",
+    "objective": "1.1",
+    "stem": "Which two of the following are managerial controls? (Choose two.)",
+    "options": [
+      "A periodic risk assessment performed by the security team",
+      "A vulnerability scanner that runs every week",
+      "A written security policy approved by senior leadership",
+      "A fence with a locked gate around the facility"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Correct. Risk assessments are a management activity that guides decisions about which controls to adopt.",
+      "A scanner is a technical control, a system that performs a security function.",
+      "Correct. Policies and procedures set by management are managerial controls.",
+      "A fence is a physical control."
+    ],
+    "difficulty": 2,
+    "topics": ["Control categories: managerial"]
+  },
+  {
+    "id": "q-1.1-003",
+    "objective": "1.1",
+    "stem": "A hospital has an infusion pump that cannot be patched or run endpoint protection. The security team places it on an isolated VLAN, allows only traffic from its management server, and logs all access. Which control type BEST describes this arrangement?",
+    "options": ["Corrective", "Directive", "Compensating", "Deterrent"],
+    "answers": [2],
+    "explanations": [
+      "Corrective controls restore systems after an incident. Nothing has happened yet, so there is nothing to correct.",
+      "Directive controls instruct people what to do, such as policy. An isolated VLAN is enforced technically, not by instruction.",
+      "Correct. When the normal control (patching, endpoint protection) cannot be applied, an alternative measure that reduces the same risk is a compensating control.",
+      "Deterrent controls discourage attackers by their presence. Isolation and ACLs restrict access rather than discourage it."
+    ],
+    "difficulty": 3,
+    "topics": ["Compensating controls"]
+  },
+  {
+    "id": "q-1.1-004",
+    "objective": "1.1",
+    "stem": "After a ransomware infection encrypts a file server, the administrator wipes the server and restores it from the last known-good backup. Which control type does the restore represent?",
+    "options": ["Detective", "Preventive", "Deterrent", "Corrective"],
+    "answers": [3],
+    "explanations": [
+      "Detective controls identify that an incident occurred. The infection has already been identified.",
+      "Preventive controls stop an incident before it happens. This action happens after the damage.",
+      "Deterrent controls discourage attackers in advance. A restore does nothing to discourage them.",
+      "Correct. Corrective controls limit damage and return systems to a good state after an incident, as a restore from backup does."
+    ],
+    "difficulty": 2,
+    "topics": ["Corrective controls"]
+  },
+  {
+    "id": "q-1.1-005",
+    "objective": "1.1",
+    "stem": "Which two of the following are deterrent controls? (Choose two.)",
+    "options": [
+      "Signs warning that unauthorized entry will be reported to the police",
+      "Automated restoration of a server from backup",
+      "An intrusion prevention system that drops malicious packets",
+      "A login banner stating that all activity is monitored and misuse will be prosecuted"
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "Correct. A visible warning discourages would-be intruders from trying.",
+      "Restoring from backup is a corrective control that works after an incident.",
+      "An IPS is a preventive technical control. It blocks attacks rather than discouraging them.",
+      "Correct. The banner is meant to discourage unauthorized use before it is attempted."
+    ],
+    "difficulty": 2,
+    "topics": ["Deterrent controls"]
+  },
+  {
+    "id": "q-1.2-001",
+    "objective": "1.2",
+    "stem": "An attacker with database access quietly changes the payment amounts in a payroll table. Which part of the CIA triad is MOST directly violated?",
+    "options": ["Integrity", "Confidentiality", "Availability", "Accounting"],
+    "answers": [0],
+    "explanations": [
+      "Correct. Integrity means data is accurate and has not been altered without authorization.",
+      "Confidentiality is about preventing disclosure. The scenario describes alteration, not exposure.",
+      "Availability is about access when needed. Payroll is still accessible, just wrong.",
+      "Accounting (the third A in AAA) tracks activity. It is not part of the CIA triad."
+    ],
+    "difficulty": 1,
+    "topics": ["Confidentiality, integrity, availability (CIA)"]
+  },
+  {
+    "id": "q-1.2-002",
+    "objective": "1.2",
+    "stem": "A user signs in to the VPN with a password and a hardware token. The RADIUS server then replies that this user may reach only the finance subnet. Which AAA function does the reply represent?",
+    "options": ["Authentication", "Authorization", "Accounting", "Non-repudiation"],
+    "answers": [1],
+    "explanations": [
+      "Authentication already happened when the password and token were verified.",
+      "Correct. Authorization decides what an authenticated identity is allowed to access.",
+      "Accounting records usage, such as session start and stop times and data volume.",
+      "Non-repudiation prevents a party from denying an action. It is a separate security concept, not an AAA function."
+    ],
+    "difficulty": 2,
+    "topics": ["Authentication, authorization, and accounting (AAA)"]
+  },
+  {
+    "id": "q-1.2-003",
+    "objective": "1.2",
+    "stem": "A hospital wants every nurse to receive the same set of permissions automatically when hired, and to lose them when moved to another job family, without editing individual accounts. Which authorization model fits BEST?",
+    "options": [
+      "Mandatory access control (MAC)",
+      "Discretionary access control (DAC)",
+      "Attribute-based access control (ABAC)",
+      "Role-based access control (RBAC)"
+    ],
+    "answers": [3],
+    "explanations": [
+      "MAC uses labels and clearances set by a central authority. It is not based on job function.",
+      "In DAC the owner of each resource decides who gets access. That would mean editing individual permissions.",
+      "ABAC evaluates many attributes such as time, location and device. It is more complex than the simple job-function mapping described.",
+      "Correct. RBAC assigns permissions to roles, and users gain or lose access by joining or leaving a role."
+    ],
+    "difficulty": 2,
+    "topics": ["Authorization models"]
+  },
+  {
+    "id": "q-1.2-004",
+    "objective": "1.2",
+    "stem": "In a Zero Trust architecture, which component sits in the data plane and allows or terminates a user's session based on a decision made by the control plane?",
+    "options": [
+      "Policy enforcement point",
+      "Policy decision point",
+      "Implicit trust zone",
+      "Honeynet"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Correct. The PEP enforces the decision by opening, monitoring and terminating the connection.",
+      "The PDP sits in the control plane and makes the decision. It does not carry the traffic itself.",
+      "This is the area where subjects are trusted once past the PEP. It is a trust-boundary concept, not the component that enforces access.",
+      "A honeynet is a decoy network used for deception. It plays no role in enforcing access policy."
+    ],
+    "difficulty": 3,
+    "topics": [
+      "Policy enforcement point and policy decision point",
+      "Control plane and data plane",
+      "Zero Trust"
+    ]
+  },
+  {
+    "id": "q-1.2-005",
+    "objective": "1.2",
+    "stem": "A company compares its current security controls against a recognised framework and produces a list of missing or weak controls with a plan to close them. Which activity is this?",
+    "options": ["Penetration testing", "Tabletop exercise", "Gap analysis", "Threat hunting"],
+    "answers": [2],
+    "explanations": [
+      "A pen test actively tries to exploit weaknesses. It does not compare controls against a framework.",
+      "A tabletop walks through a scenario in discussion to test the response plan.",
+      "Correct. A gap analysis measures the current state against a desired standard to identify what is missing.",
+      "Threat hunting searches for existing adversary activity in the environment, not for control gaps."
+    ],
+    "difficulty": 2,
+    "topics": ["Gap analysis"]
+  },
+  {
+    "id": "q-1.2-006",
+    "objective": "1.2",
+    "stem": "A security team wants to detect intruders already inside the network by setting up decoys that no legitimate user would ever touch. Which two items serve that purpose? (Choose two.)",
+    "options": [
+      "A data loss prevention (DLP) agent on endpoints",
+      "A honeypot server with no production function that alerts on any connection",
+      "A honeyfile named like a spreadsheet of passwords that triggers an alert when opened",
+      "A network access control (NAC) policy that checks device posture"
+    ],
+    "answers": [1, 2],
+    "explanations": [
+      "DLP blocks or flags sensitive data leaving, but it is not a decoy and does not attract attackers.",
+      "Correct. Any contact with a decoy server is suspicious by definition, so it is a deception technology.",
+      "Correct. A honeyfile is bait that alerts when accessed, so it exposes an intruder browsing for valuables.",
+      "NAC verifies device compliance when connecting. It is not a decoy."
+    ],
+    "difficulty": 2,
+    "topics": ["Deception and disruption technology"]
+  },
+  {
+    "id": "q-1.3-001",
+    "objective": "1.3",
+    "stem": "A network engineer has approval to replace a firewall rule set during Saturday's maintenance window. If the new rules break a critical application, the team needs to return to normal quickly. Which element of the change request provides that?",
+    "options": ["Stakeholder list", "Test results", "Impact analysis", "Backout plan"],
+    "answers": [3],
+    "explanations": [
+      "A stakeholder list identifies who is notified or consulted. It does not restore the old state.",
+      "Test results build confidence before the change but do not undo it if production fails.",
+      "Impact analysis predicts what a change will affect. It does not provide the steps to reverse it.",
+      "Correct. A backout (rollback) plan lists the steps to restore the previous configuration if the change fails."
+    ],
+    "difficulty": 2,
+    "topics": ["Business processes impacting security operation"]
+  },
+  {
+    "id": "q-1.3-002",
+    "objective": "1.3",
+    "stem": "A change that disabled TLS 1.0 on a web server broke an older payroll client that could not use a newer version. Which part of the change process would MOST directly have predicted this problem before deployment?",
+    "options": ["Backout plan", "Impact analysis", "Maintenance window", "Post-incident review"],
+    "answers": [1],
+    "explanations": [
+      "A backout plan helps recover after the break but does not predict it.",
+      "Correct. Impact analysis identifies dependent systems and legacy applications that a technical change could break.",
+      "A scheduled window limits business disruption but does not reveal which systems will fail.",
+      "This happens after the fact, so it cannot predict the problem."
+    ],
+    "difficulty": 2,
+    "topics": ["Technical implications"]
+  },
+  {
+    "id": "q-1.3-003",
+    "objective": "1.3",
+    "stem": "Two administrators both edit the firewall configuration and overwrite each other's work. Nobody can say which configuration was last known good or who changed which rule. Which practice would BEST address this?",
+    "options": ["Data classification", "Load balancing", "Full-disk encryption", "Version control"],
+    "answers": [3],
+    "explanations": [
+      "Classification labels data by sensitivity. It does not track changes to configuration files.",
+      "Load balancing distributes traffic and has no bearing on tracking configuration edits.",
+      "Encryption protects data at rest, not the history of configuration edits.",
+      "Correct. Version control keeps a history of every revision and who made it, and allows rollback to a known-good version."
+    ],
+    "difficulty": 1,
+    "topics": ["Version control", "Documentation"]
+  },
+  {
+    "id": "q-1.4-001",
+    "objective": "1.4",
+    "stem": "A browser needs to learn whether one specific server certificate has been revoked, without downloading a long list of all revoked certificates. Which mechanism is designed for this?",
+    "options": [
+      "Certificate revocation list (CRL)",
+      "Certificate signing request (CSR)",
+      "Online Certificate Status Protocol (OCSP)",
+      "Key escrow"
+    ],
+    "answers": [2],
+    "explanations": [
+      "A CRL is a full list of revoked serial numbers that the client must download and search.",
+      "A CSR is what a subject sends to a CA to request a certificate. It does not report revocation.",
+      "Correct. OCSP lets a client query a responder for the status of a single certificate.",
+      "Key escrow stores copies of keys with a trusted third party for recovery. It does not report certificate status."
+    ],
+    "difficulty": 2,
+    "topics": ["Public key infrastructure (PKI)", "Certificates"]
+  },
+  {
+    "id": "q-1.4-002",
+    "objective": "1.4",
+    "stem": "A leaked database contains user passwords stored as plain, unsalted fast hashes. Which two measures together would BEST protect against precomputed lookup tables and make large-scale guessing slower? (Choose two.)",
+    "options": [
+      "Hash passwords once with SHA-256 and no salt",
+      "Add a unique random salt to each password before hashing",
+      "Encrypt the passwords with AES and keep the key on the same server",
+      "Use a key-stretching algorithm such as bcrypt or PBKDF2"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "Fast unsalted hashes are exactly what the leak exposed. Both lookup tables and rapid guessing remain easy.",
+      "Correct. A unique salt makes precomputed rainbow tables useless because every hash differs even for identical passwords.",
+      "Reversible encryption with a co-located key means an attacker who takes the server gets the passwords. Hashing is the right approach for stored passwords.",
+      "Correct. Key stretching makes each guess deliberately expensive, which slows brute-force attempts."
+    ],
+    "difficulty": 3,
+    "topics": ["Salting", "Key stretching", "Hashing"]
+  },
+  {
+    "id": "q-1.4-003",
+    "objective": "1.4",
+    "stem": "A company's laptops are sometimes lost while travelling. Security wants every file on the entire drive, including the OS and temporary files, to be unreadable without authentication, with no change to how users save files. Which encryption level BEST meets this?",
+    "options": [
+      "File-level encryption",
+      "Full-disk encryption",
+      "Database column encryption",
+      "Transport encryption"
+    ],
+    "answers": [1],
+    "explanations": [
+      "File-level encryption only protects selected files, leaving temporary and system files exposed.",
+      "Correct. Full-disk encryption protects the entire drive transparently, so a stolen laptop's contents are unreadable.",
+      "This protects specific fields in a database, not the laptop's drive.",
+      "Transport encryption such as TLS protects data in transit. It does nothing for data at rest on a lost drive."
+    ],
+    "difficulty": 2,
+    "topics": ["Encryption levels"]
+  },
+  {
+    "id": "q-1.4-004",
+    "objective": "1.4",
+    "stem": "A manager emails a purchase approval and later claims she never sent it. The message was digitally signed. Which statement BEST explains why the signature helps prove she sent it?",
+    "options": [
+      "It was encrypted with the recipient's public key, so only the recipient can read it",
+      "It was hashed with a salt, so the content cannot be reversed",
+      "It is encoded in Base64, which only the sender's mail client can produce",
+      "It was created with her private key and verifies with her public key, which provides non-repudiation and integrity"
+    ],
+    "answers": [3],
+    "explanations": [
+      "That describes confidentiality, not a signature, and would not link the message to the sender.",
+      "Salted hashing is for password storage and does not tie a message to a person.",
+      "Base64 is a reversible encoding that anyone can produce, so it proves nothing about the sender.",
+      "Correct. Only the holder of the private key could create a valid signature, and any change to the message would invalidate it."
+    ],
+    "difficulty": 2,
+    "topics": ["Digital signatures"]
+  },
+  {
+    "id": "q-1.4-005",
+    "objective": "1.4",
+    "stem": "A bank needs a tamper-resistant dedicated appliance, shared by several servers over the network, to generate and store the private keys of its internal certificate authority. Which device BEST fits?",
+    "options": [
+      "Trusted Platform Module (TPM)",
+      "Secure enclave",
+      "Hardware security module (HSM)",
+      "A password manager with a shared vault"
+    ],
+    "answers": [2],
+    "explanations": [
+      "A TPM is a chip bound to a single device, mostly used for local keys and platform integrity. It is not a shared network key appliance.",
+      "A secure enclave is an isolated processor region inside one device, not a shared network appliance.",
+      "Correct. An HSM is a dedicated, tamper-resistant device that generates, stores and uses keys for many clients.",
+      "A password manager stores credentials for people, not CA private keys with hardware tamper resistance."
+    ],
+    "difficulty": 3,
+    "topics": ["Cryptographic tools"]
+  },
+  {
+    "id": "q-1.4-006",
+    "objective": "1.4",
+    "stem": "A retailer wants developers to work with order data without seeing real card numbers. The card numbers are replaced with random surrogate values, and the real numbers are kept in a separate secured vault that can map back. Which technique is this?",
+    "options": ["Tokenization", "Steganography", "Hashing", "Salting"],
+    "answers": [0],
+    "explanations": [
+      "Correct. Tokenization substitutes sensitive values with non-sensitive tokens and stores the mapping in a secure vault.",
+      "Steganography hides data inside another file such as an image. The data is hidden, not substituted.",
+      "Hashing is one-way, so the original value cannot be mapped back from the hash as this scenario requires.",
+      "Salting adds random data to a hash input. It is not a substitution technique."
+    ],
+    "difficulty": 2,
+    "topics": ["Obfuscation"]
+  }
+]

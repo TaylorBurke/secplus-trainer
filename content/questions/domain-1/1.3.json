@@ -1,0 +1,142 @@
+[
+  {
+    "id": "q-1.3-004",
+    "objective": "1.3",
+    "stem": "Which part of a change request describes the steps to return a system to its previous state if the change fails?",
+    "options": [
+      "Backout plan",
+      "Impact analysis",
+      "Maintenance window",
+      "Standard operating procedure"
+    ],
+    "answers": [0],
+    "explanations": [
+      "A backout (rollback) plan documents how to undo the change and restore the prior working state.",
+      "Impact analysis assesses what the change could affect. It does not provide steps for reversing it.",
+      "A maintenance window is the scheduled time for the change, not the recovery steps.",
+      "An SOP describes how a routine task is normally done. It is not the plan to reverse a specific change."
+    ],
+    "difficulty": 1,
+    "topics": ["Documentation", "Business processes impacting security operation"]
+  },
+  {
+    "id": "q-1.3-005",
+    "objective": "1.3",
+    "stem": "Before approving a change to a core switch, the change advisory board asks which applications and teams depend on that switch. Which change management activity is this?",
+    "options": [
+      "Backout planning",
+      "Version control",
+      "Impact analysis",
+      "Post-change documentation"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Backout planning defines how to reverse a failed change, not who would be affected.",
+      "Version control tracks revisions of files or configurations, not dependencies among systems.",
+      "Impact analysis identifies the systems, users and risks a change could affect, so approvers can weigh them.",
+      "Documentation is updated after the change. The board is asking before approving."
+    ],
+    "difficulty": 2,
+    "topics": ["Business processes impacting security operation"]
+  },
+  {
+    "id": "q-1.3-006",
+    "objective": "1.3",
+    "stem": "A security team wants to roll out an endpoint agent that requires production servers to restart. Which action should be taken BEFORE the change is made?",
+    "options": [
+      "Restart the servers immediately so the agent protects them sooner",
+      "Notify stakeholders and schedule the restart within an approved maintenance window",
+      "Skip testing because the vendor says the agent is safe",
+      "Update the network diagram and wait for any complaints"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Unscheduled restarts can disrupt production and skip required approval.",
+      "Downtime and restarts must be planned, approved and communicated so the business can prepare.",
+      "Changes still need testing against the environment. The vendor's claim does not replace it.",
+      "Documentation is updated after the change, and waiting for complaints is not a plan."
+    ],
+    "difficulty": 2,
+    "topics": ["Technical implications", "Business processes impacting security operation"]
+  },
+  {
+    "id": "q-1.3-007",
+    "objective": "1.3",
+    "stem": "After a certificate was replaced on a load balancer, a partner integration failed because the partner had pinned the old certificate. Which step would MOST likely have prevented the outage?",
+    "options": [
+      "Disabling TLS on the load balancer",
+      "Replacing the certificate during business hours",
+      "Keeping the change out of documentation",
+      "Identifying dependent systems during impact analysis and coordinating with the partner"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Removing encryption is not a legitimate fix and weakens security.",
+      "Timing does not remove the dependency. The partner would still fail.",
+      "Hiding the change makes problems harder to diagnose and does not prevent them.",
+      "Mapping dependencies would have revealed the partner's pinned certificate before the change."
+    ],
+    "difficulty": 3,
+    "topics": ["Technical implications", "Business processes impacting security operation"]
+  },
+  {
+    "id": "q-1.3-008",
+    "objective": "1.3",
+    "stem": "Which two items should be updated after a change adds a new VLAN and its firewall rules? (Choose two.)",
+    "options": [
+      "The network diagram",
+      "The vendor's public product datasheet",
+      "The firewall rule documentation",
+      "The HR onboarding checklist"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Diagrams must reflect the real topology or they mislead staff during troubleshooting and incidents.",
+      "That document belongs to the vendor and does not describe the company's own network.",
+      "Current rule documentation shows why each rule exists and who approved it.",
+      "Onboarding steps are unrelated to this network change."
+    ],
+    "difficulty": 2,
+    "topics": ["Documentation"]
+  },
+  {
+    "id": "q-1.3-009",
+    "objective": "1.3",
+    "stem": "An administrator stores firewall configurations in a Git repository. After a new commit blocks legitimate traffic, what capability allows the team to restore the last known good configuration?",
+    "options": [
+      "Increasing the repository's storage quota",
+      "Renaming the configuration file",
+      "Disabling logging on the firewall",
+      "Rolling back to the previous commit"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Storage size does not restore a previous configuration.",
+      "Renaming changes nothing about the content that is blocking traffic.",
+      "Logging records events. Turning it off would not undo the faulty change.",
+      "Version control keeps every revision, so the team can revert to the prior working version and see who changed what."
+    ],
+    "difficulty": 2,
+    "topics": ["Version control"]
+  },
+  {
+    "id": "q-1.3-010",
+    "objective": "1.3",
+    "stem": "Endpoints use application control in allow-list mode. A department needs a new tool that is currently blocked. Which action is MOST appropriate?",
+    "options": [
+      "Turn off application control on those endpoints until the tool works",
+      "Submit a change request with a security review, then add the approved application to the allow list",
+      "Switch the policy to a deny list so most software runs",
+      "Let users add their own local exceptions"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Disabling the control removes protection on every application, not just the tool.",
+      "Allow-list changes follow change management: request, review, test and approve before the application is permitted.",
+      "A deny list is weaker, since anything not known to be bad would run.",
+      "User-added exceptions bypass review and defeat the purpose of the allow list."
+    ],
+    "difficulty": 3,
+    "topics": ["Technical implications", "Business processes impacting security operation"]
+  }
+]

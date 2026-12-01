@@ -1,0 +1,462 @@
+[
+  {
+    "id": "q-3.2-007",
+    "objective": "3.2",
+    "stem": "How should traffic be handled when it moves from a lower-trust security zone into a higher-trust one?",
+    "options": [
+      "It should flow freely, because zones are only labels for administrators.",
+      "It should be allowed whenever the destination host is patched.",
+      "It should be encrypted but not filtered.",
+      "It should pass through an enforcement point, such as a firewall, that allows only explicitly permitted flows."
+    ],
+    "answers": [3],
+    "explanations": [
+      "Without enforcement at the boundary, the zones provide no real separation.",
+      "Patch level is a host property; it does not replace zone boundary policy.",
+      "Encryption protects confidentiality in transit but does not decide which flows are allowed between zones.",
+      "Zones exist to separate trust levels, and the boundary between them is where policy is enforced."
+    ],
+    "difficulty": 1,
+    "topics": ["Security zones"]
+  },
+  {
+    "id": "q-3.2-008",
+    "objective": "3.2",
+    "stem": "A vulnerability scan shows a public web server listening on 40 ports, but the application needs only two. Which action BEST reduces the attack surface?",
+    "options": [
+      "Add more intrusion detection sensors around the server.",
+      "Increase the verbosity of the server's logs.",
+      "Disable unneeded services and close the unused ports.",
+      "Deploy a second identical web server for redundancy."
+    ],
+    "answers": [2],
+    "explanations": [
+      "Sensors help detect attacks but leave the same exposed services in place.",
+      "More logging aids investigation and does not reduce what is reachable.",
+      "Every exposed service is a potential entry point, so removing what is not needed shrinks what can be attacked.",
+      "A second server improves availability but doubles the exposed services."
+    ],
+    "difficulty": 2,
+    "topics": ["Attack surface"]
+  },
+  {
+    "id": "q-3.2-009",
+    "objective": "3.2",
+    "stem": "A company wants to detect and block SQL injection attempts aimed at its public web application. Which device and placement is BEST?",
+    "options": [
+      "A forward proxy placed on the user LAN edge.",
+      "A switch with port security on the web server's port.",
+      "A web application firewall placed in front of the web servers.",
+      "A stateless packet filter on the edge router allowing only port 443."
+    ],
+    "answers": [2],
+    "explanations": [
+      "A forward proxy handles users' outbound web requests, not inbound attacks on a public server.",
+      "Port security limits which MAC addresses may use a port and does not inspect web requests.",
+      "A WAF inspects HTTP requests at the application layer and can block malicious input before it reaches the application.",
+      "Allowing port 443 is necessary but does not examine request contents for injection."
+    ],
+    "difficulty": 2,
+    "topics": ["Device placement", "Network appliances"]
+  },
+  {
+    "id": "q-3.2-010",
+    "objective": "3.2",
+    "stem": "A company needs to connect two branch offices securely over the public Internet. Which approach is BEST?",
+    "options": [
+      "Forwarding file-sharing ports on each office router to the other office.",
+      "Using Telnet sessions between servers at each site.",
+      "Placing both offices on a single flat VLAN.",
+      "A site-to-site IPsec VPN between the two edge gateways."
+    ],
+    "answers": [3],
+    "explanations": [
+      "Exposing services directly to the Internet is insecure and unencrypted.",
+      "Telnet sends everything, including credentials, in cleartext.",
+      "VLANs do not cross the Internet and do not provide encryption.",
+      "This encrypts and authenticates traffic between the two networks across an untrusted path."
+    ],
+    "difficulty": 2,
+    "topics": ["Connectivity"]
+  },
+  {
+    "id": "q-3.2-011",
+    "objective": "3.2",
+    "stem": "An inline appliance guards a hospital segment carrying patient monitoring traffic. Patient safety requires that communication continue even if the appliance fails. Which configuration BEST fits?",
+    "options": [
+      "Fail-closed, because security always takes priority over availability.",
+      "Fail-open, with compensating monitoring and alerting on the segment.",
+      "Fail-closed, with a manual cable swap by staff during an outage.",
+      "Shut down the monitoring devices until the appliance is repaired."
+    ],
+    "answers": [1],
+    "explanations": [
+      "Blocking monitoring traffic could endanger patients, so security does not always win here.",
+      "Availability is the priority, so traffic must keep flowing, and the lost inspection is offset by monitoring.",
+      "A manual workaround adds delay in exactly the situation where continuity matters.",
+      "Taking monitoring offline directly harms the goal the segment exists to serve."
+    ],
+    "difficulty": 3,
+    "topics": ["Failure modes", "Network appliances"]
+  },
+  {
+    "id": "q-3.2-012",
+    "objective": "3.2",
+    "stem": "What does it mean when a security device is configured to fail open?",
+    "options": [
+      "If the device fails, traffic is allowed to pass through uninspected.",
+      "If the device fails, all traffic is blocked.",
+      "If the device fails, a standby unit automatically takes over.",
+      "If the device fails, it wipes its configuration to protect secrets."
+    ],
+    "answers": [0],
+    "explanations": [
+      "Fail-open favors availability over enforcement.",
+      "That is fail-closed behavior.",
+      "That is failover to a redundant unit and is a separate concept.",
+      "That is not a standard failure mode."
+    ],
+    "difficulty": 1,
+    "topics": ["Failure modes"]
+  },
+  {
+    "id": "q-3.2-013",
+    "objective": "3.2",
+    "stem": "Administrators must manage servers in a restricted zone from their corporate laptops. The security team wants one hardened, logged entry point rather than direct access. Which appliance BEST fits?",
+    "options": ["A load balancer", "A forward proxy", "A jump server", "A NAT gateway"],
+    "answers": [2],
+    "explanations": [
+      "A load balancer spreads client traffic across servers and does not control administrative access.",
+      "A forward proxy mediates users' web requests, not administrative sessions to servers.",
+      "A jump server (bastion host) is a hardened intermediary through which all administrative sessions pass and are logged.",
+      "NAT translates addresses and provides no access control or session logging for administrators."
+    ],
+    "difficulty": 2,
+    "topics": ["Network appliances", "Secure communication and access"]
+  },
+  {
+    "id": "q-3.2-014",
+    "objective": "3.2",
+    "stem": "Which device sits between users and the Internet, filters outbound web requests by URL category, and can cache content?",
+    "options": ["Forward proxy", "Reverse proxy", "Load balancer", "Layer 2 switch"],
+    "answers": [0],
+    "explanations": [
+      "A forward proxy makes web requests on behalf of internal clients and can filter and cache them.",
+      "A reverse proxy sits in front of servers and handles inbound client requests.",
+      "A load balancer distributes requests across servers and is not for filtering user browsing.",
+      "A switch forwards frames by MAC address and does not filter URLs."
+    ],
+    "difficulty": 1,
+    "topics": ["Network appliances"]
+  },
+  {
+    "id": "q-3.2-015",
+    "objective": "3.2",
+    "stem": "Which TWO statements correctly distinguish an intrusion prevention system (IPS) from an intrusion detection system (IDS)? Choose two.",
+    "options": [
+      "An IDS sits inline and drops malicious packets before they reach the server.",
+      "An IPS is placed inline and can drop or block malicious traffic.",
+      "An IDS typically works out of band on a copy of traffic and alerts without blocking.",
+      "An IPS only analyzes copies of traffic and cannot affect the flow."
+    ],
+    "answers": [1, 2],
+    "explanations": [
+      "Dropping packets in the path is IPS behavior.",
+      "Sitting in the traffic path lets an IPS act on packets in real time.",
+      "A passive sensor on a tap or mirror port observes and reports.",
+      "That describes a passive IDS; an IPS is inline and can act."
+    ],
+    "difficulty": 2,
+    "topics": ["Network appliances"]
+  },
+  {
+    "id": "q-3.2-016",
+    "objective": "3.2",
+    "stem": "An administrator relies on MAC address filtering to control which devices can use wired ports. Why is this insufficient on its own?",
+    "options": [
+      "An attacker can learn an allowed MAC address and spoof it.",
+      "MAC addresses are encrypted and cannot be read by the switch.",
+      "Each port can learn only one MAC address, so most devices are blocked.",
+      "MAC filtering only works on wireless networks."
+    ],
+    "answers": [0],
+    "explanations": [
+      "MAC addresses are sent in the clear and are easy to change, so they are not strong proof of identity.",
+      "Switches read MAC addresses directly from frame headers.",
+      "A switch can learn many MAC addresses per port and filtering can be configured as needed.",
+      "MAC filtering and port security are widely used on wired switch ports."
+    ],
+    "difficulty": 2,
+    "topics": ["Port security"]
+  },
+  {
+    "id": "q-3.2-017",
+    "objective": "3.2",
+    "stem": "A compromised, already-authenticated employee laptop starts answering DHCP requests and handing out a malicious gateway. Which switch feature BEST prevents this?",
+    "options": [
+      "MAC address filtering on the access port",
+      "DHCP snooping with only the legitimate server's port marked as trusted.",
+      "802.1X authentication of the laptop",
+      "Spanning tree protocol"
+    ],
+    "answers": [1],
+    "explanations": [
+      "The laptop's MAC is already allowed, so filtering would not stop the rogue responses.",
+      "Snooping drops DHCP server messages received on untrusted access ports.",
+      "The laptop has already authenticated, so 802.1X does not stop it from running a rogue DHCP service.",
+      "Spanning tree prevents switching loops and has no effect on DHCP responses."
+    ],
+    "difficulty": 3,
+    "topics": ["Port security"]
+  },
+  {
+    "id": "q-3.2-018",
+    "objective": "3.2",
+    "stem": "Which type of firewall understands application-layer content such as HTTP requests and can allow or deny based on that content?",
+    "options": [
+      "A stateless packet filter",
+      "An application-layer (layer 7) firewall",
+      "A layer 2 switch ACL",
+      "A basic router with NAT"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A stateless filter checks each packet against address and port rules without context.",
+      "It inspects the application protocol and its content, not just addresses and ports.",
+      "Switch ACLs operate on lower-layer fields and not on application content.",
+      "NAT rewrites addresses and gives no content inspection."
+    ],
+    "difficulty": 1,
+    "topics": ["Firewall types"]
+  },
+  {
+    "id": "q-3.2-019",
+    "objective": "3.2",
+    "stem": "A company wants to block a file-sharing application that tunnels over TCP port 443 while still allowing normal HTTPS browsing. Which control is BEST?",
+    "options": [
+      "A stateful firewall rule that blocks TCP port 443",
+      "A next-generation firewall using application identification",
+      "A stateless packet filter that allows only established connections",
+      "A passive network IDS watching the link"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Blocking 443 would stop all HTTPS browsing, not just the one application.",
+      "An NGFW identifies applications regardless of port, so it can block one inside HTTPS.",
+      "Packet filters have no knowledge of which application is in use.",
+      "An IDS can alert on the application but does not block it by itself."
+    ],
+    "difficulty": 2,
+    "topics": ["Firewall types"]
+  },
+  {
+    "id": "q-3.2-020",
+    "objective": "3.2",
+    "stem": "A laptop on a full-tunnel VPN sends all traffic through the corporate network, while a colleague's laptop uses a split tunnel. Which risk is specific to the split tunnel?",
+    "options": [
+      "All Internet traffic must be backhauled, increasing latency for the user.",
+      "Corporate traffic is sent unencrypted to the resource.",
+      "The VPN gateway cannot authenticate the user.",
+      "A compromised laptop can bridge the Internet and the corporate network, and its direct Internet traffic bypasses corporate inspection."
+    ],
+    "answers": [3],
+    "explanations": [
+      "That is a drawback of full tunnel, not split tunnel.",
+      "Traffic destined for the corporate network still goes through the encrypted tunnel.",
+      "Authentication happens at connection time regardless of tunnel mode.",
+      "Split tunneling sends non-corporate traffic outside the VPN, so those flows are unmonitored and the device connects two worlds."
+    ],
+    "difficulty": 3,
+    "topics": ["Virtual private network (VPN)", "Remote access"]
+  },
+  {
+    "id": "q-3.2-021",
+    "objective": "3.2",
+    "stem": "Which IPsec mode encrypts the entire original IP packet and wraps it in a new IP header, as used between VPN gateways?",
+    "options": ["Tunnel mode", "Transport mode", "Aggressive mode", "Promiscuous mode"],
+    "answers": [0],
+    "explanations": [
+      "Tunnel mode protects the whole original packet and adds a new outer header, which suits gateway-to-gateway links.",
+      "Transport mode protects only the payload and keeps the original IP header, typically for host-to-host use.",
+      "This is an IKE phase 1 exchange option, not an IPsec encapsulation mode.",
+      "This describes a network interface capturing all frames, not IPsec."
+    ],
+    "difficulty": 1,
+    "topics": ["Tunneling"]
+  },
+  {
+    "id": "q-3.2-022",
+    "objective": "3.2",
+    "stem": "A company discovers constant brute-force attempts against a remote desktop service exposed directly to the Internet. Which change BEST removes the exposure?",
+    "options": [
+      "Move the service to a different non-standard port.",
+      "Make the account passwords longer and leave the service exposed.",
+      "Add an IDS signature that alerts on failed logins.",
+      "Remove direct exposure and require access through a VPN or gateway that enforces multifactor authentication."
+    ],
+    "answers": [3],
+    "explanations": [
+      "Port changes are quickly discovered by scanners and are not a real control.",
+      "Stronger passwords help, but the service stays reachable and continues to be attacked.",
+      "Alerting does not stop the attempts or remove the exposure.",
+      "Putting the service behind an authenticated, MFA-protected entry point takes it off the public Internet."
+    ],
+    "difficulty": 2,
+    "topics": ["Remote access"]
+  },
+  {
+    "id": "q-3.2-023",
+    "objective": "3.2",
+    "stem": "Which TWO controls MOST improve the security of remote administrative access? Choose two.",
+    "options": [
+      "Requiring multifactor authentication for administrator logins.",
+      "Routing sessions through a hardened jump server that records them.",
+      "Allowing connections from any source IP as long as passwords are strong.",
+      "Enabling split tunneling on administrators' laptops so admin traffic skips inspection."
+    ],
+    "answers": [0, 1],
+    "explanations": [
+      "A second factor protects against stolen or guessed passwords.",
+      "A single controlled entry point with session logging limits and audits administrative activity.",
+      "Leaving the service reachable from everywhere increases exposure.",
+      "Skipping inspection reduces visibility rather than improving security."
+    ],
+    "difficulty": 2,
+    "topics": ["Remote access", "Secure communication and access"]
+  },
+  {
+    "id": "q-3.2-024",
+    "objective": "3.2",
+    "stem": "A company with many branches and remote workers wants secure web gateway, ZTNA and CASB functions delivered from the cloud, rather than backhauling traffic to a headquarters inspection stack. Which concept BEST describes this?",
+    "options": [
+      "SD-WAN alone",
+      "A traditional hub-and-spoke MPLS network",
+      "A screened subnet",
+      "SASE"
+    ],
+    "answers": [3],
+    "explanations": [
+      "SD-WAN optimizes the path across WAN links but does not supply the cloud security services described.",
+      "This is the backhaul model the company is trying to move away from.",
+      "A screened subnet is a perimeter zone design, not a cloud-delivered service model.",
+      "SASE converges networking and cloud-delivered security services close to users and branches."
+    ],
+    "difficulty": 3,
+    "topics": ["Secure Access Service Edge (SASE)", "Software-defined wide area network (SD-WAN)"]
+  },
+  {
+    "id": "q-3.2-025",
+    "objective": "3.2",
+    "stem": "Which TWO are characteristics of an SD-WAN? Choose two.",
+    "options": [
+      "It requires MPLS as the only supported transport.",
+      "Centralized policy and orchestration across branch locations.",
+      "It removes any need for encryption between sites.",
+      "Dynamic path selection across multiple transports such as broadband and LTE."
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "SD-WAN is designed to use a mix of transports, not MPLS alone.",
+      "A central controller manages configuration and policy for all sites.",
+      "SD-WAN typically encrypts overlay tunnels; it does not remove the need.",
+      "Traffic can be steered to the best link based on policy and measured performance."
+    ],
+    "difficulty": 1,
+    "topics": ["Software-defined wide area network (SD-WAN)"]
+  },
+  {
+    "id": "q-3.2-026",
+    "objective": "3.2",
+    "stem": "After a breach, investigators find an attacker moved freely between servers inside a data center. Perimeter defenses were strong. Which control would MOST directly limit this?",
+    "options": [
+      "Replacing the perimeter firewall with a faster model",
+      "Microsegmentation with firewall rules between workloads",
+      "Adding intrusion detection sensors at the Internet edge",
+      "Requiring MFA on the corporate VPN"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Better perimeter hardware does nothing about traffic that is already inside.",
+      "Internal rules between workloads block lateral movement even after the perimeter is breached.",
+      "Edge sensors do not see traffic between internal servers.",
+      "MFA protects remote entry and does not stop movement once an attacker is inside."
+    ],
+    "difficulty": 3,
+    "topics": ["Selection of effective controls"]
+  },
+  {
+    "id": "q-3.2-027",
+    "objective": "3.2",
+    "stem": "A small clinic has limited IT staff and wants one appliance at its Internet connection that combines firewalling, intrusion prevention, malware filtering and content filtering. Which fits BEST?",
+    "options": [
+      "A unified threat management (UTM) appliance",
+      "A jump server",
+      "A load balancer",
+      "A passive network tap"
+    ],
+    "answers": [0],
+    "explanations": [
+      "A UTM consolidates several security functions in one device, which suits small teams.",
+      "A jump server provides controlled administrative access, not these filtering functions.",
+      "A load balancer distributes traffic across servers and is not a security consolidation device.",
+      "A tap only copies traffic for monitoring and performs no filtering."
+    ],
+    "difficulty": 2,
+    "topics": ["Selection of effective controls", "Network appliances"]
+  },
+  {
+    "id": "q-3.2-028",
+    "objective": "3.2",
+    "stem": "Which TWO systems belong in a screened subnet (DMZ) rather than on the internal network? Choose two.",
+    "options": [
+      "The human resources database",
+      "A public-facing web server",
+      "The primary domain controller",
+      "An external mail relay"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "An internal database holding sensitive records should be on a protected internal segment.",
+      "Systems reachable from the Internet go in a buffer zone so a compromise does not land on the internal network.",
+      "Domain controllers should not be exposed in a zone reachable from the Internet.",
+      "A relay that talks to the Internet is exposed and belongs in the buffer zone."
+    ],
+    "difficulty": 2,
+    "topics": ["Security zones", "Device placement"]
+  },
+  {
+    "id": "q-3.2-029",
+    "objective": "3.2",
+    "stem": "A secure web gateway decrypts outbound TLS to inspect it for malware. Which consequence must the organization plan for?",
+    "options": [
+      "Traffic becomes unencrypted between the client and the Internet site.",
+      "The gateway needs the private keys of every Internet web site.",
+      "Clients must trust the gateway's certificate authority, and applications that pin certificates may break.",
+      "Inspection works only for traffic on port 80."
+    ],
+    "answers": [2],
+    "explanations": [
+      "The gateway typically re-encrypts the connection to the destination.",
+      "It generates its own certificates and never has the sites' private keys.",
+      "Inspection replaces the server's certificate with one issued by the gateway's CA, which clients must trust.",
+      "TLS inspection targets encrypted traffic such as that on port 443."
+    ],
+    "difficulty": 3,
+    "topics": ["Secure communication and access"]
+  },
+  {
+    "id": "q-3.2-030",
+    "objective": "3.2",
+    "stem": "In an 802.1X deployment, a laptop connects to a switch port and the switch forwards its credentials to a RADIUS server. What role does the switch play?",
+    "options": ["Supplicant", "Authentication server", "Authenticator", "Certificate authority"],
+    "answers": [2],
+    "explanations": [
+      "The supplicant is the client device requesting access.",
+      "The RADIUS server is the authentication server.",
+      "The switch enforces access and relays the authentication exchange between client and server.",
+      "A CA issues certificates and is not part of the switch's role."
+    ],
+    "difficulty": 2,
+    "topics": ["Port security"]
+  }
+]
