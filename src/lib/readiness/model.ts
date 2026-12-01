@@ -170,7 +170,7 @@ export interface ObjectiveReadiness extends ReadinessFigure {
 
 export interface DomainReadiness extends ReadinessFigure {
   id: string
-  /** Exam percentage from the objectives file (1 each when derived). */
+  /** Exam percentage from the objectives file (1 each when derived); negative or non-finite counts as 0. */
   weight: number
   /** `weight` as a share of all domain weights, 0..1. */
   share: number
@@ -344,6 +344,7 @@ export function buildReadiness(input: ReadinessInput): Readiness {
 
   // Domains and objectives: the objectives file, else derived from content.
   const domains = input.domains ?? deriveDomains([...questions, ...pbqs, ...cards])
+  // validate:content rejects an objective listed twice, so each maps to one domain.
   const objectiveDomain = new Map<string, string>()
   for (const d of domains) for (const o of d.objectives) objectiveDomain.set(o.id, d.id)
 
@@ -456,7 +457,9 @@ export function buildReadiness(input: ReadinessInput): Readiness {
   }
 
   // Domains: plain mean of their objectives. Overall: domains by exam weight.
-  const totalWeight = domains.reduce((sum, d) => sum + Math.max(0, d.weight), 0)
+  // A negative or non-finite weight counts as 0, like the other guards on synced or hand-edited data.
+  const weightOf = (d: WeightedDomainRef) => (Number.isFinite(d.weight) ? Math.max(0, d.weight) : 0)
+  const totalWeight = domains.reduce((sum, d) => sum + weightOf(d), 0)
   const byDomain = new Map<string, DomainReadiness>()
   let overallMastery = 0
   let overallHalf = 0
@@ -470,11 +473,11 @@ export function buildReadiness(input: ReadinessInput): Readiness {
         ? bandHalfWidth(0, params)
         : members.reduce((s, o) => s + bandHalfWidth(o.evidence, params), 0) / n
     const evidence = members.reduce((s, o) => s + o.evidence, 0)
-    const weight = Math.max(0, d.weight)
+    const weight = weightOf(d)
     const share = totalWeight > 0 ? weight / totalWeight : 0
     byDomain.set(d.id, {
       id: d.id,
-      weight: d.weight,
+      weight,
       share,
       objectives: d.objectives.map((o) => o.id),
       mastery,

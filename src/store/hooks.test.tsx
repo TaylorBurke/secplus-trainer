@@ -359,12 +359,46 @@ describe('useReadiness', () => {
       )
     })
 
+    it('skips the interval recompute while the tab is hidden', async () => {
+      const setIntervalSpy = vi.spyOn(globalThis, 'setInterval')
+      const visibility = vi.spyOn(document, 'visibilityState', 'get')
+      await store.answerQuestion('q-1.1-001', { correct: true, at: T0 })
+      const { result } = renderHook(() => useReadiness(content), { wrapper })
+      await waitFor(() => expect(result.current.data).toBeDefined())
+      const before = result.current.data!
+      const tick = setIntervalSpy.mock.calls.find(
+        ([, ms]) => ms === READINESS_REFRESH_MS,
+      )![0] as () => void
+
+      vi.setSystemTime(T0 + 60 * DAY)
+      visibility.mockReturnValue('hidden')
+      act(() => tick())
+      expect(result.current.data).toBe(before)
+
+      visibility.mockReturnValue('visible')
+      act(() => tick())
+      expect(result.current.data!.byObjective.get('1.1')!.practice.coverageFactor).toBeCloseTo(
+        factorAt(60),
+      )
+    })
+
     it('sets no timer when the clock is pinned', async () => {
       const setIntervalSpy = vi.spyOn(globalThis, 'setInterval')
       const { result } = renderHook(() => useReadiness(content, options), { wrapper })
       await waitFor(() => expect(result.current.data).toBeDefined())
       expect(setIntervalSpy.mock.calls.some(([, ms]) => ms === READINESS_REFRESH_MS)).toBe(false)
     })
+  })
+
+  it.each([
+    ['an out-of-range param', { now: NOW, params: { halfLifeDays: 0 } }, /halfLifeDays/],
+    ['a non-finite now', { now: NaN }, /now/],
+  ])('reports %s through error instead of throwing', async (_, opts, message) => {
+    const { result } = renderHook(() => useReadiness(content, opts), { wrapper })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(result.current.error).toBeInstanceOf(RangeError)
+    expect(result.current.error?.message).toMatch(message)
+    expect(result.current.data).toBeUndefined()
   })
 
   it('forwards params to the model', async () => {

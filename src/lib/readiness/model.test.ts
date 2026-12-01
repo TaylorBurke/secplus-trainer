@@ -200,6 +200,27 @@ describe('buildReadiness', () => {
     expect(r.overall.mastery).toBeCloseTo(3 / 7, 5)
   })
 
+  it('treats negative or non-finite domain weights as 0', () => {
+    const domains = DOMAINS.map((d) => ({
+      ...d,
+      weight: d.id === '1' ? 1 : d.id === '2' ? NaN : d.id === '3' ? Infinity : -5,
+    }))
+    const d1 = QUESTIONS.filter((q) => q.objective.startsWith('1.'))
+    const r = build({ domains, cards: [], questionProgress: answerAll(d1, '.') })
+    expect(r.byDomain.get('1')).toMatchObject({ weight: 1, share: 1 })
+    for (const id of ['2', '3', '4', '5']) {
+      expect(r.byDomain.get(id)).toMatchObject({ weight: 0, share: 0 })
+    }
+    expect(r.overall.mastery).toBeCloseTo(1)
+    expect(Number.isFinite(r.overall.band.low)).toBe(true)
+  })
+
+  it('gives 0 overall when no domain has a usable weight', () => {
+    const domains = DOMAINS.map((d) => ({ ...d, weight: NaN }))
+    const r = build({ domains, cards: [], questionProgress: answerAll(QUESTIONS, '.') })
+    expect(r.overall).toMatchObject({ mastery: 0, confidence: 'low' })
+  })
+
   it('makes a domain the plain mean of its objectives', () => {
     const r = build({ cards: [], questionProgress: answerAll(inObjective('3.1', QUESTIONS), '.') })
     expect(r.byObjective.get('3.1')!.mastery).toBeCloseTo(1)

@@ -92,7 +92,7 @@ domain mastery = mean of its objectives' mastery     (every objective counts equ
 overall        = sum(domain weight * domain mastery) / sum(domain weights)
 ```
 
-Unstudied domains count as 0; they are never left out. With domain 1 (12%) perfect and nothing else studied, overall is 12.
+Unstudied domains count as 0; they are never left out. A negative or non-finite domain weight counts as 0. With domain 1 (12%) perfect and nothing else studied, overall is 12.
 
 A domain's half-width is the mean of its objectives' half-widths. Overall is the weight-averaged mean of the domain half-widths. This is conservative, because it assumes the objectives' errors move together. Confidence for a domain or overall is the label an objective with that half-width would get. So "high" overall needs about `highEvidence` fresh attempts in every objective, not in total. `evidence` for a domain or overall is the sum over its objectives.
 

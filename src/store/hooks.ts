@@ -245,18 +245,23 @@ const nowMs = () => Date.now()
 export const READINESS_REFRESH_MS = 15 * 60 * 1000
 
 /**
- * The current time, refreshed every `READINESS_REFRESH_MS` and whenever the
- * page becomes visible again. Idle (no timer or listener) while `enabled` is false.
+ * The current time, refreshed every `READINESS_REFRESH_MS` while the page
+ * isn't hidden, and whenever it becomes visible again. Idle (no timer or
+ * listener) while `enabled` is false.
  */
 function useRefreshingClock(enabled: boolean): number {
   const [clock, setClock] = useState(nowMs)
   useEffect(() => {
     if (!enabled) return
     const tick = () => setClock(nowMs())
+    // A hidden tab shows nothing, so skip the recompute; showing it again catches up.
+    const onInterval = () => {
+      if (document.visibilityState !== 'hidden') tick()
+    }
     const onVisible = () => {
       if (document.visibilityState === 'visible') tick()
     }
-    const id = setInterval(tick, READINESS_REFRESH_MS)
+    const id = setInterval(onInterval, READINESS_REFRESH_MS)
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       clearInterval(id)
@@ -269,8 +274,10 @@ function useRefreshingClock(enabled: boolean): number {
 /**
  * The readiness estimate (see `buildReadiness` and `docs/readiness.md`),
  * recomputed whenever question, PBQ or card progress changes, and when the
- * default clock ticks. Loading until
- * all three lists are read; the first error from any of them is reported.
+ * default clock ticks. Loading until all three lists are read; the first
+ * error from any of them is reported, and so is an error from the model
+ * itself (a `RangeError` for an out-of-range param or `now`), never thrown
+ * during render.
  * The content arrays are dependencies: keep them stable (the bundled content
  * is), or the model is rebuilt on every render.
  */
@@ -285,39 +292,41 @@ export function useReadiness(
   const { now, params } = options
   const clock = useRefreshingClock(now === undefined)
   const at = now ?? clock
-  const data = useMemo(
-    () =>
-      questionProgress.data && pbqProgress.data && cardProgress.data
-        ? buildReadiness({
-            domains,
-            questions,
-            questionProgress: questionProgress.data,
-            pbqs,
-            pbqProgress: pbqProgress.data,
-            cards,
-            cardProgress: cardProgress.data,
-            // Attempts made since the last tick are slightly in the future; they count as age 0.
-            now: at,
-            params,
-          })
-        : undefined,
-    [
-      domains,
-      questions,
-      pbqs,
-      cards,
-      questionProgress.data,
-      pbqProgress.data,
-      cardProgress.data,
-      at,
-      params,
-    ],
-  )
+  const built = useMemo((): { data?: Readiness; error?: Error } => {
+    if (!questionProgress.data || !pbqProgress.data || !cardProgress.data) return {}
+    try {
+      const data = buildReadiness({
+        domains,
+        questions,
+        questionProgress: questionProgress.data,
+        pbqs,
+        pbqProgress: pbqProgress.data,
+        cards,
+        cardProgress: cardProgress.data,
+        // Attempts made since the last tick are slightly in the future; they count as age 0.
+        now: at,
+        params,
+      })
+      return { data }
+    } catch (e) {
+      return { error: toError(e) }
+    }
+  }, [
+    domains,
+    questions,
+    pbqs,
+    cards,
+    questionProgress.data,
+    pbqProgress.data,
+    cardProgress.data,
+    at,
+    params,
+  ])
   const parts = [questionProgress, pbqProgress, cardProgress]
   return {
-    data,
+    data: built.data,
     loading: parts.some((p) => p.loading),
-    error: parts.find((p) => p.error)?.error,
+    error: parts.find((p) => p.error)?.error ?? built.error,
     waitingForOtherTabs: parts.some((p) => p.waitingForOtherTabs),
   }
 }
