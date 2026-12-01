@@ -25,9 +25,9 @@
     "stem": "Before buying a cloud-based HR application, the security team wants independent assurance about the vendor's security controls. Which item is MOST useful to request during procurement?",
     "options": [
       "The vendor's marketing brochure",
-      "A list of the vendor's other customers",
-      "The vendor's most recent independent audit report, such as a SOC 2 report, plus a completed security questionnaire",
-      "A copy of the vendor's source code"
+      "A list of the vendor's other customers in the same industry, with references",
+      "The vendor's latest SOC 2 report and a completed security questionnaire",
+      "A copy of the vendor's source code for the HR application to review in-house"
     ],
     "answers": [2],
     "explanations": [
@@ -45,14 +45,14 @@
     "stem": "When a company laptop is reported lost, what record BEST lets the company quickly work out who was responsible for the device and what data may have been on it?",
     "options": [
       "The firewall rule base",
-      "An asset inventory entry that shows the assigned user, asset tag and classification of data handled",
-      "The organization's network diagram",
-      "A list of open vulnerabilities for the laptop's model"
+      "The asset inventory record for that laptop",
+      "The organization's network diagram showing where each subnet is located",
+      "A list of open vulnerabilities reported for that laptop model by the last scan"
     ],
     "answers": [1],
     "explanations": [
       "Firewall rules show traffic policy, not who holds a device.",
-      "Assignment and accounting records tie each device to an owner or user and describe its purpose, which supports accountability and response.",
+      "Assignment and accounting records tie each device to its assigned user, asset tag and the classification of data it handles, which supports accountability and response.",
       "A network diagram shows topology, not individual device assignment.",
       "A vulnerability list helps patching but does not say who held the device."
     ],
@@ -64,14 +64,14 @@
     "objective": "4.2",
     "stem": "An organization is building a hardware asset inventory. Which TWO items belong in each record? (Choose two.)",
     "options": [
-      "The employee's personal browsing history",
+      "The laptop's current CPU and memory utilization",
       "The unique asset tag or serial number",
       "The plaintext local administrator password",
       "The assigned owner or custodian"
     ],
     "answers": [1, 3],
     "explanations": [
-      "Browsing history is user activity data, not an attribute of the asset, and collecting it raises privacy concerns.",
+      "Live utilization is changing telemetry for monitoring tools, not a stable attribute recorded in the asset inventory.",
       "A unique identifier lets the organization tell assets apart and track them through their life.",
       "Passwords must not be stored in an inventory; they belong in a secrets vault.",
       "Naming an owner makes someone accountable for the asset's security and lifecycle."
@@ -122,7 +122,7 @@
       "It makes the drives eligible for resale",
       "It proves the drives were wiped with a software tool rather than shredded",
       "It encrypts the data on the drives before disposal",
-      "It provides documented evidence that the media was destroyed, supporting audits and chain of custody"
+      "It documents that the media was destroyed, as evidence for audits"
     ],
     "answers": [3],
     "explanations": [
@@ -137,7 +137,7 @@
   {
     "id": "q-4.2-010",
     "objective": "4.2",
-    "stem": "A company is retiring a rack of backup tapes that held sensitive data and wants a method that destroys the data on magnetic media quickly. Which is the MOST appropriate method?",
+    "stem": "A company is retiring a rack of backup tapes that held sensitive data. The tapes will not be reused, and the data must be made unrecoverable quickly. Which is the MOST appropriate method?",
     "options": [
       "Degaussing with a strong magnetic field",
       "Overwriting a single time, then reusing the tapes elsewhere",

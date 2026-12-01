@@ -18,15 +18,10 @@
     "id": "q-2.3-007",
     "objective": "2.3",
     "stem": "A privileged program checks that a user has permission to a file, and then opens the file a moment later. An attacker repeatedly swaps the file for a link to a protected system file between the check and the open, and eventually gains access. Which vulnerability does this describe?",
-    "options": [
-      "Race condition (time-of-check to time-of-use)",
-      "Buffer overflow",
-      "SQL injection",
-      "Resource reuse"
-    ],
+    "options": ["Race condition", "Buffer overflow", "SQL injection", "Resource reuse"],
     "answers": [0],
     "explanations": [
-      "The state of the resource changes between the permission check and its use, which is the signature of a TOCTOU race condition.",
+      "The state of the file changes between the permission check and its use, which is a time-of-check to time-of-use (TOCTOU) race condition.",
       "No memory is overwritten; the flaw is in the timing between two operations.",
       "No database query is manipulated in this scenario.",
       "Resource reuse is residual data exposed to a new virtual machine; here the file's state is changed between check and use."
@@ -74,7 +69,7 @@
     "objective": "2.3",
     "stem": "A website echoes the value of a URL query parameter into the search results page without encoding it. An attacker emails a victim a crafted link, and when the victim clicks it, a script runs in the victim's browser with the site's privileges. Nothing is saved on the server. Which vulnerability is this?",
     "options": [
-      "Stored cross-site scripting",
+      "Stored (persistent) cross-site scripting",
       "Cross-site request forgery",
       "SQL injection",
       "Reflected cross-site scripting"
@@ -92,19 +87,19 @@
   {
     "id": "q-2.3-011",
     "objective": "2.3",
-    "stem": "A banking user is logged in and opens a malicious page in another tab. The page silently submits a form to the bank that transfers money, and the bank processes it because the request carries the user's valid session cookie. Which vulnerability is being exploited?",
+    "stem": "A banking user is logged in and opens a malicious page in another tab. The attacker's page silently submits a transfer form to the bank. The attacker never sees or obtains the session cookie; the user's browser attaches it to the request automatically, and the bank processes the transfer. Which vulnerability is being exploited?",
     "options": [
       "Cross-site request forgery",
       "Directory traversal",
       "Cross-site scripting",
-      "Buffer overflow"
+      "Session hijacking via cookie theft"
     ],
     "answers": [0],
     "explanations": [
       "The bank trusts any request carrying the session cookie without verifying that the user intended it.",
       "No file paths are manipulated in this attack.",
       "XSS runs attacker script within the vulnerable site; here the attacker's own page makes the request.",
-      "The attack abuses trust in session cookies, not memory handling."
+      "The attacker never steals or sees the cookie; the victim's own browser attaches it to the forged request."
     ],
     "difficulty": 2,
     "topics": ["Web-based vulnerabilities"]
@@ -134,7 +129,7 @@
     "objective": "2.3",
     "stem": "What is the main security risk of continuing to use a network appliance after the vendor's end-of-life date?",
     "options": [
-      "No new firmware patches will be released for newly discovered flaws",
+      "No firmware patches will be released for new flaws",
       "The appliance's hardware encryption keys will expire",
       "The appliance will stop forwarding packets on that date",
       "The appliance will automatically revert to default credentials"
@@ -154,17 +149,17 @@
     "objective": "2.3",
     "stem": "An attacker with brief physical access modifies a laptop's UEFI firmware so that malware reloads even after the operating system is wiped and reinstalled. Which control BEST addresses this class of vulnerability?",
     "options": [
-      "Increase the user's password length",
-      "Enable Secure Boot and require signed firmware updates with a firmware password",
-      "Install a second antivirus product in the OS",
-      "Reinstall the operating system more frequently"
+      "Require a longer and more complex password for the user's account",
+      "Enable Secure Boot, signed firmware updates and a firmware password",
+      "Deploy an EDR agent in the operating system to scan for malware",
+      "Reimage the laptop from a trusted golden image whenever it is reported"
     ],
     "answers": [1],
     "explanations": [
-      "A stronger password does not stop someone with physical access from altering firmware without protections.",
+      "A stronger account password does not stop someone with physical access from altering firmware that loads before the OS.",
       "Verifying signatures on boot code and firmware, and restricting who can change settings, blocks unauthorized firmware modification.",
-      "Software in the OS usually cannot see or clean firmware-level code that loads before the OS.",
-      "The malicious code lives in firmware and survives OS reinstalls."
+      "Tools running in the OS usually cannot see or clean firmware-level code that loads before the OS.",
+      "The malicious code lives in firmware and survives reimaging the drive."
     ],
     "difficulty": 3,
     "topics": ["Hardware vulnerabilities"]
@@ -204,17 +199,17 @@
     "objective": "2.3",
     "stem": "A cloud-hosted web application's instance role was given a wildcard policy allowing all actions on all storage buckets. After an attacker exploits a flaw in the app and uses the role's credentials, every bucket in the account is exposed. Which weakness MOST contributed to the scope of the breach?",
     "options": [
-      "Excessive permissions through a misconfigured identity and access policy",
-      "Hypervisor escape on the provider's host",
-      "Jailbroken administrator phone",
-      "Weak Wi-Fi encryption in the data center"
+      "An overly permissive IAM policy on the application's role",
+      "A VM escape on the cloud provider's shared physical host",
+      "Resource reuse exposing another tenant's leftover storage",
+      "An unpatched zero-day flaw in the provider's storage API"
     ],
     "answers": [0],
     "explanations": [
       "Granting far more access than the workload needs turned a single flaw into a total data exposure.",
-      "Nothing indicates the provider's virtualization layer was attacked; the credentials gave legitimate access.",
-      "No mobile device is part of this scenario.",
-      "The attack used an application flaw and the role's credentials, not a wireless weakness."
+      "Nothing indicates the provider's virtualization layer was attacked; the role's credentials gave access legitimately.",
+      "Resource reuse leaks residual data from reallocated storage; here the attacker read the account's own buckets through granted permissions.",
+      "The storage service worked as designed; it honored requests that the over-broad policy allowed."
     ],
     "difficulty": 2,
     "topics": ["Cloud-specific vulnerabilities", "Misconfiguration"]
@@ -279,15 +274,15 @@
     "objective": "2.3",
     "stem": "A company wants to lower the chance of receiving tampered or counterfeit network equipment. Which procurement control is MOST effective?",
     "options": [
-      "Buy from the lowest-priced seller on a marketplace",
-      "Install antivirus on the delivery trucks",
-      "Extend the warranty period on each device",
-      "Buy only from the manufacturer or authorized distributors and verify firmware integrity on receipt"
+      "Buy from any marketplace seller that has consistently high customer ratings",
+      "Run a vulnerability scan on each device once it is in production",
+      "Extend the warranty period and add a next-day replacement contract",
+      "Buy only from authorized channels and verify firmware integrity on arrival"
     ],
     "answers": [3],
     "explanations": [
-      "Cheaper unknown sellers raise the chance of counterfeit goods.",
-      "Antivirus does not apply to physical shipments.",
+      "Ratings reflect buyer satisfaction, not provenance; unknown resellers are a common source of counterfeit equipment.",
+      "A scan looks for known software flaws after deployment; it will not reliably reveal tampered hardware or implanted firmware.",
       "A warranty covers repair and replacement but does not detect or prevent tampering.",
       "Controlling the purchase channel and checking integrity limits the opportunities to insert tampered devices."
     ],
@@ -299,17 +294,17 @@
     "objective": "2.3",
     "stem": "A web application pulls in dozens of open-source libraries, and a widely reported flaw is found in one of them. The security team cannot quickly tell which of its applications include it. Which practice would BEST address this gap?",
     "options": [
-      "Encrypt the application's database",
-      "Enforce longer user passwords",
-      "Maintain a software bill of materials and run software composition analysis",
-      "Disable the application's logging"
+      "Run a weekly network vulnerability scan against the web servers",
+      "Place a web application firewall in front of each application",
+      "Maintain a software bill of materials (SBOM) for each application",
+      "Keep an inventory of servers and their operating system versions"
     ],
     "answers": [2],
     "explanations": [
-      "Encryption protects stored data but does not inventory components.",
-      "Password rules do not reveal which third-party components an application contains.",
+      "Network scans look at exposed services and may not see which library versions are compiled into each application.",
+      "A WAF may block some exploit attempts, but it does not tell the team which applications contain the library.",
       "An SBOM lists the components in each application, so affected software can be identified quickly when a flaw is announced.",
-      "Turning off logging reduces visibility and does not help find vulnerable components."
+      "A server inventory works at the host level and does not list the third-party libraries inside each application."
     ],
     "difficulty": 3,
     "topics": ["Supply chain vulnerabilities", "Application vulnerabilities"]
@@ -389,16 +384,16 @@
     "objective": "2.3",
     "stem": "An MDM platform reports that an employee's phone has been jailbroken. What is the PRIMARY security concern with that device?",
     "options": [
-      "The phone can no longer make voice calls",
-      "The phone's battery will drain faster",
-      "The phone's screen will be visible to nearby users",
-      "Built-in protections such as app sandboxing and code signing enforcement can be bypassed"
+      "The device's warranty and carrier support agreement are voided by the change",
+      "The phone can no longer install apps from the official app store",
+      "The device can no longer connect to the corporate Wi-Fi network",
+      "OS protections such as app sandboxing and code signing can be bypassed"
     ],
     "answers": [3],
     "explanations": [
-      "Jailbreaking does not disable calling; the risk is the weakened security model.",
-      "Battery impact is a convenience issue, not the primary security concern.",
-      "Screen visibility is unaffected by jailbreaking.",
+      "A voided warranty is a support and cost issue, not the primary security concern.",
+      "A jailbroken phone can generally still use the official store; the main concern is that the OS security model can be bypassed.",
+      "Jailbreaking does not stop Wi-Fi from working; it weakens the OS protections that keep apps isolated.",
       "Jailbreaking removes OS restrictions, so malicious apps can access data and processes they would normally be isolated from."
     ],
     "difficulty": 2,
@@ -409,17 +404,17 @@
     "objective": "2.3",
     "stem": "A vendor announces that an actively exploited flaw in its VPN appliance has no patch yet, but a configuration workaround is available. Which action BEST reduces risk until a patch is released?",
     "options": [
-      "Disable logging on the appliance to improve performance",
-      "Apply the vendor's workaround, add intrusion prevention rules for known exploit behavior, and increase monitoring of the appliance",
-      "Rely solely on signature-based antivirus on endpoints",
-      "Wait for the patch and take no interim action"
+      "Restart the appliance daily to clear any malicious code from memory",
+      "Apply the vendor's workaround and closely monitor the appliance",
+      "Rely on signature-based antivirus on the endpoints behind the VPN",
+      "Wait for the patch, then deploy it in the next scheduled maintenance window"
     ],
     "answers": [1],
     "explanations": [
-      "Logging helps detect exploitation; disabling it would hide any compromise.",
-      "Mitigations and extra detection reduce exposure to a flaw that cannot be patched yet.",
-      "Signatures for an unpatched, newly disclosed flaw may not exist, and endpoint antivirus does not protect the appliance.",
-      "Active exploitation means that waiting leaves the organization exposed."
+      "Restarts may remove some in-memory implants but leave the flaw open to immediate re-exploitation.",
+      "The workaround reduces exposure to the unpatched flaw, and extra monitoring helps detect any exploitation that still happens.",
+      "Signatures for a newly disclosed flaw may not exist, and endpoint antivirus does not protect the appliance itself.",
+      "Active exploitation means that waiting with no interim action leaves the organization exposed."
     ],
     "difficulty": 2,
     "topics": ["Zero-day vulnerabilities"]

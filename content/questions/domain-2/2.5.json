@@ -84,14 +84,14 @@
     "objective": "2.5",
     "stem": "A company has firewalls, servers and applications that each keep their own local logs, and incidents take hours to piece together. Which mitigation BEST improves the ability to detect suspicious activity across all of them?",
     "options": [
-      "Lengthen the retention period on each local log",
-      "Forward logs to a SIEM that correlates events and alerts on patterns",
+      "Lengthen the retention period on each device's local log",
+      "Forward all logs to a SIEM for correlation and alerting",
       "Disable verbose logging to reduce noise",
       "Increase the size of the local log files"
     ],
     "answers": [1],
     "explanations": [
-      "Longer retention helps investigation after the fact but does not correlate or alert.",
+      "Longer retention helps investigation after the fact but does not correlate events or raise alerts.",
       "Centralizing and correlating logs lets analysts see related events from many sources and be alerted quickly.",
       "Reducing logs removes evidence and weakens detection.",
       "Larger local files still leave events scattered and unmonitored."
@@ -104,14 +104,14 @@
     "objective": "2.5",
     "stem": "A developer needs to read application logs on a production server to troubleshoot errors but never needs to change anything on it. Which access is MOST consistent with the principle of least privilege?",
     "options": [
-      "Local administrator rights on the server",
+      "Local administrator rights on that one production server",
       "Membership in the Domain Admins group",
       "A role granting read-only access to the log directory",
       "The shared production service account password"
     ],
     "answers": [2],
     "explanations": [
-      "Administrator rights go far beyond reading logs.",
+      "Administrator rights, even on a single server, go far beyond reading logs.",
       "This grants broad control over the whole domain and is excessive for the task.",
       "Least privilege gives only the access needed for the task, here reading logs and nothing more.",
       "A shared privileged credential is excessive and prevents accountability."
@@ -144,17 +144,17 @@
     "objective": "2.5",
     "stem": "Auditors find that servers deployed from the same secure baseline have gradually drifted: some have local admin groups changed and firewall rules relaxed by hand. Which mitigation BEST ensures the baseline is maintained automatically?",
     "options": [
-      "Configuration management tooling or group policy that continually reapplies the approved baseline",
-      "An annual security awareness course for administrators",
-      "A larger penetration testing budget",
-      "A more detailed written baseline document"
+      "Configuration management that continually reapplies the approved baseline",
+      "Mandatory annual training on the baseline for every server administrator",
+      "Quarterly vulnerability scans that report servers deviating from the baseline",
+      "A more detailed written baseline with sign-off for every change"
     ],
     "answers": [0],
     "explanations": [
       "Automated enforcement detects and corrects deviations so systems return to the secure standard.",
-      "Training helps but does not technically prevent or correct drift.",
-      "Testing identifies weaknesses at a point in time and does not enforce settings.",
-      "Documentation defines the standard but does not enforce it on running systems."
+      "Training helps, but it does not technically prevent or correct drift.",
+      "Scans can reveal drift, but only periodically, and someone must still fix each server by hand.",
+      "Documentation and approvals define the standard but do not enforce it on running systems."
     ],
     "difficulty": 3,
     "topics": ["Configuration enforcement"]
@@ -164,14 +164,14 @@
     "objective": "2.5",
     "stem": "A vendor releases a patch for a vulnerability that is being actively exploited in the wild and that affects the company's internet-facing web servers. The company's normal policy deploys patches on the first Saturday of each month, which is three weeks away. What is the BEST action?",
     "options": [
-      "Wait for the scheduled monthly window",
-      "Treat it as an emergency, test it quickly in staging and deploy out of cycle",
+      "Wait for the scheduled monthly window and monitor the servers until then",
+      "Expedite it: test quickly in staging, then deploy out of cycle",
       "Deploy it to production immediately with no testing",
       "Ignore the patch and rely on antivirus"
     ],
     "answers": [1],
     "explanations": [
-      "Three more weeks of exposure to a known active exploit is an unacceptable risk.",
+      "Three more weeks of exposure to an actively exploited flaw is an unacceptable risk, and monitoring does not close the hole.",
       "Active exploitation of exposed systems justifies expediting the normal cycle while still testing to avoid outages.",
       "Skipping all testing risks breaking the services; a fast test is a better balance.",
       "Antivirus does not reliably stop exploitation of a server vulnerability, and the fix is available."
@@ -202,13 +202,18 @@
   {
     "id": "q-2.5-014",
     "objective": "2.5",
-    "stem": "A network engineer adds a rule to a router that permits traffic from the finance subnet to the database subnet and denies all other traffic to it. Which access control mechanism is being used?",
-    "options": ["Key stretching", "Data masking", "Tokenization", "An access control list (ACL)"],
+    "stem": "A network engineer adds a rule to a router that permits traffic from the finance subnet to the database subnet and denies all other traffic to it. Which mechanism is the engineer configuring?",
+    "options": [
+      "Network address translation",
+      "Data masking",
+      "Port mirroring",
+      "Access control list (ACL)"
+    ],
     "answers": [3],
     "explanations": [
-      "Key stretching strengthens stored passwords and is unrelated to traffic filtering.",
+      "NAT rewrites addresses as traffic crosses a boundary; it is not a set of permit and deny rules.",
       "Masking obscures sensitive values within data, not network traffic.",
-      "Tokenization replaces sensitive data with surrogates, not a means of filtering traffic.",
+      "Port mirroring copies traffic to a monitoring port; it does not permit or block anything.",
       "An ACL is a set of permit and deny rules that decides which traffic or users may reach a resource."
     ],
     "difficulty": 1,
@@ -239,7 +244,7 @@
     "objective": "2.5",
     "stem": "A security team debates blocking known malicious programs from running on kiosks versus permitting only approved programs. Because the kiosks need only three applications, which approach is MOST effective and why?",
     "options": [
-      "A block list, because it covers every threat once updated",
+      "A block list, because it covers every known threat once its entries are updated",
       "An application allow list, because everything not explicitly approved is denied",
       "Antivirus signatures alone, because they detect all malware",
       "A password policy, because it limits who can log in"
