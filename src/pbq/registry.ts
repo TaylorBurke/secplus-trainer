@@ -8,6 +8,7 @@
  */
 import type { Pbq, PbqType } from '../lib/content/schema'
 import { initialResponses, scorers } from '../lib/pbq'
+import { MatchRenderer } from './MatchRenderer'
 import { PlaceholderRenderer } from './PlaceholderRenderer'
 import type { PbqRegistry, PbqTypeDef } from './types'
 
@@ -16,10 +17,9 @@ export type { PbqRegistry, PbqRendererProps, PbqTypeDef } from './types'
 export const pbqRegistry: PbqRegistry = {
   match: {
     label: 'Match',
-    Renderer: PlaceholderRenderer,
+    Renderer: MatchRenderer,
     score: scorers.match,
     initialResponse: initialResponses.match,
-    placeholder: true,
   },
   ordering: {
     label: 'Ordering',

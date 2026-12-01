@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { IDBFactory } from 'fake-indexeddb'
 import type { Domain } from '../../lib/content'
 import { scorers, initialResponses } from '../../lib/pbq'
-import { fixturePbqs, matchFixture } from '../../lib/pbq/testing'
+import { fixturePbqs, matchFixture, orderingFixture } from '../../lib/pbq/testing'
 import { openProgressStore } from '../../lib/store'
 import { pbqRegistry, type PbqRegistry, type PbqRendererProps } from '../../pbq/registry'
 import {
@@ -296,7 +296,12 @@ describe('PBQ runner', () => {
   })
 
   it('does not let a placeholder renderer submit', async () => {
-    const user = await startMatch(pbqRegistry)
+    const user = userEvent.setup()
+    renderPage(pbqRegistry)
+    await user.click(
+      await screen.findByRole('button', { name: `Start: ${orderingFixture.prompt}` }),
+    )
+    await screen.findByRole('heading', { name: orderingFixture.prompt })
     expect(screen.getByText(/interactive view for this exercise type/)).toBeInTheDocument()
     const submit = screen.getByRole('button', { name: 'Submit' })
     expect(submit).toBeDisabled()

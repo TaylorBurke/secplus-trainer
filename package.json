@@ -19,6 +19,7 @@
     "hash-passphrase": "tsx scripts/hash-passphrase.ts"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
     "idb": "^8.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
