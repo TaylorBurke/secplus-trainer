@@ -1,0 +1,76 @@
+{
+  "id": "pbq-log-analysis-005",
+  "objective": "4.6",
+  "type": "log-analysis",
+  "topics": [
+    "Provisioning and de-provisioning user accounts",
+    "Permission assignments and implications",
+    "Attestation"
+  ],
+  "prompt": "The quarterly access review export for example.com is dated 2026-12-01. Compare each account with its HR status and answer the questions.",
+  "payload": {
+    "exhibits": [
+      {
+        "id": "iam",
+        "title": "Access review export",
+        "lines": [
+          "user     | hr_status                                   | account  | last_login | groups",
+          "asmith   | active                                      | enabled  | 2026-11-28 | AP-Clerks",
+          "bnguyen  | terminated 2026-09-30                       | enabled  | 2026-11-20 | Finance-Admins",
+          "cokafor  | active, moved from Sales to Finance 2026-08 | enabled  | 2026-11-27 | Sales-CRM, Finance-Approvers",
+          "dpetrov  | terminated 2026-10-15                       | disabled | 2026-10-14 | Engineering",
+          "ereyes   | active                                      | enabled  | 2026-11-30 | Support-Agents"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "orphan",
+        "kind": "lines",
+        "exhibit": "iam",
+        "prompt": "Select the account that should already have been de-provisioned but is still enabled.",
+        "explanation": "bnguyen was terminated on 2026-09-30 yet the account is enabled and logged in on 2026-11-20. dpetrov is also terminated, but that account is correctly disabled."
+      },
+      {
+        "id": "creep",
+        "kind": "single",
+        "prompt": "What problem does cokafor's account show?",
+        "options": [
+          "An orphaned account for a leaver",
+          "Privilege creep after a role change",
+          "A shared account used by several people",
+          "A weak password policy"
+        ],
+        "explanation": "After moving to Finance, cokafor kept the Sales-CRM group and gained Finance-Approvers. Permissions accumulate when old access is not removed at a transfer; this breaks least privilege."
+      },
+      {
+        "id": "control",
+        "kind": "dropdown",
+        "prompt": "Which process, run by managers each quarter, is designed to catch these issues?",
+        "options": ["Federation", "Single sign-on", "Identity proofing", "Attestation"],
+        "explanation": "Attestation (access recertification) has owners confirm that each person's access is still appropriate. Federation and SSO are about how people authenticate across systems, and identity proofing verifies who someone is when the account is created."
+      },
+      {
+        "id": "first",
+        "kind": "single",
+        "prompt": "bnguyen logged in 51 days after leaving. What is the best FIRST action?",
+        "options": [
+          "Delete the account immediately",
+          "Email bnguyen to ask why the account is being used",
+          "Wait for the next quarterly review",
+          "Disable the account and revoke active sessions and tokens, preserve the logs, then investigate"
+        ],
+        "explanation": "Containment comes first, and evidence must be kept. Deleting the account destroys evidence, contacting the user warns a possible insider or attacker, and waiting leaves access open."
+      }
+    ]
+  },
+  "solution": {
+    "answers": {
+      "orphan": [3],
+      "creep": 1,
+      "control": 3,
+      "first": 3
+    }
+  },
+  "explanation": "Compare the HR status with the account state. Line 3 is the leaver with a live account, the highest risk since it was used after termination. Line 4 is privilege creep: the transfer added access without removing the old. Periodic attestation is the detective control that finds both, while prompt de-provisioning and transfer-time permission changes prevent them. Because there was a login after termination, contain first (disable, revoke sessions) and keep evidence."
+}
