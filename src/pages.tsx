@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { QuizPage } from './quiz/QuizPage'
 import { Badge, Card, EmptyState, ProgressBar } from './components/ui'
 
 const linkButton =
@@ -30,7 +31,11 @@ export const Home = () => (
     </Card>
   </Page>
 )
-export const Quiz = () => <Page title="Quiz" />
+export const Quiz = () => (
+  <Page title="Quiz">
+    <QuizPage />
+  </Page>
+)
 export const Cards = () => <Page title="Cards" />
 export const Pbq = () => <Page title="PBQs" />
 export const Objectives = () => <Page title="Objectives" />

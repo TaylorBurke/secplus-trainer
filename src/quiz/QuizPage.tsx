@@ -1,0 +1,190 @@
+import { useEffect, useState } from 'react'
+import { content } from '../lib/content/loader'
+import type { Question } from '../lib/content/schema'
+import {
+  buildSession,
+  currentQuestion,
+  currentResponse,
+  finish,
+  next,
+  submit,
+  summarize,
+  type QuizFilter,
+  type QuizSession,
+  type Rng,
+} from '../lib/quiz'
+import { recordAnswer, useProgressList, useProgressStore } from '../store'
+import { Button, Card, EmptyState } from '../components/ui'
+import { QuestionView } from './QuestionView'
+import { Setup } from './Setup'
+import { Summary } from './Summary'
+import type { DomainInfo } from './types'
+
+const LEAVE_MESSAGE = 'Leave the quiz? Answered questions are already saved.'
+
+const bundledDomains: DomainInfo[] = (content.objectives?.domains ?? []).map((d) => ({
+  id: d.id,
+  weight: d.weight,
+  title: d.title,
+  objectives: d.objectives.map((o) => ({ id: o.id, title: o.title })),
+}))
+
+export function QuizPage({
+  questions = content.questions,
+  domains = bundledDomains,
+  rng,
+}: {
+  questions?: readonly Question[]
+  domains?: readonly DomainInfo[]
+  rng?: Rng | number | string
+}) {
+  const { store, error: storeError } = useProgressStore()
+  const progress = useProgressList('questionProgress')
+  const [session, setSession] = useState<QuizSession | null>(null)
+  const [confirmFinish, setConfirmFinish] = useState(false)
+  const [recordFailed, setRecordFailed] = useState(false)
+
+  const active = session !== null && session.phase !== 'summary'
+
+  // Leaving mid-session (reload, close, or following an app link) asks first.
+  useEffect(() => {
+    if (!active) return
+    const beforeUnload = (e: BeforeUnloadEvent) => e.preventDefault()
+    const onClick = (e: MouseEvent) => {
+      const a = e.target instanceof Element ? e.target.closest('a[href]') : null
+      if (!a || e.defaultPrevented || a.getAttribute('target') === '_blank') return
+      if (!window.confirm(LEAVE_MESSAGE)) {
+        e.preventDefault()
+        e.stopPropagation()
+      }
+    }
+    window.addEventListener('beforeunload', beforeUnload)
+    document.addEventListener('click', onClick, true)
+    return () => {
+      window.removeEventListener('beforeunload', beforeUnload)
+      document.removeEventListener('click', onClick, true)
+    }
+  }, [active])
+
+  const start = (filter: QuizFilter, length: number) => {
+    setConfirmFinish(false)
+    setSession(
+      buildSession({
+        questions,
+        filter,
+        length,
+        domains,
+        progress: progress.data ?? [],
+        rng,
+      }),
+    )
+  }
+
+  const onSubmit = (selected: number[]) => {
+    if (!session) return
+    const revealed = submit(session, selected)
+    setSession(revealed)
+    const response = currentResponse(revealed)
+    if (!response) return
+    if (!store) {
+      setRecordFailed(true)
+      return
+    }
+    recordAnswer(store, response).catch(() => setRecordFailed(true))
+  }
+
+  if (!session) {
+    return (
+      <Setup
+        questions={questions}
+        domains={domains}
+        ready={!progress.loading || storeError !== undefined}
+        storeError={storeError?.message}
+        onStart={start}
+      />
+    )
+  }
+
+  if (session.questions.length === 0) {
+    return (
+      <EmptyState
+        title="No questions match"
+        description={
+          session.filter.kind === 'unseen'
+            ? 'You have answered every question at least once.'
+            : session.filter.kind === 'weak'
+              ? 'No weak areas yet. Answer some questions first, or pick another mode.'
+              : 'There are no questions for that choice.'
+        }
+        action={<Button onClick={() => setSession(null)}>Change settings</Button>}
+      />
+    )
+  }
+
+  if (session.phase === 'summary') {
+    const summary = summarize(session)
+    return (
+      <Summary
+        session={session}
+        summary={summary}
+        domains={domains}
+        onNewQuiz={() => setSession(null)}
+        onRetryMissed={() =>
+          setSession(
+            buildSession({
+              questions,
+              filter: { kind: 'questions', ids: summary.missed },
+              length: summary.missed.length,
+              domains,
+              rng,
+            }),
+          )
+        }
+      />
+    )
+  }
+
+  const question = currentQuestion(session)!
+  return (
+    <div className="flex flex-col gap-4">
+      {recordFailed && (
+        <p role="alert" className="text-sm text-warning">
+          Some answers could not be saved to your progress.
+        </p>
+      )}
+      {confirmFinish && (
+        <Card role="alertdialog" aria-label="Finish quiz early" className="flex flex-col gap-3">
+          <p className="text-sm">
+            End the quiz now? {session.responses.length} answered so far are saved and counted; the
+            rest are skipped.
+          </p>
+          <div className="flex gap-2">
+            <Button
+              onClick={() => {
+                setConfirmFinish(false)
+                setSession(finish(session))
+              }}
+            >
+              End quiz
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirmFinish(false)}>
+              Keep going
+            </Button>
+          </div>
+        </Card>
+      )}
+      <QuestionView
+        key={session.index}
+        question={question}
+        position={session.index + 1}
+        total={session.questions.length}
+        answered={session.responses.length}
+        response={currentResponse(session)}
+        paused={confirmFinish}
+        onSubmit={onSubmit}
+        onNext={() => setSession(next(session))}
+        onFinish={() => setConfirmFinish(true)}
+      />
+    </div>
+  )
+}
