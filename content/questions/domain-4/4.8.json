@@ -37,7 +37,7 @@
       "A live attack against production systems by an external team",
       "An automated scan for missing patches",
       "A hands-on lab that has teams execute technical containment steps on a mirrored environment",
-      "A discussion-based session in which participants walk through a hypothetical incident and talk through their responses"
+      "A discussion-based walkthrough of a hypothetical incident and each person's response"
     ],
     "answers": [3],
     "explanations": [
@@ -55,16 +55,16 @@
     "stem": "During a phishing incident, several employees did not know whom to tell and waited two days before reporting the message. Which action would BEST reduce this problem in the future?",
     "options": [
       "Remove email access from all users",
-      "Provide regular security awareness and reporting training with a simple, well-known way to report",
+      "Provide awareness training plus one simple, well-known way to report suspicious email",
       "Add a longer password requirement",
-      "Upgrade the firewall's throughput"
+      "Deploy a stricter email gateway that filters more phishing messages before users see them"
     ],
     "answers": [1],
     "explanations": [
       "Removing email would stop business, and it does not teach anyone to report problems.",
       "Staff who know what to look for and how to report shorten detection and response time.",
       "Password length does not affect whether staff report phishing.",
-      "Throughput has no bearing on the reporting behaviour of people."
+      "Better filtering reduces how many phishing messages arrive, but some always get through and staff would still not know how to report them."
     ],
     "difficulty": 2,
     "topics": ["Training"]
@@ -95,8 +95,8 @@
     "stem": "After a breach investigation, which finding is a root cause rather than a symptom?",
     "options": [
       "Files on the file server were encrypted",
-      "The administrator's account had no multifactor authentication and reused a password exposed in an earlier third-party breach",
-      "The EDR product raised an alert at 02:14",
+      "The admin account had no MFA and reused a password leaked in an earlier breach",
+      "The EDR product raised a high-severity ransomware alert on the file server at 02:14",
       "The affected server was isolated from the network"
     ],
     "answers": [1],
@@ -174,9 +174,9 @@
     "objective": "4.8",
     "stem": "What is the purpose of a legal hold in a digital investigation?",
     "options": [
-      "To block all access to a system while it is being patched",
+      "To block all user access to a system while it is being patched or rebuilt after an incident",
       "To encrypt evidence for transport to the court",
-      "To require that potentially relevant data be preserved and not deleted or altered while litigation or investigation is possible",
+      "To preserve potentially relevant data so it is not deleted or altered during litigation",
       "To delay reporting a breach to affected customers"
     ],
     "answers": [2],
@@ -234,8 +234,8 @@
     "objective": "4.8",
     "stem": "A team has removed malware from a server and patched the flaw used to compromise it. Which activity belongs to the recovery phase?",
     "options": [
-      "Interviewing staff to build a timeline of the intrusion",
-      "Restoring data from a known-good backup, returning the server to production and monitoring it closely",
+      "Interviewing staff and reviewing logs to build a detailed timeline of the intrusion",
+      "Restoring from a known-good backup, returning to production and monitoring closely",
       "Writing the incident response plan from scratch",
       "Isolating the server from the network"
     ],

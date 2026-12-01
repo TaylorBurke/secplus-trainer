@@ -4,7 +4,7 @@
     "objective": "4.4",
     "stem": "Which statement best describes an SNMP trap?",
     "options": [
-      "An unsolicited message a managed device sends to the management station when a defined event occurs",
+      "A message a managed device sends unprompted to the manager when an event occurs",
       "A request the management station sends on a schedule to read counters from a device",
       "A summary record of the conversations between hosts, exported from a router",
       "An encrypted tunnel used to carry management traffic between sites"
@@ -25,7 +25,7 @@
     "stem": "A network team suspects that an internal workstation is sending an unusually large volume of data to an unfamiliar external address. They want to see which hosts talked to which destinations, on which ports and how many bytes moved, without capturing full packet contents. Which data source fits BEST?",
     "options": [
       "SNMP traps from the access switches",
-      "SCAP scan results for the workstation",
+      "SCAP compliance scan results for the workstation's configuration",
       "NetFlow or IPFIX records exported from the routers",
       "Antivirus signature update logs"
     ],
@@ -64,9 +64,9 @@
     "objective": "4.4",
     "stem": "A company's laptops are frequently off the corporate network, yet the security team needs detailed host telemetry such as process starts, file changes and local logins even while the laptops are offline. Which monitoring approach BEST meets this need?",
     "options": [
-      "Agentless monitoring that polls each laptop from a central server",
+      "Agentless monitoring that polls each laptop from a central collector every few minutes",
       "A SPAN port on the headquarters core switch",
-      "Agent-based monitoring, with software installed on each laptop that records locally and reports when it can",
+      "An agent installed on each laptop that records locally and uploads when online",
       "Periodic SNMP queries to each laptop"
     ],
     "answers": [2],
@@ -97,10 +97,10 @@
   {
     "id": "q-4.4-008",
     "objective": "4.4",
-    "stem": "A regulation requires a company to retain security logs for seven years. The logs will almost never be searched but must be kept intact for audits. Which approach is MOST appropriate?",
+    "stem": "A regulation requires a company to retain security logs for seven years. The logs will almost never be searched but must be kept intact for audits, and storage costs should stay low. Which approach is MOST appropriate?",
     "options": [
       "Archive the logs to low-cost, access-controlled, tamper-evident storage",
-      "Keep all seven years on the SIEM's fast search tier",
+      "Keep all seven years of logs on the SIEM's fast search tier for instant queries",
       "Reduce logging verbosity so fewer logs exist",
       "Raise alert thresholds so fewer alerts are produced"
     ],
@@ -118,20 +118,15 @@
     "id": "q-4.4-009",
     "objective": "4.4",
     "stem": "A vulnerability scanner repeatedly flagged a critical flaw on a web server. The administrator applied the vendor patch. Which activity should the analyst perform NEXT to confirm the problem is actually fixed?",
-    "options": [
-      "Validation, by rescanning the server and confirming the finding no longer appears",
-      "Alert tuning, by raising the severity threshold for this finding",
-      "Archiving, by moving the old scan report to long-term storage",
-      "Quarantine, by isolating the server from the network"
-    ],
+    "options": ["Validation", "Alert tuning", "Archiving", "Quarantine"],
     "answers": [0],
     "explanations": [
-      "Correct. After remediation, validation confirms the fix worked and the alert condition is gone.",
-      "Suppressing the alert would hide the finding without proving it was fixed.",
-      "Archiving preserves the report but does not show whether the vulnerability still exists.",
-      "Isolation is a containment action; it does not verify that the patch took effect."
+      "Correct. Validation, for example rescanning the server and confirming the finding is gone, confirms the fix worked.",
+      "Tuning, such as raising the threshold for this finding, would hide it without proving it was fixed.",
+      "Archiving moves old reports to long-term storage but does not show whether the vulnerability still exists.",
+      "Quarantine isolates a system as a containment action; it does not verify that the patch took effect."
     ],
-    "difficulty": 3,
+    "difficulty": 2,
     "topics": ["Alerting and monitoring activities", "Alerting and monitoring tools"]
   },
   {
@@ -161,15 +156,15 @@
     "options": [
       "Review failed login counts once a month",
       "Archive database logs to cold storage nightly",
-      "Run a quarterly configuration benchmark scan",
-      "Track CPU, memory, disk and storage utilization against a baseline and alert when thresholds are crossed"
+      "Run a quarterly configuration benchmark scan against the database server's settings",
+      "Track resource utilization against a baseline with threshold alerts"
     ],
     "answers": [3],
     "explanations": [
       "Failed logins relate to authentication attacks, not to capacity trends.",
       "Archiving retains data but gives no warning about resource exhaustion.",
       "A benchmark scan checks hardening, not live resource consumption.",
-      "Correct. Monitoring resource utilization with threshold alerts gives advance notice of capacity problems."
+      "Correct. Tracking CPU, memory, disk and storage use with threshold alerts gives advance notice of capacity problems."
     ],
     "difficulty": 2,
     "topics": ["Monitoring computing resources"]

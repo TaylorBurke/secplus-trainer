@@ -59,14 +59,14 @@
     "objective": "2.2",
     "stem": "Which scenario is an example of a removable device vector?",
     "options": [
-      "A vendor ships a software update that includes a backdoor",
+      "A vendor ships a software update that includes a hidden backdoor",
       "An employee reuses a password from a breached website",
-      "An employee plugs in a USB drive found in the parking lot and it installs malware",
+      "An employee connects a USB drive found in the parking lot",
       "An employee clicks a link in an unexpected text message"
     ],
     "answers": [2],
     "explanations": [
-      "That is a supply chain vector.",
+      "That is a supply chain vector: the malicious code arrives through a trusted supplier's update.",
       "That is a credential exposure problem, not delivery through removable media.",
       "Physical media that runs or delivers malware when connected is the textbook removable device vector.",
       "A malicious link in a text message is a message-based vector."
@@ -79,16 +79,16 @@
     "objective": "2.2",
     "stem": "A manufacturer must keep running a production-line controller whose operating system reached end of support years ago. The vendor issues no more patches, and the controller cannot be upgraded without recertifying the line. Which action is the MOST appropriate way to reduce risk?",
     "options": [
-      "Install a second antivirus product to compensate for the missing patches",
-      "Lengthen the administrator password policy",
-      "Rename the device to something less obvious",
-      "Isolate it on a dedicated network segment with strict access rules and monitoring"
+      "Install an additional antivirus agent to compensate for the missing patches",
+      "Enforce a longer, more complex administrator password on the controller",
+      "Schedule monthly vulnerability scans of the controller and record the results",
+      "Isolate it on a dedicated segment with strict access rules and monitoring"
     ],
     "answers": [3],
     "explanations": [
-      "Extra endpoint tools do not fix unpatched flaws in the OS and may not even run on such an old system.",
+      "Extra endpoint software does not fix the unpatched OS flaws and may not even run on such an old, certified system.",
       "Stronger passwords do not remove remotely exploitable vulnerabilities that will never be patched.",
-      "Obscuring the host name does not stop scanners or exploits against known flaws.",
+      "Scanning only confirms the known, unfixable flaws again each month; it does not reduce anyone's ability to reach and exploit them.",
       "When replacement or patching is impossible, compensating controls such as segmentation, tight ACLs and monitoring limit exposure."
     ],
     "difficulty": 3,
@@ -99,17 +99,17 @@
     "objective": "2.2",
     "stem": "Sales staff regularly connect their laptops to open Wi-Fi in cafes and airports and then use internal web applications. Which control BEST reduces the risk from this unsecure network vector?",
     "options": [
-      "Increase the length of the laptops' hard drive encryption key",
-      "Require a VPN or equivalent always-on encrypted tunnel before any corporate access",
-      "Hide the company's own Wi-Fi SSID",
-      "Disable the laptops' screen saver timeout"
+      "Increase the key length of the laptops' full-disk encryption",
+      "Require an always-on VPN before any access to corporate resources",
+      "Hide the SSID of the company's own office wireless network",
+      "Enforce a stronger password policy on the internal web applications"
     ],
     "answers": [1],
     "explanations": [
       "Disk encryption protects data at rest on a lost laptop, not traffic crossing a hostile network.",
       "An encrypted tunnel protects traffic from eavesdropping and on-path attacks on untrusted networks.",
-      "The risk comes from the public network the staff join, not from the visibility of the corporate SSID.",
-      "This has no effect on network eavesdropping, and removing it would weaken physical security."
+      "The risk comes from the public networks staff join, not from the visibility of the office SSID.",
+      "Longer passwords still cross the open network where they can be captured; the traffic itself needs protecting."
     ],
     "difficulty": 2,
     "topics": ["Unsecure networks"]
@@ -120,16 +120,16 @@
     "stem": "What is the most direct way to reduce the attack surface created by open service ports on a server?",
     "options": [
       "Disable unneeded services and block their ports",
-      "Enable more verbose application logging",
-      "Add a banner warning to every login page",
-      "Lengthen the DNS record time-to-live"
+      "Enable more verbose logging for every listening service",
+      "Add a legal warning banner to each service's login prompt",
+      "Move each service to a nonstandard port number"
     ],
     "answers": [0],
     "explanations": [
       "If a service is not running or reachable, it cannot be attacked, so removing what is unnecessary shrinks the surface.",
       "Logging helps detection but leaves the exposed services in place.",
       "A banner is a notice for users and does nothing to stop attacks on open ports.",
-      "DNS caching has no effect on which ports a server exposes."
+      "Port scanners find services on any port, so moving them is obscurity, not a reduction in what is exposed."
     ],
     "difficulty": 1,
     "topics": ["Open service ports"]
@@ -137,19 +137,19 @@
   {
     "id": "q-2.2-012",
     "objective": "2.2",
-    "stem": "Researchers find thousands of internet-connected IP cameras being recruited into a botnet. The cameras still use the manufacturer's default administrator password and expose a management interface to the internet. Which action would BEST have prevented the compromise on deployed cameras?",
+    "stem": "Researchers find thousands of internet-connected IP cameras being recruited into a botnet. The attackers simply logged in to each camera's internet-facing management interface using the manufacturer's published default administrator password. Which action would BEST have prevented the compromise on deployed cameras?",
     "options": [
-      "Install the camera software on a separate server",
-      "Change the default credentials at installation and restrict the management interface to internal networks",
-      "Replace the cameras' power supplies with surge-protected models",
-      "Increase the resolution of the video stream"
+      "Back up each camera's recorded footage automatically to an off-site cloud storage service",
+      "Change default passwords at setup and keep the admin interface off the internet",
+      "Encrypt the stored video footage on each camera with AES-256",
+      "Record each camera's serial number and location in the asset inventory"
     ],
     "answers": [1],
     "explanations": [
-      "Moving the software elsewhere does not change the exposed interface or the known default password on the cameras.",
+      "Off-site backups protect the footage, but the default login and the internet-facing interface that the botnet used stay exactly as they were.",
       "Eliminating the default credential and the unnecessary exposure removes both parts of the attack path.",
-      "Power protection has no bearing on remote access to the management interface.",
-      "Video quality is unrelated to how the cameras are accessed or secured."
+      "Encrypting recordings protects footage at rest but leaves the default login and exposed interface that the botnet used.",
+      "An inventory helps track devices but does not change the default password or the internet exposure."
     ],
     "difficulty": 2,
     "topics": ["Default credentials", "Open service ports"]
@@ -193,10 +193,10 @@
     "id": "q-2.2-015",
     "objective": "2.2",
     "stem": "Attackers compromise the website of an industry association that engineers at a target company visit every day, and plant code that infects visitors' browsers. Which technique is this?",
-    "options": ["Smishing", "Watering hole attack", "Tailgating", "Pretexting"],
+    "options": ["Typosquatting", "Watering hole", "Tailgating", "Pretexting"],
     "answers": [1],
     "explanations": [
-      "Smishing is delivered by text message, which is not the channel in this scenario.",
+      "Typosquatting registers a look-alike domain for users who mistype; here the real, correctly typed site itself was compromised.",
       "The attackers infect a site frequented by the intended victims instead of attacking the victims directly.",
       "Tailgating is following an authorized person through a physical door.",
       "Pretexting depends on an invented story told to the victim, not on infecting a trusted website."
@@ -224,16 +224,16 @@
     "objective": "2.2",
     "stem": "Which statement BEST distinguishes spear phishing from ordinary phishing?",
     "options": [
-      "Spear phishing uses personal details about a specific person or small group to make the message convincing",
-      "Spear phishing only targets unsecured wireless networks",
-      "Spear phishing is always carried out over the telephone",
-      "Spear phishing exploits a software flaw in the mail server"
+      "It is tailored with personal details about a specific person or small group",
+      "It targets only users who connect over unsecured wireless networks",
+      "It always impersonates a senior executive, such as the CEO or CFO",
+      "It exploits a vulnerability in the mail server instead of deceiving the recipient"
     ],
     "answers": [0],
     "explanations": [
       "Tailoring the message to named targets is what sets spear phishing apart from bulk campaigns.",
-      "Spear phishing is about the personalization of the lure, not the network the target is on.",
-      "Voice-based attacks are vishing; spear phishing is usually email.",
+      "Spear phishing is about personalizing the lure, not the network the target is on.",
+      "Impersonating an executive is common in BEC, but spear phishing can pose as anyone; what defines it is tailoring to the target.",
       "It relies on deceiving the recipient; it does not require a server vulnerability."
     ],
     "difficulty": 3,
@@ -277,13 +277,13 @@
   {
     "id": "q-2.2-020",
     "objective": "2.2",
-    "stem": "Which technique conceals data, such as a hidden payload or message, inside an ordinary-looking image file?",
-    "options": ["Salting", "Tokenization", "Hashing", "Steganography"],
+    "stem": "A phishing email carries an ordinary-looking JPEG image. Analysis shows that malicious code is hidden in the image's pixel data and is pulled out by a small loader script on the endpoint. Which technique did the attacker use to hide the payload in this image-based vector?",
+    "options": ["Digital signing", "Tokenization", "Hashing", "Steganography"],
     "answers": [3],
     "explanations": [
-      "Salting adds random data to a password before hashing; it has nothing to do with images.",
+      "A digital signature proves who created a file and that it is unchanged; it does not conceal anything inside the image.",
       "Tokenization substitutes sensitive values with surrogate tokens; it does not hide data inside files.",
-      "Hashing creates a fixed-length digest for integrity checks and does not conceal a payload within an image.",
+      "Hashing creates a fixed-length digest for integrity checks; a digest cannot be turned back into the hidden code.",
       "Steganography hides information in carrier files, such as the pixel data of an image, so that nothing looks unusual."
     ],
     "difficulty": 1,
@@ -315,14 +315,14 @@
     "stem": "An attacker compromises a staff member's account on the company's team chat platform and posts a link to a shared 'salary spreadsheet' in several channels. Colleagues click it and are asked to sign in on a fake page. Which vector is used to deliver the lure?",
     "options": [
       "Image-based vector",
-      "Message-based vector via instant messaging",
+      "Message-based vector",
       "Removable device vector",
       "Voice call vector"
     ],
     "answers": [1],
     "explanations": [
       "The lure is a link in a chat message, not a payload hidden in an image.",
-      "Chat and collaboration platforms deliver messages just like email or SMS, and here the lure arrives through a message.",
+      "Chat and collaboration platforms deliver messages just like email or SMS, and here the lure arrives as an instant message.",
       "No physical media is used.",
       "Nobody phoned the victims; the attack is carried in written chat messages."
     ],

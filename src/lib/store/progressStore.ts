@@ -78,6 +78,13 @@ export interface ProgressStore {
     id: string,
     attempt: { correct: boolean; at?: number },
   ): Promise<QuestionProgress>
+  /**
+   * Records one submitted quiz answer atomically: in a single transaction,
+   * appends the attempt to the question's history (keeping the last
+   * `QUESTION_ATTEMPT_CAP`) and adds one `questions` activity for the local
+   * date of `at` (default now). A failure writes neither.
+   */
+  answerQuestion(id: string, attempt: { correct: boolean; at?: number }): Promise<QuestionProgress>
   /** Replaces a card's scheduler state. `fsrs` must be plain JSON. */
   saveCardProgress(id: string, fsrs: JsonValue): Promise<CardProgress>
   /**
@@ -280,6 +287,42 @@ export async function openProgressStore(
         attempts: appendCapped(prev?.attempts ?? [], { at, correct }, QUESTION_ATTEMPT_CAP),
         ...stamp(prev),
       }))
+    },
+
+    async answerQuestion(id, { correct, at = now() }) {
+      requireId(id)
+      if (typeof correct !== 'boolean') throw new TypeError('correct must be a boolean')
+      requireTimestamp('at', at)
+      assertOpen()
+      const date = localDateKey(at)
+      const tx = db.transaction(['questionProgress', 'activity'], 'readwrite')
+      const questions = tx.objectStore('questionProgress')
+      const days = tx.objectStore('activity')
+      let record: QuestionProgress
+      try {
+        // Only IndexedDB requests are awaited, so the transaction stays open.
+        const prev = await questions.get(id)
+        record = {
+          id,
+          attempts: appendCapped(prev?.attempts ?? [], { at, correct }, QUESTION_ATTEMPT_CAP),
+          ...stamp(prev),
+        }
+        const day = addActivity(await days.get(date), date, 'questions', 1)
+        await questions.put(record)
+        await days.put(day)
+      } catch (err) {
+        tx.done.catch(() => {}) // the error below is what the caller sees
+        try {
+          tx.abort()
+        } catch {
+          // Already finished; nothing was written.
+        }
+        throw err
+      }
+      await tx.done
+      emit({ store: 'questionProgress', id })
+      emit({ store: 'activity', id: date })
+      return record
     },
 
     async saveCardProgress(id, fsrs) {

@@ -45,9 +45,9 @@
     "stem": "A company is donating retired laptops that contain solid-state drives which once held sensitive customer data. The laptops must still be usable by the recipient. Which method BEST ensures the data cannot be recovered?",
     "options": [
       "Perform a quick format and reinstall the operating system",
-      "Use the drive's secure erase or cryptographic erase function, then verify the result",
+      "Run the drive's built-in secure erase or crypto-erase command, then verify",
       "Delete all files and empty the recycle bin",
-      "Degauss the drives"
+      "Degauss each drive with a high-strength degausser, then reinstall the operating system"
     ],
     "answers": [1],
     "explanations": [
@@ -64,9 +64,9 @@
     "objective": "4.2",
     "stem": "During a network scan, a security analyst finds a device that is not listed in the organization's asset inventory. Which practice would MOST directly prevent unknown devices from going unnoticed in the future?",
     "options": [
-      "Continuous asset discovery that is reconciled against the inventory, with a named owner for each asset",
+      "Continuous asset discovery reconciled against the inventory, with an owner per asset",
       "Labelling all data with classification markings",
-      "Requiring every change to be approved by a change advisory board",
+      "Requiring every network change to be approved by a change advisory board before it is made",
       "Deploying data loss prevention agents on all servers"
     ],
     "answers": [0],
@@ -145,9 +145,9 @@
     "stem": "Analysts at a SOC are overwhelmed: a login-failure alert fires hundreds of times a day, almost always for a known vulnerability scanner that authenticates to many hosts. Which action is BEST?",
     "options": [
       "Disable the rule entirely",
-      "Raise the alert threshold so high that it rarely fires for anyone",
+      "Raise the alert threshold for every source so the rule rarely fires, cutting the volume",
       "Hire more analysts to review every alert",
-      "Tune the rule, for example by excluding the scanner's known address, while keeping detection for other sources"
+      "Tune the rule to exclude the scanner's address but keep alerting on all other sources"
     ],
     "answers": [3],
     "explanations": [
@@ -224,17 +224,17 @@
     "objective": "4.6",
     "stem": "An employee moves from accounting to marketing but still has access to accounting systems from the old role. Which process is designed to find and correct this kind of excess access?",
     "options": [
-      "Periodic access review and recertification (attestation) by resource owners",
-      "Single sign-on",
-      "Password rotation",
-      "Identity proofing"
+      "Periodic access reviews and attestation by resource owners",
+      "Single sign-on across all business applications",
+      "Mandatory password rotation every 90 days",
+      "Identity proofing that re-verifies the employee's identity when the role changes"
     ],
     "answers": [0],
     "explanations": [
       "Managers or owners periodically confirm who should have access, which catches permissions that accumulated after role changes.",
       "SSO simplifies authentication across applications but does not review whether the access is still appropriate.",
       "Changing passwords does not remove permissions the account should no longer hold.",
-      "Identity proofing verifies who someone is when accounts are created; it does not audit existing permissions."
+      "Identity proofing confirms who a person is; it does not audit which permissions their account still holds."
     ],
     "difficulty": 2,
     "topics": [
@@ -308,10 +308,10 @@
     "objective": "4.7",
     "stem": "A team automates its response so that any IP address generating repeated failed logins is blocked at the firewall immediately. An attacker then spoofs the addresses of the company's payment processor and triggers the rule, causing an outage. Which change BEST addresses this weakness while keeping most of the speed benefit?",
     "options": [
-      "Add an allow list of critical addresses and require human approval for blocks affecting critical services",
+      "Exempt critical partners via an allow list and require approval before blocking them",
       "Remove all automation and block addresses manually",
       "Make the block permanent so the attacker cannot retry",
-      "Lower the failed-login threshold so the rule fires sooner"
+      "Lower the failed-login threshold so the rule fires sooner and blocks attackers faster"
     ],
     "answers": [0],
     "explanations": [
@@ -329,9 +329,9 @@
     "stem": "An analyst confirms that a file server is actively encrypting files with ransomware. According to the incident response process, what should be done FIRST?",
     "options": [
       "Write the lessons-learned report",
-      "Isolate the server from the network to contain the incident while preserving its state",
+      "Isolate the server from the network while preserving its state",
       "Reimage the server immediately",
-      "Restore the files from last night's backup"
+      "Restore the encrypted files from last night's backup to get users working again"
     ],
     "answers": [1],
     "explanations": [
@@ -369,14 +369,14 @@
     "stem": "An analyst needs to determine whether a workstation attempted to resolve the hostname of a known command-and-control domain. Which data source is MOST directly useful?",
     "options": [
       "Vulnerability scan results",
-      "Badge reader logs",
+      "NetFlow records from the core router",
       "DNS query logs",
       "DHCP lease logs"
     ],
     "answers": [2],
     "explanations": [
       "Scan results list weaknesses on hosts, not the domains a workstation contacted.",
-      "Badge logs track physical entry and say nothing about network activity.",
+      "Flow records show which IP addresses and ports communicated, but not which hostname the workstation asked to resolve.",
       "DNS logs record which hostnames clients asked to resolve, directly answering the question.",
       "DHCP logs map IP addresses to devices but do not show which names were looked up."
     ],
@@ -391,14 +391,14 @@
       "The vulnerability scanner's policy template",
       "Web server access logs showing the requests received",
       "Web application firewall logs",
-      "Physical badge reader logs"
+      "DHCP lease logs for the web server subnet"
     ],
     "answers": [1, 2],
     "explanations": [
       "A scan template shows how scans are configured, not what happened to the application.",
       "Request logs reveal injection strings in URLs or parameters and the source addresses.",
       "WAF logs show which requests matched attack signatures and whether they were blocked.",
-      "Badge entries relate to physical access, not requests to a web application."
+      "DHCP leases map addresses to devices but contain nothing about the requests the application received."
     ],
     "difficulty": 2,
     "topics": ["Log data", "Data sources"]
