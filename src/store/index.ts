@@ -16,6 +16,8 @@ export {
   MAX_EXPORT_BYTES,
   MAX_NEW_CARD_LIMIT,
   EXPORT_FORMAT,
+  FLAG_REASONS,
+  MAX_FLAG_NOTE_LENGTH,
   PBQ_ATTEMPT_CAP,
   QUESTION_ATTEMPT_CAP,
   SCHEMA_VERSION,
@@ -25,6 +27,8 @@ export {
   type ActivityRecord,
   type CardProgress,
   type DailyGoals,
+  type FlagReason,
+  type FlagRecord,
   type JsonValue,
   type MergeResult,
   type Meta,
@@ -42,6 +46,8 @@ export {
 } from '../lib/store'
 export {
   useCardProgress,
+  useFlag,
+  useFlags,
   usePbqProgress,
   useProgressList,
   useProgressRecord,

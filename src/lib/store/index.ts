@@ -37,6 +37,8 @@ export {
   ProgressImportError,
   isDateKey,
   isDeviceId,
+  isFlagNote,
+  isFlagReason,
   isJsonValue,
   parseProgressExport,
   type ParseOptions,

@@ -17,6 +17,7 @@ import { requestSync } from '../../sync'
 
 const nowMs = () => Date.now()
 import { Badge, Button, Card, EmptyState, ProgressBar } from '../ui'
+import { FlagButton } from '../flag/FlagButton'
 import { emptyState, nextLine } from './messages'
 import { useReviewShortcuts } from './useReviewShortcuts'
 
@@ -306,6 +307,7 @@ export function ReviewSession({ store, items, summarize, onExit }: ReviewSession
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         {undoButton ?? <span />}
+        {revealed && <FlagButton itemId={card.id} />}
         <Button variant="ghost" onClick={onExit}>
           End session
         </Button>

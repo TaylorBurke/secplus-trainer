@@ -11,6 +11,7 @@ import {
   QUESTION_ATTEMPT_CAP,
   type ActivityRecord,
   type CardProgress,
+  type FlagRecord,
   type PbqProgress,
   type QuestionProgress,
 } from './types'
@@ -233,5 +234,35 @@ describe('attempt history merge', () => {
     expect(mergeAttempts([], one, 5)).toEqual(one)
     expect(mergeAttempts(one, [], 5)).toEqual(one)
     expect(mergeAttempts([], [], 5)).toEqual([])
+  })
+})
+
+describe('flags merge', () => {
+  const flag = (
+    updatedAt: number,
+    deviceId: string,
+    over: Partial<FlagRecord> = {},
+  ): FlagRecord => ({
+    id: 'q-1',
+    updatedAt,
+    deviceId,
+    reason: 'typo',
+    note: '',
+    createdAt: 1,
+    resolved: false,
+    ...over,
+  })
+
+  it('last write wins per item, so a later resolve beats an earlier edit', () => {
+    const local = flag(5, 'a', { note: 'mine' })
+    const remote = flag(9, 'b', { resolved: true })
+    expect(mergeRecord('flags', local, remote)).toBe(remote)
+    expect(mergeRecord('flags', remote, local)).toBeUndefined()
+  })
+
+  it('adds a flag the device does not have and is idempotent', () => {
+    const remote = flag(5, 'b')
+    expect(mergeRecord('flags', undefined, remote)).toBe(remote)
+    expect(mergeRecord('flags', remote, remote)).toBeUndefined()
   })
 })

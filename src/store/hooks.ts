@@ -3,6 +3,7 @@ import {
   ProgressStoreClosedError,
   SETTINGS_ID,
   type CardProgress,
+  type FlagRecord,
   type PbqProgress,
   type ProgressStore,
   type QuestionProgress,
@@ -176,6 +177,16 @@ export function useCardProgress(id: string): StoreQuery<CardProgress> {
 
 export function usePbqProgress(id: string): StoreQuery<PbqProgress> {
   return useProgressRecord('pbqProgress', id)
+}
+
+/** The flag on one item, if any. */
+export function useFlag(id: string): StoreQuery<FlagRecord> {
+  return useProgressRecord('flags', id)
+}
+
+/** Every flag, ordered by item ID. */
+export function useFlags(): StoreQuery<FlagRecord[]> {
+  return useProgressList('flags')
 }
 
 /** The settings record; `data` is undefined until something has been saved. */

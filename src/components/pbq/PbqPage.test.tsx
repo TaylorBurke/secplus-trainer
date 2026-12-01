@@ -317,3 +317,20 @@ describe('PBQ runner', () => {
     await waitFor(async () => expect(await store.list('pbqProgress')).toEqual([]))
   })
 })
+
+describe('flagging a PBQ', () => {
+  it('offers Flag after submitting and saves a flag on that PBQ', async () => {
+    const user = await startMatch()
+    expect(screen.queryByRole('button', { name: /^Flag/ })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    await screen.findByTestId('pbq-score')
+
+    await user.click(screen.getByRole('button', { name: /^Flag/ }))
+    const dialog = screen.getByRole('dialog', { name: 'Flag this item' })
+    await user.selectOptions(within(dialog).getByLabelText('Reason'), 'Unclear')
+    await user.click(within(dialog).getByRole('button', { name: 'Save flag' }))
+
+    expect(await screen.findByRole('button', { name: /^Flagged/ })).toBeInTheDocument()
+    expect(await store.get('flags', matchFixture.id)).toMatchObject({ reason: 'unclear' })
+  })
+})

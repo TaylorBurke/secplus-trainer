@@ -47,6 +47,7 @@ export function emptyExport(deviceId: string, now: number = Date.now()): Progres
       pbqProgress: [],
       settings: [],
       activity: [],
+      flags: [],
     },
   }
 }

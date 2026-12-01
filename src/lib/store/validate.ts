@@ -7,6 +7,8 @@ import {
 } from './schema'
 import {
   EXPORT_FORMAT,
+  FLAG_REASONS,
+  MAX_FLAG_NOTE_LENGTH,
   PBQ_ATTEMPT_CAP,
   QUESTION_ATTEMPT_CAP,
   SETTINGS_ID,
@@ -14,6 +16,7 @@ import {
   type ActivityCounts,
   type ActivityKind,
   type DailyGoals,
+  type FlagReason,
   type JsonValue,
   type ProgressExport,
   type ProgressRecords,
@@ -54,6 +57,11 @@ export const isTimestamp = (v: unknown): v is number =>
 
 /** A tally: a non-negative safe integer. */
 export const isCount = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0
+
+export const isFlagReason = (v: unknown): v is FlagReason => FLAG_REASONS.includes(v as FlagReason)
+
+export const isFlagNote = (v: unknown): v is string =>
+  typeof v === 'string' && v.length <= MAX_FLAG_NOTE_LENGTH
 
 export const isActivityKind = (v: unknown): v is ActivityKind =>
   ACTIVITY_KINDS.includes(v as ActivityKind)
@@ -178,6 +186,7 @@ const idChecks: Record<SyncedStoreName, (id: unknown) => boolean> = {
   pbqProgress: isRecordId,
   settings: (id) => id === SETTINGS_ID,
   activity: isDateKey,
+  flags: isRecordId,
 }
 
 const cleaners: Record<SyncedStoreName, (r: Obj, head: Head) => object | undefined> = {
@@ -203,6 +212,17 @@ const cleaners: Record<SyncedStoreName, (r: Obj, head: Head) => object | undefin
       PBQ_ATTEMPT_CAP,
     )
     return attempts && { ...head, attempts }
+  },
+  flags(r, head) {
+    if (!isFlagReason(r.reason) || !isFlagNote(r.note)) return undefined
+    if (!isTimestamp(r.createdAt) || typeof r.resolved !== 'boolean') return undefined
+    return {
+      ...head,
+      reason: r.reason,
+      note: r.note,
+      createdAt: r.createdAt,
+      resolved: r.resolved,
+    }
   },
   settings(r, head) {
     const out: Obj = { ...head }

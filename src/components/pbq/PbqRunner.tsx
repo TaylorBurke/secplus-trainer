@@ -6,6 +6,7 @@ import { pbqRegistry, pbqTypeDef, type PbqRegistry } from '../../pbq/registry'
 import { recordPbqResult, useProgressStore } from '../../store'
 import { requestSync } from '../../sync'
 import { Badge, Button, Card } from '../ui'
+import { FlagButton } from '../flag/FlagButton'
 import { percent } from './format'
 
 export interface PbqRunnerProps {
@@ -120,6 +121,7 @@ export function PbqRunner({ pbq, onExit, registry = pbqRegistry, rng }: PbqRunne
           onRetrySave={() => void record(submitted.score, submitted.at)}
           onTryAgain={restart}
           onExit={onExit}
+          pbqId={pbq.id}
         />
       )}
     </div>
@@ -133,7 +135,9 @@ function ScoreBreakdown({
   onRetrySave,
   onTryAgain,
   onExit,
+  pbqId,
 }: {
+  pbqId: string
   score: PbqScore
   explanation: string
   save: Save
@@ -206,6 +210,7 @@ function ScoreBreakdown({
         <Button variant="secondary" onClick={onExit}>
           Back to PBQs
         </Button>
+        <FlagButton itemId={pbqId} />
       </div>
     </Card>
   )

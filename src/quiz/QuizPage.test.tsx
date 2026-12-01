@@ -603,3 +603,42 @@ describe('save failures across sessions', () => {
     })
   })
 })
+
+describe('flagging a question', () => {
+  it('flags after answering, shows Flagged, and can remove the flag', async () => {
+    const user = setup()
+    await start(user)
+    expect(screen.queryByRole('button', { name: /^Flag/ })).toBeNull()
+    await answerCorrect(user)
+    await user.click(screen.getByRole('button', { name: 'Submit answer' }))
+
+    await user.click(await screen.findByRole('button', { name: /^Flag/ }))
+    const dialog = screen.getByRole('dialog', { name: 'Flag this item' })
+    await user.selectOptions(within(dialog).getByLabelText('Reason'), 'Typo')
+    await user.type(within(dialog).getByLabelText(/Note/), 'misspelt')
+    await user.click(within(dialog).getByRole('button', { name: 'Save flag' }))
+
+    expect(await screen.findByRole('button', { name: /^Flagged/ })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    const [saved] = await store.list('flags')
+    expect(saved).toMatchObject({ reason: 'typo', note: 'misspelt', resolved: false })
+    expect(saved.id).toMatch(/^q-1\.1-/)
+    expect(requestSync).toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: /^Flagged/ }))
+    await user.click(screen.getByRole('button', { name: 'Remove flag' }))
+    expect(await screen.findByRole('button', { name: /^Flag this item/ })).toBeInTheDocument()
+    expect(await store.list('flags')).toEqual([])
+  })
+
+  it('closes on Escape without saving', async () => {
+    const user = setup()
+    await start(user)
+    await answerCorrect(user)
+    await user.click(screen.getByRole('button', { name: 'Submit answer' }))
+    await user.click(await screen.findByRole('button', { name: /^Flag/ }))
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(await store.list('flags')).toEqual([])
+  })
+})

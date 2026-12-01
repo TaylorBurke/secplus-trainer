@@ -436,6 +436,7 @@ describe('mergeRecords', () => {
         pbqProgress: [],
         settings: [],
         activity: [],
+        flags: [],
       },
     }
     expect(await store.mergeRecords(blob)).toEqual({ applied: 1, skipped: 1 })
@@ -459,6 +460,7 @@ describe('mergeRecords', () => {
         pbqProgress: [],
         settings: [],
         activity: [],
+        flags: [],
       },
     }
     expect(await store.mergeRecords(blob)).toEqual({ applied: 1, skipped: 0 })
@@ -524,6 +526,7 @@ describe('mergeRecords', () => {
         pbqProgress: [],
         settings: [],
         activity: [],
+        flags: [],
       },
     })
     // Device IDs are UUIDs (hex), so '0' sorts below and 'z' above any of them.
@@ -595,11 +598,12 @@ describe('subscribe', () => {
       'pbqProgress',
       'settings',
       'activity',
+      'flags',
     ])
 
     unsubscribe()
     await store.recordQuestionAttempt('q-1', { correct: true })
-    expect(changes).toHaveLength(7)
+    expect(changes).toHaveLength(8)
   })
 })
 
@@ -607,7 +611,7 @@ describe('schema upgrades', () => {
   // A hypothetical v2 that gives settings an explicit newCardLimit of 20.
   const withDefault = <T extends object>(s: T) => ({ newCardLimit: 20, ...s })
   const v2: Migration = {
-    version: 2,
+    version: SCHEMA_VERSION + 1,
     async upgrade(_db, tx) {
       let cursor = await tx.objectStore('settings').openCursor()
       while (cursor) {
@@ -629,7 +633,7 @@ describe('schema upgrades', () => {
 
     const upgraded = await openProgressStore({ dbName: 'up', migrations: [...migrations, v2] })
     open.push(upgraded)
-    expect(await upgraded.getMeta()).toMatchObject({ deviceId, schemaVersion: 2 })
+    expect(await upgraded.getMeta()).toMatchObject({ deviceId, schemaVersion: SCHEMA_VERSION + 1 })
     expect(await upgraded.getSettings()).toMatchObject({
       examDate: '2027-03-01',
       newCardLimit: 20,
@@ -639,7 +643,7 @@ describe('schema upgrades', () => {
     await upgraded.updateSettings({ newCardLimit: undefined })
     await upgraded.importAll(v1Blob)
     expect((await upgraded.getSettings())?.newCardLimit).toBe(20)
-    expect((await upgraded.exportAll()).schemaVersion).toBe(2)
+    expect((await upgraded.exportAll()).schemaVersion).toBe(SCHEMA_VERSION + 1)
   })
 
   it('merges an export from an older schema version', async () => {
@@ -648,7 +652,7 @@ describe('schema upgrades', () => {
     await old.updateSettings({ examDate: '2027-06-01' })
     await old.recordQuestionAttempt('q-1', { correct: false })
     const v1Blob = await old.exportAll()
-    expect(v1Blob.schemaVersion).toBe(1)
+    expect(v1Blob.schemaVersion).toBe(SCHEMA_VERSION)
 
     const upgraded = await openProgressStore({
       dbName: 'new-device',
@@ -673,7 +677,7 @@ describe('schema upgrades', () => {
     store.close()
 
     const broken: Migration = {
-      version: 2,
+      version: SCHEMA_VERSION + 1,
       async upgrade(_db, tx) {
         const cursor = await tx.objectStore('questionProgress').openCursor()
         await cursor!.update({ ...cursor!.value, attempts: [] })
@@ -692,7 +696,7 @@ describe('schema upgrades', () => {
   it('runs every migration on a fresh database', async () => {
     const fresh = await openProgressStore({ dbName: 'fresh', migrations: [...migrations, v2] })
     open.push(fresh)
-    expect((await fresh.getMeta()).schemaVersion).toBe(2)
+    expect((await fresh.getMeta()).schemaVersion).toBe(SCHEMA_VERSION + 1)
     expect(await fresh.list('questionProgress')).toEqual([])
   })
 })
@@ -1259,5 +1263,75 @@ describe('reviewCardProgress', () => {
     ])
     expect((await store.get('cardProgress', 'c-1'))?.fsrs).toEqual({ reps: 2 })
     expect(activityTotals(await store.get('activity', localDateKey(at))).cards).toBe(2)
+  })
+})
+
+describe('flags', () => {
+  it('saves, keeps createdAt while open, and reopens a resolved flag', async () => {
+    const { store, clock } = await makeStore('flags', 1_000)
+    const first = await store.saveFlag('q-1', { reason: 'typo', note: 'recieve' })
+    expect(first).toMatchObject({ reason: 'typo', note: 'recieve', createdAt: 1_000 })
+    expect(first.resolved).toBe(false)
+
+    clock.set(2_000)
+    const edited = await store.saveFlag('q-1', { reason: 'unclear' })
+    expect(edited).toMatchObject({ reason: 'unclear', note: '', createdAt: 1_000 })
+
+    clock.set(3_000)
+    expect((await store.setFlagResolved('q-1', true)).resolved).toBe(true)
+    clock.set(4_000)
+    const again = await store.saveFlag('q-1', { reason: 'other' })
+    expect(again).toMatchObject({ resolved: false, createdAt: 4_000 })
+  })
+
+  it('validates input and rejects resolving a missing flag', async () => {
+    const { store } = await makeStore('flags-bad')
+    await expect(store.saveFlag('q-1', { reason: 'rude' as never })).rejects.toThrow(RangeError)
+    await expect(store.saveFlag('q-1', { reason: 'typo', note: 'x'.repeat(1001) })).rejects.toThrow(
+      RangeError,
+    )
+    await expect(store.setFlagResolved('nope', true)).rejects.toThrow(RangeError)
+    expect(await store.list('flags')).toEqual([])
+  })
+
+  it('deletes, emits changes and round-trips through export and import', async () => {
+    const { store } = await makeStore('flags-io')
+    const changes: StoreChange[] = []
+    store.subscribe((c) => changes.push(c))
+    await store.saveFlag('c-1', { reason: 'wrong-answer', note: 'n' })
+    await store.saveFlag('p-1', { reason: 'other' })
+    const blob = await store.exportAll()
+    expect(blob.records.flags.map((f) => f.id)).toEqual(['c-1', 'p-1'])
+
+    await store.deleteFlag('c-1')
+    expect((await store.list('flags')).map((f) => f.id)).toEqual(['p-1'])
+    expect(changes.at(-1)).toEqual({ store: 'flags', id: 'c-1' })
+
+    await store.importAll(blob)
+    expect((await store.list('flags')).map((f) => f.id)).toEqual(['c-1', 'p-1'])
+  })
+
+  it('merges flags from another device, last write winning', async () => {
+    const { store: a } = await makeStore('flags-a', 1_000)
+    const { store: b, clock: cb } = await makeStore('flags-b', 1_000)
+    await a.saveFlag('q-1', { reason: 'typo', note: 'a' })
+    cb.set(5_000)
+    await b.saveFlag('q-1', { reason: 'unclear', note: 'b' })
+    expect(await a.mergeRecords(await b.exportAll())).toEqual({ applied: 1, skipped: 0 })
+    expect((await a.get('flags', 'q-1'))?.note).toBe('b')
+  })
+
+  it('upgrades a v1 database, keeping its data and adding an empty flags store', async () => {
+    const v1Only = migrations.filter((m) => m.version === 1)
+    const old = await openProgressStore({ dbName: 'v1db', migrations: v1Only })
+    await old.recordQuestionAttempt('q-1', { correct: true })
+    old.close()
+    const upgraded = await openProgressStore({ dbName: 'v1db' })
+    open.push(upgraded)
+    expect((await upgraded.getMeta()).schemaVersion).toBe(SCHEMA_VERSION)
+    expect(await upgraded.list('flags')).toEqual([])
+    expect(await upgraded.list('questionProgress')).toHaveLength(1)
+    await upgraded.saveFlag('q-1', { reason: 'typo' })
+    expect(await upgraded.list('flags')).toHaveLength(1)
   })
 })
