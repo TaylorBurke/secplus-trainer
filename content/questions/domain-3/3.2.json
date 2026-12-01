@@ -4,10 +4,10 @@
     "objective": "3.2",
     "stem": "How should traffic be handled when it moves from a lower-trust security zone into a higher-trust one?",
     "options": [
-      "It should flow freely, because zones are only labels for administrators.",
+      "It should flow freely, because zones are only organizational labels for administrators.",
       "It should be allowed whenever the destination host is patched.",
-      "It should be encrypted but not filtered.",
-      "It should pass through an enforcement point, such as a firewall, that allows only explicitly permitted flows."
+      "It should be encrypted in transit but not filtered, because encryption already protects it.",
+      "It should cross an enforcement point, such as a firewall, that allows only permitted flows."
     ],
     "answers": [3],
     "explanations": [
@@ -195,16 +195,16 @@
     "stem": "A compromised, already-authenticated employee laptop starts answering DHCP requests and handing out a malicious gateway. Which switch feature BEST prevents this?",
     "options": [
       "MAC address filtering on the access port",
-      "DHCP snooping with only the legitimate server's port marked as trusted.",
+      "DHCP snooping with only the legitimate server's port trusted",
       "802.1X authentication of the laptop",
-      "Spanning tree protocol"
+      "Spanning tree with BPDU guard on access ports"
     ],
     "answers": [1],
     "explanations": [
       "The laptop's MAC is already allowed, so filtering would not stop the rogue responses.",
       "Snooping drops DHCP server messages received on untrusted access ports.",
       "The laptop has already authenticated, so 802.1X does not stop it from running a rogue DHCP service.",
-      "Spanning tree prevents switching loops and has no effect on DHCP responses."
+      "Spanning tree and BPDU guard prevent switching loops and rogue switches; they have no effect on DHCP responses."
     ],
     "difficulty": 3,
     "topics": ["Port security"]
@@ -215,14 +215,14 @@
     "stem": "Which type of firewall understands application-layer content such as HTTP requests and can allow or deny based on that content?",
     "options": [
       "A stateless packet filter",
-      "An application-layer (layer 7) firewall",
+      "A layer 7 firewall",
       "A layer 2 switch ACL",
       "A basic router with NAT"
     ],
     "answers": [1],
     "explanations": [
       "A stateless filter checks each packet against address and port rules without context.",
-      "It inspects the application protocol and its content, not just addresses and ports.",
+      "A layer 7 (application-layer) firewall inspects the application protocol and its content, not just addresses and ports.",
       "Switch ACLs operate on lower-layer fields and not on application content.",
       "NAT rewrites addresses and gives no content inspection."
     ],
@@ -254,10 +254,10 @@
     "objective": "3.2",
     "stem": "A laptop on a full-tunnel VPN sends all traffic through the corporate network, while a colleague's laptop uses a split tunnel. Which risk is specific to the split tunnel?",
     "options": [
-      "All Internet traffic must be backhauled, increasing latency for the user.",
-      "Corporate traffic is sent unencrypted to the resource.",
+      "All Internet traffic must be backhauled through headquarters, which adds latency for the user.",
+      "Corporate-bound traffic is sent unencrypted from the laptop to the internal resource.",
       "The VPN gateway cannot authenticate the user.",
-      "A compromised laptop can bridge the Internet and the corporate network, and its direct Internet traffic bypasses corporate inspection."
+      "Direct Internet traffic skips corporate inspection, and the laptop can bridge both networks."
     ],
     "answers": [3],
     "explanations": [
@@ -289,10 +289,10 @@
     "objective": "3.2",
     "stem": "A company discovers constant brute-force attempts against a remote desktop service exposed directly to the Internet. Which change BEST removes the exposure?",
     "options": [
-      "Move the service to a different non-standard port.",
-      "Make the account passwords longer and leave the service exposed.",
+      "Move the service to a different non-standard port so automated scanners miss it.",
+      "Make the account passwords longer and leave the service exposed to the Internet.",
       "Add an IDS signature that alerts on failed logins.",
-      "Remove direct exposure and require access through a VPN or gateway that enforces multifactor authentication."
+      "Remove direct exposure and require access via a VPN or gateway that enforces MFA."
     ],
     "answers": [3],
     "explanations": [
@@ -349,16 +349,16 @@
     "objective": "3.2",
     "stem": "Which TWO are characteristics of an SD-WAN? Choose two.",
     "options": [
-      "It requires MPLS as the only supported transport.",
+      "It replaces the Internet links at each branch with dedicated MPLS circuits.",
       "Centralized policy and orchestration across branch locations.",
-      "It removes any need for encryption between sites.",
+      "It authenticates each remote user before granting access to individual applications.",
       "Dynamic path selection across multiple transports such as broadband and LTE."
     ],
     "answers": [1, 3],
     "explanations": [
-      "SD-WAN is designed to use a mix of transports, not MPLS alone.",
+      "SD-WAN is designed to use a mix of transports, often adding broadband and LTE alongside or instead of MPLS, rather than mandating MPLS.",
       "A central controller manages configuration and policy for all sites.",
-      "SD-WAN typically encrypts overlay tunnels; it does not remove the need.",
+      "Per-user, per-application access decisions describe zero trust network access (ZTNA); SD-WAN connects sites and steers traffic between them.",
       "Traffic can be steered to the best link based on policy and measured performance."
     ],
     "difficulty": 1,
@@ -388,15 +388,10 @@
     "id": "q-3.2-027",
     "objective": "3.2",
     "stem": "A small clinic has limited IT staff and wants one appliance at its Internet connection that combines firewalling, intrusion prevention, malware filtering and content filtering. Which fits BEST?",
-    "options": [
-      "A unified threat management (UTM) appliance",
-      "A jump server",
-      "A load balancer",
-      "A passive network tap"
-    ],
+    "options": ["A UTM appliance", "A jump server", "A load balancer", "A passive network tap"],
     "answers": [0],
     "explanations": [
-      "A UTM consolidates several security functions in one device, which suits small teams.",
+      "A unified threat management (UTM) appliance consolidates several security functions in one device, which suits small teams.",
       "A jump server provides controlled administrative access, not these filtering functions.",
       "A load balancer distributes traffic across servers and is not a security consolidation device.",
       "A tap only copies traffic for monitoring and performs no filtering."
@@ -429,17 +424,17 @@
     "objective": "3.2",
     "stem": "A secure web gateway decrypts outbound TLS to inspect it for malware. Which consequence must the organization plan for?",
     "options": [
-      "Traffic becomes unencrypted between the client and the Internet site.",
-      "The gateway needs the private keys of every Internet web site.",
-      "Clients must trust the gateway's certificate authority, and applications that pin certificates may break.",
-      "Inspection works only for traffic on port 80."
+      "Traffic is left unencrypted between the gateway and the external web site.",
+      "The gateway needs a copy of the private key of every external web site.",
+      "Clients must trust the gateway's CA, and apps that pin certificates may break.",
+      "Users' browsers will still show each site's original certificate, unchanged."
     ],
     "answers": [2],
     "explanations": [
       "The gateway typically re-encrypts the connection to the destination.",
       "It generates its own certificates and never has the sites' private keys.",
       "Inspection replaces the server's certificate with one issued by the gateway's CA, which clients must trust.",
-      "TLS inspection targets encrypted traffic such as that on port 443."
+      "Browsers see a certificate the gateway issued for the site, not the original one, which is why the gateway's CA must be trusted."
     ],
     "difficulty": 3,
     "topics": ["Secure communication and access"]
