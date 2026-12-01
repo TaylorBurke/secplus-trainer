@@ -127,6 +127,10 @@ describe('HomePage', () => {
     expect(weak[0]).toHaveAttribute('href', '/quiz?mode=objective&objective=1.2&n=10&start=1')
     expect(weak[1]).toHaveAttribute('href', '/quiz?mode=objective&objective=2.1&n=10&start=1')
 
+    expect(screen.getAllByRole('link', { name: /^Review cards for objective/ })[0]).toHaveAttribute(
+      'href',
+      '/cards?objective=1.2',
+    )
     expect(screen.getByRole('link', { name: '10 weak-area questions' })).toHaveAttribute(
       'href',
       '/quiz?mode=weak&n=10&start=1',

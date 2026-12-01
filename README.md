@@ -25,7 +25,7 @@ Phone use centres on cards and quick quizzes. PBQs are built for a desk.
 | Drag and drop | dnd-kit |
 | Scheduling | ts-fsrs |
 | Local storage | IndexedDB (idb) |
-| Offline | PWA with service worker |
+| Offline | PWA (vite-plugin-pwa / Workbox): app shell and bundled content precached, `/api/*` never cached, "Update available" prompt before reload |
 | Hosting | Cloudflare Pages |
 | Sync | One Pages Function + KV, passphrase auth |
 

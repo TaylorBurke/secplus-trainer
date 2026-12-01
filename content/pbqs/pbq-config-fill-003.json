@@ -1,0 +1,120 @@
+{
+  "id": "pbq-config-fill-003",
+  "objective": "5.2",
+  "type": "config-fill",
+  "topics": ["Risk assessment", "Risk analysis", "Risk management strategies"],
+  "prompt": "Complete the quantitative risk analysis. SLE = asset value x exposure factor. ALE = SLE x ARO (annualised rate of occurrence). Then choose the risk management strategy that matches each planned response.",
+  "payload": {
+    "scenario": "Three risks are on the register. Customer database: stolen records would lose half of its value to the company. Storefront: an outage makes it unusable, and is expected twice a year. Laptops: a lost laptop is a total loss, and about five are lost each year.",
+    "columns": [
+      {
+        "id": "risk",
+        "label": "Risk"
+      },
+      {
+        "id": "av",
+        "label": "Asset value"
+      },
+      {
+        "id": "ef",
+        "label": "Exposure factor"
+      },
+      {
+        "id": "sle",
+        "label": "SLE",
+        "options": ["$2,000", "$10,000", "$50,000", "$120,000", "$200,000", "$400,000"]
+      },
+      {
+        "id": "aro",
+        "label": "ARO (per year)"
+      },
+      {
+        "id": "ale",
+        "label": "ALE",
+        "options": ["$10,000", "$25,000", "$50,000", "$100,000", "$240,000", "$400,000"]
+      },
+      {
+        "id": "response",
+        "label": "Planned response"
+      },
+      {
+        "id": "strategy",
+        "label": "Strategy",
+        "options": ["Accept", "Avoid", "Mitigate", "Transfer"]
+      }
+    ],
+    "rows": [
+      {
+        "id": "db",
+        "cells": [
+          "Customer database breach",
+          "$400,000",
+          "50%",
+          {
+            "blank": "db-sle"
+          },
+          "0.25",
+          {
+            "blank": "db-ale"
+          },
+          "Buy a cyber insurance policy that costs $20,000 a year and pays out after a breach",
+          {
+            "blank": "db-strategy"
+          }
+        ]
+      },
+      {
+        "id": "shop",
+        "cells": [
+          "Storefront outage",
+          "$120,000",
+          "100%",
+          {
+            "blank": "shop-sle"
+          },
+          "2",
+          {
+            "blank": "shop-ale"
+          },
+          "Add a second hosting site with automatic failover, costing $60,000 a year",
+          {
+            "blank": "shop-strategy"
+          }
+        ]
+      },
+      {
+        "id": "laptop",
+        "cells": [
+          "Laptop loss",
+          "$2,000",
+          "100%",
+          {
+            "blank": "lap-sle"
+          },
+          "5",
+          {
+            "blank": "lap-ale"
+          },
+          "The only further controls would cost $25,000 a year, more than the loss they would prevent, so management keeps the risk as is",
+          {
+            "blank": "lap-strategy"
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "blanks": {
+      "db-sle": ["$200,000"],
+      "db-ale": ["$50,000"],
+      "db-strategy": ["Transfer"],
+      "shop-sle": ["$120,000"],
+      "shop-ale": ["$240,000"],
+      "shop-strategy": ["Mitigate"],
+      "lap-sle": ["$2,000"],
+      "lap-ale": ["$10,000"],
+      "lap-strategy": ["Accept"]
+    }
+  },
+  "explanation": "Customer database: SLE = $400,000 x 50% = $200,000; ALE = $200,000 x 0.25 = $50,000. Insurance shifts the financial loss to another party, so it is transfer. Storefront: SLE = $120,000 x 100% = $120,000; ALE = $120,000 x 2 = $240,000. A failover site reduces the likelihood and impact of an outage, so it is mitigation. Laptops: SLE = $2,000; ALE = $2,000 x 5 = $10,000. The control would cost $25,000 a year against an ALE of $10,000, so it is not worth buying and knowingly keeping the risk is acceptance. By contrast, insurance at $20,000 is well below the $50,000 ALE and failover at $60,000 is well below $240,000. Common slips are forgetting the exposure factor (which would give $400,000 for the database SLE) and forgetting the ARO."
+}

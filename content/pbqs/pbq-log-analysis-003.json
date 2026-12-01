@@ -1,0 +1,94 @@
+{
+  "id": "pbq-log-analysis-003",
+  "objective": "4.3",
+  "type": "log-analysis",
+  "topics": ["Identification methods", "Analysis", "Validation of remediation"],
+  "prompt": "Review the vulnerability scan output for three example.com hosts and answer the questions.",
+  "payload": {
+    "exhibits": [
+      {
+        "id": "scan",
+        "title": "Vulnerability scan report",
+        "lines": [
+          "Scan profile: full, credentialed (authenticated login to each host), targets 192.0.2.10 - 192.0.2.30",
+          "Host 192.0.2.10 web01.example.com | exposure: internet-facing | role: public storefront",
+          "  [CRITICAL 9.8] Remote code execution in WebFramework 4.1 | vendor patch available | exploit code is public",
+          "  [MEDIUM 5.3] Missing X-Content-Type-Options response header",
+          "Host 192.0.2.20 files01.example.com | exposure: internal VLAN only | role: file server",
+          "  [HIGH 8.1] SMBv1 protocol enabled",
+          "  [LOW 3.1] Server certificate expires in 28 days",
+          "Host 192.0.2.30 mail01.example.com | exposure: internal VLAN only | role: mail relay",
+          "  [HIGH 7.5] OpenSSH 8.x version banner matches vulnerable range | version taken from banner only | package changelog shows the vendor fix was backported"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "type",
+        "kind": "single",
+        "prompt": "What type of scan produced this report?",
+        "options": [
+          "Non-credentialed (unauthenticated) scan",
+          "Credentialed scan",
+          "Passive monitoring of network traffic",
+          "Penetration test with exploitation"
+        ],
+        "explanation": "The first line says the scanner logged in to each host, which is a credentialed scan. That is also how it can read package changelogs, as in the last line."
+      },
+      {
+        "id": "first",
+        "kind": "dropdown",
+        "prompt": "Which finding should be remediated first?",
+        "options": [
+          "web01: remote code execution in WebFramework 4.1",
+          "files01: SMBv1 enabled",
+          "mail01: OpenSSH banner match",
+          "files01: certificate expires in 28 days"
+        ],
+        "explanation": "Priority depends on severity and context. The web01 flaw is critical, exploit code is public, a patch exists and the host faces the internet. SMBv1 is serious but internal, the OpenSSH item is probably not real, and the certificate item is low."
+      },
+      {
+        "id": "fp",
+        "kind": "lines",
+        "exhibit": "scan",
+        "prompt": "Select the finding that is most likely a false positive.",
+        "explanation": "The match rests on the version banner alone, while the package changelog shows the fix was backported by the vendor, so the version number misleads. It should be verified and then marked as a false positive."
+      },
+      {
+        "id": "true",
+        "kind": "multi",
+        "prompt": "Which TWO statements are supported by the exhibit?",
+        "options": [
+          "A vendor patch exists for the critical web01 finding",
+          "files01 is reachable from the internet",
+          "The mail01 finding is confirmed exploitable",
+          "Exploit code is publicly available for the critical web01 finding",
+          "Only one host was scanned"
+        ],
+        "explanation": "Line 3 states both that a patch is available and that exploit code is public. files01 is internal only, nothing confirms mail01 is exploitable, and three hosts were scanned."
+      },
+      {
+        "id": "next",
+        "kind": "single",
+        "prompt": "After web01 is patched, what should happen next?",
+        "options": [
+          "Close the ticket as soon as the patch is installed",
+          "Remove web01 from future scans",
+          "Rescan web01 to confirm the finding no longer appears",
+          "Reclassify the finding as informational"
+        ],
+        "explanation": "Validation of remediation means checking, normally with a rescan, that the vulnerability is really gone. Installing a patch does not prove that, and downgrading or hiding the finding would not fix anything."
+      }
+    ]
+  },
+  "solution": {
+    "answers": {
+      "type": 1,
+      "first": 0,
+      "fp": [9],
+      "true": [0, 3],
+      "next": 2
+    }
+  },
+  "explanation": "Line 1 shows a credentialed scan. Prioritisation weighs severity, exploit availability and exposure: web01's critical, publicly exploitable, internet-facing flaw outranks the SMBv1 issue on an internal host. The mail01 line is the false positive because a banner-only match is contradicted by the changelog evidence. Only the patch and public-exploit claims are stated in the report. After remediation, a rescan validates that the fix worked."
+}

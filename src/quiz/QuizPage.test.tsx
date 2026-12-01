@@ -51,6 +51,48 @@ const answerWrong = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole('radio', { name: /^\d\s*B$/ }))
 
 describe('quiz setup', () => {
+  it.each(['9.9', '1.2'])('ignores an unknown or unquizzable prefill objective (%s)', (id) => {
+    render(
+      <MemoryRouter>
+        <ProgressStoreProvider store={store}>
+          <QuizPage
+            questions={makeBank({ '1.1': 1 })}
+            domains={[
+              {
+                ...domains[0],
+                objectives: [...domains[0].objectives, { id: '1.2', title: 'No questions' }],
+              },
+            ]}
+            rng={1}
+            prefill={{ filter: { kind: 'objective', objective: id }, length: 10, start: false }}
+          />
+        </ProgressStoreProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('radio', { name: /Mixed/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /By objective/ })).not.toBeChecked()
+  })
+
+  it('presets by objective from a prefill', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <ProgressStoreProvider store={store}>
+          <QuizPage
+            questions={makeBank({ '1.1': 1, '2.1': 2 })}
+            domains={domains}
+            rng={1}
+            prefill={{ filter: { kind: 'objective', objective: '2.1' }, length: 10, start: false }}
+          />
+        </ProgressStoreProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('radio', { name: /By objective/ })).toBeChecked()
+    expect(screen.getByLabelText('Objective')).toHaveValue('2.1')
+    await start(user)
+    expect(screen.getByText('Objective 2.1')).toBeInTheDocument()
+  })
+
   it('offers every mode and length', () => {
     setup()
     for (const name of ['Mixed', 'By domain', 'By objective', 'Weak areas', 'Unseen']) {
@@ -494,6 +536,12 @@ describe('save failures across sessions', () => {
       renderWith({ filter: { kind: 'objective', objective: '2.1' }, length: 10, start: true })
       expect(await screen.findByText(/Stem 2\.1 #/)).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Start quiz' })).not.toBeInTheDocument()
+    })
+
+    it('does not auto-start an objective that has no questions', async () => {
+      renderWith({ filter: { kind: 'objective', objective: '9.9' }, length: 10, start: true })
+      expect(await screen.findByRole('button', { name: 'Start quiz' })).toBeInTheDocument()
+      expect(screen.getByRole('radio', { name: /Mixed/ })).toBeChecked()
     })
 
     it('pre-fills the setup screen without starting', async () => {

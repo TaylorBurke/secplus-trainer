@@ -1,0 +1,78 @@
+{
+  "id": "pbq-match-005",
+  "objective": "5.3",
+  "type": "match",
+  "topics": ["Agreement types", "Vendor assessment"],
+  "prompt": "A procurement team is reviewing paperwork for new vendors. Drag each description to the agreement type it describes. Each agreement type is used once. One description is not an agreement at all and belongs nowhere.",
+  "payload": {
+    "items": [
+      {
+        "id": "uptime-credit",
+        "label": "States that the hosted service will be available 99.9% of each month and that the customer receives service credits when it is not"
+      },
+      {
+        "id": "umbrella-terms",
+        "label": "Sets general legal terms, such as liability and payment, that will govern every future work order signed with the same vendor"
+      },
+      {
+        "id": "project-detail",
+        "label": "Lists the deliverables, milestones, acceptance criteria and fee for one specific project"
+      },
+      {
+        "id": "keep-secret",
+        "label": "Obliges the vendor not to disclose the customer's confidential information to anyone else"
+      },
+      {
+        "id": "shared-intent",
+        "label": "A non-binding document in which two organisations record their common goals for a joint initiative, without a firm legal commitment"
+      },
+      {
+        "id": "profit-share",
+        "label": "Sets out how two firms will share profits, losses, ownership and decision-making in a joint business arrangement"
+      },
+      {
+        "id": "brochure",
+        "label": "A vendor's marketing brochure describing the features of its product"
+      }
+    ],
+    "targets": [
+      {
+        "id": "sla",
+        "label": "Service level agreement (SLA)"
+      },
+      {
+        "id": "msa",
+        "label": "Master service agreement (MSA)"
+      },
+      {
+        "id": "sow",
+        "label": "Statement of work (SOW)"
+      },
+      {
+        "id": "nda",
+        "label": "Non-disclosure agreement (NDA)"
+      },
+      {
+        "id": "mou",
+        "label": "Memorandum of understanding (MOU)"
+      },
+      {
+        "id": "bpa",
+        "label": "Business partners agreement (BPA)"
+      }
+    ],
+    "allowMultiplePerTarget": false
+  },
+  "solution": {
+    "placements": {
+      "uptime-credit": "sla",
+      "umbrella-terms": "msa",
+      "project-detail": "sow",
+      "keep-secret": "nda",
+      "shared-intent": "mou",
+      "profit-share": "bpa",
+      "brochure": null
+    }
+  },
+  "explanation": "An SLA measures service performance (uptime, response times) and sets the remedy when it is missed. An MSA is the umbrella contract whose terms apply to later work orders, so each project needs less negotiation. A SOW defines one project's scope, deliverables and price. An NDA protects confidential information. An MOU records shared intentions and is generally not legally binding, which separates it from the others. A BPA defines how partners share profit, loss and control. A brochure is marketing material, not a contract, and gives the customer no enforceable commitment, so it matches none of the agreements."
+}

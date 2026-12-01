@@ -22,6 +22,8 @@ export interface CardsPageProps {
   decks?: readonly Deck[]
   /** Objective titles by ID, for the picker. */
   objectiveTitles?: ReadonlyMap<string, string>
+  /** Preselects this objective (from `?objective=`); ignored if no card has it. */
+  initialObjective?: string
 }
 
 const bundledTitles = new Map(
@@ -43,11 +45,12 @@ interface Active {
 export function CardsPage({
   decks = content.decks,
   objectiveTitles = bundledTitles,
+  initialObjective,
 }: CardsPageProps) {
   const { store, error: storeError } = useProgressStore()
   const progress = useProgressList('cardProgress')
   const settings = useSettings()
-  const [objective, setObjective] = useState('')
+  const [picked, setObjective] = useState(initialObjective ?? '')
   const [active, setActive] = useState<Active>()
   const [starting, setStarting] = useState(false)
   const [startError, setStartError] = useState<string>()
@@ -68,6 +71,8 @@ export function CardsPage({
     () => [...new Set(decks.flatMap((d) => d.cards.map((c) => c.objective)))].sort(byObjective),
     [decks],
   )
+
+  const objective = objectives.includes(picked) ? picked : ''
 
   const countsFor = (filter: CardFilter) =>
     buildCardCounts({ decks, states, now, newLimit, ...filter })

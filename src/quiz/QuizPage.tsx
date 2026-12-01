@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { content } from '../lib/content/loader'
 import type { Question } from '../lib/content/schema'
 import {
@@ -20,7 +20,7 @@ import { holdShortcuts } from '../shortcuts'
 import { QuestionView } from './QuestionView'
 import { Setup } from './Setup'
 import { Summary } from './Summary'
-import type { QuizPrefill } from './prefill'
+import { validatePrefill, type QuizPrefill } from './prefill'
 import type { DomainInfo } from './types'
 
 const LEAVE_MESSAGE = 'Leave the quiz? Answered questions are already saved.'
@@ -36,13 +36,14 @@ export function QuizPage({
   questions = content.questions,
   domains = bundledDomains,
   rng,
-  prefill,
+  prefill: requested,
 }: {
   prefill?: QuizPrefill
   questions?: readonly Question[]
   domains?: readonly DomainInfo[]
   rng?: Rng | number | string
 }) {
+  const prefill = useMemo(() => validatePrefill(requested, questions), [requested, questions])
   const { store, error: storeError } = useProgressStore()
   const progress = useProgressList('questionProgress')
   const [session, setSession] = useState<QuizSession | null>(null)

@@ -15,6 +15,13 @@ describe('parseQuizPrefill', () => {
     })
     expect(parse('mode=domain&domain=3')?.filter).toEqual({ kind: 'domain', domain: '3' })
   })
+  it('treats a bare objective as objective mode', () => {
+    expect(parse('objective=2.4')).toEqual({
+      filter: { kind: 'objective', objective: '2.4' },
+      length: 10,
+      start: false,
+    })
+  })
   it('falls back to 10 questions and no auto-start', () => {
     expect(parse('mode=all&n=7')).toEqual({ filter: { kind: 'all' }, length: 10, start: false })
   })

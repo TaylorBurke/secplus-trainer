@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { matchPath, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { routes } from '../routes'
 import { GlobalShortcuts } from '../shortcuts'
+import { UpdatePrompt } from '../pwa/UpdatePrompt'
 import { SyncIndicator } from './SyncIndicator'
 
 const tabPaths = ['/', '/quiz', '/cards', '/pbq']
@@ -63,6 +64,7 @@ export function Layout() {
       </nav>
 
       <GlobalShortcuts />
+      <UpdatePrompt />
       <main className="mx-auto w-full max-w-3xl flex-1 p-4 pb-24 md:p-8 md:pb-8">
         <SyncIndicator />
         <Outlet />

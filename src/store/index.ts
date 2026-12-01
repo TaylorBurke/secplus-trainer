@@ -13,6 +13,7 @@ export {
   ProgressStoreOutdatedError,
   ACTIVITY_KINDS,
   MAX_DAILY_GOAL,
+  MAX_EXPORT_BYTES,
   MAX_NEW_CARD_LIMIT,
   EXPORT_FORMAT,
   PBQ_ATTEMPT_CAP,

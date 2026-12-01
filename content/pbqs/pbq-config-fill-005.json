@@ -1,0 +1,97 @@
+{
+  "id": "pbq-config-fill-005",
+  "objective": "4.1",
+  "type": "config-fill",
+  "topics": ["Wireless security settings", "Wireless devices", "Connection methods"],
+  "prompt": "Configure the wireless networks on the new access points. Choose the strongest setting that each network's devices can support.",
+  "payload": {
+    "scenario": "Corp-WiFi: employees on managed laptops that hold a company-issued certificate; credentials must be per user and checked by the central RADIUS server. Guest-WiFi: visitor devices all support WPA3; visitors use a shared passphrase printed at reception, and the setting must resist offline guessing of a captured handshake; guests must reach the internet only. IoT-WiFi: older sensors that support WPA2 but have no 802.1X supplicant; they must be kept off the corporate network.",
+    "columns": [
+      {
+        "id": "net",
+        "label": "Network"
+      },
+      {
+        "id": "mode",
+        "label": "Security mode",
+        "options": ["Open", "WEP", "WPA2-Personal", "WPA3-Personal", "WPA3-Enterprise"]
+      },
+      {
+        "id": "auth",
+        "label": "Authentication",
+        "options": [
+          "None",
+          "Shared passphrase (PSK)",
+          "Shared passphrase (SAE)",
+          "802.1X with RADIUS"
+        ]
+      },
+      {
+        "id": "vlan",
+        "label": "Network placement",
+        "options": ["Corporate VLAN", "Guest VLAN (internet only)", "Isolated IoT VLAN"]
+      }
+    ],
+    "rows": [
+      {
+        "id": "corp",
+        "cells": [
+          "Corp-WiFi",
+          {
+            "blank": "corp-mode"
+          },
+          {
+            "blank": "corp-auth"
+          },
+          {
+            "blank": "corp-vlan"
+          }
+        ]
+      },
+      {
+        "id": "guest",
+        "cells": [
+          "Guest-WiFi",
+          {
+            "blank": "guest-mode"
+          },
+          {
+            "blank": "guest-auth"
+          },
+          {
+            "blank": "guest-vlan"
+          }
+        ]
+      },
+      {
+        "id": "iot",
+        "cells": [
+          "IoT-WiFi",
+          {
+            "blank": "iot-mode"
+          },
+          {
+            "blank": "iot-auth"
+          },
+          {
+            "blank": "iot-vlan"
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "blanks": {
+      "corp-mode": ["WPA3-Enterprise"],
+      "corp-auth": ["802.1X with RADIUS"],
+      "corp-vlan": ["Corporate VLAN"],
+      "guest-mode": ["WPA3-Personal"],
+      "guest-auth": ["Shared passphrase (SAE)"],
+      "guest-vlan": ["Guest VLAN (internet only)"],
+      "iot-mode": ["WPA2-Personal"],
+      "iot-auth": ["Shared passphrase (PSK)"],
+      "iot-vlan": ["Isolated IoT VLAN"]
+    }
+  },
+  "explanation": "Corp-WiFi needs individual accounts checked centrally, which is WPA3-Enterprise with 802.1X and RADIUS (the certificates support EAP-TLS); it belongs on the corporate VLAN. Guest-WiFi uses a shared passphrase, so a Personal mode is correct, and WPA3-Personal's SAE handshake resists the offline dictionary attacks that WPA2's PSK allows; the guests go on an internet-only VLAN. IoT-WiFi cannot do 802.1X, so WPA2-Personal with PSK is the strongest it supports, and its weakness is contained by isolating it on its own VLAN. Open and WEP are never acceptable: Open gives no protection and WEP is broken."
+}

@@ -279,6 +279,13 @@ export function HomePage({
                       <span className="font-semibold">{w.id}</span>{' '}
                       <span className="text-text-muted">{pct(w.mastery)}%</span>
                       <p className="line-clamp-2 text-text-muted break-words">{titles.get(w.id)}</p>
+                      <Link
+                        to={`/cards?objective=${encodeURIComponent(w.id)}`}
+                        aria-label={`Review cards for objective ${w.id}`}
+                        className="text-accent underline"
+                      >
+                        Review cards
+                      </Link>
                     </div>
                     <Link
                       to={quizLink({ kind: 'objective', objective: w.id }, 10)}

@@ -1,0 +1,39 @@
+{
+  "id": "pbq-ordering-004",
+  "objective": "3.4",
+  "type": "ordering",
+  "topics": ["Backups", "Continuity of operations", "Testing"],
+  "prompt": "A file server's disk fails on Friday morning. The backup scheme is a full backup every Sunday and an incremental backup every night from Monday to Thursday. Place the six restore steps in the correct order.",
+  "payload": {
+    "items": [
+      {
+        "id": "full",
+        "label": "Restore the Sunday full backup"
+      },
+      {
+        "id": "mon",
+        "label": "Apply Monday night's incremental backup"
+      },
+      {
+        "id": "tue",
+        "label": "Apply Tuesday night's incremental backup"
+      },
+      {
+        "id": "wed",
+        "label": "Apply Wednesday night's incremental backup"
+      },
+      {
+        "id": "thu",
+        "label": "Apply Thursday night's incremental backup"
+      },
+      {
+        "id": "verify",
+        "label": "Verify the restored data and test access before returning the server to service"
+      }
+    ]
+  },
+  "solution": {
+    "order": ["full", "mon", "tue", "wed", "thu", "verify"]
+  },
+  "explanation": "The full backup is the baseline and must be restored first, because incremental backups contain only changes since the previous backup of any kind and mean nothing without it. Each incremental then has to be applied in chronological order (Monday, Tuesday, Wednesday, Thursday) so every change builds on the one before it; skipping or reordering one loses or corrupts data. Verification comes last: restored data should be checked and tested before users rely on it, since an untested backup may be incomplete. With a differential scheme only the latest differential would be needed, which is a key difference from incrementals."
+}
