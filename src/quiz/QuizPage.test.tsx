@@ -7,6 +7,7 @@ import { makeBank, makeQuestion } from '../lib/quiz/testing'
 import { ProgressStoreProvider, type ProgressStore } from '../store'
 import { GlobalShortcuts } from '../shortcuts'
 import { QuizPage } from './QuizPage'
+import type { QuizPrefill } from './prefill'
 import type { DomainInfo } from './types'
 
 const { requestSync } = vi.hoisted(() => ({ requestSync: vi.fn() }))
@@ -50,7 +51,7 @@ const answerWrong = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole('radio', { name: /^\d\s*B$/ }))
 
 describe('quiz setup', () => {
-  it.each(['9.9', '1.2'])('ignores an unknown or unquizzable initialObjective (%s)', (id) => {
+  it.each(['9.9', '1.2'])('ignores an unknown or unquizzable prefill objective (%s)', (id) => {
     render(
       <MemoryRouter>
         <ProgressStoreProvider store={store}>
@@ -63,7 +64,7 @@ describe('quiz setup', () => {
               },
             ]}
             rng={1}
-            initialObjective={id}
+            prefill={{ filter: { kind: 'objective', objective: id }, length: 10, start: false }}
           />
         </ProgressStoreProvider>
       </MemoryRouter>,
@@ -72,7 +73,7 @@ describe('quiz setup', () => {
     expect(screen.getByRole('radio', { name: /By objective/ })).not.toBeChecked()
   })
 
-  it('presets by objective from initialObjective', async () => {
+  it('presets by objective from a prefill', async () => {
     const user = userEvent.setup()
     render(
       <MemoryRouter>
@@ -81,7 +82,7 @@ describe('quiz setup', () => {
             questions={makeBank({ '1.1': 1, '2.1': 2 })}
             domains={domains}
             rng={1}
-            initialObjective="2.1"
+            prefill={{ filter: { kind: 'objective', objective: '2.1' }, length: 10, start: false }}
           />
         </ProgressStoreProvider>
       </MemoryRouter>,
@@ -514,5 +515,91 @@ describe('save failures across sessions', () => {
     await user.click(screen.getByRole('button', { name: 'Submit answer' }))
     await user.click(screen.getByRole('button', { name: 'See summary' }))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  describe('prefill', () => {
+    const renderWith = (prefill: QuizPrefill) =>
+      render(
+        <MemoryRouter>
+          <ProgressStoreProvider store={store}>
+            <QuizPage
+              questions={makeBank({ '1.1': 3, '2.1': 3 })}
+              domains={domains}
+              rng={1}
+              prefill={prefill}
+            />
+          </ProgressStoreProvider>
+        </MemoryRouter>,
+      )
+
+    it('starts a session straight away when the link asks to', async () => {
+      renderWith({ filter: { kind: 'objective', objective: '2.1' }, length: 10, start: true })
+      expect(await screen.findByText(/Stem 2\.1 #/)).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Start quiz' })).not.toBeInTheDocument()
+    })
+
+    it('does not auto-start an objective that has no questions', async () => {
+      renderWith({ filter: { kind: 'objective', objective: '9.9' }, length: 10, start: true })
+      expect(await screen.findByRole('button', { name: 'Start quiz' })).toBeInTheDocument()
+      expect(screen.getByRole('radio', { name: /Mixed/ })).toBeChecked()
+    })
+
+    it('pre-selects a domain from a link', async () => {
+      renderWith({ filter: { kind: 'domain', domain: '2' }, length: 25, start: false })
+      expect(await screen.findByRole('radio', { name: /By domain/ })).toBeChecked()
+      expect(screen.getByLabelText('Domain')).toHaveValue('2')
+    })
+
+    it('waits for progress before auto-starting', async () => {
+      let resolve!: (s: ProgressStore) => void
+      const later = new Promise<ProgressStore>((r) => (resolve = r))
+      render(
+        <MemoryRouter>
+          <ProgressStoreProvider store={later}>
+            <QuizPage
+              questions={makeBank({ '1.1': 3 })}
+              domains={domains}
+              rng={1}
+              prefill={{ filter: { kind: 'weak' }, length: 10, start: true }}
+            />
+          </ProgressStoreProvider>
+        </MemoryRouter>,
+      )
+      expect(screen.getByText('Starting...')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Start quiz' })).not.toBeInTheDocument()
+      resolve(store)
+      // No weak history yet: the session starts (and reports an empty pool) only after loading.
+      expect(await screen.findByText('No questions match')).toBeInTheDocument()
+    })
+
+    it('does not auto-start weak or unseen on a store error, but does start the others', async () => {
+      const broken = Promise.reject(new Error('disk full'))
+      broken.catch(() => {})
+      const renderBroken = (filter: QuizPrefill['filter']) =>
+        render(
+          <MemoryRouter>
+            <ProgressStoreProvider store={broken}>
+              <QuizPage
+                questions={makeBank({ '1.1': 3 })}
+                domains={domains}
+                rng={1}
+                prefill={{ filter, length: 10, start: true }}
+              />
+            </ProgressStoreProvider>
+          </MemoryRouter>,
+        )
+      const weak = renderBroken({ kind: 'weak' })
+      expect(await screen.findByRole('alert')).toHaveTextContent('disk full')
+      expect(screen.getByRole('button', { name: 'Start quiz' })).toBeInTheDocument()
+      weak.unmount()
+      renderBroken({ kind: 'objective', objective: '1.1' })
+      expect(await screen.findByText(/Stem 1\.1 #/)).toBeInTheDocument()
+    })
+
+    it('pre-fills the setup screen without starting', async () => {
+      renderWith({ filter: { kind: 'weak' }, length: 25, start: false })
+      expect(await screen.findByRole('radio', { name: /Weak areas/ })).toBeChecked()
+      expect(screen.getByRole('radio', { name: '25' })).toBeChecked()
+    })
   })
 })

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { content } from '../lib/content/loader'
 import type { Question } from '../lib/content/schema'
 import {
@@ -20,6 +20,7 @@ import { holdShortcuts } from '../shortcuts'
 import { QuestionView } from './QuestionView'
 import { Setup } from './Setup'
 import { Summary } from './Summary'
+import { validatePrefill, type QuizPrefill } from './prefill'
 import type { DomainInfo } from './types'
 
 const LEAVE_MESSAGE = 'Leave the quiz? Answered questions are already saved.'
@@ -35,14 +36,14 @@ export function QuizPage({
   questions = content.questions,
   domains = bundledDomains,
   rng,
-  initialObjective,
+  prefill: requested,
 }: {
+  prefill?: QuizPrefill
   questions?: readonly Question[]
   domains?: readonly DomainInfo[]
   rng?: Rng | number | string
-  /** Opens setup on "By objective" with this objective picked (from `?objective=`). */
-  initialObjective?: string
 }) {
+  const prefill = useMemo(() => validatePrefill(requested, questions), [requested, questions])
   const { store, error: storeError } = useProgressStore()
   const progress = useProgressList('questionProgress')
   const [session, setSession] = useState<QuizSession | null>(null)
@@ -123,6 +124,22 @@ export function QuizPage({
     )
   }
 
+  // A link that asks to start (the Home quick actions) starts once progress has loaded. Weak and
+  // unseen depend on history, so with a store error they wait on the setup screen instead of
+  // running against an empty history. Navigating to a new link remounts this page (see `Quiz`).
+  const autoStarted = useRef(false)
+  const [autoDone, setAutoDone] = useState(false)
+  const progressReady = !progress.loading || storeError !== undefined
+  const needsHistory = prefill?.filter.kind === 'weak' || prefill?.filter.kind === 'unseen'
+  const autoBlocked = storeError !== undefined && needsHistory
+  useEffect(() => {
+    if (autoStarted.current || !prefill?.start || !progressReady || autoBlocked) return
+    autoStarted.current = true
+    setAutoDone(true)
+    start(prefill.filter, prefill.length)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefill, progressReady, autoBlocked])
+
   const onSubmit = (selected: number[]) => {
     const current = live.current
     if (!current || current.phase !== 'answering') return
@@ -138,15 +155,19 @@ export function QuizPage({
     recordAnswer(store, response).catch(() => noteFailure(no))
   }
 
+  if (!session && prefill?.start && !autoDone && !autoBlocked) {
+    return <p className="text-text-muted">Starting...</p>
+  }
+
   if (!session) {
     return (
       <Setup
         questions={questions}
         domains={domains}
-        initialObjective={initialObjective}
         ready={!progress.loading || storeError !== undefined}
         storeError={storeError?.message}
         onStart={start}
+        initial={prefill}
       />
     )
   }

@@ -54,34 +54,37 @@ function Choice({
 export function Setup({
   questions,
   domains,
-  initialObjective,
   ready,
   storeError,
   onStart,
+  initial,
 }: {
   questions: readonly Question[]
   domains: readonly DomainInfo[]
-  initialObjective?: string
   ready: boolean
   storeError?: string
   onStart: (filter: QuizFilter, length: number) => void
+  /** Pre-selected choices, e.g. from a link. */
+  initial?: { filter: QuizFilter; length: number }
 }) {
-  const [length, setLength] = useState<number>(SESSION_LENGTHS[0])
+  const initialMode = initial?.filter.kind
+  const [mode, setMode] = useState<Mode>(
+    initialMode && initialMode !== 'questions' ? initialMode : 'all',
+  )
+  const [length, setLength] = useState<number>(initial?.length ?? SESSION_LENGTHS[0])
 
   const withQuestions = useMemo(() => new Set(questions.map((q) => q.objective)), [questions])
   const domainOptions = domains.filter((d) => d.objectives.some((o) => withQuestions.has(o.id)))
   const objectiveOptions = domainOptions.flatMap((d) =>
     d.objectives.filter((o) => withQuestions.has(o.id)),
   )
-  // An unknown or unquizzable preset objective is ignored (default mode).
-  const preset =
-    initialObjective && objectiveOptions.some((o) => o.id === initialObjective)
-      ? initialObjective
-      : undefined
-  const [mode, setMode] = useState<Mode>(preset ? 'objective' : 'all')
   // Keep the picks valid when the lists change: fall back to the first option.
-  const [domainPick, setDomain] = useState('')
-  const [objectivePick, setObjective] = useState(preset ?? '')
+  const [domainPick, setDomain] = useState(
+    initial?.filter.kind === 'domain' ? initial.filter.domain : '',
+  )
+  const [objectivePick, setObjective] = useState(
+    initial?.filter.kind === 'objective' ? initial.filter.objective : '',
+  )
   const domain = domainOptions.some((d) => d.id === domainPick)
     ? domainPick
     : (domainOptions[0]?.id ?? '')
