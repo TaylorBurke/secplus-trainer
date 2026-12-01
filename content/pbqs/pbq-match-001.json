@@ -1,0 +1,90 @@
+{
+  "id": "pbq-match-001",
+  "objective": "1.1",
+  "type": "match",
+  "topics": [
+    "Preventive controls",
+    "Deterrent controls",
+    "Detective controls",
+    "Corrective controls",
+    "Compensating controls",
+    "Directive controls"
+  ],
+  "prompt": "A company is documenting the security controls it already has. Drag each control to the control type that describes its PRIMARY function. A type may hold more than one control.",
+  "payload": {
+    "items": [
+      {
+        "id": "badge-reader",
+        "label": "Badge reader that unlocks the server room door only for approved staff"
+      },
+      {
+        "id": "login-banner",
+        "label": "Login banner warning that unauthorised access is prohibited and prosecuted"
+      },
+      {
+        "id": "ids-alert",
+        "label": "Network IDS that raises an alert when it sees a known exploit signature"
+      },
+      {
+        "id": "restore-backup",
+        "label": "Restoring a corrupted database from last night’s backup"
+      },
+      {
+        "id": "aup",
+        "label": "Acceptable use policy that tells staff what they must and must not do"
+      },
+      {
+        "id": "manual-review",
+        "label": "Daily manual review of logs from an unpatchable legacy controller that is segmented from the main network"
+      },
+      {
+        "id": "reimage",
+        "label": "Reimaging a laptop after malware was removed from the network"
+      },
+      {
+        "id": "motion-sensor",
+        "label": "Motion sensor that sounds an alarm in a closed warehouse"
+      }
+    ],
+    "targets": [
+      {
+        "id": "preventive",
+        "label": "Preventive"
+      },
+      {
+        "id": "deterrent",
+        "label": "Deterrent"
+      },
+      {
+        "id": "detective",
+        "label": "Detective"
+      },
+      {
+        "id": "corrective",
+        "label": "Corrective"
+      },
+      {
+        "id": "compensating",
+        "label": "Compensating"
+      },
+      {
+        "id": "directive",
+        "label": "Directive"
+      }
+    ],
+    "allowMultiplePerTarget": true
+  },
+  "solution": {
+    "placements": {
+      "badge-reader": "preventive",
+      "login-banner": "deterrent",
+      "ids-alert": "detective",
+      "restore-backup": "corrective",
+      "aup": "directive",
+      "manual-review": "compensating",
+      "reimage": "corrective",
+      "motion-sensor": "detective"
+    }
+  },
+  "explanation": "Badge reader: it stops unapproved people from entering, so it is preventive. Login banner: it discourages by warning, it does not stop anyone technically, so it is deterrent. IDS alert and motion sensor: both only notice and report an event that is already happening, so both are detective (neither blocks anything). Restoring from backup and reimaging a laptop: both return a system to a good state after an incident, so both are corrective. Acceptable use policy: it directs behaviour by stating what is required, so it is directive. Manual log review of an unpatchable legacy controller: the normal control (patching) is not possible, so this is a substitute that offsets the weakness, which makes it compensating."
+}
