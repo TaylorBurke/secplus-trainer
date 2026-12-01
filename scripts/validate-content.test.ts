@@ -81,6 +81,9 @@ const CASES: Record<string, string> = {
   'config-column-without-options': 'column "src" has a blank but no options',
   'config-duplicate-blank': 'duplicate blank ID "web-action"',
   'config-no-blanks': 'payload.rows: has no blanks',
+  'config-value-wrong-case':
+    'solution.blanks.web-action[0]: "allow" is not an option in column "action"',
+  'topic-wrong-case': 'q-1.1-001  topic "physical controls" is not a topic of objective 1.1',
 }
 
 describe('valid content', () => {

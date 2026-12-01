@@ -7,7 +7,6 @@ import type { z } from 'zod'
 import { classifyPath } from './files'
 import {
   DeckFileSchema,
-  normaliseText,
   ObjectivesFileSchema,
   PbqSchema,
   QuestionSchema,
@@ -212,7 +211,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
     const topicsByObjective = new Map<string, Set<string>>()
     for (const d of objectives.domains) {
       for (const o of d.objectives) {
-        topicsByObjective.set(o.id, new Set(o.topics.map(normaliseText)))
+        topicsByObjective.set(o.id, new Set(o.topics))
       }
     }
     for (const item of checkable) {
@@ -226,7 +225,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
         continue
       }
       for (const t of item.topics ?? []) {
-        if (!known.has(normaliseText(t))) {
+        if (!known.has(t)) {
           issues.push({
             file: item.file,
             id: item.id,

@@ -1,4 +1,4 @@
-import { assembleContent } from './assemble'
+import { assembleContent, assembleFromGlob } from './assemble'
 import { classifyPath } from './files'
 import { content } from './loader'
 import {
@@ -78,7 +78,7 @@ describe('PBQ schema variants', () => {
     expect(r.success).toBe(true)
   })
 
-  it('accepts several values for a blank, matching options case-insensitively', () => {
+  it('accepts several values for a blank, each exactly one of the options', () => {
     const r = ConfigFillPbqSchema.safeParse({
       id: 'pbq-config-fill-002',
       objective: '3.2',
@@ -89,7 +89,7 @@ describe('PBQ schema variants', () => {
         columns: [{ id: 'proto', label: 'Protocol', options: ['TCP', 'UDP', 'Any'] }],
         rows: [{ id: 'r1', cells: [{ blank: 'b1' }] }],
       },
-      solution: { blanks: { b1: ['tcp', 'Any'] } },
+      solution: { blanks: { b1: ['TCP', 'Any'] } },
     })
     expect(r.success).toBe(true)
   })
@@ -130,5 +130,18 @@ describe('loader', () => {
     expect(Array.isArray(content.questions)).toBe(true)
     expect(Array.isArray(content.decks)).toBe(true)
     expect(Array.isArray(content.pbqs)).toBe(true)
+  })
+
+  it('assembles the valid fixture tree from a real glob', () => {
+    const modules = import.meta.glob<unknown>('/scripts/fixtures/content/valid/**/*.json', {
+      eager: true,
+      import: 'default',
+    })
+    const c = assembleFromGlob(modules, '/scripts/fixtures/content/valid/')
+    expect(c.objectives?.domains.map((d) => d.id)).toEqual(['1', '2'])
+    expect(c.questions.map((q) => q.id)).toEqual(['q-1.1-001', 'q-1.2-001', 'q-2.1-001'])
+    expect(c.decks.map((d) => d.deck)).toEqual(['acronyms'])
+    expect(c.cards).toHaveLength(2)
+    expect(c.pbqs.map((p) => p.type)).toEqual(['config-fill', 'log-analysis', 'match', 'ordering'])
   })
 })

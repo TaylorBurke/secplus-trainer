@@ -5,15 +5,11 @@
  *   import { content } from './lib/content/loader'
  *   content.questions.filter((q) => q.objective === '2.4')
  */
-import { assembleContent } from './assemble'
+import { assembleFromGlob } from './assemble'
 
 const modules = import.meta.glob<unknown>('/content/**/*.json', {
   eager: true,
   import: 'default',
 })
 
-export const content = assembleContent(
-  Object.fromEntries(
-    Object.entries(modules).map(([path, data]) => [path.replace(/^\/content\//, ''), data]),
-  ),
-)
+export const content = assembleFromGlob(modules)

@@ -653,9 +653,9 @@ export const ConfigFillPbqSchema = z
       }
       const options = columns[ci].options
       if (!options) continue
-      const allowed = new Set(options.map(normaliseText))
+      const allowed = new Set(options)
       blanks[blank]?.forEach((v, i) => {
-        if (!allowed.has(normaliseText(v))) {
+        if (!allowed.has(v)) {
           ctx.addIssue({
             code: 'custom',
             path: ['solution', 'blanks', blank, i],

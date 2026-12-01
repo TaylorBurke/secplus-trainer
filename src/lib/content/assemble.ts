@@ -53,3 +53,17 @@ export function assembleContent(files: Record<string, unknown>): Content {
   content.pbqs.sort(byId)
   return content
 }
+
+/**
+ * Build content from an eager `import.meta.glob` result, whose keys are
+ * root-relative paths such as `/content/questions/a.json`.
+ */
+export function assembleFromGlob(modules: Record<string, unknown>, root = '/content/'): Content {
+  return assembleContent(
+    Object.fromEntries(
+      Object.entries(modules)
+        .filter(([path]) => path.startsWith(root))
+        .map(([path, data]) => [path.slice(root.length), data]),
+    ),
+  )
+}

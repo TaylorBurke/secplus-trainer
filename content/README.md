@@ -49,7 +49,7 @@ IDs are how progress is stored, so **never change or reuse an ID** once it is me
 - Domain weights must sum to 100. Objective IDs start with their domain ID (`2.4` lives in domain `2`) and are unique.
 - Every objective has at least one key topic. Topics are the coverage checklist for content writers.
 - Every question, card and PBQ has an `objective` that must exist here.
-- Any item may have an optional `topics` array. Each entry must be one of its objective's topics, copied exactly (case and extra spaces are ignored). Tag the topics an item really tests; this is how topic coverage is measured.
+- Any item may have an optional `topics` array. Each entry must be one of its objective's topics, copied exactly (same case and spelling), so coverage can be counted with plain string equality. Tag the topics an item really tests; this is how topic coverage is measured.
 
 ## Questions
 
