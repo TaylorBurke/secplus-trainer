@@ -21,19 +21,23 @@ const tabClass = ({ isActive }: { isActive: boolean }) =>
 
 export function Layout() {
   const { pathname } = useLocation()
-  // The menu is open only for the route it was opened on, so any route change closes it.
-  const [openAt, setOpenAt] = useState<string | null>(null)
-  const moreOpen = openAt === pathname
+  const [moreOpen, setMoreOpen] = useState(false)
+  // Close the menu on any route change (adjusting state during render, per the React docs).
+  const [lastPath, setLastPath] = useState(pathname)
+  if (lastPath !== pathname) {
+    setLastPath(pathname)
+    setMoreOpen(false)
+  }
   const moreRef = useRef<HTMLDivElement>(null)
   const moreActive = more.some((r) => matchPath({ path: r.path, end: true }, pathname) !== null)
 
   useEffect(() => {
     if (!moreOpen) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenAt(null)
+      if (e.key === 'Escape') setMoreOpen(false)
     }
     const onPointer = (e: Event) => {
-      if (moreRef.current && !moreRef.current.contains(e.target as Node)) setOpenAt(null)
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreOpen(false)
     }
     document.addEventListener('keydown', onKey)
     document.addEventListener('pointerdown', onPointer)
@@ -77,7 +81,13 @@ export function Layout() {
                 className="absolute right-2 bottom-full mb-2 flex min-w-44 flex-col gap-1 rounded-lg border border-border bg-surface-raised p-2"
               >
                 {more.map((r) => (
-                  <NavLink key={r.path} to={r.path} end className={sideClass}>
+                  <NavLink
+                    key={r.path}
+                    to={r.path}
+                    end
+                    className={sideClass}
+                    onClick={() => setMoreOpen(false)}
+                  >
                     {r.label}
                   </NavLink>
                 ))}
@@ -87,7 +97,7 @@ export function Layout() {
               type="button"
               aria-expanded={moreOpen}
               aria-controls={moreOpen ? 'more-menu' : undefined}
-              onClick={() => setOpenAt(moreOpen ? null : pathname)}
+              onClick={() => setMoreOpen((o) => !o)}
               className={`${linkBase} min-h-14 flex-1 justify-center ${
                 moreActive || moreOpen ? 'font-semibold text-accent' : 'text-text-muted'
               }`}
