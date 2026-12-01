@@ -15,6 +15,19 @@ describe('workbox options', () => {
       expect(match({ url: new URL(p, 'https://x.test') })).toBe(false)
   })
 
+  it('keeps every runtime urlPattern function self-contained, as Workbox serialises it', () => {
+    // Workbox writes function urlPatterns into sw.js via toString(); re-create each one from
+    // its source in an isolated scope so references to outer names fail here, not in production.
+    for (const rule of workboxOptions.runtimeCaching ?? []) {
+      if (typeof rule.urlPattern !== 'function') continue
+      const isolated = new Function(
+        `"use strict"; return (${rule.urlPattern.toString()})`,
+      )() as (ctx: { url: URL }) => boolean
+      expect(isolated({ url: new URL('/api/sync', 'https://x.test') })).toBe(true)
+      expect(isolated({ url: new URL('/apiary', 'https://x.test') })).toBe(false)
+    }
+  })
+
   it('denies /api and /api/... from the navigation fallback', () => {
     const deny = workboxOptions.navigateFallbackDenylist!
     expect(deny).toContain(API_PATH)
@@ -42,6 +55,15 @@ describe('checkServiceWorker', () => {
     expect(checkServiceWorker(good.replace('denylist', 'x'), () => 10)).not.toEqual([])
     expect(checkServiceWorker(good, () => MAX_PRECACHE_BYTES + 1)).not.toEqual([])
     expect(checkServiceWorker(good, () => undefined)).not.toEqual([])
+  })
+
+  it('flags a route matcher that references an outer name (the shipped API_PATH bug)', () => {
+    const broken = good.replace(
+      '({url:e})=>/^\\/api(?:\\/|$)/.test(e.pathname)',
+      '({url:e})=>API_PATH.test(e.pathname)',
+    )
+    expect(broken).not.toEqual(good)
+    expect(checkServiceWorker(broken, () => 10)).not.toEqual([])
   })
 })
 
