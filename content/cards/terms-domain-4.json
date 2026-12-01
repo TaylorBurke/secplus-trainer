@@ -153,7 +153,7 @@
       "id": "c-terms-domain-4-022",
       "objective": "4.5",
       "front": "Firewall rule order and implicit deny",
-      "back": "Rules run top to bottom and the first match wins. A rule at the end denies anything not explicitly allowed, which is the implicit deny.",
+      "back": "Rules run top to bottom and the first match wins. Traffic that matches no rule is denied by default, which is the implicit deny. Many admins also add an explicit deny-all rule at the end so that drops are logged.",
       "topics": ["Firewall"]
     },
     {

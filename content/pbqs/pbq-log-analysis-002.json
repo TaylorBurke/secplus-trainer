@@ -38,7 +38,7 @@
         "id": "sqli",
         "kind": "lines",
         "exhibit": "access",
-        "prompt": "Select every line that is a SQL injection attempt.",
+        "prompt": "Select every line that probes for or attempts SQL injection.",
         "explanation": "The single-quote probe, the OR 1=1 tautology and the UNION SELECT that requests usernames and passwords are all SQL injection. The plain id=5 request is the baseline and the traversal is a different attack."
       },
       {

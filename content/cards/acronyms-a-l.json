@@ -68,7 +68,7 @@
       "id": "c-acronyms-a-l-010",
       "objective": "4.8",
       "front": "ATT&CK",
-      "back": "MITRE ATT&CK. A public knowledge base of adversary tactics and techniques observed in real attacks, used to describe and hunt threats.",
+      "back": "MITRE Adversarial Tactics, Techniques, and Common Knowledge. A public knowledge base of adversary tactics and techniques observed in real attacks, used to describe and hunt threats.",
       "topics": ["Incident response process"]
     },
     {
@@ -163,7 +163,7 @@
       "id": "c-acronyms-a-l-024",
       "objective": "4.1",
       "front": "CCMP",
-      "back": "Counter Mode with Cipher Block Chaining Message Authentication Code Protocol. The AES-based encryption and integrity protocol used by WPA2.",
+      "back": "Counter Mode Cipher Block Chaining Message Authentication Code Protocol (Counter Mode with CBC-MAC Protocol). The AES-based encryption and integrity protocol used by WPA2.",
       "topics": ["Wireless security settings"]
     },
     {

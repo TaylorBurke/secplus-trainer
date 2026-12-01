@@ -328,7 +328,7 @@
       "id": "c-acronyms-core-047",
       "objective": "3.4",
       "front": "RAID",
-      "back": "Redundant Array of Independent Disks. Combining several drives for speed and fault tolerance; it protects against disk failure but is not a backup.",
+      "back": "Redundant Array of Inexpensive Disks (also expanded as Independent Disks). Combining several drives for speed and fault tolerance; it protects against disk failure but is not a backup.",
       "topics": ["High availability"]
     },
     {

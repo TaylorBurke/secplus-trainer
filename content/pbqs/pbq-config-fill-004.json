@@ -5,7 +5,7 @@
   "topics": ["Permission assignments and implications", "Access controls"],
   "prompt": "Set the access control list for the file server shares. Apply least privilege: give each group the lowest permission that still meets its stated need.",
   "payload": {
-    "scenario": "Permission levels, lowest to highest: None, Read (view only), Modify (view, edit and delete files), Full control (Modify plus changing permissions). Requirements: Finance staff edit the reports. The finance manager owns the folder and must be able to change who has access. Auditors only inspect the reports. Interns have no business need for finance data. IT administrators run the server but must not see finance data. Everyone in the company may read the policies folder, and only HR administrators may maintain them.",
+    "scenario": "Permission levels, lowest to highest: None, Read (view only), Modify (view, edit and delete files), Full control (Modify plus changing permissions). Requirements: Finance staff edit the reports. The finance manager owns the folder and must be able to change who has access. Auditors only inspect the reports. Interns have no business need for finance data. IT administrators run the server but must not see finance data. Everyone in the company may read the policies folder, and only HR administrators may add, edit and delete the policy documents.",
     "columns": [
       {
         "id": "group",
@@ -105,5 +105,5 @@
       "r7": ["Modify"]
     }
   },
-  "explanation": "Finance-Staff must edit reports, so Modify is enough (Full control would let them change permissions). The finance manager is the owner who has to grant and remove access, which only Full control allows. Auditors inspect and should not be able to alter what they audit, so Read. Interns and IT administrators have no need for the data: None. Administering the server does not justify seeing its business data, which is why permissions are given by need to know rather than by job title. All-Employees may read the policies, and HR-Admins maintain them, so Modify; neither needs to change permissions."
+  "explanation": "Finance-Staff must edit reports, so Modify is enough (Full control would let them change permissions). The finance manager is the owner who has to grant and remove access, which only Full control allows. Auditors inspect and should not be able to alter what they audit, so Read. Interns and IT administrators have no need for the data: None. Administering the server does not justify seeing its business data, which is why permissions are given by need to know rather than by job title. All-Employees may read the policies, and HR-Admins add, edit and delete them, so Modify; neither needs to change permissions."
 }

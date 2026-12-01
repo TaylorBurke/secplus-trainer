@@ -209,7 +209,7 @@
       "id": "c-ports-030",
       "objective": "1.2",
       "front": "Which ports does RADIUS use?",
-      "back": "1812 for authentication and authorization and 1813 for accounting; UDP is the usual transport. RADIUS over TLS (RadSec) uses 2083/TCP. Older deployments used 1645 and 1646 (exam convention, not the current IANA assignment).",
+      "back": "1812 for authentication and authorization and 1813 for accounting; UDP is the usual transport. RADIUS over TLS (RadSec) uses 2083/TCP. Older deployments used the unofficial ports 1645 and 1646, which IANA has since assigned to other services.",
       "topics": ["Authentication, authorization, and accounting (AAA)"]
     },
     {
