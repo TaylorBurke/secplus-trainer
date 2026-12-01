@@ -1,0 +1,277 @@
+[
+  {
+    "id": "q-4.1-003",
+    "objective": "4.1",
+    "stem": "An audit finds that several production servers built from the same hardened image now run services and settings that differ from the approved configuration. Which practice would BEST keep the servers aligned with the secure baseline over time?",
+    "options": [
+      "Re-image each server once, at deployment, and rely on the build to stay valid",
+      "Document the baseline in the security policy and trust administrators to follow it",
+      "Continuously compare each server against the baseline and remediate any drift, ideally with automated configuration management",
+      "Increase the retention period for server logs"
+    ],
+    "answers": [2],
+    "explanations": [
+      "A one-time image sets the starting point but does nothing about changes made afterward, which is exactly the drift found here.",
+      "A written policy without enforcement or checking does not detect or correct deviations.",
+      "A baseline only helps if it is maintained: automated comparison and remediation of drift keeps systems in the approved state.",
+      "Longer log retention helps investigations but does not bring configurations back to the baseline."
+    ],
+    "difficulty": 2,
+    "topics": ["Secure baselines"]
+  },
+  {
+    "id": "q-4.1-004",
+    "objective": "4.1",
+    "stem": "A network team is installing new managed switches in a branch office. Which TWO actions are part of hardening these devices? (Choose two.)",
+    "options": [
+      "Change the default administrative credentials",
+      "Enable Telnet so remote management is quick to set up",
+      "Shut down switch ports that are not in use",
+      "Leave the factory default SNMP community strings in place for the monitoring tool"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Default credentials are publicly documented and are a top target, so changing them is a core hardening step.",
+      "Telnet sends credentials in cleartext; hardening would use SSH instead.",
+      "Disabling unused ports stops someone plugging in an unauthorized device and shrinks the attack surface.",
+      "Default community strings are well known and would let an attacker read or change device data."
+    ],
+    "difficulty": 2,
+    "topics": ["Hardening targets"]
+  },
+  {
+    "id": "q-4.1-005",
+    "objective": "4.1",
+    "stem": "After a new office floor is wired, users report weak signal and dropped connections in some meeting rooms, while other areas work well. Which tool would BEST help the network team decide where to move or add access points?",
+    "options": [
+      "A wireless site survey that produces a heat map of signal strength and interference",
+      "A vulnerability scan of the access points' management interfaces",
+      "A packet capture of traffic on the wired core switch",
+      "A port scan of the DHCP server"
+    ],
+    "answers": [0],
+    "explanations": [
+      "A site survey and heat map show coverage gaps, overlap and interference, which is what is needed to place access points correctly.",
+      "A vulnerability scan looks for software flaws, not radio coverage.",
+      "A wired-side capture shows traffic content, not where the wireless signal is weak.",
+      "A port scan of the DHCP server reveals open services, not Wi-Fi coverage."
+    ],
+    "difficulty": 2,
+    "topics": ["Wireless devices"]
+  },
+  {
+    "id": "q-4.1-006",
+    "objective": "4.1",
+    "stem": "A company lets employees use personal phones for work email. Management wants corporate data kept separate from personal data, and wants to remove only the corporate data when someone leaves. Which mobile solution BEST fits?",
+    "options": [
+      "A full device wipe through remote management",
+      "Containerization of corporate apps and data on the device",
+      "Geofencing that disables the camera inside the office",
+      "A rule that blocks tethering on the cellular plan"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Wiping the whole device would also erase the employee's personal data, the outcome management wants to avoid.",
+      "A managed container isolates work apps and data, so only the container is removed at offboarding and personal data is untouched.",
+      "Geofencing restricts features by location; it neither separates nor selectively deletes data.",
+      "Blocking tethering limits how a connection is shared but does not isolate corporate data."
+    ],
+    "difficulty": 2,
+    "topics": ["Mobile solutions"]
+  },
+  {
+    "id": "q-4.1-007",
+    "objective": "4.1",
+    "stem": "In which mobile deployment model does the company purchase the devices and let each employee choose one from an approved list?",
+    "options": [
+      "BYOD (bring your own device)",
+      "COPE (corporate-owned, personally enabled)",
+      "Sideloading",
+      "CYOD (choose your own device)"
+    ],
+    "answers": [3],
+    "explanations": [
+      "In BYOD the employee already owns the device and brings it to work; the company does not purchase it.",
+      "COPE devices are bought by the company, but the company picks the model and the employee does not choose from a list.",
+      "Sideloading means installing apps from outside the official app store; it is not a deployment model.",
+      "CYOD means the company buys the device and the employee selects from an approved list."
+    ],
+    "difficulty": 1,
+    "topics": ["Mobile solutions"]
+  },
+  {
+    "id": "q-4.1-008",
+    "objective": "4.1",
+    "stem": "A security architect is upgrading home-office Wi-Fi from WPA2-Personal and wants to reduce the risk of an attacker capturing a handshake and cracking the passphrase offline. Which WPA3 feature addresses this?",
+    "options": [
+      "Simultaneous Authentication of Equals (SAE)",
+      "Temporal Key Integrity Protocol (TKIP)",
+      "Wi-Fi Protected Setup (WPS) PIN",
+      "MAC address filtering"
+    ],
+    "answers": [0],
+    "explanations": [
+      "SAE replaces the WPA2 pre-shared-key exchange with a handshake that resists offline dictionary attacks, even with a weak passphrase.",
+      "TKIP is an older, deprecated encryption protocol and does not stop offline guessing.",
+      "WPS PINs are a known weakness and an alternate way into the network, not a protection.",
+      "MAC filtering can be bypassed by spoofing and does nothing about handshake cracking."
+    ],
+    "difficulty": 3,
+    "topics": ["Wireless security settings"]
+  },
+  {
+    "id": "q-4.1-009",
+    "objective": "4.1",
+    "stem": "A company wants 802.1X wireless authentication in which both the RADIUS server and every client device must present a digital certificate. Which EAP method does this?",
+    "options": ["EAP-FAST", "PEAP", "EAP-TLS", "EAP-MD5"],
+    "answers": [2],
+    "explanations": [
+      "EAP-FAST uses a protected access credential rather than requiring a certificate on every client.",
+      "PEAP builds a TLS tunnel with a server certificate only; clients usually authenticate inside it with a username and password.",
+      "EAP-TLS performs mutual authentication, so both the server and each client need certificates.",
+      "EAP-MD5 uses a password-hash challenge, offers no mutual authentication, and is unsuitable for wireless."
+    ],
+    "difficulty": 3,
+    "topics": ["Wireless security settings", "Connection methods"]
+  },
+  {
+    "id": "q-4.1-010",
+    "objective": "4.1",
+    "stem": "A development team wants to find insecure coding patterns in an application's source code before the application is ever run or deployed. Which technique should they use?",
+    "options": [
+      "Dynamic application security testing (DAST) against a running instance",
+      "Static application security testing (SAST)",
+      "Fuzzing the deployed API with malformed requests",
+      "A load test that simulates peak user traffic"
+    ],
+    "answers": [1],
+    "explanations": [
+      "DAST needs a running application and tests it from the outside, so it cannot be used before the app runs.",
+      "SAST analyzes source code or binaries without executing them, so it fits early in development.",
+      "Fuzzing sends unexpected input to a running target; it does not inspect code that has never been executed.",
+      "Load testing measures performance, not insecure code."
+    ],
+    "difficulty": 2,
+    "topics": ["Application security"]
+  },
+  {
+    "id": "q-4.1-011",
+    "objective": "4.1",
+    "stem": "A software vendor digitally signs its application installers. What does code signing allow a customer to verify?",
+    "options": [
+      "The code is free of vulnerabilities and has been fully tested",
+      "The application will run without a license key",
+      "The installer is encrypted so nobody can read it in transit",
+      "The code came from the stated publisher and has not been altered since it was signed"
+    ],
+    "answers": [3],
+    "explanations": [
+      "A signature says nothing about the quality or security of the code, only about who signed it and whether it changed.",
+      "Licensing is unrelated to code signing.",
+      "Signing provides integrity and authenticity, not confidentiality; the file is not encrypted by being signed.",
+      "A valid signature ties the code to the publisher's certificate and shows the bytes are unchanged."
+    ],
+    "difficulty": 1,
+    "topics": ["Application security"]
+  },
+  {
+    "id": "q-4.1-012",
+    "objective": "4.1",
+    "stem": "A SOC analyst receives an unknown executable attachment and needs to observe what it does, such as files it drops and network connections it makes, without risking the production network. What should the analyst do?",
+    "options": [
+      "Rename the file extension and forward it to the help desk for review",
+      "Open it on a patched laptop with antivirus running and watch for alerts",
+      "Look up only the file hash on an allow list",
+      "Detonate the file in an isolated sandbox and review its behavior"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Renaming and forwarding spreads the risk to another user and reveals nothing about what the file does.",
+      "Running unknown code on a production laptop risks infection, and antivirus may miss it without showing behavior.",
+      "A hash lookup only tells whether the exact file is already known; it cannot show the behavior of a new sample.",
+      "A sandbox is an isolated environment built to run suspect code safely while recording its behavior, and it can be reset afterwards."
+    ],
+    "difficulty": 2,
+    "topics": ["Sandboxing"]
+  },
+  {
+    "id": "q-4.1-013",
+    "objective": "4.1",
+    "stem": "Which control is designed to alert administrators when critical operating system files or configuration files are modified unexpectedly?",
+    "options": [
+      "Data loss prevention (DLP)",
+      "Web application firewall (WAF)",
+      "File integrity monitoring (FIM)",
+      "Network access control (NAC)"
+    ],
+    "answers": [2],
+    "explanations": [
+      "DLP looks for sensitive data leaving the organization; it does not watch system files for changes.",
+      "A WAF filters HTTP traffic to a web application and does not monitor files on the host.",
+      "FIM compares files against a known-good state and alerts on changes, helping detect tampering or drift.",
+      "NAC decides whether a device may join the network based on identity or posture."
+    ],
+    "difficulty": 1,
+    "topics": ["Monitoring"]
+  },
+  {
+    "id": "q-4.1-014",
+    "objective": "4.1",
+    "stem": "A web application builds database queries by concatenating user input into SQL strings, and a tester has shown it is open to SQL injection. Which TWO changes BEST address the flaw? (Choose two.)",
+    "options": [
+      "Encrypt all traffic to the site with TLS",
+      "Use parameterized queries (prepared statements)",
+      "Set the Secure flag on session cookies",
+      "Validate and sanitize input on the server side"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "TLS protects data in transit, but the injected SQL still arrives intact and is executed by the server.",
+      "Parameterized queries keep user data separate from the SQL command, so input cannot change the query's structure.",
+      "The Secure flag only keeps cookies off unencrypted connections; it has no effect on query construction.",
+      "Server-side validation rejects or cleans malicious input; client-side checks alone can be bypassed."
+    ],
+    "difficulty": 2,
+    "topics": ["Application security"]
+  },
+  {
+    "id": "q-4.1-015",
+    "objective": "4.1",
+    "stem": "A retailer wants to limit Wi-Fi signal leaking outside its building, where an attacker in the parking lot could try to connect. Which TWO measures help? (Choose two.)",
+    "options": [
+      "Place access points toward the interior of the building",
+      "Lower the access points' transmit power",
+      "Install high-gain omnidirectional antennas next to exterior windows",
+      "Increase channel width on every access point"
+    ],
+    "answers": [0, 1],
+    "explanations": [
+      "Interior placement keeps more of the signal inside the walls and away from public areas.",
+      "Reducing transmit power shrinks the coverage footprint so less signal reaches outside.",
+      "High-gain antennas by exterior windows would push more signal outside, the opposite of the goal.",
+      "Wider channels affect throughput and interference, not how far the signal travels beyond the building."
+    ],
+    "difficulty": 2,
+    "topics": ["Wireless devices"]
+  },
+  {
+    "id": "q-4.1-016",
+    "objective": "4.1",
+    "stem": "A mobile device management (MDM) platform reports that an employee's phone has been jailbroken. Why is this a security concern?",
+    "options": [
+      "It enables full-disk encryption, which prevents administrators from managing the phone",
+      "It forces the phone to use only cellular data and disables Wi-Fi",
+      "It removes OS-enforced restrictions, such as app sandboxing and signed-code requirements, weakening the device's protections",
+      "It increases the battery drain so the phone cannot run the MDM agent"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Jailbreaking does not enable disk encryption, and a security concern is not that MDM becomes unmanageable but that OS protections are bypassed.",
+      "Jailbreaking does not change which radios the phone can use.",
+      "Jailbreaking bypasses built-in protections, so malicious apps may access data they otherwise could not, and the device should be treated as non-compliant.",
+      "Battery effects are not the security issue; the removal of OS protections is."
+    ],
+    "difficulty": 2,
+    "topics": ["Mobile solutions"]
+  }
+]

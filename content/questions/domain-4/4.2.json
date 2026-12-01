@@ -1,0 +1,197 @@
+[
+  {
+    "id": "q-4.2-003",
+    "objective": "4.2",
+    "stem": "A company needs 50 firewalls urgently and finds a seller offering them well below list price outside the manufacturer's authorized channel. Which risk is MOST directly raised by buying this way?",
+    "options": [
+      "The units may be counterfeit or tampered with before they reach the company",
+      "The firewalls will not be able to run a stateful ruleset",
+      "The purchase cannot be recorded in the asset inventory",
+      "The firewalls will use a different default administrative port"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Gray-market or unauthorized sellers weaken supply-chain assurance, so hardware may be counterfeit, modified or have a broken chain of custody.",
+      "Stateful filtering depends on the product, not on who sold it.",
+      "Any purchased device can be recorded in the inventory; the sales channel does not prevent that.",
+      "Default ports are a product setting and are unrelated to the sales channel."
+    ],
+    "difficulty": 2,
+    "topics": ["Acquisition and procurement process"]
+  },
+  {
+    "id": "q-4.2-004",
+    "objective": "4.2",
+    "stem": "Before buying a cloud-based HR application, the security team wants independent assurance about the vendor's security controls. Which item is MOST useful to request during procurement?",
+    "options": [
+      "The vendor's marketing brochure",
+      "A list of the vendor's other customers",
+      "The vendor's most recent independent audit report, such as a SOC 2 report, plus a completed security questionnaire",
+      "A copy of the vendor's source code"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Marketing material makes claims but gives no independent verification.",
+      "Customer names may build confidence but say nothing about how the vendor's controls are designed or tested.",
+      "An independent audit report and a questionnaire let the team evaluate the vendor's controls as part of vendor due diligence.",
+      "Source code is not normally given to customers, and reviewing it would not show operational controls."
+    ],
+    "difficulty": 2,
+    "topics": ["Acquisition and procurement process"]
+  },
+  {
+    "id": "q-4.2-005",
+    "objective": "4.2",
+    "stem": "When a company laptop is reported lost, what record BEST lets the company quickly work out who was responsible for the device and what data may have been on it?",
+    "options": [
+      "The firewall rule base",
+      "An asset inventory entry that shows the assigned user, asset tag and classification of data handled",
+      "The organization's network diagram",
+      "A list of open vulnerabilities for the laptop's model"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Firewall rules show traffic policy, not who holds a device.",
+      "Assignment and accounting records tie each device to an owner or user and describe its purpose, which supports accountability and response.",
+      "A network diagram shows topology, not individual device assignment.",
+      "A vulnerability list helps patching but does not say who held the device."
+    ],
+    "difficulty": 1,
+    "topics": ["Assignment and accounting"]
+  },
+  {
+    "id": "q-4.2-006",
+    "objective": "4.2",
+    "stem": "An organization is building a hardware asset inventory. Which TWO items belong in each record? (Choose two.)",
+    "options": [
+      "The employee's personal browsing history",
+      "The unique asset tag or serial number",
+      "The plaintext local administrator password",
+      "The assigned owner or custodian"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "Browsing history is user activity data, not an attribute of the asset, and collecting it raises privacy concerns.",
+      "A unique identifier lets the organization tell assets apart and track them through their life.",
+      "Passwords must not be stored in an inventory; they belong in a secrets vault.",
+      "Naming an owner makes someone accountable for the asset's security and lifecycle."
+    ],
+    "difficulty": 2,
+    "topics": ["Assignment and accounting"]
+  },
+  {
+    "id": "q-4.2-007",
+    "objective": "4.2",
+    "stem": "A company wants to be alerted when high-value laptops are carried out of its headquarters building without authorization. Which asset-tracking method BEST fits?",
+    "options": [
+      "Quarterly review of the software license list",
+      "Reviewing the antivirus signature version on each laptop",
+      "Tagging laptops with RFID tags read by exit-door sensors",
+      "Requiring users to sign the acceptable use policy each year"
+    ],
+    "answers": [2],
+    "explanations": [
+      "License reviews track software entitlement, not the physical location of devices.",
+      "Signature versions show patch state; they do not report where a device is.",
+      "RFID tags with door readers detect assets moving through a boundary and provide a record of where they went.",
+      "A signed policy sets expectations but cannot detect a laptop leaving."
+    ],
+    "difficulty": 2,
+    "topics": ["Monitoring and asset tracking"]
+  },
+  {
+    "id": "q-4.2-008",
+    "objective": "4.2",
+    "stem": "Employees have started using an unapproved online file-sharing service for work documents without the IT department's knowledge. What is this practice called?",
+    "options": ["Sideloading", "Shadow IT", "Data masking", "Bring your own device"],
+    "answers": [1],
+    "explanations": [
+      "Sideloading is installing apps from outside an official app store.",
+      "Shadow IT is the use of hardware or software that the IT or security team has not approved or does not know about, which makes the assets impossible to track.",
+      "Data masking obscures sensitive values in data; it is not about unapproved services.",
+      "BYOD concerns employee-owned devices, not unapproved services."
+    ],
+    "difficulty": 1,
+    "topics": ["Monitoring and asset tracking"]
+  },
+  {
+    "id": "q-4.2-009",
+    "objective": "4.2",
+    "stem": "A company pays a vendor to shred old hard drives. Why should the company obtain a certificate of destruction from the vendor?",
+    "options": [
+      "It makes the drives eligible for resale",
+      "It proves the drives were wiped with a software tool rather than shredded",
+      "It encrypts the data on the drives before disposal",
+      "It provides documented evidence that the media was destroyed, supporting audits and chain of custody"
+    ],
+    "answers": [3],
+    "explanations": [
+      "The certificate does not create resale value; shredded drives are not resold as working media.",
+      "It records that destruction took place; a shredded drive is destroyed physically, not just wiped.",
+      "A certificate is paperwork and performs no encryption.",
+      "The certificate documents what was destroyed, when and by whom, which gives the company proof for auditors and regulators."
+    ],
+    "difficulty": 2,
+    "topics": ["Disposal and decommissioning"]
+  },
+  {
+    "id": "q-4.2-010",
+    "objective": "4.2",
+    "stem": "A company is retiring a rack of backup tapes that held sensitive data and wants a method that destroys the data on magnetic media quickly. Which is the MOST appropriate method?",
+    "options": [
+      "Degaussing with a strong magnetic field",
+      "Overwriting a single time, then reusing the tapes elsewhere",
+      "Moving the tapes to the off-site archive",
+      "Deleting the backup catalog entries"
+    ],
+    "answers": [0],
+    "explanations": [
+      "A degausser disrupts the magnetic field that stores the data, so it suits tapes and spinning hard drives (it would not work on SSDs or optical discs).",
+      "A single overwrite pass can be unreliable on tape, and reusing the media keeps the sensitive data at risk of recovery.",
+      "Archiving keeps the data rather than destroying it.",
+      "Removing catalog entries only hides the backups; the data remains on the tapes."
+    ],
+    "difficulty": 3,
+    "topics": ["Disposal and decommissioning"]
+  },
+  {
+    "id": "q-4.2-011",
+    "objective": "4.2",
+    "stem": "A server is being decommissioned. Which TWO actions should be part of the process? (Choose two.)",
+    "options": [
+      "Leave its DNS records and firewall rules in place in case it is needed again",
+      "Sanitize or destroy its storage according to the data's classification",
+      "Keep its service accounts enabled so scheduled jobs do not fail",
+      "Update the asset inventory to show the server as retired and record the disposal"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "Stale DNS records and firewall rules can be abused or cause confusion, so they should be cleaned up.",
+      "Storage must be sanitized or destroyed to match its data sensitivity before the hardware leaves control.",
+      "Orphaned service accounts are a risk; they should be disabled or removed with the system.",
+      "An accurate inventory and a disposal record keep the asset's lifecycle accounted for."
+    ],
+    "difficulty": 2,
+    "topics": ["Disposal and decommissioning"]
+  },
+  {
+    "id": "q-4.2-012",
+    "objective": "4.2",
+    "stem": "A company stores sensitive data on virtual disks in a public cloud and is ending its contract. It has no physical access to the underlying drives. Which sanitization approach is MOST appropriate?",
+    "options": [
+      "Request that the provider ship the physical drives back",
+      "Delete the virtual machines but leave the encryption keys in the key management service",
+      "Cryptographic erase: encrypt the data with customer-held keys and securely destroy the keys",
+      "Reformat each virtual disk with a quick format"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Providers use shared hardware, so returning the physical drives is generally not possible.",
+      "Deleting VMs leaves the keys that could still decrypt retained copies of the data.",
+      "If the data was encrypted with keys the customer controls, destroying all copies of the key leaves the ciphertext unreadable without physical access.",
+      "A quick format does not remove the data and is not a recognized way to sanitize storage."
+    ],
+    "difficulty": 3,
+    "topics": ["Disposal and decommissioning"]
+  }
+]
