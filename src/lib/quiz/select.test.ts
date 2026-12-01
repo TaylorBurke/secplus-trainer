@@ -69,21 +69,65 @@ describe('apportion', () => {
     expect(apportion(10, []).size).toBe(0)
   })
 
+  it('clamps a negative, fractional or non-finite total', () => {
+    expect(asObject(apportion(-5, examBuckets()))).toEqual({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 })
+    expect(asObject(apportion(Number.NaN, examBuckets()))).toEqual({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 })
+    expect(asObject(apportion(Infinity, examBuckets()))).toEqual({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 })
+    // 10.9 is treated as 10.
+    expect(asObject(apportion(10.9, examBuckets()))).toEqual({ 1: 1, 2: 2, 3: 2, 4: 3, 5: 2 })
+  })
+
+  it('clamps negative, fractional or non-finite availability', () => {
+    const alloc = apportion(100, [
+      { id: 'neg', weight: 1, available: -3 },
+      { id: 'frac', weight: 1, available: 2.7 },
+      { id: 'nan', weight: 1, available: Number.NaN },
+      { id: 'inf', weight: 1, available: Infinity },
+      { id: 'ok', weight: 1, available: 4 },
+    ])
+    expect(asObject(alloc)).toEqual({ neg: 0, frac: 2, nan: 0, inf: 0, ok: 4 })
+  })
+
+  it('treats negative or non-finite weights as 0 and survives huge ones', () => {
+    const buckets = (weight: number) => [
+      { id: 'bad', weight, available: 10 },
+      { id: 'good', weight: 1, available: 10 },
+    ]
+    for (const weight of [-5, Number.NaN, Infinity, -Infinity]) {
+      expect(asObject(apportion(4, buckets(weight)))).toEqual({ bad: 0, good: 4 })
+    }
+    const huge = apportion(10, [
+      { id: 'a', weight: Number.MAX_VALUE, available: 10 },
+      { id: 'b', weight: Number.MAX_VALUE, available: 10 },
+    ])
+    expect(asObject(huge)).toEqual({ a: 5, b: 5 })
+  })
+
+  it('throws on repeated bucket IDs', () => {
+    const b = { id: 'x', weight: 1, available: 1 }
+    expect(() => apportion(1, [b, b])).toThrow(RangeError)
+  })
+
   it('always sums to min(total, available) without exceeding any bucket', () => {
     const rng = createRng(77)
     for (let run = 0; run < 500; run++) {
+      // Include negative and fractional values, which must be clamped.
       const buckets = Array.from({ length: 1 + Math.floor(rng() * 6) }, (_, i) => ({
         id: String(i),
-        weight: Math.floor(rng() * 30),
-        available: Math.floor(rng() * 20),
+        weight: rng() * 40 - 10,
+        available: rng() * 25 - 5,
       }))
-      const total = Math.floor(rng() * 60)
+      const total = rng() * 70 - 10
       const alloc = apportion(total, buckets)
-      const capacity = buckets.reduce((s, b) => s + b.available, 0)
-      expect([...alloc.values()].reduce((a, b) => a + b, 0)).toBe(Math.min(total, capacity))
+      const usable = (n: number) => Math.max(0, Math.floor(n))
+      const capacity = buckets.reduce((s, b) => s + usable(b.available), 0)
+      const sum = [...alloc.values()].reduce((a, b) => a + b, 0)
+      expect(sum).toBe(Math.min(usable(total), capacity))
       for (const b of buckets) {
-        expect(alloc.get(b.id)).toBeGreaterThanOrEqual(0)
-        expect(alloc.get(b.id)).toBeLessThanOrEqual(b.available)
+        const n = alloc.get(b.id)!
+        expect(Number.isInteger(n)).toBe(true)
+        expect(n).toBeGreaterThanOrEqual(0)
+        expect(n).toBeLessThanOrEqual(usable(b.available))
       }
     }
   })
@@ -124,12 +168,59 @@ describe('selectQuestions', () => {
       expect(new Set(questions.map((q) => q.id)).size).toBe(50)
     })
 
-    it('uses equal weights when no domains are given', () => {
-      const { questions } = select({ kind: 'all' }, 10, { domains: undefined })
+    it.each([
+      ['omitted', undefined],
+      ['empty', []],
+    ])('uses equal weights when domains are %s', (_, domains) => {
+      const { questions } = select({ kind: 'all' }, 10, { domains })
       expect(domainCounts(questions)).toEqual({ 1: 2, 2: 2, 3: 2, 4: 2, 5: 2 })
     })
 
+    it('throws when a pool domain has no weight, rather than never sampling it', () => {
+      const domains = EXAM_WEIGHTS.filter((d) => d.id !== '3')
+      expect(() => select({ kind: 'all' }, 10, { domains })).toThrow(/domain 3 has questions/)
+      expect(() => select({ kind: 'unseen' }, 10, { domains })).toThrow(RangeError)
+    })
+
+    it('throws on a zero, negative or non-finite weight for a pool domain', () => {
+      for (const weight of [0, -1, Number.NaN, Infinity]) {
+        const domains = EXAM_WEIGHTS.map((d) => (d.id === '2' ? { ...d, weight } : d))
+        expect(() => select({ kind: 'all' }, 10, { domains })).toThrow(RangeError)
+      }
+    })
+
+    it('ignores weights for domains with nothing in the pool', () => {
+      const domains = [...EXAM_WEIGHTS, { id: '9', weight: 50 }]
+      const { questions } = select({ kind: 'all' }, 50, { domains })
+      expect(questions).toHaveLength(50)
+      expect(Object.keys(domainCounts(questions))).toEqual(['1', '2', '3', '4', '5'])
+    })
+
+    it('has a weight in objectives.json for every domain in the real bank', () => {
+      const weighted = new Set(content.objectives?.domains.map((d) => d.id))
+      const used = new Set(content.questions.map((q) => domainOf(q.objective)))
+      expect(used.size).toBeGreaterThan(0)
+      expect([...used].filter((d) => !weighted.has(d))).toEqual([])
+    })
+
+    it('samples every domain in a 10-question mixed session from the real content', () => {
+      expect(content.objectives).not.toBeNull()
+      const domains = content.objectives!.domains
+      for (let seed = 0; seed < 25; seed++) {
+        const { questions } = selectQuestions({
+          questions: content.questions,
+          filter: { kind: 'all' },
+          length: 10,
+          domains,
+          rng: createRng(seed),
+        })
+        expect(questions).toHaveLength(10)
+        expect(Object.keys(domainCounts(questions)).sort()).toEqual(domains.map((d) => d.id).sort())
+      }
+    })
+
     it('matches the weights on the real content bank', () => {
+      expect(content.objectives).not.toBeNull()
       const { questions } = selectQuestions({
         questions: content.questions,
         filter: { kind: 'all' },
