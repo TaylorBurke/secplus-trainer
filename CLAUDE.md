@@ -5,21 +5,24 @@ Security+ study app (React, Vite, TypeScript, Tailwind). See README.md for the d
 ## Scripts
 
 - `npm run dev` start the dev server
-- `npm run build` typecheck and build to `dist/`
+- `npm run build` validate content, typecheck and build to `dist/`
 - `npm run preview` serve the build
 - `npm run lint` ESLint and Prettier check
 - `npm run typecheck` TypeScript project build check
 - `npm test` run Vitest once (non-watch)
+- `npm run validate:content` check everything under `content/` (see content/README.md for the rules and ID conventions)
 
 ## Folders
 
 - `src/` app code (components, pages, routes)
 - `src/lib/` pure logic (scheduling, scoring); no React or DOM, unit tested
-- `content/` JSON content (questions, cards, PBQs, objectives)
+- `content/` JSON content (questions, cards, PBQs, objectives); authoring guide in content/README.md
+- `src/lib/content/` content schemas, inferred types, validator and loader
+- `scripts/` Node scripts run with tsx
 - `functions/` Cloudflare Pages Functions
 
 ## Rules
 
-- Every PR must pass lint, typecheck, test and build (CI runs all four).
+- Every PR must pass lint, validate:content, typecheck, test and build (CI runs all five).
 - Content must be original. Never include real exam questions or braindump material.
 - Node 22 (`.node-version`); keep dependencies lean.

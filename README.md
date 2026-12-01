@@ -31,14 +31,14 @@ Phone use centres on cards and quick quizzes. PBQs are built for a desk.
 
 ## Content model
 
-Content lives in `content/` as JSON and is validated at build time (Zod schemas, `npm run validate:content`).
+Content lives in `content/` as JSON and is validated at build time (Zod schemas, `npm run validate:content`). The full rules and ID conventions are in [content/README.md](content/README.md).
 
 | File | Shape |
 |---|---|
 | `objectives.json` | 5 domains with exam weights (12/22/18/28/20%) and 28 objectives (1.1 to 5.6) |
-| `questions/<domain>.json` | `{id, objective, stem, options[], answers[], explanations[], difficulty}` |
-| `cards/<deck>.json` | `{id, objective, front, back}` |
-| `pbqs/<id>.json` | `{id, objective, type, prompt, payload, solution, explanation}` |
+| `questions/**/*.json` | arrays of `{id, objective, stem, options[], answers[], explanations[], difficulty, topics?}` |
+| `cards/<deck>.json` | `{deck, title, cards[]}`, each card `{id, objective, front, back, topics?}` |
+| `pbqs/<id>.json` | `{id, objective, type, prompt, payload, solution, explanation, topics?}`, `type` one of `match`, `ordering`, `log-analysis`, `config-fill` |
 
 IDs are stable so progress survives content edits.
 

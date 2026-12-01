@@ -1,0 +1,31 @@
+[
+  {
+    "id": "q-1.1-001",
+    "objective": "1.1",
+    "stem": "Which of these is a physical control?",
+    "options": ["a", "b", "c", "d", "e", "f", "g"],
+    "answers": [0],
+    "explanations": ["a", "b", "c", "d", "e", "f", "g"],
+    "difficulty": 1,
+    "topics": ["Physical controls"]
+  },
+  {
+    "id": "q-1.2-001",
+    "objective": "1.2",
+    "stem": "Which two choices apply least privilege? (Choose two.)",
+    "options": [
+      "Remove unused admin rights",
+      "Share one admin account",
+      "Grant access per task",
+      "Give everyone full access"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Removing unneeded rights applies least privilege.",
+      "Shared admin accounts grant too much and hide who acted.",
+      "Task-based access grants only what is needed.",
+      "Full access for all is the opposite."
+    ],
+    "difficulty": 2
+  }
+]

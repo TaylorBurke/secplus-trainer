@@ -1,0 +1,56 @@
+{
+  "id": "pbq-config-fill-001",
+  "objective": "1.1",
+  "type": "config-fill",
+  "prompt": "Complete the firewall rules so only HTTPS reaches the web server.",
+  "payload": {
+    "scenario": "The web server is 10.0.0.10. Everything else is denied.",
+    "columns": [
+      {
+        "id": "src",
+        "label": "Source"
+      },
+      {
+        "id": "port",
+        "label": "Port",
+        "options": ["22", "80", "443"]
+      },
+      {
+        "id": "action",
+        "label": "Action",
+        "options": ["Allow", "Deny"]
+      }
+    ],
+    "rows": [
+      {
+        "id": "web",
+        "cells": [
+          "any",
+          {
+            "blank": "web-port"
+          },
+          {
+            "blank": "web-action"
+          }
+        ]
+      },
+      {
+        "id": "rest",
+        "cells": [
+          "any",
+          "any",
+          {
+            "blank": "web-action"
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "blanks": {
+      "web-port": ["443", "80"],
+      "web-action": ["Allow"]
+    }
+  },
+  "explanation": "Allow web traffic to the server, then deny the rest."
+}
