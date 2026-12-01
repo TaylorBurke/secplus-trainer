@@ -6,6 +6,7 @@ import {
   openProgressDb,
   type Migration,
   type ProgressDb,
+  type StoredMeta,
 } from './schema'
 import {
   EXPORT_FORMAT,
@@ -107,6 +108,17 @@ export interface ProgressStore {
 
   getMeta(): Promise<Meta>
   setLastSyncAt(at: number): Promise<void>
+  /**
+   * The sync passphrase saved on this device, or null. It is stored
+   * unencrypted in IndexedDB meta: device-local, never exported, imported,
+   * merged or synced.
+   */
+  getSyncPassphrase(): Promise<string | null>
+  /**
+   * Saves (trimmed) or, with null, removes the sync passphrase. It must be
+   * printable ASCII, since it is sent in an HTTP header. Emits a `meta` change.
+   */
+  setSyncPassphrase(passphrase: string | null): Promise<void>
 
   /** Every synced record as one JSON-safe blob (meta excluded). */
   exportAll(): Promise<ProgressExport>
@@ -114,7 +126,9 @@ export interface ProgressStore {
   importAll(blob: unknown): Promise<void>
   /**
    * Merges a remote blob item by item: `activity` takes the per-device union,
-   * every other store keeps whichever version is newer (last write wins).
+   * question and PBQ histories take the union of attempts (de-duplicated by
+   * `at`, capped), and every other store keeps whichever version is newer
+   * (last write wins). See `mergeRecord`.
    */
   mergeRecords(remote: unknown): Promise<MergeResult>
 
@@ -144,6 +158,11 @@ export function activityTotals(
   }
   return total
 }
+
+/** Longest sync passphrase accepted. */
+export const MAX_PASSPHRASE_LENGTH = 512
+// Printable ASCII: it goes in an `Authorization` header, which can't carry other characters.
+const PRINTABLE_ASCII = /^[\x20-\x7e]+$/
 
 function byId<T extends { id: string }>(a: T, b: T): number {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
@@ -237,6 +256,16 @@ export async function openProgressStore(
     await tx.done
     emit({ store, id })
     return next
+  }
+
+  /** Read-modify-write of the meta record; emits a `meta` change. */
+  async function updateMeta(build: (m: StoredMeta) => StoredMeta): Promise<void> {
+    assertOpen()
+    const tx = db.transaction('meta', 'readwrite')
+    const m = await tx.store.get(META_KEY)
+    if (m) await tx.store.put(build(m), META_KEY)
+    await tx.done
+    emit({ store: 'meta' })
   }
 
   /** `prev` with `count` added to this device's tally of `kind`. */
@@ -376,17 +405,36 @@ export async function openProgressStore(
       assertOpen()
       const m = await db.get('meta', META_KEY)
       if (!m) throw new Error('Progress store meta record is missing')
-      return m
+      // Never hand out the passphrase with the rest of meta.
+      return { deviceId: m.deviceId, lastSyncAt: m.lastSyncAt, schemaVersion: m.schemaVersion }
     },
 
     async setLastSyncAt(at) {
       requireTimestamp('at', at)
+      await updateMeta((m) => ({ ...m, lastSyncAt: at }))
+    },
+
+    async getSyncPassphrase() {
       assertOpen()
-      const tx = db.transaction('meta', 'readwrite')
-      const m = await tx.store.get(META_KEY)
-      if (m) await tx.store.put({ ...m, lastSyncAt: at }, META_KEY)
-      await tx.done
-      emit({ store: 'meta' })
+      return (await db.get('meta', META_KEY))?.syncPassphrase ?? null
+    },
+
+    async setSyncPassphrase(passphrase) {
+      if (passphrase === null) {
+        await updateMeta((m) => {
+          const next = { ...m }
+          delete next.syncPassphrase
+          return next
+        })
+        return
+      }
+      const clean = typeof passphrase === 'string' ? passphrase.trim() : ''
+      if (clean.length > MAX_PASSPHRASE_LENGTH || !PRINTABLE_ASCII.test(clean)) {
+        throw new TypeError(
+          `Sync passphrase must be 1 to ${MAX_PASSPHRASE_LENGTH} printable ASCII characters`,
+        )
+      }
+      await updateMeta((m) => ({ ...m, syncPassphrase: clean }))
     },
 
     async exportAll() {

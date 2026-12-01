@@ -87,6 +87,71 @@ describe('persistence', () => {
   })
 })
 
+describe('sync passphrase', () => {
+  it('is null until set, then saved trimmed and kept across a reopen', async () => {
+    const { store } = await makeStore('pass')
+    expect(await store.getSyncPassphrase()).toBeNull()
+    await store.setSyncPassphrase('  correct-horse-battery  ')
+    expect(await store.getSyncPassphrase()).toBe('correct-horse-battery')
+    store.close()
+    const { store: reopened } = await makeStore('pass')
+    expect(await reopened.getSyncPassphrase()).toBe('correct-horse-battery')
+  })
+
+  it('stays out of getMeta, exports and other devices', async () => {
+    const { store: a } = await makeStore('a')
+    const { store: b } = await makeStore('b')
+    await a.setSyncPassphrase('device-local-secret')
+    await a.setLastSyncAt(7)
+    await a.recordQuestionAttempt('q-1', { correct: true })
+    expect(await a.getMeta()).toEqual({
+      deviceId: a.deviceId,
+      lastSyncAt: 7,
+      schemaVersion: SCHEMA_VERSION,
+    })
+    const blob = await a.exportAll()
+    expect(JSON.stringify(blob)).not.toContain('device-local-secret')
+    await b.importAll(blob)
+    await b.mergeRecords(blob)
+    expect(await b.getSyncPassphrase()).toBeNull()
+    // Importing over A keeps its passphrase too.
+    await a.importAll(await b.exportAll())
+    expect(await a.getSyncPassphrase()).toBe('device-local-secret')
+  })
+
+  it('survives setLastSyncAt and schema upgrades', async () => {
+    const { store } = await makeStore('up-pass')
+    await store.setSyncPassphrase('kept-through-upgrades')
+    await store.setLastSyncAt(9)
+    store.close()
+    const upgraded = await openProgressStore({
+      dbName: 'up-pass',
+      migrations: [...migrations, { version: SCHEMA_VERSION + 1, upgrade() {} }],
+    })
+    open.push(upgraded)
+    expect(await upgraded.getSyncPassphrase()).toBe('kept-through-upgrades')
+    expect((await upgraded.getMeta()).lastSyncAt).toBe(9)
+  })
+
+  it('removes it with null and emits meta changes', async () => {
+    const { store } = await makeStore()
+    const changes: StoreChange[] = []
+    store.subscribe((c) => changes.push(c))
+    await store.setSyncPassphrase('to-be-removed')
+    await store.setSyncPassphrase(null)
+    expect(await store.getSyncPassphrase()).toBeNull()
+    expect(changes).toEqual([{ store: 'meta' }, { store: 'meta' }])
+  })
+
+  it('rejects empty, non-ASCII and over-long passphrases', async () => {
+    const { store } = await makeStore()
+    for (const bad of ['', '   ', 'pässword-with-umlaut', 'tab\tinside', 'x'.repeat(513)]) {
+      await expect(store.setSyncPassphrase(bad)).rejects.toThrow(TypeError)
+    }
+    expect(await store.getSyncPassphrase()).toBeNull()
+  })
+})
+
 describe('writes and reads', () => {
   it('records question attempts with updatedAt and deviceId', async () => {
     const { store, clock } = await makeStore()
@@ -295,6 +360,30 @@ describe('export and import', () => {
 describe('mergeRecords', () => {
   it('applies only remote records newer than the local copy', async () => {
     const { store } = await makeStore()
+    await store.saveCardProgress('c-1', 'local') // updatedAt 1000
+    const blob: ProgressExport = {
+      format: EXPORT_FORMAT,
+      schemaVersion: SCHEMA_VERSION,
+      exportedAt: 0,
+      deviceId: 'remote',
+      records: {
+        questionProgress: [],
+        cardProgress: [
+          { id: 'c-1', fsrs: 'older', updatedAt: 999, deviceId: 'remote' },
+          { id: 'c-2', fsrs: 'new', updatedAt: 5, deviceId: 'remote' },
+        ],
+        pbqProgress: [],
+        settings: [],
+        activity: [],
+      },
+    }
+    expect(await store.mergeRecords(blob)).toEqual({ applied: 1, skipped: 1 })
+    expect((await store.get('cardProgress', 'c-1'))?.fsrs).toBe('local')
+    expect((await store.get('cardProgress', 'c-2'))?.deviceId).toBe('remote')
+  })
+
+  it('keeps attempts from an older remote history (union by timestamp)', async () => {
+    const { store } = await makeStore()
     await store.recordQuestionAttempt('q-1', { correct: true, at: 1 }) // updatedAt 1000
     const blob: ProgressExport = {
       format: EXPORT_FORMAT,
@@ -304,7 +393,6 @@ describe('mergeRecords', () => {
       records: {
         questionProgress: [
           { id: 'q-1', attempts: [{ at: 2, correct: false }], updatedAt: 999, deviceId: 'remote' },
-          { id: 'q-2', attempts: [{ at: 3, correct: true }], updatedAt: 5, deviceId: 'remote' },
         ],
         cardProgress: [],
         pbqProgress: [],
@@ -312,9 +400,53 @@ describe('mergeRecords', () => {
         activity: [],
       },
     }
-    expect(await store.mergeRecords(blob)).toEqual({ applied: 1, skipped: 1 })
-    expect((await store.get('questionProgress', 'q-1'))?.attempts[0].correct).toBe(true)
-    expect((await store.get('questionProgress', 'q-2'))?.deviceId).toBe('remote')
+    expect(await store.mergeRecords(blob)).toEqual({ applied: 1, skipped: 0 })
+    const q = await store.get('questionProgress', 'q-1')
+    expect(q?.attempts).toEqual([
+      { at: 1, correct: true },
+      { at: 2, correct: false },
+    ])
+    // The local version is newer, so its stamp stays.
+    expect(q).toMatchObject({ updatedAt: 1_000, deviceId: store.deviceId })
+    // Merging the same blob again changes nothing.
+    expect(await store.mergeRecords(blob)).toEqual({ applied: 0, skipped: 1 })
+  })
+
+  it('loses no attempts when two devices answer the same question offline', async () => {
+    const { store: a, clock: clockA } = await makeStore('a', 1_000)
+    const { store: b, clock: clockB } = await makeStore('b', 1_000)
+    clockA.set(10_000)
+    await a.recordQuestionAttempt('q-1', { correct: false })
+    await a.recordPbqAttempt('p-1', { earned: 1, possible: 4 })
+    clockB.set(20_000)
+    await b.recordQuestionAttempt('q-1', { correct: true })
+    await b.recordPbqAttempt('p-1', { earned: 4, possible: 4 })
+    clockA.set(30_000)
+    await a.recordQuestionAttempt('q-1', { correct: true })
+
+    await a.mergeRecords(await b.exportAll())
+    await b.mergeRecords(await a.exportAll())
+
+    const recordsA = (await a.exportAll()).records
+    expect(recordsA).toEqual((await b.exportAll()).records)
+    expect(recordsA.questionProgress[0].attempts.map((x) => x.at)).toEqual([10_000, 20_000, 30_000])
+    expect(recordsA.pbqProgress[0].attempts.map((x) => x.earned)).toEqual([1, 4])
+    expect(await a.mergeRecords(await b.exportAll())).toMatchObject({ applied: 0 })
+    expect(await b.mergeRecords(await a.exportAll())).toMatchObject({ applied: 0 })
+  })
+
+  it('caps a merged attempt history, keeping the newest', async () => {
+    const { store: a } = await makeStore('a')
+    const { store: b } = await makeStore('b')
+    for (let i = 0; i < QUESTION_ATTEMPT_CAP; i++) {
+      await a.recordQuestionAttempt('q-1', { correct: true, at: 2 * i })
+      await b.recordQuestionAttempt('q-1', { correct: false, at: 2 * i + 1 })
+    }
+    await a.mergeRecords(await b.exportAll())
+    const attempts = (await a.get('questionProgress', 'q-1'))!.attempts
+    expect(attempts).toHaveLength(QUESTION_ATTEMPT_CAP)
+    expect(attempts[0].at).toBe(QUESTION_ATTEMPT_CAP)
+    expect(attempts.at(-1)!.at).toBe(2 * QUESTION_ATTEMPT_CAP - 1)
   })
 
   it('breaks updatedAt ties by deviceId', async () => {

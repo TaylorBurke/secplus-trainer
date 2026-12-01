@@ -47,9 +47,9 @@ Volume target: about 500 questions (split by domain weight), about 350 cards, ab
 ## Progress and sync
 
 - Progress is stored locally as per-item records, each with `updatedAt`: question attempt history, card scheduler state, PBQ results, settings.
-- Sync merges per item, last write wins, so studying on two devices the same day loses nothing.
+- Sync merges per item. Card state and settings use last write wins. Question and PBQ attempt histories and daily activity take the union of both sides, so studying on two devices between syncs loses nothing.
 - `functions/api/sync.ts` exposes `GET`/`PUT` for one JSON blob in KV, authorised by a passphrase checked against a hashed secret in a Pages environment variable. See [Sync API](#sync-api).
-- Sync runs on app open, after each session, and on demand. The app works fully offline.
+- Sync runs on app open, after each session, on reconnect or tab focus, and on demand. The app works fully offline. See [Client sync](#client-sync).
 - JSON export/import is available as a backup independent of sync.
 
 ## Milestones
@@ -100,6 +100,41 @@ Every request needs `Authorization: Bearer <passphrase>`. Other responses, all J
 - re-merge after every pull, then push the merged result.
 
 A write lost this way then self-heals: the device that made it still has its records, and they go back up on its next sync.
+
+### Client sync
+
+The client lives in `src/lib/sync/` (pure logic with an injectable `fetch`) and `src/sync/` (browser triggers and React hooks).
+
+One sync round runs these steps:
+
+1. `GET`, then merge the remote blob into the local store per item:
+   - `cardProgress` and `settings`: the newer `updatedAt` wins.
+   - `questionProgress` and `pbqProgress`: the union of attempts, de-duplicated by `at`, keeping the newest 20.
+   - `activity`: the per-device union.
+2. Export the local store. If it already matches the remote copy, stop: nothing is uploaded.
+3. Otherwise `PUT` the whole local export with `If-Match: "<version>"`, or `If-None-Match: *` when the server is empty.
+4. On `412`, wait briefly and start again from the `GET`. It gives up after 4 rounds.
+
+Every pull is merged, and the push always sends everything this device has. So a write the server lost to a stale KV read comes back on the next sync of the device that made it. The client never uploads over a remote copy it cannot read, such as one from a newer app version.
+
+When sync runs:
+
+- On app open, after a quiz, card or PBQ session (`requestSync()` from `src/sync`), when the tab regains focus, when the device comes back online, and on demand ("Sync now").
+- Automatic triggers are debounced (2 seconds), and two syncs never run at once. A request made during a sync queues one more round.
+- Without a passphrase, sync makes no network requests at all.
+- When offline, it reports `offline` without a request. After a `401` it stops retrying automatically until the passphrase changes or the user presses "Sync now".
+
+The status (`useSyncStatus()`) is one of:
+
+- `not-configured`
+- `idle`
+- `syncing`
+- `ok`, with the time
+- `error`, with a reason: `offline`, `network`, `auth`, `too-large`, `conflict`, `unavailable`, `remote-invalid`, `store` or `server`.
+
+The shell shows it as a small indicator.
+
+**The passphrase is stored unencrypted on the device.** It is kept in the IndexedDB `meta` record, which is device-local. It is never exported, imported, merged or synced. Anyone with access to this browser profile can read it, so remove it (Settings) on a shared computer. Use `useSyncEngine().checkPassphrase()` to test a passphrase without saving it, and `setPassphrase()` to save it (it syncs at once) or to remove it with `null`.
 
 ### Passphrase and `SYNC_SECRET_HASH`
 
