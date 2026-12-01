@@ -5,6 +5,7 @@ import type { Domain } from '../../lib/content'
 import { scorers, initialResponses } from '../../lib/pbq'
 import { fixturePbqs, matchFixture } from '../../lib/pbq/testing'
 import { openProgressStore } from '../../lib/store'
+import { PlaceholderRenderer } from '../../pbq/PlaceholderRenderer'
 import { pbqRegistry, type PbqRegistry, type PbqRendererProps } from '../../pbq/registry'
 import {
   activityTotals,
@@ -304,7 +305,10 @@ describe('PBQ runner', () => {
   })
 
   it('does not let a placeholder renderer submit', async () => {
-    const user = await startMatch(pbqRegistry)
+    const user = await startMatch({
+      ...pbqRegistry,
+      match: { ...pbqRegistry.match, Renderer: PlaceholderRenderer, placeholder: true },
+    })
     expect(screen.getByText(/interactive view for this exercise type/)).toBeInTheDocument()
     const submit = screen.getByRole('button', { name: 'Submit' })
     expect(submit).toBeDisabled()

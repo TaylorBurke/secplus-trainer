@@ -48,8 +48,12 @@ export {
   useQuestionProgress,
   usePbqStats,
   useQuizStats,
+  useReadiness,
   useSettings,
+  READINESS_REFRESH_MS,
   type ProgressStoreHandle,
+  type ReadinessContent,
+  type ReadinessOptions,
   type StoreQuery,
 } from './hooks'
 export { ProgressStoreProvider } from './ProgressStoreProvider'
@@ -68,3 +72,13 @@ export {
   type QuizStats,
 } from '../lib/stats'
 export { recordPbqResult } from '../lib/pbq'
+export {
+  READINESS_PARAMS,
+  type Band,
+  type Confidence,
+  type DomainReadiness,
+  type ObjectiveReadiness,
+  type Readiness,
+  type ReadinessFigure,
+  type ReadinessParams,
+} from '../lib/readiness'

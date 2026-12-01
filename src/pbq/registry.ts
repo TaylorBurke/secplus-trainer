@@ -8,10 +8,10 @@
  */
 import type { Pbq, PbqType } from '../lib/content/schema'
 import { initialResponses, scorers } from '../lib/pbq'
+import { MatchRenderer } from './MatchRenderer'
 import { ConfigFillRenderer } from './ConfigFillRenderer'
 import { LogAnalysisRenderer } from './LogAnalysisRenderer'
 import { OrderingRenderer } from './OrderingRenderer'
-import { PlaceholderRenderer } from './PlaceholderRenderer'
 import type { PbqRegistry, PbqTypeDef } from './types'
 
 export type { PbqRegistry, PbqRendererProps, PbqTypeDef } from './types'
@@ -19,10 +19,9 @@ export type { PbqRegistry, PbqRendererProps, PbqTypeDef } from './types'
 export const pbqRegistry: PbqRegistry = {
   match: {
     label: 'Match',
-    Renderer: PlaceholderRenderer,
+    Renderer: MatchRenderer,
     score: scorers.match,
     initialResponse: initialResponses.match,
-    placeholder: true,
   },
   ordering: {
     label: 'Ordering',
