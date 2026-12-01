@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { IDBFactory } from 'fake-indexeddb'
 import type { Domain } from '../../lib/content'
@@ -302,6 +302,14 @@ describe('PBQ runner', () => {
       "Results can't be saved: storage blocked",
     )
     expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
+  })
+
+  it('shows the larger-screen note for a cramped type and not for others', async () => {
+    await startMatch()
+    expect(screen.queryByTestId('small-screen-note')).toBeNull()
+    cleanup()
+    await startMatch({ ...stubRegistry, match: { ...stubRegistry.match, cramped: true } })
+    expect(screen.getByTestId('small-screen-note')).toHaveTextContent('best on a larger screen')
   })
 
   it('does not let a placeholder renderer submit', async () => {

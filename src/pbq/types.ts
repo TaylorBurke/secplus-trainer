@@ -34,6 +34,8 @@ export interface PbqTypeDef<T extends PbqType = PbqType> {
    * empty attempts get recorded. Remove when the real renderer lands.
    */
   placeholder?: boolean
+  /** Wide exhibits or tables: the shell shows a "best on a larger screen" note on phones. */
+  cramped?: boolean
 }
 
 /** One entry per PBQ type. */

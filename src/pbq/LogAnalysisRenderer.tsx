@@ -94,7 +94,7 @@ function ExhibitViewer({
               aria-label={`Line ${n}${mark ? `, ${mark}` : ''}: ${text}`}
               disabled={graded}
               onClick={() => onToggle?.(n)}
-              className={`flex w-full cursor-pointer border-l-4 text-left hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent disabled:cursor-default ${tone} ${
+              className={`flex w-full cursor-pointer border-l-4 text-left max-md:min-h-11 max-md:items-center hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent disabled:cursor-default ${tone} ${
                 isSel ? 'border-accent' : 'border-transparent'
               }`}
             >
@@ -125,7 +125,7 @@ function Exhibits({ exhibits }: { exhibits: Exhibit[] }) {
               aria-selected={e === current}
               aria-controls={`${base}-panel`}
               onClick={() => setActive(i)}
-              className={`rounded-md border px-3 py-1 font-mono text-sm ${
+              className={`min-h-11 rounded-md border px-3 py-1 font-mono text-sm ${
                 e === current
                   ? 'border-accent bg-surface-raised text-text'
                   : 'border-border text-text-muted hover:bg-surface-raised'
@@ -206,7 +206,7 @@ function QuestionView({
           disabled={disabled}
           value={chosen ?? ''}
           onChange={(e) => onAnswer(e.target.value === '' ? undefined : Number(e.target.value))}
-          className={`max-w-full self-start rounded-md border bg-surface px-3 py-2 text-text ${
+          className={`min-h-11 max-w-full self-start rounded-md border bg-surface px-3 py-2 text-base text-text ${
             graded ? (item.correct ? 'border-success' : 'border-danger') : 'border-border'
           }`}
         >
@@ -256,13 +256,15 @@ function QuestionView({
           }
           return (
             <li key={i}>
-              <label className={`flex items-start gap-2 rounded-md border px-3 py-2 ${tone}`}>
+              <label
+                className={`flex min-h-11 items-start gap-3 rounded-md border px-3 py-2 ${tone}`}
+              >
                 <input
                   type={multi ? 'checkbox' : 'radio'}
                   name={name}
                   checked={picked}
                   disabled={disabled}
-                  className="mt-1 accent-accent"
+                  className="mt-0.5 size-5 shrink-0 accent-accent"
                   onChange={() => {
                     if (multi) {
                       const next = picked ? got.filter((x) => x !== i) : [...got, i]

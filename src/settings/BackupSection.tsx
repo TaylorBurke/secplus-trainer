@@ -149,7 +149,7 @@ export function BackupSection() {
           accept="application/json,.json"
           disabled={!store || busy}
           onChange={(e) => void choose(e.target.files?.[0])}
-          className="min-h-11 text-sm text-text file:mr-3 file:min-h-11 file:rounded-md file:border file:border-border file:bg-surface-raised file:px-4 file:text-sm file:font-semibold file:text-text"
+          className="min-h-11 text-base text-text file:mr-3 file:min-h-11 file:rounded-md file:border file:border-border file:bg-surface-raised file:px-4 file:text-sm file:font-semibold file:text-text"
         />
       </div>
 

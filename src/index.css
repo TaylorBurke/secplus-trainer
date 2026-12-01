@@ -44,6 +44,12 @@
   color-scheme: dark;
 }
 
+/* Prevents pull-to-refresh and rubber-banding (scroll chaining) at the page edges. */
+html,
+body {
+  overscroll-behavior-y: contain;
+}
+
 body {
   background-color: var(--color-background);
   color: var(--color-text);
