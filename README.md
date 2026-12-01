@@ -61,3 +61,14 @@ Volume target: about 500 questions (split by domain weight), about 350 cards, ab
 5. **Progress, readiness, sync**: readiness model, dashboard, objectives page, sync, settings
 6. **Full content**: question bank per domain, card decks, PBQ set, review pass
 7. **Polish**: PWA, phone pass, keyboard shortcuts, docs
+
+## Deploy
+
+Hosting is Cloudflare Pages (project `secplus-trainer`) connected to this repo through Cloudflare's GitHub integration. Cloudflare builds with `npm run build` (Node from `.node-version`) and serves `dist/`.
+
+- **Production**: every push to `main` deploys to https://secplus-trainer.pages.dev.
+- **Previews**: every PR branch gets its own preview deployment, and the Cloudflare bot posts the URL on the PR.
+- **SPA fallback**: `public/_redirects` contains `/* /index.html 200`, so deep links such as `/cards` serve the app shell and React Router takes over. Vite copies `public/` into `dist/`.
+- **Functions precedence**: Pages Functions (`functions/`, e.g. the future `/api/sync`) run before `_redirects` rules are applied, so `/api/*` routes are handled by Functions and never swallowed by the fallback.
+- **Config**: `wrangler.toml` holds the project name, output dir and compatibility date. It deliberately has no account ID (public repo). Deploys happen through the integration, not `wrangler pages deploy`.
+- **Local Functions work**: `npm run pages:dev` builds, then serves `dist/` plus `functions/` with `wrangler pages dev` at http://localhost:8788.
