@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { IDBFactory } from 'fake-indexeddb'
 import { review } from '../../lib/cards'
@@ -6,6 +6,7 @@ import type { Deck } from '../../lib/content'
 import { openProgressStore } from '../../lib/store'
 import { ProgressStoreProvider, type ProgressStore } from '../../store'
 import { CardsPage } from './CardsPage'
+import { ReviewSession } from './ReviewSession'
 
 const card = (id: string, objective: string, front: string) => ({
   id,
@@ -49,6 +50,23 @@ async function startAll() {
   return user
 }
 
+function tallies() {
+  const list = screen.getByRole('list', { name: 'Grades given' })
+  return Object.fromEntries(
+    within(list)
+      .getAllByRole('listitem')
+      .map((li) => [li.children[1].textContent, li.children[0].textContent]),
+  )
+}
+
+async function startBeta() {
+  const user = userEvent.setup()
+  renderPage()
+  await user.click(await screen.findByRole('button', { name: 'Study Beta deck' }))
+  await screen.findByText('Card 1 of 1')
+  return user
+}
+
 describe('deck picker', () => {
   it('shows due and new counts per deck and for all due', async () => {
     const past = Date.now() - 3 * 86_400_000
@@ -79,6 +97,57 @@ describe('deck picker', () => {
     expect(await screen.findByText('Nothing due right now')).toBeInTheDocument()
     expect(screen.getByText(/Your next review is due in/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Study All due' })).toBeDisabled()
+  })
+})
+
+describe('starting a session', () => {
+  it('passes the deck filter from a deck row', async () => {
+    await startBeta()
+    expect(screen.getByText('Beta one')).toBeInTheDocument()
+    expect(screen.queryByText('Alpha one')).not.toBeInTheDocument()
+  })
+
+  it('passes the objective filter', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await user.selectOptions(await screen.findByLabelText('Objective'), '1.1')
+    await user.click(screen.getByRole('button', { name: 'Study All due' }))
+    await screen.findByText('Card 1 of 2')
+  })
+
+  it('shows an error and keeps the Study buttons usable if loading fails', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByRole('list', { name: 'Decks' })
+    const spy = vi.spyOn(store, 'getSettings').mockRejectedValueOnce(new Error('boom'))
+    await user.click(screen.getByRole('button', { name: 'Study Alpha deck' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Could not load the cards: boom/)
+    expect(screen.getByRole('button', { name: 'Study Alpha deck' })).toBeEnabled()
+    spy.mockRestore()
+    await user.click(screen.getByRole('button', { name: 'Study Alpha deck' }))
+    await screen.findByText('Card 1 of 2')
+  })
+
+  it('says so when there are no cards for the selection', async () => {
+    renderPage([])
+    expect(await screen.findByText('Nothing due right now')).toBeInTheDocument()
+    expect(screen.getByText('There are no cards to review for this selection.')).toBeInTheDocument()
+  })
+
+  it('refreshes the due counts while the picker is open', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+    try {
+      const base = Date.now()
+      const soon = { ...review(undefined, 'good', base), due: base + 60_000 }
+      await store.saveCardProgress('c-beta-001', soon)
+      renderPage([decks[1]])
+      await screen.findByRole('list', { name: 'Decks' })
+      expect(screen.getByTestId('beta-due')).toHaveTextContent('0 due')
+      await act(() => vi.advanceTimersByTimeAsync(61_000))
+      await waitFor(() => expect(screen.getByTestId('beta-due')).toHaveTextContent('1 due'))
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 
@@ -157,11 +226,13 @@ describe('review session', () => {
     await screen.findByText('Session complete')
     expect(screen.getByText('You reviewed 3 cards.')).toBeInTheDocument()
     expect(screen.getByText(/Next review is due in/)).toBeInTheDocument()
+    expect(tallies()).toEqual({ Again: '1', Hard: '0', Good: '2', Easy: '0' })
 
     await user.click(screen.getByRole('button', { name: 'Undo last grade' }))
     await screen.findByText('Card 3 of 3')
     await user.keyboard('4')
     await screen.findByText('Session complete')
+    expect(tallies()).toEqual({ Again: '0', Hard: '0', Good: '2', Easy: '1' })
 
     await user.click(screen.getByRole('button', { name: 'Back to decks' }))
     expect(await screen.findByText('Nothing due right now')).toBeInTheDocument()
@@ -187,7 +258,38 @@ describe('review session', () => {
     await Promise.all([user.click(good), user.click(good)])
     await screen.findByText('Card 2 of 3')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
     expect((await store.get('cardProgress', 'c-alpha-001'))?.fsrs).toMatchObject({ reps: 1 })
+  })
+
+  it('shows an error when undo fails, keeping the tally and the undo button', async () => {
+    const user = await startBeta()
+    await user.keyboard(' 3')
+    await screen.findByText('Session complete')
+    const spy = vi.spyOn(store, 'saveCardProgress').mockRejectedValueOnce(new Error('disk full'))
+    await user.click(screen.getByRole('button', { name: 'Undo last grade' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Could not undo: disk full/)
+    expect(screen.getByText('Session complete')).toBeInTheDocument()
+    expect(tallies().Good).toBe('1')
+    expect((await store.get('cardProgress', 'c-beta-001'))?.fsrs).toMatchObject({ reps: 1 })
+    spy.mockRestore()
+
+    await user.click(screen.getByRole('button', { name: 'Undo last grade' }))
+    await screen.findByText('Card 1 of 1')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('skips undo if the card changed elsewhere since it was graded', async () => {
+    const user = await startBeta()
+    await user.keyboard(' 3')
+    await screen.findByText('Session complete')
+    const other = review(undefined, 'easy', Date.now())
+    await store.saveCardProgress('c-beta-001', other)
+    await user.click(screen.getByRole('button', { name: 'Undo last grade' }))
+    expect(await screen.findByRole('status')).toHaveTextContent(/undo was skipped/)
+    expect(screen.getByText('Session complete')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Undo last grade' })).not.toBeInTheDocument()
+    expect((await store.get('cardProgress', 'c-beta-001'))?.fsrs).toEqual(other)
   })
 
   it('shows an error and stays on the card if saving fails', async () => {
@@ -206,5 +308,25 @@ describe('review session', () => {
     const user = await startAll()
     await user.click(screen.getByRole('button', { name: 'End session' }))
     expect(await screen.findByRole('list', { name: 'Decks' })).toBeInTheDocument()
+  })
+})
+
+describe('empty session', () => {
+  it('shows an empty state with a way back', async () => {
+    const onExit = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <ReviewSession
+        store={store}
+        items={[]}
+        counts={{ due: 0, newAvailable: 0, reviewedToday: 0 }}
+        nextDue={Date.now() + 3_600_000}
+        onExit={onExit}
+      />,
+    )
+    expect(screen.getByText('Nothing to review')).toBeInTheDocument()
+    expect(screen.getByText(/Next review is due in 1h/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Back to decks' }))
+    expect(onExit).toHaveBeenCalled()
   })
 })

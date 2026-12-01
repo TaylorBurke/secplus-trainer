@@ -23,6 +23,11 @@ describe('formatInterval', () => {
     [45 * DAY, '2mo'],
     [200 * DAY, '7mo'],
     [365 * DAY, '1y'],
+    [29.6 * DAY, '1mo'],
+    [344 * DAY, '11mo'],
+    [345 * DAY, '11mo'],
+    [364 * DAY, '11mo'],
+    [364.9 * DAY, '1y'],
     [550 * DAY, '1.5y'],
   ])('formats %s ms as %s', (ms, label) => {
     expect(formatInterval(ms)).toBe(label)

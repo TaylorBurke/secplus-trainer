@@ -39,6 +39,8 @@ interface LastGrade {
   cardId: string
   grade: CardGrade
   previous?: StoredCardState
+  /** The state this session wrote, to tell whether it is still the stored one. */
+  next: StoredCardState
 }
 
 export interface ReviewSessionProps {
@@ -86,12 +88,12 @@ export function ReviewSession({ store, items, counts, nextDue, onExit }: ReviewS
     setError(undefined)
     setNotice(undefined)
     try {
-      const { previous } = await rateCard(store, item.card.id, g, {
+      const { previous, next } = await rateCard(store, item.card.id, g, {
         now: shownAt,
         expected: item.state,
       })
       setTally((t) => ({ ...t, [g]: t[g] + 1 }))
-      setLast({ index, cardId: item.card.id, grade: g, previous })
+      setLast({ index, cardId: item.card.id, grade: g, previous, next })
       show(index + 1, false)
     } catch (e) {
       if (e instanceof CardReviewInProgressError) {
@@ -117,6 +119,15 @@ export function ReviewSession({ store, items, counts, nextDue, onExit }: ReviewS
     setError(undefined)
     setNotice(undefined)
     try {
+      // Only restore if the card is still as this session left it. (Read then
+      // write: the store has no conditional save, so a write landing between
+      // the two is not caught.)
+      const stored = await store.get('cardProgress', last.cardId)
+      if (JSON.stringify(stored?.fsrs ?? null) !== JSON.stringify(last.next)) {
+        setNotice('That card changed somewhere else, so undo was skipped.')
+        setLast(undefined)
+        return
+      }
       await store.saveCardProgress(last.cardId, last.previous ?? null)
       setTally((t) => ({ ...t, [last.grade]: t[last.grade] - 1 }))
       setLast(undefined)

@@ -23,10 +23,8 @@ export function formatInterval(ms: number): string {
   if (hours < 24) return `${hours}h`
   const days = Math.round(ms / DAY)
   if (days < 30) return `${days}d`
-  const months = Math.round(days / 30)
-  if (months < 12) return `${months}mo`
-  const years = Math.round((days / 365) * 10) / 10
-  return `${years}y`
+  if (days < 365) return `${Math.min(11, Math.max(1, Math.round(days / 30)))}mo`
+  return `${Math.round((days / 365) * 10) / 10}y`
 }
 
 /**

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   buildCardCounts,
   dueQueue,
@@ -30,6 +30,9 @@ const byObjective = (a: string, b: string) => a.localeCompare(b, undefined, { nu
 
 const nowMs = () => Date.now()
 
+/** How often the picker's counts catch up with the clock. */
+const REFRESH_MS = 30_000
+
 interface Active {
   filter: CardFilter
   items: QueueItem[]
@@ -49,6 +52,14 @@ export function CardsPage({
   const [startError, setStartError] = useState<string>()
   // Reset whenever the picker is shown again so the counts are current.
   const [now, setNow] = useState(nowMs)
+
+  // Keep "due" current while the picker sits open.
+  const picking = active === undefined
+  useEffect(() => {
+    if (!picking) return
+    const id = setInterval(() => setNow(nowMs()), REFRESH_MS)
+    return () => clearInterval(id)
+  }, [picking])
 
   const states = useMemo(() => indexCardStates(progress.data ?? []), [progress.data])
   const newLimit = normaliseNewCardLimit(settings.data?.newCardLimit)
@@ -123,7 +134,10 @@ export function CardsPage({
         <select
           id="cards-objective"
           value={objective}
-          onChange={(e) => setObjective(e.target.value)}
+          onChange={(e) => {
+            setObjective(e.target.value)
+            setNow(nowMs())
+          }}
           className="min-h-11 w-full rounded-md border border-border bg-surface-raised px-3 text-text"
         >
           <option value="">All objectives</option>
