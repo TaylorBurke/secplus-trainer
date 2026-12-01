@@ -1,0 +1,142 @@
+{
+  "id": "pbq-config-fill-001",
+  "objective": "3.2",
+  "type": "config-fill",
+  "topics": [
+    "Firewall types",
+    "Device placement",
+    "Security zones",
+    "Selection of effective controls"
+  ],
+  "prompt": "Complete the perimeter firewall rule set. Rules are evaluated top to bottom and the first match wins. Apply the least privilege principle: each rule should allow only what the requirements call for.",
+  "payload": {
+    "scenario": "Web server 192.0.2.10 is in the DMZ. The database 198.51.100.20, the DNS server 198.51.100.53 and the admin workstation 198.51.100.50 are on the internal network. Requirements: (1) the internet may reach the web server by HTTPS only; (2) only the web server may reach the database, using MySQL; (3) only the admin workstation may manage the web server, over SSH; (4) the web server resolves names through the internal DNS server, over UDP on the standard DNS port; (5) plain HTTP from the internet must be explicitly refused; (6) everything else is denied.",
+    "columns": [
+      {
+        "id": "src",
+        "label": "Source",
+        "options": ["Any", "192.0.2.10", "198.51.100.20", "198.51.100.50", "198.51.100.53"]
+      },
+      {
+        "id": "dst",
+        "label": "Destination"
+      },
+      {
+        "id": "port",
+        "label": "Port",
+        "options": [
+          "TCP 22",
+          "TCP 23",
+          "TCP 80",
+          "TCP 443",
+          "TCP 3306",
+          "TCP 3389",
+          "UDP 53",
+          "UDP 123"
+        ]
+      },
+      {
+        "id": "action",
+        "label": "Action",
+        "options": ["Allow", "Deny"]
+      }
+    ],
+    "rows": [
+      {
+        "id": "r1",
+        "cells": [
+          "Any",
+          "192.0.2.10",
+          {
+            "blank": "r1-port"
+          },
+          {
+            "blank": "r1-action"
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "cells": [
+          {
+            "blank": "r2-src"
+          },
+          "198.51.100.20",
+          {
+            "blank": "r2-port"
+          },
+          {
+            "blank": "r2-action"
+          }
+        ]
+      },
+      {
+        "id": "r3",
+        "cells": [
+          {
+            "blank": "r3-src"
+          },
+          "192.0.2.10",
+          {
+            "blank": "r3-port"
+          },
+          {
+            "blank": "r3-action"
+          }
+        ]
+      },
+      {
+        "id": "r4",
+        "cells": [
+          "192.0.2.10",
+          "198.51.100.53",
+          {
+            "blank": "r4-port"
+          },
+          {
+            "blank": "r4-action"
+          }
+        ]
+      },
+      {
+        "id": "r5",
+        "cells": [
+          "Any",
+          "192.0.2.10",
+          "TCP 80",
+          {
+            "blank": "r5-action"
+          }
+        ]
+      },
+      {
+        "id": "r6",
+        "cells": [
+          "Any",
+          "Any",
+          "Any",
+          {
+            "blank": "r6-action"
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "blanks": {
+      "r1-port": ["TCP 443"],
+      "r1-action": ["Allow"],
+      "r2-src": ["192.0.2.10"],
+      "r2-port": ["TCP 3306"],
+      "r2-action": ["Allow"],
+      "r3-src": ["198.51.100.50"],
+      "r3-port": ["TCP 22"],
+      "r3-action": ["Allow"],
+      "r4-port": ["UDP 53"],
+      "r4-action": ["Allow"],
+      "r5-action": ["Deny"],
+      "r6-action": ["Deny"]
+    }
+  },
+  "explanation": "Rule 1: HTTPS is TCP 443, allowed from anywhere to the web server only. Rule 2: MySQL is TCP 3306 and only the web server (192.0.2.10) may use it to reach the database. Rule 3: SSH is TCP 22 and only the admin workstation may use it. Telnet (TCP 23) and RDP (TCP 3389) are tempting but wrong. Rule 4: DNS queries use UDP 53 (NTP, UDP 123, is a different service). Rule 5 explicitly denies HTTP (TCP 80) as required. Rule 6 is the final deny any/any/any, so anything not matched above is dropped."
+}
