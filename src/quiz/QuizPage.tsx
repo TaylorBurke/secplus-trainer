@@ -20,6 +20,7 @@ import { holdShortcuts } from '../shortcuts'
 import { QuestionView } from './QuestionView'
 import { Setup } from './Setup'
 import { Summary } from './Summary'
+import type { QuizPrefill } from './prefill'
 import type { DomainInfo } from './types'
 
 const LEAVE_MESSAGE = 'Leave the quiz? Answered questions are already saved.'
@@ -35,7 +36,9 @@ export function QuizPage({
   questions = content.questions,
   domains = bundledDomains,
   rng,
+  prefill,
 }: {
+  prefill?: QuizPrefill
   questions?: readonly Question[]
   domains?: readonly DomainInfo[]
   rng?: Rng | number | string
@@ -120,6 +123,16 @@ export function QuizPage({
     )
   }
 
+  // A link that asks to start (the Home quick actions) starts once progress has loaded.
+  const autoStarted = useRef(false)
+  const progressReady = !progress.loading || storeError !== undefined
+  useEffect(() => {
+    if (autoStarted.current || !prefill?.start || !progressReady) return
+    autoStarted.current = true
+    start(prefill.filter, prefill.length)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefill, progressReady])
+
   const onSubmit = (selected: number[]) => {
     const current = live.current
     if (!current || current.phase !== 'answering') return
@@ -143,6 +156,7 @@ export function QuizPage({
         ready={!progress.loading || storeError !== undefined}
         storeError={storeError?.message}
         onStart={start}
+        initial={prefill}
       />
     )
   }

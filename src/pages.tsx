@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { QuizPage } from './quiz/QuizPage'
-import { Badge, Card, EmptyState, ProgressBar } from './components/ui'
+import { EmptyState } from './components/ui'
+import { HomePage } from './home/HomePage'
+import { parseQuizPrefill } from './quiz/prefill'
 import { CardsPage } from './components/cards/CardsPage'
 import { PbqPage } from './components/pbq/PbqPage'
 
@@ -19,25 +21,15 @@ function Page({ title, children }: { title: string; children?: ReactNode }) {
   )
 }
 
-export const Home = () => (
-  <Page title="Home">
-    <Card className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Exam readiness</h2>
-        <Badge tone="accent">Placeholder</Badge>
-      </div>
-      <ProgressBar value={0} label="Exam readiness" />
-      <Link to="/quiz" className={`${linkButton} sm:self-start`}>
-        Start a quiz
-      </Link>
-    </Card>
-  </Page>
-)
-export const Quiz = () => (
-  <Page title="Quiz">
-    <QuizPage />
-  </Page>
-)
+export const Home = () => <HomePage />
+export const Quiz = () => {
+  const [params] = useSearchParams()
+  return (
+    <Page title="Quiz">
+      <QuizPage prefill={parseQuizPrefill(params)} />
+    </Page>
+  )
+}
 export const Cards = () => (
   <Page title="Cards">
     <CardsPage />

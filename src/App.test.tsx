@@ -24,9 +24,12 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: 'Go home' })).toHaveAttribute('href', '/')
   })
 
-  it('Home "Start a quiz" links to /quiz', () => {
+  it('Home offers a 10-question quiz to a new user', async () => {
     renderAt('/')
-    expect(screen.getByRole('link', { name: 'Start a quiz' })).toHaveAttribute('href', '/quiz')
+    expect(await screen.findByRole('link', { name: 'Start a 10-question quiz' })).toHaveAttribute(
+      'href',
+      '/quiz?mode=all&n=10&start=1',
+    )
   })
 
   describe('More menu', () => {

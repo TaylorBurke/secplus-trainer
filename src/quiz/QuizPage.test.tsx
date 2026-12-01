@@ -7,6 +7,7 @@ import { makeBank, makeQuestion } from '../lib/quiz/testing'
 import { ProgressStoreProvider, type ProgressStore } from '../store'
 import { GlobalShortcuts } from '../shortcuts'
 import { QuizPage } from './QuizPage'
+import type { QuizPrefill } from './prefill'
 import type { DomainInfo } from './types'
 
 const { requestSync } = vi.hoisted(() => ({ requestSync: vi.fn() }))
@@ -472,5 +473,33 @@ describe('save failures across sessions', () => {
     await user.click(screen.getByRole('button', { name: 'Submit answer' }))
     await user.click(screen.getByRole('button', { name: 'See summary' }))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  describe('prefill', () => {
+    const renderWith = (prefill: QuizPrefill) =>
+      render(
+        <MemoryRouter>
+          <ProgressStoreProvider store={store}>
+            <QuizPage
+              questions={makeBank({ '1.1': 3, '2.1': 3 })}
+              domains={domains}
+              rng={1}
+              prefill={prefill}
+            />
+          </ProgressStoreProvider>
+        </MemoryRouter>,
+      )
+
+    it('starts a session straight away when the link asks to', async () => {
+      renderWith({ filter: { kind: 'objective', objective: '2.1' }, length: 10, start: true })
+      expect(await screen.findByText(/Stem 2\.1 #/)).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Start quiz' })).not.toBeInTheDocument()
+    })
+
+    it('pre-fills the setup screen without starting', async () => {
+      renderWith({ filter: { kind: 'weak' }, length: 25, start: false })
+      expect(await screen.findByRole('radio', { name: /Weak areas/ })).toBeChecked()
+      expect(screen.getByRole('radio', { name: '25' })).toBeChecked()
+    })
   })
 })
