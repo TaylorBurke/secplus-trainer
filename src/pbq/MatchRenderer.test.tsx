@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import type { MatchPbq } from '../lib/content/schema'
@@ -90,50 +90,110 @@ describe('MatchRenderer click-to-place', () => {
   })
 })
 
-describe('MatchRenderer keyboard drag', () => {
-  it('picks up with Space, moves with arrows and drops on a target', async () => {
-    // jsdom has no layout: stack the zones 200px apart so arrow moves reach them.
-    const tops: Record<string, number> = { pool: 0, physical: 200, technical: 400 }
-    const spy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
-      this: Element,
-    ) {
-      const z = this.getAttribute('data-zone')
-      const top = z ? (tops[z] ?? 0) : 0
-      const h = z ? 150 : 40
-      return {
-        x: 0,
-        y: top,
-        top,
-        left: 0,
-        right: 300,
-        bottom: top + h,
-        width: 300,
-        height: h,
-        toJSON: () => ({}),
-      }
-    })
-    try {
-      render(<Harness />)
-      const chip = screen.getByRole('button', { name: 'Door lock' })
-      chip.focus()
-      fireEvent.keyDown(chip, { code: 'Space', key: ' ' })
-      await act(async () => {
-        await new Promise((r) => setTimeout(r, 10))
-      })
-      for (let i = 0; i < 8; i++) {
-        fireEvent.keyDown(document, { code: 'ArrowDown', key: 'ArrowDown' })
-        await act(async () => {
-          await new Promise((r) => setTimeout(r, 0))
-        })
-      }
-      fireEvent.keyDown(document, { code: 'Space', key: ' ' })
-      await act(async () => {
-        await new Promise((r) => setTimeout(r, 10))
-      })
-      expect(state()).toEqual({ lock: 'physical' })
-    } finally {
-      spy.mockRestore()
+/** jsdom has no layout: stack the zones 200px apart so arrow moves and drags reach them. */
+function mockLayout() {
+  const tops: Record<string, number> = { __pool__: 0, physical: 200, technical: 400 }
+  return vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: Element,
+  ) {
+    const z = this.getAttribute('data-zone')
+    const top = z ? (tops[z] ?? 0) : 0
+    const h = z ? 150 : 40
+    return {
+      x: 0,
+      y: top,
+      top,
+      left: 0,
+      right: 300,
+      bottom: top + h,
+      width: 300,
+      height: h,
+      toJSON: () => ({}),
     }
+  })
+}
+
+const live = () => document.querySelector('[aria-live]') as HTMLElement
+
+const tick = (ms = 0) =>
+  act(async () => {
+    await new Promise((r) => setTimeout(r, ms))
+  })
+
+async function keyboardPickUp(chip: HTMLElement) {
+  chip.focus()
+  fireEvent.keyDown(chip, { code: 'Space', key: ' ' })
+  // dnd-kit attaches its document listeners on the next tick.
+  await tick(20)
+}
+
+async function arrowDown(times: number) {
+  for (let i = 0; i < times; i++) {
+    fireEvent.keyDown(document, { code: 'ArrowDown', key: 'ArrowDown' })
+    await tick()
+  }
+}
+
+describe('MatchRenderer keyboard drag', () => {
+  let spy: ReturnType<typeof mockLayout>
+  beforeEach(() => {
+    spy = mockLayout()
+  })
+  afterEach(() => spy.mockRestore())
+
+  it('picks up with Space, moves with arrows and drops on a target', async () => {
+    render(<Harness />)
+    await keyboardPickUp(screen.getByRole('button', { name: 'Door lock' }))
+    await arrowDown(8)
+    fireEvent.keyDown(document, { code: 'Space', key: ' ' })
+    await waitFor(() => expect(state()).toEqual({ lock: 'physical' }))
+  })
+
+  it('Escape cancels the drag and leaves the item where it was', async () => {
+    render(<Harness />)
+    await keyboardPickUp(screen.getByRole('button', { name: 'Door lock' }))
+    await arrowDown(8)
+    fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' })
+    await tick(20)
+    expect(state()).toEqual({})
+    expect(within(zone('Pool')).getByRole('button', { name: 'Door lock' })).toBeInTheDocument()
+  })
+
+  it('a click right after a keyboard pick-up does not toggle selection', async () => {
+    render(<Harness />)
+    const chip = screen.getByRole('button', { name: 'Door lock' })
+    await keyboardPickUp(chip)
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('button', { name: /^Place Door lock/ })).toBeNull()
+  })
+
+  it('a mouse drag onto a target places the item; one released outside changes nothing', async () => {
+    render(<Harness />)
+    const chip = screen.getByRole('button', { name: 'Door lock' })
+    fireEvent.mouseDown(chip, { button: 0, clientX: 10, clientY: 10 })
+    fireEvent.mouseMove(document, { clientX: 10, clientY: 230 })
+    await tick()
+    fireEvent.mouseMove(document, { clientX: 10, clientY: 240 })
+    await tick()
+    fireEvent.mouseUp(document, { clientX: 10, clientY: 240 })
+    await waitFor(() => expect(state()).toEqual({ lock: 'physical' }))
+  })
+})
+
+describe('MatchRenderer disabled', () => {
+  it('chips neither select nor drag after submit', async () => {
+    const user = userEvent.setup()
+    render(<Harness submitted />)
+    const chip = screen.getByRole('button', { name: 'Door lock' })
+    expect(chip).not.toHaveAttribute('aria-pressed')
+    await user.click(chip)
+    expect(screen.queryByRole('button', { name: /^Place / })).toBeNull()
+    chip.focus()
+    fireEvent.keyDown(chip, { code: 'Space', key: ' ' })
+    await tick(10)
+    expect(live()).not.toHaveTextContent(/Picked up/)
+    expect(state()).toEqual({})
   })
 })
 

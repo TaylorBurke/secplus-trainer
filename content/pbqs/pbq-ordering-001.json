@@ -1,0 +1,44 @@
+{
+  "id": "pbq-ordering-001",
+  "objective": "4.8",
+  "type": "ordering",
+  "topics": ["Incident response process"],
+  "prompt": "Ransomware encrypts files on one finance workstation. Following the incident response process (preparation is already complete), place the six relevant actions in the correct order. One listed action is not part of a sound response and should be left out.",
+  "payload": {
+    "pick": 6,
+    "items": [
+      {
+        "id": "alert",
+        "label": "The EDR raises an alert for mass file renaming on the workstation"
+      },
+      {
+        "id": "confirm",
+        "label": "The analyst confirms it is ransomware, identifies the strain and checks which other hosts show the same indicators"
+      },
+      {
+        "id": "isolate",
+        "label": "The workstation is disconnected from the network to stop it spreading"
+      },
+      {
+        "id": "wipe",
+        "label": "The malware and its persistence are removed and the workstation is rebuilt from a trusted image"
+      },
+      {
+        "id": "restore",
+        "label": "Files are restored from a clean backup and the workstation is returned to service under close monitoring"
+      },
+      {
+        "id": "review",
+        "label": "The team holds a post-incident review and updates the playbook"
+      },
+      {
+        "id": "pay",
+        "label": "Pay the ransom first to shorten downtime"
+      }
+    ]
+  },
+  "solution": {
+    "order": ["alert", "confirm", "isolate", "wipe", "restore", "review"]
+  },
+  "explanation": "The order follows the phases: detection (the alert), analysis (confirm what it is and scope it), containment (isolate so it cannot spread), eradication (remove the malware and persistence, rebuild), recovery (restore data and return to service, with monitoring), then lessons learned. Eradication must come before recovery, otherwise you restore onto a still-compromised system. Paying the ransom is not a step of a sound response: it funds the attacker, does not guarantee decryption and does not remove the malware."
+}

@@ -3,8 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { IDBFactory } from 'fake-indexeddb'
 import type { Domain } from '../../lib/content'
 import { scorers, initialResponses } from '../../lib/pbq'
-import { fixturePbqs, matchFixture, orderingFixture } from '../../lib/pbq/testing'
+import { fixturePbqs, matchFixture } from '../../lib/pbq/testing'
 import { openProgressStore } from '../../lib/store'
+import { PlaceholderRenderer } from '../../pbq/PlaceholderRenderer'
 import { pbqRegistry, type PbqRegistry, type PbqRendererProps } from '../../pbq/registry'
 import {
   activityTotals,
@@ -70,9 +71,13 @@ const stubRegistry: PbqRegistry = {
   },
 }
 
+const { requestSync } = vi.hoisted(() => ({ requestSync: vi.fn() }))
+vi.mock('../../sync', () => ({ requestSync }))
+
 let store: ProgressStore
 
 beforeEach(async () => {
+  requestSync.mockClear()
   globalThis.indexedDB = new IDBFactory()
   store = await openProgressStore({ dbName: 'pbq-ui' })
 })
@@ -162,6 +167,7 @@ describe('PBQ runner', () => {
     // Lock, fence and the unplaced coffee machine score; the ACL is wrong.
     expect(await screen.findByTestId('pbq-score')).toHaveTextContent('You scored 3 of 4 (75%).')
     expect(await screen.findByText('Saved to your progress.')).toBeInTheDocument()
+    expect(requestSync).toHaveBeenCalledTimes(1)
     const breakdown = within(screen.getByRole('list', { name: 'Score breakdown' }))
     const rows = breakdown.getAllByRole('listitem')
     expect(rows.map((r) => within(r).getByText(/^(Correct|Incorrect)$/).textContent)).toEqual([
@@ -222,6 +228,8 @@ describe('PBQ runner', () => {
     await user.click(screen.getByRole('button', { name: 'Put Door lock in Physical' }))
     await user.click(screen.getByRole('button', { name: 'Submit' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('disk full')
+    // A failed save asks for no sync.
+    expect(requestSync).not.toHaveBeenCalled()
     // The score is still shown, and Try again can't drop the unsaved result.
     expect(screen.getByTestId('pbq-score')).toHaveTextContent('2 of 4')
     expect(screen.getByRole('button', { name: 'Try again' })).toBeDisabled()
@@ -229,6 +237,7 @@ describe('PBQ runner', () => {
 
     await user.click(screen.getByRole('button', { name: 'Retry saving' }))
     await screen.findByText('Saved to your progress.')
+    expect(requestSync).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled()
     expect(spy).toHaveBeenCalledTimes(2)
@@ -296,12 +305,10 @@ describe('PBQ runner', () => {
   })
 
   it('does not let a placeholder renderer submit', async () => {
-    const user = userEvent.setup()
-    renderPage(pbqRegistry)
-    await user.click(
-      await screen.findByRole('button', { name: `Start: ${orderingFixture.prompt}` }),
-    )
-    await screen.findByRole('heading', { name: orderingFixture.prompt })
+    const user = await startMatch({
+      ...pbqRegistry,
+      match: { ...pbqRegistry.match, Renderer: PlaceholderRenderer, placeholder: true },
+    })
     expect(screen.getByText(/interactive view for this exercise type/)).toBeInTheDocument()
     const submit = screen.getByRole('button', { name: 'Submit' })
     expect(submit).toBeDisabled()

@@ -9,7 +9,9 @@
 import type { Pbq, PbqType } from '../lib/content/schema'
 import { initialResponses, scorers } from '../lib/pbq'
 import { MatchRenderer } from './MatchRenderer'
-import { PlaceholderRenderer } from './PlaceholderRenderer'
+import { ConfigFillRenderer } from './ConfigFillRenderer'
+import { LogAnalysisRenderer } from './LogAnalysisRenderer'
+import { OrderingRenderer } from './OrderingRenderer'
 import type { PbqRegistry, PbqTypeDef } from './types'
 
 export type { PbqRegistry, PbqRendererProps, PbqTypeDef } from './types'
@@ -23,24 +25,21 @@ export const pbqRegistry: PbqRegistry = {
   },
   ordering: {
     label: 'Ordering',
-    Renderer: PlaceholderRenderer,
+    Renderer: OrderingRenderer,
     score: scorers.ordering,
     initialResponse: initialResponses.ordering,
-    placeholder: true,
   },
   'log-analysis': {
     label: 'Log analysis',
-    Renderer: PlaceholderRenderer,
+    Renderer: LogAnalysisRenderer,
     score: scorers['log-analysis'],
     initialResponse: initialResponses['log-analysis'],
-    placeholder: true,
   },
   'config-fill': {
     label: 'Config fill-in',
-    Renderer: PlaceholderRenderer,
+    Renderer: ConfigFillRenderer,
     score: scorers['config-fill'],
     initialResponse: initialResponses['config-fill'],
-    placeholder: true,
   },
 }
 

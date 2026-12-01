@@ -11,7 +11,7 @@
 import {
   DndContext,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
   TouchSensor,
   closestCenter,
   useDraggable,
@@ -21,12 +21,10 @@ import {
   type Announcements,
   type DragEndEvent,
 } from '@dnd-kit/core'
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { Badge } from '../components/ui'
-import { own } from '../lib/content/schema'
+import { applyDrop, movePlacement, POOL, zoneOf } from './matchPlacement'
 import type { PbqRendererProps } from './types'
-
-const POOL = 'pool'
 
 type Item = PbqRendererProps<'match'>['pbq']['payload']['items'][number]
 
@@ -43,39 +41,39 @@ export function MatchRenderer({
   const dndId = useId()
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
     useSensor(KeyboardSensor),
   )
 
-  const targetIds = new Set(targets.map((t) => t.id))
   const itemLabel = new Map(items.map((i) => [i.id, i.label]))
   const zoneLabel = (id: string | number) =>
     id === POOL ? 'the item pool' : (targets.find((t) => t.id === id)?.label ?? String(id))
-  const where = (itemId: string): string => {
-    const v = own(response.placements, itemId)
-    return typeof v === 'string' && targetIds.has(v) ? v : POOL
-  }
+  const where = (itemId: string): string => zoneOf(pbq.payload, response.placements, itemId)
   const verdict = new Map(score?.items.map((s) => [s.id, s.correct]))
+  // Time of the last drag event: a keyboard-started drag can still be followed
+  // by a click on the chip, which must not toggle selection.
+  const lastDrag = useRef(0)
+
+  const commit = (next: Record<string, string | null>) => {
+    if (!disabled && next !== response.placements) onChange({ placements: next })
+  }
 
   /** Move one item to a target or back to the pool; a full single-slot target sends its occupant back. */
-  const place = (itemId: string, zone: string) => {
-    if (disabled || where(itemId) === zone) return
-    const next: Record<string, string | null> = { ...response.placements, [itemId]: null }
-    if (zone !== POOL) {
-      if (!allowMultiplePerTarget) {
-        for (const other of items) {
-          if (other.id !== itemId && where(other.id) === zone) next[other.id] = null
-        }
-      }
-      next[itemId] = zone
-    }
-    onChange({ placements: next })
-  }
+  const place = (itemId: string, zone: string) =>
+    commit(movePlacement(pbq.payload, response.placements, itemId, zone))
 
   const onDragEnd = (e: DragEndEvent) => {
+    lastDrag.current = Date.now()
     setDragging(false)
-    if (e.over) place(String(e.active.id), String(e.over.id))
+    commit(
+      applyDrop(
+        pbq.payload,
+        response.placements,
+        String(e.active.id),
+        e.over ? String(e.over.id) : null,
+      ),
+    )
   }
 
   const announcements: Announcements = {
@@ -101,7 +99,10 @@ export function MatchRenderer({
       selected={selected === item.id}
       verdict={verdict.get(item.id)}
       inPool={where(item.id) === POOL}
-      onSelect={() => setSelected((cur) => (cur === item.id ? null : item.id))}
+      onSelect={() => {
+        if (Date.now() - lastDrag.current < 300) return
+        setSelected((cur) => (cur === item.id ? null : item.id))
+      }}
     />
   )
 
@@ -126,11 +127,15 @@ export function MatchRenderer({
         },
       }}
       onDragStart={() => {
+        lastDrag.current = Date.now()
         setDragging(true)
         setSelected(null)
       }}
       onDragEnd={onDragEnd}
-      onDragCancel={() => setDragging(false)}
+      onDragCancel={() => {
+        lastDrag.current = Date.now()
+        setDragging(false)
+      }}
     >
       <div className="flex flex-col gap-4">
         {!disabled && (
@@ -301,8 +306,8 @@ function Chip({
         {...listeners}
         aria-pressed={disabled ? undefined : selected}
         onClick={disabled ? undefined : onSelect}
-        // No `touch-action: none`, so a chip never blocks page scrolling; the touch sensor's hold delay starts drags.
-        className={`min-h-11 select-none rounded-md border-2 bg-surface-raised px-3 text-sm font-medium text-text ${tone} ${
+        // `touch-manipulation`, not `none`, so a chip never blocks page scrolling; the touch sensor's hold delay starts drags.
+        className={`min-h-11 touch-manipulation select-none rounded-md border-2 bg-surface-raised px-3 text-sm font-medium text-text ${tone} ${
           disabled ? 'cursor-default' : 'cursor-grab'
         } ${isDragging ? 'opacity-80 shadow-lg' : ''}`}
       >
