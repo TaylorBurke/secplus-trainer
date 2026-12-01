@@ -1,21 +1,51 @@
 # secplus-trainer
 
-A single-purpose study app for the CompTIA Security+ (SY0-701) exam: practice quizzes, spaced-repetition cards, and performance-based question (PBQ) exercises, with progress that syncs between phone and desk.
+A single-purpose study app for the CompTIA Security+ (SY0-701) exam: practice quizzes, spaced-repetition cards, and performance-based question (PBQ) exercises, with progress that syncs between phone and desk. It is local-first and installable as an offline PWA.
 
-> Status: design complete, build tracked in [issues](../../issues) and [milestones](../../milestones). No app code yet.
+Live: https://secplus-trainer.pages.dev
 
-All study content in this repo is original and written against the public SY0-701 exam objectives. It contains no real exam questions.
+All study content in this repo is original and written against the public SY0-701 exam objectives. It contains no real exam questions. This project is not affiliated with or endorsed by CompTIA.
 
-## Features
+## What it does
 
-- **Quizzes**: single- and multi-select questions filtered by domain, objective, weak areas, or unseen. Every option has an explanation.
-- **Cards**: FSRS-scheduled flashcards for acronyms, ports and protocols, and terms.
-- **PBQs**: four interactive exercise types: match / drag-drop, ordering, log and output analysis, config fill-in.
-- **Readiness**: per-objective mastery rolled up per domain and weighted by exam percentage. An estimate, not a predicted score. The formula and its tunable constants are in [docs/readiness.md](docs/readiness.md).
-- **Objectives tracker**: coverage and accuracy for all 28 objectives across the 5 domains.
-- **Sync**: local-first; progress merges between devices through one small serverless function.
+- **Quizzes** (`/quiz`): single- and multi-select questions. Pick Mixed, By domain, By objective, Weak areas or Unseen. Every option has an explanation, shown after you answer.
+- **Cards** (`/cards`): flashcards for acronyms, ports and protocols, and terms, scheduled with FSRS (ts-fsrs). Grade Again, Hard, Good or Easy; the last grade can be undone.
+- **PBQs** (`/pbq`): four interactive exercise types: `match` (drag items into targets), `ordering`, `log-analysis` (read an exhibit, answer questions) and `config-fill`. Match and ordering also work with the keyboard.
+- **Readiness**: per-objective mastery rolled up per domain and weighted by exam percentage. It is an estimate of how well you know the material, not a predicted exam score. It is shown on the Objectives page (the Home page readiness bar is still a placeholder). Formula and tunable constants: [docs/readiness.md](docs/readiness.md).
+- **Objectives page** (`/objectives`): coverage, accuracy and readiness for all 28 objectives across the 5 domains, sortable (exam order, weakest, coverage) and filterable (all, unseen, below 60%), with per-objective actions.
+- **Settings** (`/settings`): daily study targets, optional exam date, sync passphrase, JSON backup export and import, and a reset of local progress.
+- **Sync**: progress merges between devices through one small serverless function. See [Sync API](#sync-api) and [Sync setup](#sync-setup).
+- **Offline PWA**: the app shell and bundled content are precached, so it works fully offline. `/api/*` is never cached. When a new version is ready an "Update available" prompt appears before reload.
+- **Keyboard shortcuts**: press `?` anywhere for the overlay listing every shortcut that applies on the current screen. `g` then `h`, `q`, `c`, `p`, `o` or `s` jumps to Home, Quiz, Cards, PBQs, Objectives or Settings. In a quiz, `1` to `6` or `A` to `F` select options and `Enter` submits or advances. In cards, `Space` shows the answer, `1` to `4` grades and `U` undoes.
 
 Phone use centres on cards and quick quizzes. PBQs are built for a desk.
+
+Bundled content: 500 questions, 9 card decks (about 600 cards) and 21 PBQs. Run `npm run content:report` for current counts and gaps.
+
+## Local development
+
+Requires Node 22 (`.node-version`).
+
+```sh
+npm ci
+npm run dev
+```
+
+| Script | What it does |
+|---|---|
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | `validate:content`, then `tsc -b`, `vite build`, then `check:sw`. Output in `dist/` |
+| `npm run preview` | Serve the built `dist/` with Vite |
+| `npm run lint` | ESLint and a Prettier check |
+| `npm run typecheck` | `tsc -b` (app, node scripts and `functions/`) |
+| `npm test` | Vitest, one run |
+| `npm run validate:content` | Validate everything under `content/` against the Zod schemas |
+| `npm run content:report` | Content coverage and quality report (see [Content](#content)) |
+| `npm run check:sw` | Check the built `dist/sw.js`: `/api` stays network-only and out of the navigation fallback, and no precached file is over the size limit. Runs at the end of `build` |
+| `npm run pages:dev` | Build, then serve `dist/` plus `functions/` with `wrangler pages dev` at http://localhost:8788 |
+| `npm run -s hash-passphrase` | Generate a sync passphrase and its `SYNC_SECRET_HASH` value (see [Sync setup](#sync-setup)) |
+
+CI runs `lint`, `validate:content`, `typecheck`, `test` and `build` on every PR.
 
 ## Stack
 
@@ -25,42 +55,55 @@ Phone use centres on cards and quick quizzes. PBQs are built for a desk.
 | Drag and drop | dnd-kit |
 | Scheduling | ts-fsrs |
 | Local storage | IndexedDB (idb) |
-| Offline | PWA (vite-plugin-pwa / Workbox): app shell and bundled content precached, `/api/*` never cached, "Update available" prompt before reload |
+| Offline | PWA (vite-plugin-pwa / Workbox) |
 | Hosting | Cloudflare Pages |
 | Sync | One Pages Function + KV, passphrase auth |
 
-## Content model
+## Architecture
 
-Content lives in `content/` as JSON and is validated at build time (Zod schemas, `npm run validate:content`). The full rules and ID conventions are in [content/README.md](content/README.md).
+| Path | Role |
+|---|---|
+| `src/lib/` | Pure logic with no React or DOM, unit tested: `quiz`, `cards` (FSRS), `pbq` (scoring), `readiness`, `stats`, `objectives`, `backup`, `content` (schemas, validator, loader), `store` (IndexedDB progress store and merge), `sync` (client sync engine) |
+| `src/store/` | React provider and hooks over the progress store |
+| `src/sync/` | Browser triggers (open, focus, online) and React hooks for sync |
+| `src/components/`, `src/quiz/`, `src/pbq/`, `src/objectives/`, `src/settings/`, `src/shortcuts/`, `src/pwa/` | UI by feature |
+| `functions/` | Cloudflare Pages Functions: `api/sync.ts`, with shared logic in `functions/_lib/` |
+| `content/` | JSON content, bundled at build time |
+| `scripts/` | Node scripts run with tsx: content validation and report, service worker check, passphrase hashing |
+
+Progress is stored locally as per-item records, each with `updatedAt`. Sync merges per item, so the app never depends on the server copy.
+
+## Content
+
+Content lives in `content/` as JSON and is validated at build time. The authoring guide, ID conventions and an example of each content type (question, card, and the four PBQ types) are in [content/README.md](content/README.md).
 
 | File | Shape |
 |---|---|
 | `objectives.json` | 5 domains with exam weights (12/22/18/28/20%) and 28 objectives (1.1 to 5.6) |
-| `questions/**/*.json` | arrays of `{id, objective, stem, options[], answers[], explanations[], difficulty, topics?}` |
-| `cards/<deck>.json` | `{deck, title, cards[]}`, each card `{id, objective, front, back, topics?}` |
-| `pbqs/<id>.json` | `{id, objective, type, prompt, payload, solution, explanation, topics?}`, `type` one of `match`, `ordering`, `log-analysis`, `config-fill` |
+| `questions/**/*.json` | arrays of questions |
+| `cards/<deck>.json` | `{deck, title, cards[]}` |
+| `pbqs/<id>.json` | one PBQ per file; `type` is `match`, `ordering`, `log-analysis` or `config-fill` |
 
-IDs are stable so progress survives content edits.
+To add or fix content:
 
-Volume target: about 500 questions (split by domain weight), about 350 cards, about 20 PBQs.
+1. Edit or add JSON under `content/`. Never change or reuse an ID once merged: fixing a typo keeps the ID; replacing an item gets a new one.
+2. Run `npm run validate:content`. Each problem prints as `file  ID  reason`.
+3. Run `npm run content:report` for counts, topics with no questions or cards, thin objectives, answer-position spread, answer-length bias and near-duplicate stems. `-- --strict` exits 1 when anything is flagged, `-- --json` prints JSON, and `-- <dir>` reads another folder.
+4. Open a PR. CI runs the validator again.
 
-## Progress and sync
+Content must be original: never copy or paraphrase real exam or commercial practice-test questions.
 
-- Progress is stored locally as per-item records, each with `updatedAt`: question attempt history, card scheduler state, PBQ results, settings.
-- Sync merges per item. Card state and settings use last write wins. Question and PBQ attempt histories and daily activity take the union of both sides, so studying on two devices between syncs loses nothing.
-- `functions/api/sync.ts` exposes `GET`/`PUT` for one JSON blob in KV, authorised by a passphrase checked against a hashed secret in a Pages environment variable. See [Sync API](#sync-api).
-- Sync runs on app open, after each session, on reconnect or tab focus, and on demand. The app works fully offline. See [Client sync](#client-sync).
-- JSON export/import is available as a backup independent of sync.
+## Testing
 
-## Milestones
+`npm test` runs Vitest (jsdom, Testing Library, `fake-indexeddb`). Pure logic has unit tests next to the code in `src/lib`, the UI has component tests, and the Pages Function and the scripts have their own tests (`functions/_lib/sync.test.ts`, `scripts/*.test.ts`). Every shipped PBQ is also tested against its own solution.
 
-1. **Foundation**: scaffold, app shell, content schemas, objectives data, local store, deploy
-2. **Quizzes**: engine, UI, attempt stats, seed questions
-3. **Cards**: FSRS scheduler, review UI, seed decks
-4. **PBQs**: framework, four renderers, seed PBQs
-5. **Progress, readiness, sync**: readiness model, dashboard, objectives page, sync, settings
-6. **Full content**: question bank per domain, card decks, PBQ set, review pass
-7. **Polish**: PWA, phone pass, keyboard shortcuts, docs
+## Backup and restore
+
+Settings, then Backup: **Export progress** downloads a JSON file, and **Import from a backup file** replaces local progress with that file after a confirmation (5 MB maximum). This works independently of sync. Settings also has **Reset local progress**, which deletes quiz, card and PBQ progress, activity and study settings on this device, so export first.
+
+## How readiness is calculated
+
+Per objective, readiness blends recency-weighted practice accuracy (questions and PBQs, discounted when items are unseen or stale) with card recall, and domains are weighted by exam percentage. It is a study aid, not a prediction of the exam result, and it cannot say how your real exam will go. Details: [docs/readiness.md](docs/readiness.md).
 
 ## Deploy
 
@@ -72,6 +115,20 @@ Hosting is Cloudflare Pages (project `secplus-trainer`) connected to this repo t
 - **Functions precedence**: Pages Functions (`functions/`) run before `_redirects` rules are applied. `functions/api/[[path]].ts` answers every unknown `/api/*` path with a JSON 404, so API calls never get the HTML fallback.
 - **Config**: `wrangler.toml` holds the project name, output dir, compatibility date and the `SYNC_KV` bindings. It deliberately has no account ID (public repo). Deploys happen through the integration, not `wrangler pages deploy`.
 - **Local Functions work**: `npm run pages:dev` builds, then serves `dist/` plus `functions/` with `wrangler pages dev` at http://localhost:8788.
+
+## Sync setup
+
+Sync is optional. Without a passphrase the app makes no network requests and works purely locally. To enable it on your own deployment:
+
+1. Create the KV namespaces (production and preview) and put their IDs in `wrangler.toml`: [KV namespaces](#kv-namespaces).
+2. Generate a passphrase and hash with `npm run -s hash-passphrase`, once for production and once for preview. Use a different passphrase for each, because preview deployments run whatever code is on a branch. Details: [Passphrase and `SYNC_SECRET_HASH`](#passphrase-and-sync_secret_hash).
+3. Store each hash as a `SYNC_SECRET_HASH` secret in the matching Cloudflare Pages environment, then redeploy.
+4. Optional: add a WAF rate-limiting rule on `/api/sync` (needs a custom domain).
+5. On each device, open Settings, then Sync, and enter the passphrase for that environment (the production one on https://secplus-trainer.pages.dev, the preview one on a preview URL). The first sync runs at once.
+
+Eventual consistency: KV is eventually consistent (a write can take about 60 seconds to reach other Cloudflare locations) and has no compare-and-set, so two devices syncing within that window can briefly overwrite each other on the server. Nothing is lost for good, because every device keeps its own records, merges after every pull and pushes everything it has. See [Sync API](#sync-api).
+
+Sync is not a backup. Use Settings, Backup to export a JSON file (see [Backup and restore](#backup-and-restore)).
 
 ## Sync API
 
