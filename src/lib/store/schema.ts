@@ -90,27 +90,45 @@ export function upgradeExportRecords(
  * migration newer than the stored version in order, then makes sure `meta`
  * exists with a device ID and the current schema version.
  */
+export interface OpenDbOptions {
+  /** Called after the connection closes itself so another tab can upgrade the schema. */
+  onVersionChange?: () => void
+  /**
+   * Called when the upgrade has to wait for other tabs to close their
+   * connection. Often transient: the open carries on once they let go.
+   */
+  onBlocked?: () => void
+  /** How long to wait for blocking tabs before failing (default 10 s). */
+  blockedTimeoutMs?: number
+}
+
+export const DEFAULT_BLOCKED_TIMEOUT_MS = 10_000
+
 export function openProgressDb(
   name: string = DEFAULT_DB_NAME,
   list: readonly Migration[] = migrations,
-  /** Called after the connection closes itself so another tab can upgrade the schema. */
-  onVersionChange?: () => void,
+  options: OpenDbOptions = {},
 ): Promise<ProgressDb> {
+  const { onVersionChange, onBlocked } = options
   const steps = [...list].sort((a, b) => a.version - b.version)
   const version = latestVersion(steps)
   let failure: unknown
-  let rejectBlocked: ((err: Error) => void) | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
   let gaveUp = false
+  let rejectBlocked: ((err: Error) => void) | undefined
   const blocked = new Promise<never>((_, reject) => {
     rejectBlocked = reject
   })
 
   const opening = openDB<ProgressDbSchema>(name, version, {
     blocked() {
-      // An older tab holds the database open and isn't letting go; without
-      // this the open would hang until that tab closes.
-      gaveUp = true
-      rejectBlocked?.(new ProgressStoreBlockedError())
+      // Another tab still holds the old schema open. It may close in a
+      // moment, so keep waiting; only give up after the timeout.
+      onBlocked?.()
+      timer ??= setTimeout(() => {
+        gaveUp = true
+        rejectBlocked?.(new ProgressStoreBlockedError())
+      }, options.blockedTimeoutMs ?? DEFAULT_BLOCKED_TIMEOUT_MS)
     },
     async upgrade(db, oldVersion, _newVersion, tx) {
       // idb doesn't await this callback, so a failure after an await would
@@ -142,9 +160,12 @@ export function openProgressDb(
     },
   }).then(
     (db) => {
+      clearTimeout(timer)
       if (failure !== undefined || gaveUp) {
         // Either the upgrade committed before it failed (don't hand out a
-        // half-migrated database), or the caller already got a "blocked" error.
+        // half-migrated database), or the caller already got a "blocked"
+        // error and nobody will use this connection. Closing it is safe: the
+        // upgrade has committed, so the next open finds the new schema.
         db.close()
         throw failure ?? new ProgressStoreBlockedError()
       }
@@ -156,6 +177,7 @@ export function openProgressDb(
       return db
     },
     (err: unknown) => {
+      clearTimeout(timer)
       if (failure !== undefined) throw failure
       if ((err as { name?: unknown } | null)?.name === 'VersionError')
         throw new ProgressStoreOutdatedError()

@@ -47,6 +47,7 @@ export {
   useProgressStore,
   useQuestionProgress,
   useSettings,
+  type ProgressStoreHandle,
   type StoreQuery,
 } from './hooks'
 export { ProgressStoreProvider } from './ProgressStoreProvider'

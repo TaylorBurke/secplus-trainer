@@ -10,8 +10,10 @@ import {
   MAX_EXPORT_BYTES,
   MAX_FUTURE_SKEW_MS,
   MAX_ID_LENGTH,
+  MAX_JSON_DEPTH,
   MAX_NEW_CARD_LIMIT,
   ProgressImportError,
+  isDateKey,
   isDeviceId,
   isJsonValue,
   parseProgressExport,
@@ -244,6 +246,60 @@ describe('parseProgressExport IDs and fields', () => {
 
   it('rejects card state that is not plain JSON', () => {
     expect(() => parse('cardProgress', { ...valid.cardProgress, fsrs: { due: NaN } })).toThrow(
+      ProgressImportError,
+    )
+  })
+})
+
+/** `levels` nested arrays around a number; `[[1]]` is 2 levels. */
+const nested = (levels: number): unknown => {
+  let v: unknown = 1
+  for (let i = 0; i < levels; i++) v = [v]
+  return v
+}
+
+describe('isJsonValue limits', () => {
+  it(`accepts nesting up to ${MAX_JSON_DEPTH} levels and rejects deeper`, () => {
+    expect(isJsonValue(nested(MAX_JSON_DEPTH))).toBe(true)
+    expect(isJsonValue(nested(MAX_JSON_DEPTH + 1))).toBe(false)
+  })
+
+  it('rejects sparse arrays', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    expect(isJsonValue([1, , 2])).toBe(false)
+    expect(isJsonValue(new Array(3))).toBe(false)
+  })
+
+  it('reports over-deep card state on import as ProgressImportError', () => {
+    for (const levels of [MAX_JSON_DEPTH + 1, 100_000]) {
+      const record = { ...valid.cardProgress, fsrs: nested(levels) }
+      expect(() => parse('cardProgress', record)).toThrow(ProgressImportError)
+    }
+  })
+})
+
+describe('isDateKey', () => {
+  it('accepts real dates only', () => {
+    expect(isDateKey('2024-02-29')).toBe(true)
+    expect(isDateKey('2026-12-31')).toBe(true)
+    for (const bad of [
+      '2026-02-29',
+      '2026-02-30',
+      '2026-04-31',
+      '2026-13-01',
+      '2026-00-10',
+      '2026-1-1',
+      20260101,
+    ]) {
+      expect(isDateKey(bad)).toBe(false)
+    }
+  })
+
+  it('rejects impossible dates in activity ids and examDate', () => {
+    expect(() => parse('activity', { ...valid.activity, id: '2026-02-30' })).toThrow(
+      ProgressImportError,
+    )
+    expect(() => parse('settings', { ...valid.settings, examDate: '2026-02-30' })).toThrow(
       ProgressImportError,
     )
   })

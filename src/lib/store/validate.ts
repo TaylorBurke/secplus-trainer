@@ -63,7 +63,17 @@ export const isScore = (earned: unknown, possible: unknown): boolean =>
   isNum(earned) && isNum(possible) && possible > 0 && earned >= 0 && earned <= possible
 
 /** Local date key, `YYYY-MM-DD`. */
-export const DATE_KEY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
+const DATE_KEY = /^(\d{4})-(\d{2})-(\d{2})$/
+
+/** A real calendar date as `YYYY-MM-DD` (so no `2026-02-30` or `2026-13-01`). */
+export function isDateKey(v: unknown): v is string {
+  if (typeof v !== 'string') return false
+  const m = DATE_KEY.exec(v)
+  if (!m) return false
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])]
+  const date = new Date(Date.UTC(y, mo - 1, d))
+  return date.getUTCFullYear() === y && date.getUTCMonth() === mo - 1 && date.getUTCDate() === d
+}
 
 const DEVICE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/
 const RESERVED_KEYS = new Set(Object.getOwnPropertyNames(Object.prototype))
@@ -76,26 +86,35 @@ const RESERVED_KEYS = new Set(Object.getOwnPropertyNames(Object.prototype))
 export const isDeviceId = (v: unknown): v is string =>
   typeof v === 'string' && DEVICE_ID.test(v) && !RESERVED_KEYS.has(v)
 
+/** Deepest nesting accepted in card scheduler state. */
+export const MAX_JSON_DEPTH = 64
+
 /**
- * True for plain JSON: null, booleans, strings, finite numbers, arrays and
- * plain objects of those, without cycles. Anything else (undefined,
- * functions, `Date`, `Map`, NaN, class instances) would not survive a JSON
- * export unchanged.
+ * True for plain JSON: null, booleans, strings, finite numbers, dense arrays
+ * and plain objects of those, without cycles and nested at most
+ * `MAX_JSON_DEPTH` levels. Anything else (undefined, functions, `Date`, `Map`,
+ * NaN, holes, class instances) would not survive a JSON export unchanged.
  */
-export function isJsonValue(v: unknown, seen = new Set<object>()): v is JsonValue {
+export function isJsonValue(v: unknown): v is JsonValue {
+  return checkJson(v, 0, new Set())
+}
+
+function checkJson(v: unknown, depth: number, seen: Set<object>): boolean {
   if (v === null || typeof v === 'string' || typeof v === 'boolean') return true
   if (typeof v === 'number') return Number.isFinite(v)
   if (typeof v !== 'object') return false
-  if (seen.has(v)) return false
+  if (depth >= MAX_JSON_DEPTH || seen.has(v)) return false
   seen.add(v)
-  let ok: boolean
+  let ok = true
   if (Array.isArray(v)) {
-    ok = v.every((x) => isJsonValue(x, seen))
+    for (let i = 0; ok && i < v.length; i++) {
+      ok = i in v && checkJson(v[i], depth + 1, seen) // `i in v` rejects holes
+    }
   } else {
     const proto = Object.getPrototypeOf(v) as unknown
     ok =
       (proto === Object.prototype || proto === null) &&
-      Object.values(v).every((x) => isJsonValue(x, seen))
+      Object.values(v).every((x) => checkJson(x, depth + 1, seen))
   }
   seen.delete(v)
   return ok
@@ -121,7 +140,7 @@ function cleanDailyGoals(v: unknown): DailyGoals | undefined {
 export const settingsFields: {
   [K in keyof Required<SettingsFields>]: (v: unknown) => SettingsFields[K] | undefined
 } = {
-  examDate: (v) => (typeof v === 'string' && DATE_KEY.test(v) ? v : undefined),
+  examDate: (v) => (isDateKey(v) ? v : undefined),
   dailyGoals: cleanDailyGoals,
   newCardLimit: (v) => (isCount(v) && v <= MAX_NEW_CARD_LIMIT ? v : undefined),
 }
@@ -158,7 +177,7 @@ const idChecks: Record<SyncedStoreName, (id: unknown) => boolean> = {
   cardProgress: isRecordId,
   pbqProgress: isRecordId,
   settings: (id) => id === SETTINGS_ID,
-  activity: (id) => typeof id === 'string' && DATE_KEY.test(id),
+  activity: isDateKey,
 }
 
 const cleaners: Record<SyncedStoreName, (r: Obj, head: Head) => object | undefined> = {

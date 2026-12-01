@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { IDBFactory } from 'fake-indexeddb'
 import type { ReactNode } from 'react'
 import { migrations, openProgressStore, SCHEMA_VERSION } from '../lib/store'
+import { ProgressStoreContext, type ProgressStoreSource } from './context'
 import {
   ProgressStoreProvider,
   useProgressList,
@@ -149,6 +150,36 @@ describe('progress hooks', () => {
     })
     await waitFor(() => expect(result.current.error?.message).toMatch(/Reload the page/))
     upgraded.close()
+  })
+
+  it('reports waiting for other tabs while the open is blocked', async () => {
+    let setBlocked: (b: boolean) => void = () => {}
+    let resolveStore: (s: ProgressStore) => void = () => {}
+    const pending = new Promise<ProgressStore>((r) => (resolveStore = r))
+    const source: ProgressStoreSource = {
+      getStore: () => pending,
+      onBlocked: (listener) => {
+        setBlocked = listener
+        listener(false)
+        return () => {}
+      },
+    }
+    const { result } = renderHook(() => useSettings(), {
+      wrapper: ({ children }) => (
+        <ProgressStoreContext.Provider value={source}>{children}</ProgressStoreContext.Provider>
+      ),
+    })
+    expect(result.current.waitingForOtherTabs).toBe(false)
+    act(() => setBlocked(true))
+    expect(result.current).toMatchObject({ waitingForOtherTabs: true, loading: true })
+
+    // The other tab closes: the open finishes and the hint goes away.
+    await act(async () => {
+      setBlocked(false)
+      resolveStore(store)
+    })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(result.current.waitingForOtherTabs).toBe(false)
   })
 
   it('reports a store that fails to open', async () => {

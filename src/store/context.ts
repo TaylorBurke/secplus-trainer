@@ -1,5 +1,15 @@
 import { createContext } from 'react'
-import { getProgressStore, type ProgressStore } from '../lib/store'
+import { getProgressStore, onProgressStoreBlocked, type ProgressStore } from '../lib/store'
 
-/** Returns the store the hooks read from; the app default opens the shared IndexedDB store. */
-export const ProgressStoreContext = createContext<() => Promise<ProgressStore>>(getProgressStore)
+export interface ProgressStoreSource {
+  /** Returns the store the hooks read from. */
+  getStore: () => Promise<ProgressStore>
+  /** Reports whether opening is waiting for other tabs to close; returns an unsubscribe. */
+  onBlocked: (listener: (blocked: boolean) => void) => () => void
+}
+
+/** The app default: the shared IndexedDB store. */
+export const ProgressStoreContext = createContext<ProgressStoreSource>({
+  getStore: getProgressStore,
+  onBlocked: onProgressStoreBlocked,
+})

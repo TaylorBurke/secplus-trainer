@@ -18,9 +18,23 @@ export interface StoreQuery<T> {
   /** True until the first read for the current arguments finishes. */
   loading: boolean
   error: Error | undefined
+  /** See `ProgressStoreHandle.waitingForOtherTabs`. */
+  waitingForOtherTabs: boolean
 }
 
 const toError = (e: unknown) => (e instanceof Error ? e : new Error(String(e)))
+
+export interface ProgressStoreHandle {
+  /** The open store; undefined while it opens or after an error. */
+  store: ProgressStore | undefined
+  error: Error | undefined
+  /**
+   * True while opening waits for other tabs of the app to close (a schema
+   * upgrade is pending). Show a "close other tabs" hint; it usually clears
+   * by itself, and becomes `ProgressStoreBlockedError` after a timeout.
+   */
+  waitingForOtherTabs: boolean
+}
 
 /**
  * The store itself, for writes; undefined while it opens. If the store closes
@@ -28,13 +42,16 @@ const toError = (e: unknown) => (e instanceof Error ? e : new Error(String(e)))
  * again: the shared store reopens, and a store that stays closed is reported
  * as `ProgressStoreClosedError`.
  */
-export function useProgressStore(): { store: ProgressStore | undefined; error: Error | undefined } {
-  const getStore = useContext(ProgressStoreContext)
+export function useProgressStore(): ProgressStoreHandle {
+  const { getStore, onBlocked } = useContext(ProgressStoreContext)
   const [state, setState] = useState<{
     getStore: typeof getStore
     store?: ProgressStore
     error?: Error
   }>()
+  const [blocked, setBlocked] = useState(false)
+
+  useEffect(() => onBlocked((b) => setBlocked(b)), [onBlocked])
 
   useEffect(() => {
     let active = true
@@ -67,12 +84,16 @@ export function useProgressStore(): { store: ProgressStore | undefined; error: E
   }, [getStore])
 
   const current = state?.getStore === getStore ? state : undefined
-  return { store: current?.store, error: current?.error }
+  return {
+    store: current?.store,
+    error: current?.error,
+    waitingForOtherTabs: blocked && !current?.store && !current?.error,
+  }
 }
 
 /** Reads one record (`id` given) or a whole store, and re-reads when it changes. */
 function useStoreQuery<T>(name: SyncedStoreName, id: string | undefined): StoreQuery<T> {
-  const { store, error: storeError } = useProgressStore()
+  const { store, error: storeError, waitingForOtherTabs } = useProgressStore()
   const key = `${name}\u0000${id ?? '\u0000*'}`
   const [state, setState] = useState<
     { key: string; store: ProgressStore; data?: T; error?: Error } | undefined
@@ -104,9 +125,14 @@ function useStoreQuery<T>(name: SyncedStoreName, id: string | undefined): StoreQ
     }
   }, [store, name, id, key])
 
-  if (storeError) return { data: undefined, loading: false, error: storeError }
+  if (storeError) return { data: undefined, loading: false, error: storeError, waitingForOtherTabs }
   const current = state?.key === key && state.store === store ? state : undefined
-  return { data: current?.data, loading: current === undefined, error: current?.error }
+  return {
+    data: current?.data,
+    loading: current === undefined,
+    error: current?.error,
+    waitingForOtherTabs,
+  }
 }
 
 /** One record from a synced store, kept up to date. */

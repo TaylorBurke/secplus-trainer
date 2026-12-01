@@ -50,6 +50,10 @@ export interface ProgressStoreOptions {
   migrations?: readonly Migration[]
   /** Called once when the store closes, by `close()` or because another tab upgraded the schema. */
   onClosed?: () => void
+  /** Called when opening has to wait for other tabs to close (see `openProgressDb`). */
+  onBlocked?: () => void
+  /** How long to wait for blocking tabs before failing with `ProgressStoreBlockedError`. */
+  blockedTimeoutMs?: number
 }
 
 export interface MergeResult {
@@ -169,18 +173,24 @@ export async function openProgressStore(
   const markClosed = () => {
     if (closed) return
     closed = true
-    // First, so getProgressStore() hands out a fresh store to anyone who asks…
-    options.onClosed?.()
-    // …then one last change so subscribers notice `closed` and move on.
-    emit({ store: 'meta' })
-    listeners.clear()
+    try {
+      // First, so getProgressStore() hands out a fresh store to anyone who asks…
+      options.onClosed?.()
+    } finally {
+      // …then one last change so subscribers notice `closed` and move on.
+      try {
+        emit({ store: 'meta' })
+      } finally {
+        listeners.clear()
+      }
+    }
   }
 
-  const db: ProgressDb = await openProgressDb(
-    options.dbName ?? DEFAULT_DB_NAME,
-    migrationList,
-    markClosed,
-  )
+  const db: ProgressDb = await openProgressDb(options.dbName ?? DEFAULT_DB_NAME, migrationList, {
+    onVersionChange: markClosed,
+    onBlocked: options.onBlocked,
+    blockedTimeoutMs: options.blockedTimeoutMs,
+  })
   const meta = await db.get('meta', META_KEY)
   if (!meta) {
     db.close()
@@ -406,11 +416,41 @@ export function getProgressStore(): Promise<ProgressStore> {
       onClosed: () => {
         if (shared === opening) shared = undefined
       },
-    }).catch((err: unknown) => {
-      if (shared === opening) shared = undefined
-      throw err
-    })
+      onBlocked: () => setBlocked(true),
+    }).then(
+      (store) => {
+        setBlocked(false)
+        return store
+      },
+      (err: unknown) => {
+        setBlocked(false)
+        if (shared === opening) shared = undefined
+        throw err
+      },
+    )
     shared = opening
   }
   return shared
+}
+
+let blockedNow = false
+const blockedListeners = new Set<(blocked: boolean) => void>()
+
+function setBlocked(value: boolean) {
+  if (blockedNow === value) return
+  blockedNow = value
+  for (const l of blockedListeners) l(value)
+}
+
+/**
+ * Tells `listener` whether opening the shared store is waiting for other tabs
+ * to close (true) or not (false). It is called at once with the current state,
+ * then on every change. Returns an unsubscribe function.
+ */
+export function onProgressStoreBlocked(listener: (blocked: boolean) => void): () => void {
+  blockedListeners.add(listener)
+  listener(blockedNow)
+  return () => {
+    blockedListeners.delete(listener)
+  }
 }

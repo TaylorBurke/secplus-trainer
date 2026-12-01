@@ -1,6 +1,8 @@
-import { useCallback, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import type { ProgressStore } from '../lib/store'
-import { ProgressStoreContext } from './context'
+import { ProgressStoreContext, type ProgressStoreSource } from './context'
+
+const neverBlocked: ProgressStoreSource['onBlocked'] = () => () => {}
 
 /**
  * Points the hooks below it at a specific store (tests, previews). The app
@@ -13,6 +15,9 @@ export function ProgressStoreProvider({
   store: ProgressStore | Promise<ProgressStore>
   children: ReactNode
 }) {
-  const getStore = useCallback(() => Promise.resolve(store), [store])
-  return <ProgressStoreContext.Provider value={getStore}>{children}</ProgressStoreContext.Provider>
+  const source = useMemo<ProgressStoreSource>(
+    () => ({ getStore: () => Promise.resolve(store), onBlocked: neverBlocked }),
+    [store],
+  )
+  return <ProgressStoreContext.Provider value={source}>{children}</ProgressStoreContext.Provider>
 }

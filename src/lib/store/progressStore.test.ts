@@ -568,16 +568,77 @@ describe('closing', () => {
     await expect(old.list('questionProgress')).rejects.toThrow(/Reload the page/)
   })
 
-  it('fails with a clear error instead of hanging when another tab blocks an upgrade', async () => {
+  const v2Noop: Migration = { version: SCHEMA_VERSION + 1, upgrade() {} }
+
+  /** A tab running an old build: it holds the database open and ignores versionchange. */
+  async function oldTab(dbName: string) {
+    ;(await openProgressStore({ dbName })).close() // create the current schema
+    return openDB(dbName, SCHEMA_VERSION)
+  }
+
+  it('waits out a transient block and opens once the other tab lets go', async () => {
     // An old tab that doesn't close its connection on versionchange.
-    const stubborn = await openDB('blocked', SCHEMA_VERSION)
+    const stubborn = await oldTab('transient')
+    let release: () => void = () => {}
+    const blockedSeen = new Promise<void>((r) => (release = r))
+    const onBlocked = vi.fn(() => release())
     const attempt = openProgressStore({
-      dbName: 'blocked',
-      migrations: [...migrations, { version: SCHEMA_VERSION + 1, upgrade() {} }],
+      dbName: 'transient',
+      migrations: [...migrations, v2Noop],
+      onBlocked,
+      blockedTimeoutMs: 5_000,
+    })
+
+    await blockedSeen
+    stubborn.close() // the other tab closes a moment later
+    const store = await attempt
+    open.push(store)
+    expect(onBlocked).toHaveBeenCalled()
+    expect(store.closed).toBe(false)
+    expect((await store.getMeta()).schemaVersion).toBe(SCHEMA_VERSION + 1)
+  })
+
+  it('fails with a clear error after the timeout when the block persists', async () => {
+    const stubborn = await oldTab('persistent')
+    const onBlocked = vi.fn()
+    const attempt = openProgressStore({
+      dbName: 'persistent',
+      migrations: [...migrations, v2Noop],
+      onBlocked,
+      blockedTimeoutMs: 50,
     })
     await expect(attempt).rejects.toThrow(ProgressStoreBlockedError)
     await expect(attempt).rejects.toThrow(/Close the other tabs/)
+    expect(onBlocked).toHaveBeenCalled()
+
+    // When the tab finally closes, the upgrade still completes, so the next
+    // open works straight away.
     stubborn.close()
+    await vi.waitFor(async () => {
+      const store = await openProgressStore({
+        dbName: 'persistent',
+        migrations: [...migrations, v2Noop],
+      })
+      open.push(store)
+      expect((await store.getMeta()).schemaVersion).toBe(SCHEMA_VERSION + 1)
+    })
+  })
+
+  it('still notifies and clears listeners when onClosed throws', async () => {
+    const store = await openProgressStore({
+      dbName: 'throwing',
+      onClosed: () => {
+        throw new Error('listener bug')
+      },
+    })
+    const listener = vi.fn()
+    store.subscribe(listener)
+    expect(() => store.close()).toThrow('listener bug')
+    expect(store.closed).toBe(true)
+    expect(listener).toHaveBeenCalledWith({ store: 'meta' })
+    listener.mockClear()
+    store.close() // already closed: a no-op
+    expect(listener).not.toHaveBeenCalled()
   })
 
   it('explains when the saved data is from a newer app version', async () => {
@@ -658,6 +719,7 @@ describe('input checks', () => {
       { newCardLimit: 2.5 },
       { newCardLimit: MAX_NEW_CARD_LIMIT + 1 },
       { examDate: 'next week' },
+      { examDate: '2026-02-30' },
       { dailyGoals: { cards: -3 } },
     ]
     for (const patch of bad) {
