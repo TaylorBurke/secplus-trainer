@@ -74,10 +74,10 @@
     "objective": "3.4",
     "stem": "During a utility outage, servers must keep running for the 30 to 60 seconds it takes a standby generator to start. Which device provides this short bridge?",
     "options": [
-      "Uninterruptible power supply (UPS)",
+      "Uninterruptible power supply",
       "Standby generator",
       "Surge protector",
-      "Managed PDU"
+      "Managed power distribution unit (PDU)"
     ],
     "answers": [0],
     "explanations": [
@@ -170,8 +170,8 @@
     "stem": "A sysadmin applies a faulty patch to a virtual machine and needs to return it to its state from ten minutes ago as quickly as possible. Which technique is BEST?",
     "options": [
       "Replication to a remote site",
-      "Taking a snapshot before the change and reverting to it",
-      "Restoring a weekly tape backup",
+      "Reverting to a snapshot taken before the change",
+      "Restoring the VM from last weekend's full tape backup",
       "Switching to a hot site"
     ],
     "answers": [1],
@@ -207,16 +207,16 @@
   {
     "id": "q-3.4-016",
     "objective": "3.4",
-    "stem": "A government agency documents which mission-essential functions must continue during any disruption, who takes over if leaders are unavailable, and where staff will work. Which plan is this?",
+    "stem": "A government agency documents how its mission-essential functions, not just its IT systems, will keep running across the whole organization during any disruption, including who takes over if leaders are unavailable and where staff will work. Which plan is this?",
     "options": [
-      "Incident response plan",
+      "Disaster recovery plan for data center systems",
       "Capacity plan",
       "Continuity of operations plan",
       "Change management plan"
     ],
     "answers": [2],
     "explanations": [
-      "An incident response plan guides handling a security incident and does not define alternate leadership and work locations for essential functions.",
+      "A disaster recovery plan focuses on restoring IT systems and data after an outage; it does not set leadership succession or alternate work locations for mission-essential functions.",
       "A capacity plan forecasts resource needs and does not address continuing essential functions.",
       "Correct. COOP identifies essential functions, succession and alternate locations so they continue through a disruption.",
       "Change management governs how modifications are approved and made, not how operations continue in a disruption."
