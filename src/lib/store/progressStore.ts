@@ -30,6 +30,7 @@ import {
   type SyncedStoreName,
 } from './types'
 import { ProgressStoreClosedError } from './errors'
+import { localDateKey } from '../localDate'
 import {
   isActivityKind,
   isCount,
@@ -79,6 +80,19 @@ export interface ProgressStore {
   ): Promise<QuestionProgress>
   /** Replaces a card's scheduler state. `fsrs` must be plain JSON. */
   saveCardProgress(id: string, fsrs: JsonValue): Promise<CardProgress>
+  /**
+   * Records one card review atomically: in a single transaction, reads the
+   * card's scheduler state, replaces it with `build(previous)` and adds one
+   * `cards` activity for the local date of `at` (default now). `build` must be
+   * synchronous; if it throws (or returns non-JSON), nothing is written and the
+   * error is passed on. Reviews of the same card run one after another, even
+   * across tabs, and each `build` sees the state the previous one wrote.
+   */
+  reviewCardProgress(
+    id: string,
+    build: (previous: JsonValue | undefined) => JsonValue,
+    at?: number,
+  ): Promise<CardProgress>
   /** Appends a PBQ result to its history, keeping the last `PBQ_ATTEMPT_CAP`. */
   recordPbqAttempt(
     id: string,
@@ -114,12 +128,7 @@ export interface ProgressStore {
   close(): void
 }
 
-/** Local `YYYY-MM-DD` for an epoch-ms timestamp (the key of `activity` records). */
-export function localDateKey(at: number): string {
-  const d = new Date(at)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
+export { localDateKey }
 
 const emptyCounts = (): ActivityCounts => ({ questions: 0, cards: 0, pbqs: 0 })
 
@@ -230,6 +239,21 @@ export async function openProgressStore(
     return next
   }
 
+  /** `prev` with `count` added to this device's tally of `kind`. */
+  const addActivity = (
+    prev: ActivityRecord | undefined,
+    date: string,
+    kind: ActivityKind,
+    count: number,
+  ): ActivityRecord => {
+    const byDevice: Record<string, ActivityCounts> = Object.create(null)
+    Object.assign(byDevice, prev?.byDevice)
+    const mine = { ...(byDevice[deviceId] ?? emptyCounts()) }
+    mine[kind] += count
+    byDevice[deviceId] = mine
+    return { id: date, byDevice, ...stamp(prev) }
+  }
+
   return {
     deviceId,
 
@@ -265,6 +289,42 @@ export async function openProgressStore(
       // Deep copy, so later changes to the caller's object don't leak in.
       const plain = JSON.parse(JSON.stringify(fsrs)) as JsonValue
       return update('cardProgress', id, (prev) => ({ id, fsrs: plain, ...stamp(prev) }))
+    },
+
+    async reviewCardProgress(id, build, at = now()) {
+      requireId(id)
+      requireTimestamp('at', at)
+      assertOpen()
+      const date = localDateKey(at)
+      const tx = db.transaction(['cardProgress', 'activity'], 'readwrite')
+      const cards = tx.objectStore('cardProgress')
+      const days = tx.objectStore('activity')
+      let record: CardProgress
+      try {
+        // Only IndexedDB requests are awaited here, so the transaction stays
+        // open from the read to the writes.
+        const prev = await cards.get(id)
+        const fsrs = build(prev?.fsrs)
+        if (!isJsonValue(fsrs)) {
+          throw new TypeError('Card scheduler state must be plain JSON (no Date, undefined, NaN)')
+        }
+        record = { id, fsrs: JSON.parse(JSON.stringify(fsrs)) as JsonValue, ...stamp(prev) }
+        const day = addActivity(await days.get(date), date, 'cards', 1)
+        await cards.put(record)
+        await days.put(day)
+      } catch (err) {
+        tx.done.catch(() => {}) // the error below is what the caller sees
+        try {
+          tx.abort()
+        } catch {
+          // Already finished; nothing was written.
+        }
+        throw err
+      }
+      await tx.done
+      emit({ store: 'cardProgress', id })
+      emit({ store: 'activity', id: date })
+      return record
     },
 
     async recordPbqAttempt(id, { earned, possible, at = now() }) {
@@ -309,14 +369,7 @@ export async function openProgressStore(
       if (!isCount(count)) throw new RangeError('count must be a non-negative integer')
       requireTimestamp('at', at)
       const date = localDateKey(at)
-      return update('activity', date, (prev): ActivityRecord => {
-        const byDevice: Record<string, ActivityCounts> = Object.create(null)
-        Object.assign(byDevice, prev?.byDevice)
-        const mine = { ...(byDevice[deviceId] ?? emptyCounts()) }
-        mine[kind] += count
-        byDevice[deviceId] = mine
-        return { id: date, byDevice, ...stamp(prev) }
-      })
+      return update('activity', date, (prev) => addActivity(prev, date, kind, count))
     },
 
     async getMeta() {
