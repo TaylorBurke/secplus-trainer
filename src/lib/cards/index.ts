@@ -14,6 +14,7 @@ export {
   type QueueInput,
   type QueueItem,
 } from './queue'
+export { formatInterval, nextDueTime } from './interval'
 export {
   CardChangedError,
   CardReviewInProgressError,
