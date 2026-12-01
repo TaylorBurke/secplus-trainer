@@ -1,24 +1,125 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
 import { routes } from './routes'
 
+function renderAt(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
 describe('App', () => {
-  it('renders the Home page at /', () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <App />
-      </MemoryRouter>,
-    )
-    expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toBeInTheDocument()
+  it.each(routes)('renders $path', ({ path, label }) => {
+    renderAt(path)
+    expect(screen.getByRole('heading', { level: 1, name: label })).toBeInTheDocument()
   })
 
-  it.each(routes.filter((r) => r.path !== '/'))('renders $path', ({ path, label }) => {
-    render(
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>,
-    )
-    expect(screen.getByRole('heading', { level: 1, name: label })).toBeInTheDocument()
+  it('renders Not Found with a link home on unknown routes', () => {
+    renderAt('/nope')
+    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Go home' })).toHaveAttribute('href', '/')
+  })
+
+  it('Home "Start a quiz" links to /quiz', () => {
+    renderAt('/')
+    expect(screen.getByRole('link', { name: 'Start a quiz' })).toHaveAttribute('href', '/quiz')
+  })
+
+  describe('More menu', () => {
+    const tabBar = () => screen.getByRole('navigation', { name: 'Tab bar' })
+    const moreBtn = () => within(tabBar()).getByRole('button', { name: 'More' })
+
+    it.each(['/objectives', '/settings', '/settings/'])('highlights More on %s', (p) => {
+      renderAt(p)
+      expect(moreBtn()).toHaveClass('text-accent')
+    })
+
+    it('does not highlight More on other routes', () => {
+      renderAt('/quiz')
+      expect(moreBtn()).not.toHaveClass('text-accent')
+    })
+
+    it('toggles closed on a second click and keeps aria-expanded in sync', async () => {
+      renderAt('/')
+      await userEvent.click(moreBtn())
+      expect(moreBtn()).toHaveAttribute('aria-expanded', 'true')
+      expect(within(tabBar()).getByRole('link', { name: 'Objectives' })).toBeInTheDocument()
+      await userEvent.click(moreBtn())
+      expect(moreBtn()).toHaveAttribute('aria-expanded', 'false')
+      expect(within(tabBar()).queryByRole('link', { name: 'Objectives' })).toBeNull()
+    })
+
+    it('closes on Escape', async () => {
+      renderAt('/')
+      await userEvent.click(moreBtn())
+      await userEvent.keyboard('{Escape}')
+      expect(moreBtn()).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    it('closes on an outside click', async () => {
+      renderAt('/')
+      await userEvent.click(moreBtn())
+      await userEvent.click(screen.getByRole('heading', { level: 1, name: 'Home' }))
+      expect(moreBtn()).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    it('closes on route change from a tab link', async () => {
+      renderAt('/')
+      await userEvent.click(moreBtn())
+      await userEvent.click(within(tabBar()).getByRole('link', { name: 'Quiz' }))
+      expect(moreBtn()).toHaveAttribute('aria-expanded', 'false')
+    })
+  })
+
+  describe('navigation', () => {
+    it('has a sidebar with all six destinations', () => {
+      renderAt('/')
+      const side = screen.getByRole('navigation', { name: 'Sidebar' })
+      expect(
+        within(side)
+          .getAllByRole('link')
+          .map((l) => l.textContent),
+      ).toEqual(routes.map((r) => r.label))
+    })
+
+    it('marks only the current link with aria-current, and not Home on other routes', () => {
+      renderAt('/quiz')
+      for (const name of ['Sidebar', 'Tab bar']) {
+        const nav = screen.getByRole('navigation', { name })
+        const current = within(nav)
+          .getAllByRole('link')
+          .filter((l) => l.getAttribute('aria-current') === 'page')
+        expect(current.map((l) => l.textContent)).toEqual(['Quiz'])
+        expect(within(nav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
+      }
+    })
+
+    it('marks Home active at /', () => {
+      renderAt('/')
+      const nav = screen.getByRole('navigation', { name: 'Tab bar' })
+      expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+    })
+
+    it('opens the More menu with Objectives and Settings and closes on navigate', async () => {
+      renderAt('/')
+      const nav = screen.getByRole('navigation', { name: 'Tab bar' })
+      const more = within(nav).getByRole('button', { name: 'More' })
+      expect(more).toHaveAttribute('aria-expanded', 'false')
+      await userEvent.click(more)
+      expect(more).toHaveAttribute('aria-expanded', 'true')
+      await userEvent.click(within(nav).getByRole('link', { name: 'Settings' }))
+      expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
+      expect(within(nav).getByRole('button', { name: 'More' })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      )
+    })
   })
 })

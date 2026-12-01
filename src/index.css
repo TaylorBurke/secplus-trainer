@@ -1,1 +1,51 @@
 @import 'tailwindcss';
+
+/*
+ * Design tokens. Every colour, type size, spacing step and radius used by the
+ * app comes from this one block, so the whole theme can be swapped by editing
+ * only these variables. Components must use token utilities (bg-surface,
+ * text-text-muted, ...) and never raw palette colours.
+ */
+@theme {
+  --color-background: #0b0f14;
+  --color-surface: #121820;
+  --color-surface-raised: #1a232e;
+  --color-border: #2b3644;
+  --color-text: #e8edf3;
+  --color-text-muted: #9ca9ba;
+  --color-accent: #2dd4bf;
+  --color-accent-contrast: #04201c;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.25rem;
+
+  --spacing: 0.25rem;
+
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
