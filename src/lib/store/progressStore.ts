@@ -105,6 +105,16 @@ export interface ProgressStore {
     id: string,
     attempt: { earned: number; possible: number; at?: number },
   ): Promise<PbqProgress>
+  /**
+   * Records one submitted PBQ result atomically: in a single transaction,
+   * appends the attempt to the PBQ's history (keeping the last
+   * `PBQ_ATTEMPT_CAP`) and adds one `pbqs` activity for the local date of
+   * `at` (default now). A failure writes neither, so a retry is safe.
+   */
+  submitPbqAttempt(
+    id: string,
+    attempt: { earned: number; possible: number; at?: number },
+  ): Promise<PbqProgress>
   /** The settings record, or undefined if nothing has been saved yet. */
   getSettings(): Promise<Settings | undefined>
   /** Merges `patch` into settings; a key set to `undefined` is removed. */
@@ -261,6 +271,47 @@ export async function openProgressStore(
     return { id: date, byDevice, ...stamp(prev) }
   }
 
+  /**
+   * Read-modify-write of one progress record plus one `kind` activity for the
+   * local date of `at`, in a single transaction: a failure (including `build`
+   * throwing) writes neither. `build` must be synchronous, so the transaction
+   * stays open from the read to the writes.
+   */
+  async function updateWithActivity<K extends 'questionProgress' | 'cardProgress' | 'pbqProgress'>(
+    store: K,
+    id: string,
+    kind: ActivityKind,
+    at: number,
+    build: (prev: SyncedRecordMap[K] | undefined) => SyncedRecordMap[K],
+  ): Promise<SyncedRecordMap[K]> {
+    assertOpen()
+    const date = localDateKey(at)
+    const tx = db.transaction([store, 'activity'], 'readwrite')
+    const records = tx.objectStore(store)
+    const days = tx.objectStore('activity')
+    let record: SyncedRecordMap[K]
+    try {
+      // Only IndexedDB requests are awaited, so the transaction stays open.
+      const prev = (await records.get(id)) as SyncedRecordMap[K] | undefined
+      record = build(prev)
+      const day = addActivity(await days.get(date), date, kind, 1)
+      await records.put(record as never)
+      await days.put(day)
+    } catch (err) {
+      tx.done.catch(() => {}) // the error below is what the caller sees
+      try {
+        tx.abort()
+      } catch {
+        // Already finished; nothing was written.
+      }
+      throw err
+    }
+    await tx.done
+    emit({ store, id })
+    emit({ store: 'activity', id: date })
+    return record
+  }
+
   return {
     deviceId,
 
@@ -293,36 +344,11 @@ export async function openProgressStore(
       requireId(id)
       if (typeof correct !== 'boolean') throw new TypeError('correct must be a boolean')
       requireTimestamp('at', at)
-      assertOpen()
-      const date = localDateKey(at)
-      const tx = db.transaction(['questionProgress', 'activity'], 'readwrite')
-      const questions = tx.objectStore('questionProgress')
-      const days = tx.objectStore('activity')
-      let record: QuestionProgress
-      try {
-        // Only IndexedDB requests are awaited, so the transaction stays open.
-        const prev = await questions.get(id)
-        record = {
-          id,
-          attempts: appendCapped(prev?.attempts ?? [], { at, correct }, QUESTION_ATTEMPT_CAP),
-          ...stamp(prev),
-        }
-        const day = addActivity(await days.get(date), date, 'questions', 1)
-        await questions.put(record)
-        await days.put(day)
-      } catch (err) {
-        tx.done.catch(() => {}) // the error below is what the caller sees
-        try {
-          tx.abort()
-        } catch {
-          // Already finished; nothing was written.
-        }
-        throw err
-      }
-      await tx.done
-      emit({ store: 'questionProgress', id })
-      emit({ store: 'activity', id: date })
-      return record
+      return updateWithActivity('questionProgress', id, 'questions', at, (prev) => ({
+        id,
+        attempts: appendCapped(prev?.attempts ?? [], { at, correct }, QUESTION_ATTEMPT_CAP),
+        ...stamp(prev),
+      }))
     },
 
     async saveCardProgress(id, fsrs) {
@@ -337,37 +363,13 @@ export async function openProgressStore(
     async reviewCardProgress(id, build, at = now()) {
       requireId(id)
       requireTimestamp('at', at)
-      assertOpen()
-      const date = localDateKey(at)
-      const tx = db.transaction(['cardProgress', 'activity'], 'readwrite')
-      const cards = tx.objectStore('cardProgress')
-      const days = tx.objectStore('activity')
-      let record: CardProgress
-      try {
-        // Only IndexedDB requests are awaited here, so the transaction stays
-        // open from the read to the writes.
-        const prev = await cards.get(id)
+      return updateWithActivity('cardProgress', id, 'cards', at, (prev) => {
         const fsrs = build(prev?.fsrs)
         if (!isJsonValue(fsrs)) {
           throw new TypeError('Card scheduler state must be plain JSON (no Date, undefined, NaN)')
         }
-        record = { id, fsrs: JSON.parse(JSON.stringify(fsrs)) as JsonValue, ...stamp(prev) }
-        const day = addActivity(await days.get(date), date, 'cards', 1)
-        await cards.put(record)
-        await days.put(day)
-      } catch (err) {
-        tx.done.catch(() => {}) // the error below is what the caller sees
-        try {
-          tx.abort()
-        } catch {
-          // Already finished; nothing was written.
-        }
-        throw err
-      }
-      await tx.done
-      emit({ store: 'cardProgress', id })
-      emit({ store: 'activity', id: date })
-      return record
+        return { id, fsrs: JSON.parse(JSON.stringify(fsrs)) as JsonValue, ...stamp(prev) }
+      })
     },
 
     async recordPbqAttempt(id, { earned, possible, at = now() }) {
@@ -376,6 +378,19 @@ export async function openProgressStore(
         throw new RangeError('PBQ score needs possible > 0 and 0 <= earned <= possible')
       }
       return update('pbqProgress', id, (prev) => ({
+        id,
+        attempts: appendCapped(prev?.attempts ?? [], { at, earned, possible }, PBQ_ATTEMPT_CAP),
+        ...stamp(prev),
+      }))
+    },
+
+    async submitPbqAttempt(id, { earned, possible, at = now() }) {
+      requireId(id)
+      requireTimestamp('at', at)
+      if (!isScore(earned, possible)) {
+        throw new RangeError('PBQ score needs possible > 0 and 0 <= earned <= possible')
+      }
+      return updateWithActivity('pbqProgress', id, 'pbqs', at, (prev) => ({
         id,
         attempts: appendCapped(prev?.attempts ?? [], { at, earned, possible }, PBQ_ATTEMPT_CAP),
         ...stamp(prev),

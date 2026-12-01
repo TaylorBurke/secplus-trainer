@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge, Card, EmptyState, ProgressBar } from './components/ui'
+import { PbqPage } from './components/pbq/PbqPage'
 
 const linkButton =
   'inline-flex min-h-11 items-center justify-center rounded-md bg-accent px-4 text-sm font-semibold text-accent-contrast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
@@ -32,7 +33,11 @@ export const Home = () => (
 )
 export const Quiz = () => <Page title="Quiz" />
 export const Cards = () => <Page title="Cards" />
-export const Pbq = () => <Page title="PBQs" />
+export const Pbq = () => (
+  <Page title="PBQs">
+    <PbqPage />
+  </Page>
+)
 export const Objectives = () => <Page title="Objectives" />
 export const Settings = () => <Page title="Settings" />
 
