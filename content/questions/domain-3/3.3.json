@@ -49,14 +49,14 @@
     "objective": "3.3",
     "stem": "A national agency requires that citizen records be stored and processed only within its own borders. A cloud provider offers regions around the world with automatic cross-region replication. What should the agency do to satisfy the requirement?",
     "options": [
-      "Select an in-country region and contractually and technically disable replication outside it",
+      "Use only an in-country region and disable cross-border replication",
       "Encrypt the records and let the provider replicate them anywhere",
-      "Tokenize the records and keep the vault in any region",
-      "Place a CDN in front of the storage bucket"
+      "Tokenize the records and keep the token vault in any region",
+      "Place a CDN in front of the storage bucket to serve records locally"
     ],
     "answers": [0],
     "explanations": [
-      "Correct. Data sovereignty is about which jurisdiction's laws apply, so the data must physically remain in the required country.",
+      "Correct. Under data sovereignty the laws of the country where data is stored apply, so the records must stay in an in-country region, with replication elsewhere disabled in settings and in the contract.",
       "Encryption protects confidentiality but does not change which country's laws govern the stored data.",
       "The vault still holds the sensitive values and would sit in a foreign jurisdiction, so the residency requirement is not met.",
       "A CDN caches content at edge locations worldwide and could spread data across borders rather than keep it in one."
@@ -86,18 +86,18 @@
     "options": [
       "Network segmentation",
       "Time-of-day restrictions",
-      "Geofencing or geographic access restrictions",
+      "Geographic restrictions",
       "Port security"
     ],
     "answers": [2],
     "explanations": [
       "Segmentation divides internal networks into zones; it does not filter logins by where the user is.",
       "These limit when an account can be used, not where it is used from.",
-      "Correct. Location-based policies allow or deny access according to the geographic origin of the connection.",
+      "Correct. Geographic restrictions use the geolocation of the connecting IP address to allow or deny access by country.",
       "Port security limits which MAC addresses may use a switch port and says nothing about geography."
     ],
     "difficulty": 2,
-    "topics": ["Geolocation"]
+    "topics": ["Geolocation", "Methods to secure data"]
   },
   {
     "id": "q-3.3-011",
@@ -194,9 +194,9 @@
     "objective": "3.3",
     "stem": "A data discovery scan finds unlabelled files containing salaries and bonus figures on a drive that is already restricted to the HR team. As part of building a data-handling program, what should the security team do FIRST with these files?",
     "options": [
-      "Delete the files immediately",
+      "Delete the files immediately to remove the risk",
       "Tokenize every file on the drive",
-      "Classify and label the files under the data policy",
+      "Classify and label them under the data policy",
       "Disable the shared drive for everyone"
     ],
     "answers": [2],

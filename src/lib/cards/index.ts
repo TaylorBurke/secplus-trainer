@@ -1,5 +1,6 @@
 export * from './state'
 export * from './scheduler'
+export { formatInterval, nextDueTime } from './interval'
 export {
   DEFAULT_NEW_CARD_LIMIT,
   buildCardCounts,
@@ -14,7 +15,6 @@ export {
   type QueueInput,
   type QueueItem,
 } from './queue'
-export { formatInterval, nextDueTime } from './interval'
 export {
   CardChangedError,
   CardReviewInProgressError,

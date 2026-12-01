@@ -1,0 +1,237 @@
+{
+  "deck": "terms-domain-3",
+  "title": "Terms: security architecture (domain 3)",
+  "cards": [
+    {
+      "id": "c-terms-domain-3-001",
+      "objective": "3.1",
+      "front": "Shared responsibility model (cloud)",
+      "back": "The provider secures the cloud itself (facilities, hardware, hypervisor); the customer secures what they put in it (data, identities, configuration). The split shifts by service model: the customer owns the most in IaaS and the least in SaaS.",
+      "topics": ["Cloud"]
+    },
+    {
+      "id": "c-terms-domain-3-002",
+      "objective": "3.1",
+      "front": "Responsibility matrix",
+      "back": "A table that assigns each security task to the provider, the customer or both. It removes gaps and overlaps in who does what, for example patching or log review.",
+      "topics": ["Responsibility matrix"]
+    },
+    {
+      "id": "c-terms-domain-3-003",
+      "objective": "3.1",
+      "front": "Infrastructure as code (IaC)",
+      "back": "Defining and deploying servers, networks and settings from version-controlled definition files instead of manual setup. It gives repeatable builds and cuts configuration drift.",
+      "topics": ["Infrastructure as code (IaC)"]
+    },
+    {
+      "id": "c-terms-domain-3-004",
+      "objective": "3.1",
+      "front": "Serverless vs. containers: what does the customer manage?",
+      "back": "Serverless (function as a service): the customer supplies only code, and the provider runs the servers and scales automatically. Containers: the customer still builds, patches and orchestrates the images and runtime.",
+      "topics": ["Serverless"]
+    },
+    {
+      "id": "c-terms-domain-3-005",
+      "objective": "3.1",
+      "front": "Microservices architecture",
+      "back": "An application split into small, independently deployable services that talk over APIs. It limits the blast radius of a failure, but adds many API endpoints that all need securing.",
+      "topics": ["Microservices"]
+    },
+    {
+      "id": "c-terms-domain-3-006",
+      "objective": "3.1",
+      "front": "Air gap vs. logical segmentation",
+      "back": "An air gap is physical isolation with no network connection at all. Logical segmentation (VLANs, subnets, firewalls) separates systems that still share the same physical network, so a misconfiguration can still bridge them.",
+      "topics": ["Physical isolation (air-gapped)"]
+    },
+    {
+      "id": "c-terms-domain-3-007",
+      "objective": "3.1",
+      "front": "Software-defined networking (SDN): control plane vs. data plane",
+      "back": "SDN separates the control plane (decides where traffic goes, run by a central controller) from the data plane (forwards packets). Policy is then set centrally through software and APIs.",
+      "topics": ["Software-defined networking (SDN)"]
+    },
+    {
+      "id": "c-terms-domain-3-008",
+      "objective": "3.1",
+      "front": "SCADA",
+      "back": "Supervisory Control and Data Acquisition: a type of ICS that monitors and controls geographically spread industrial processes such as pipelines or power grids. Usually isolated from the corporate network because the equipment is hard to patch.",
+      "topics": ["Industrial control systems (ICS)/SCADA"]
+    },
+    {
+      "id": "c-terms-domain-3-009",
+      "objective": "3.1",
+      "front": "Virtual machine vs. container",
+      "back": "A VM virtualizes hardware and runs its own full guest OS, giving stronger isolation. A container shares the host kernel and isolates only the process, so it is lighter but a kernel flaw can affect every container.",
+      "topics": ["Containerization"]
+    },
+    {
+      "id": "c-terms-domain-3-010",
+      "objective": "3.2",
+      "front": "Stateless vs. stateful firewall",
+      "back": "A stateless filter judges each packet alone against rules. A stateful firewall tracks connection state, so it can allow only return traffic that belongs to an established session.",
+      "topics": ["Firewall types"]
+    },
+    {
+      "id": "c-terms-domain-3-011",
+      "objective": "3.2",
+      "front": "Web application firewall (WAF)",
+      "back": "A firewall that inspects HTTP/HTTPS traffic at layer 7 to block web attacks such as SQL injection and XSS. It protects a web app, unlike a network firewall that filters by address and port.",
+      "topics": ["Firewall types"]
+    },
+    {
+      "id": "c-terms-domain-3-012",
+      "objective": "3.2",
+      "front": "IDS vs. IPS",
+      "back": "An IDS watches a copy of traffic and alerts (passive, out of band). An IPS sits inline and can block the traffic itself, so a failure or false positive can disrupt production.",
+      "topics": ["Network appliances"]
+    },
+    {
+      "id": "c-terms-domain-3-013",
+      "objective": "3.2",
+      "front": "Forward proxy vs. reverse proxy",
+      "back": "A forward proxy sits in front of clients and controls their outbound access. A reverse proxy sits in front of servers and handles inbound client requests, offering load balancing, TLS offload and hiding the servers.",
+      "topics": ["Network appliances"]
+    },
+    {
+      "id": "c-terms-domain-3-014",
+      "objective": "3.2",
+      "front": "Screened subnet (DMZ)",
+      "back": "A network zone between the internet and the internal network that hosts public-facing servers. A compromised server there still has to pass another firewall to reach internal systems.",
+      "topics": ["Device placement"]
+    },
+    {
+      "id": "c-terms-domain-3-015",
+      "objective": "3.2",
+      "front": "Fail-open vs. fail-closed",
+      "back": "Fail-open lets traffic or access through when a device fails, favouring availability. Fail-closed blocks everything on failure, favouring security.",
+      "topics": ["Failure modes"]
+    },
+    {
+      "id": "c-terms-domain-3-016",
+      "objective": "3.2",
+      "front": "802.1X",
+      "back": "Port-based network access control: a switch port or wireless access point lets a device on only after it authenticates, usually via a RADIUS server. MAC-address limiting on a port is a separate, weaker control.",
+      "topics": ["Port security"]
+    },
+    {
+      "id": "c-terms-domain-3-017",
+      "objective": "3.2",
+      "front": "Split tunnel vs. full tunnel VPN",
+      "back": "Full tunnel sends all client traffic through the VPN, so the company can inspect it. Split tunnel sends only corporate-bound traffic through it and the rest goes direct to the internet, which is faster but less visible.",
+      "topics": ["Tunneling"]
+    },
+    {
+      "id": "c-terms-domain-3-018",
+      "objective": "3.2",
+      "front": "IPsec: AH vs. ESP",
+      "back": "AH provides integrity and authentication but no encryption. ESP provides encryption as well as integrity and authentication, so it is the one used for confidentiality.",
+      "topics": ["Virtual private network (VPN)"]
+    },
+    {
+      "id": "c-terms-domain-3-019",
+      "objective": "3.3",
+      "front": "Three data states and a protection for each",
+      "back": "Data at rest (stored): disk or database encryption. Data in transit (moving): TLS or a VPN. Data in use (being processed in memory): secure enclaves and access controls.",
+      "topics": ["Data states"]
+    },
+    {
+      "id": "c-terms-domain-3-020",
+      "objective": "3.3",
+      "front": "Regulated data vs. trade secret",
+      "back": "Regulated data is controlled by law or industry rules (PII, PHI, financial data). A trade secret is proprietary business information protected by secrecy rather than by regulation.",
+      "topics": ["Data types"]
+    },
+    {
+      "id": "c-terms-domain-3-021",
+      "objective": "3.3",
+      "front": "Common data classification labels",
+      "back": "Public, private or internal, sensitive, confidential, restricted and critical are typical labels, which vary by organization. The classification decides the handling controls.",
+      "topics": ["Data classifications"]
+    },
+    {
+      "id": "c-terms-domain-3-022",
+      "objective": "3.3",
+      "front": "Data sovereignty",
+      "back": "Data is subject to the laws of the country where it is stored. Putting data in a foreign cloud region can bring it under that country's legal reach.",
+      "topics": ["Data sovereignty"]
+    },
+    {
+      "id": "c-terms-domain-3-023",
+      "objective": "3.3",
+      "front": "Tokenization vs. masking",
+      "back": "Tokenization swaps a value for a random token, with the real value kept in a separate vault. Masking hides part of a value (such as showing only the last four digits) and is not meant to be reversed.",
+      "topics": ["Methods to secure data"]
+    },
+    {
+      "id": "c-terms-domain-3-024",
+      "objective": "3.3",
+      "front": "Hashing vs. encryption",
+      "back": "Hashing is a one-way function used to check integrity. Encryption is reversible with the key and is used for confidentiality.",
+      "topics": ["Methods to secure data"]
+    },
+    {
+      "id": "c-terms-domain-3-025",
+      "objective": "3.4",
+      "front": "Load balancing vs. clustering",
+      "back": "Load balancing spreads requests across several servers to improve capacity and tolerate failure. A cluster is a group of servers acting as one system, often with failover to a standby member.",
+      "topics": ["High availability"]
+    },
+    {
+      "id": "c-terms-domain-3-026",
+      "objective": "3.4",
+      "front": "Hot, warm and cold site",
+      "back": "Hot: fully equipped with current data, ready almost at once, most costly. Warm: has hardware but needs data restored and setup, so takes hours to days. Cold: only space and power, slowest and cheapest.",
+      "topics": ["Site considerations"]
+    },
+    {
+      "id": "c-terms-domain-3-027",
+      "objective": "3.4",
+      "front": "Platform diversity",
+      "back": "Using different operating systems, vendors or technologies for similar roles, so one flaw or failure does not hit every system. The cost is more complexity to manage.",
+      "topics": ["Platform diversity"]
+    },
+    {
+      "id": "c-terms-domain-3-028",
+      "objective": "3.4",
+      "front": "Tabletop exercise vs. failover test",
+      "back": "A tabletop exercise is a discussion of how the team would respond to a scenario, with no systems touched. A failover test actually switches to the standby system to prove it works.",
+      "topics": ["Testing"]
+    },
+    {
+      "id": "c-terms-domain-3-029",
+      "objective": "3.4",
+      "front": "Full, incremental and differential backups",
+      "back": "Full copies everything. Incremental copies changes since the last backup of any type (fast to make, slowest to restore). Differential copies changes since the last full backup (restore needs the full plus the latest differential).",
+      "topics": ["Backups"]
+    },
+    {
+      "id": "c-terms-domain-3-030",
+      "objective": "3.4",
+      "front": "Restore sequence for incremental backups",
+      "back": "Restore the last full backup, then every incremental in order. Missing or corrupt any one breaks the chain.",
+      "topics": ["Backups"]
+    },
+    {
+      "id": "c-terms-domain-3-031",
+      "objective": "3.4",
+      "front": "Snapshot vs. backup",
+      "back": "A snapshot is a point-in-time image of a system or volume, often kept on the same storage and quick to roll back. A backup is a separate copy that survives the loss of the original storage.",
+      "topics": ["Backups"]
+    },
+    {
+      "id": "c-terms-domain-3-032",
+      "objective": "3.4",
+      "front": "Immutable backup",
+      "back": "A backup that cannot be changed or deleted for a set time, even by administrators. It protects recovery data from ransomware.",
+      "topics": ["Backups"]
+    },
+    {
+      "id": "c-terms-domain-3-033",
+      "objective": "3.4",
+      "front": "UPS vs. generator",
+      "back": "A UPS gives battery power immediately, for minutes, to bridge a short outage or allow a clean shutdown. A generator provides power for hours or days but needs time to start, so the two are used together.",
+      "topics": ["Power"]
+    }
+  ]
+}
