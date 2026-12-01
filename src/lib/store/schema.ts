@@ -95,25 +95,49 @@ export function openProgressDb(
 ): Promise<ProgressDb> {
   const steps = [...list].sort((a, b) => a.version - b.version)
   const version = latestVersion(steps)
+  let failure: unknown
   return openDB<ProgressDbSchema>(name, version, {
     async upgrade(db, oldVersion, _newVersion, tx) {
-      for (const m of steps) {
-        if (m.version > oldVersion) await m.upgrade(db, tx)
+      // idb doesn't await this callback, so a failure after an await would
+      // otherwise let the half-done upgrade commit. Abort it instead: the
+      // open then rejects and the database stays at its old version.
+      try {
+        for (const m of steps) {
+          if (m.version > oldVersion) await m.upgrade(db, tx)
+        }
+        const metaStore = tx.objectStore('meta')
+        const meta = await metaStore.get(META_KEY)
+        await metaStore.put(
+          {
+            deviceId: meta?.deviceId ?? crypto.randomUUID(),
+            lastSyncAt: meta?.lastSyncAt ?? null,
+            schemaVersion: version,
+          },
+          META_KEY,
+        )
+      } catch (err) {
+        failure = err
+        tx.done.catch(() => {}) // the open below reports the failure
+        try {
+          tx.abort()
+        } catch {
+          // Already finished: the migration awaited something other than IndexedDB.
+        }
       }
-      const metaStore = tx.objectStore('meta')
-      const meta = await metaStore.get(META_KEY)
-      await metaStore.put(
-        {
-          deviceId: meta?.deviceId ?? crypto.randomUUID(),
-          lastSyncAt: meta?.lastSyncAt ?? null,
-          schemaVersion: version,
-        },
-        META_KEY,
-      )
     },
-  }).then((db) => {
-    // Another tab wants a newer schema: step aside so its upgrade can run.
-    db.addEventListener('versionchange', () => db.close())
-    return db
-  })
+  }).then(
+    (db) => {
+      if (failure !== undefined) {
+        // The upgrade committed before it failed; don't hand out a half-migrated database.
+        db.close()
+        throw failure
+      }
+      // Another tab wants a newer schema: step aside so its upgrade can run.
+      db.addEventListener('versionchange', () => db.close())
+      return db
+    },
+    (err: unknown) => {
+      throw failure ?? err
+    },
+  )
 }

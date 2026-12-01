@@ -6,7 +6,11 @@
  * merges these per item, last write wins, with ties broken by `deviceId`.
  */
 
-/** Any value that survives `JSON.stringify` / `JSON.parse` unchanged. */
+/**
+ * Any value that survives `JSON.stringify` / `JSON.parse` unchanged. Declare
+ * shapes stored as this with a `type` alias, not an `interface`: interfaces
+ * aren't assignable to the index signature.
+ */
 export type JsonValue =
   string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue }
 
@@ -33,8 +37,9 @@ export interface QuestionProgress extends SyncedRecord {
 
 /**
  * Scheduler state for one card. The store treats `fsrs` as opaque; #11 owns
- * its shape. It must be plain JSON (no `Date` objects; store epoch ms or ISO
- * strings) so it round-trips through export/import unchanged.
+ * its shape. It must be plain JSON so it round-trips through export/import
+ * unchanged: store dates as epoch ms or ISO strings, because a `Date` is
+ * silently turned into a string on save.
  */
 export interface CardProgress extends SyncedRecord {
   fsrs: JsonValue
@@ -73,8 +78,17 @@ export interface Settings extends SyncedRecord, SettingsFields {}
 
 export type ActivityKind = 'questions' | 'cards' | 'pbqs'
 
-/** Study counts for one local date, keyed by `YYYY-MM-DD`; drives streaks. */
-export interface ActivityRecord extends SyncedRecord, Record<ActivityKind, number> {}
+export type ActivityCounts = Record<ActivityKind, number>
+
+/**
+ * Study counts for one local date, keyed by `YYYY-MM-DD`; drives streaks.
+ * Counts are kept per device so sync can merge two devices that studied the
+ * same day without losing either side (each device only grows its own entry).
+ * Use `activityTotals` for the day's totals.
+ */
+export interface ActivityRecord extends SyncedRecord {
+  byDevice: Record<string, ActivityCounts>
+}
 
 /** The synced object stores and the record type each holds. */
 export interface SyncedRecordMap {

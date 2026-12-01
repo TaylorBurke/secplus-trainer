@@ -1,5 +1,6 @@
 import { IDBFactory } from 'fake-indexeddb'
 import {
+  activityTotals,
   getProgressStore,
   localDateKey,
   openProgressStore,
@@ -160,12 +161,19 @@ describe('writes and reads', () => {
     await store.recordActivity('questions', 2, evening)
     await store.recordActivity('cards', 10, evening)
     await store.recordActivity('pbqs', 1, nextMorning)
-    expect(await store.get('activity', '2026-01-05')).toMatchObject({
-      questions: 3,
-      cards: 10,
-      pbqs: 0,
-    })
+    const day = await store.get('activity', '2026-01-05')
+    expect(day?.byDevice).toEqual({ [store.deviceId]: { questions: 3, cards: 10, pbqs: 0 } })
+    expect(activityTotals(day)).toEqual({ questions: 3, cards: 10, pbqs: 0 })
     expect((await store.list('activity')).map((r) => r.id)).toEqual(['2026-01-05', '2026-01-06'])
+  })
+
+  it('sums activity across devices', () => {
+    const byDevice = {
+      a: { questions: 2, cards: 5, pbqs: 0 },
+      b: { questions: 1, cards: 0, pbqs: 1 },
+    }
+    expect(activityTotals({ byDevice })).toEqual({ questions: 3, cards: 5, pbqs: 1 })
+    expect(activityTotals(undefined)).toEqual({ questions: 0, cards: 0, pbqs: 0 })
   })
 
   it('always moves updatedAt forward, even if the clock goes back', async () => {
@@ -426,6 +434,30 @@ describe('schema upgrades', () => {
     await upgraded.importAll(v1Blob)
     expect(await upgraded.get('questionProgress', 'q-1')).toMatchObject({ tags: ['migrated'] })
     expect((await upgraded.exportAll()).schemaVersion).toBe(2)
+  })
+
+  it('rolls back a migration that fails part way', async () => {
+    const { store } = await makeStore('broken')
+    await store.recordQuestionAttempt('q-1', { correct: true })
+    await store.recordQuestionAttempt('q-2', { correct: true })
+    const before = (await store.exportAll()).records
+    store.close()
+
+    const broken: Migration = {
+      version: 2,
+      async upgrade(_db, tx) {
+        const cursor = await tx.objectStore('questionProgress').openCursor()
+        await cursor!.update({ ...cursor!.value, attempts: [] })
+        throw new Error('migration bug')
+      },
+    }
+    await expect(
+      openProgressStore({ dbName: 'broken', migrations: [...migrations, broken] }),
+    ).rejects.toThrow('migration bug')
+
+    const { store: reopened } = await makeStore('broken')
+    expect((await reopened.getMeta()).schemaVersion).toBe(SCHEMA_VERSION)
+    expect((await reopened.exportAll()).records).toEqual(before)
   })
 
   it('runs every migration on a fresh database', async () => {

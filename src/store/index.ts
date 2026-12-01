@@ -3,6 +3,7 @@
  * never from `src/lib/store/*` directly.
  */
 export {
+  activityTotals,
   getProgressStore,
   localDateKey,
   parseProgressExport,
@@ -12,6 +13,7 @@ export {
   QUESTION_ATTEMPT_CAP,
   SCHEMA_VERSION,
   SETTINGS_ID,
+  type ActivityCounts,
   type ActivityKind,
   type ActivityRecord,
   type CardProgress,

@@ -1,6 +1,7 @@
 export * from './types'
 export { compareVersions, isNewer, mergeRecordLists } from './merge'
 export {
+  activityTotals,
   getProgressStore,
   localDateKey,
   openProgressStore,

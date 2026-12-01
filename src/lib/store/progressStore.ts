@@ -13,6 +13,7 @@ import {
   QUESTION_ATTEMPT_CAP,
   SETTINGS_ID,
   SYNCED_STORES,
+  type ActivityCounts,
   type ActivityKind,
   type ActivityRecord,
   type CardProgress,
@@ -71,7 +72,7 @@ export interface ProgressStore {
   getSettings(): Promise<Settings | undefined>
   /** Merges `patch` into settings; a key set to `undefined` is removed. */
   updateSettings(patch: Partial<SettingsFields>): Promise<Settings>
-  /** Adds `count` to a kind's tally for the local date of `at` (default now). */
+  /** Adds `count` to this device's tally of `kind` for the local date of `at` (default now). */
   recordActivity(kind: ActivityKind, count?: number, at?: number): Promise<ActivityRecord>
 
   getMeta(): Promise<Meta>
@@ -94,6 +95,21 @@ export function localDateKey(at: number): string {
   const d = new Date(at)
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+const emptyCounts = (): ActivityCounts => ({ questions: 0, cards: 0, pbqs: 0 })
+
+/** A day's counts summed across devices. */
+export function activityTotals(
+  record: Pick<ActivityRecord, 'byDevice'> | undefined,
+): ActivityCounts {
+  const total = emptyCounts()
+  for (const c of Object.values(record?.byDevice ?? {})) {
+    total.questions += c.questions
+    total.cards += c.cards
+    total.pbqs += c.pbqs
+  }
+  return total
 }
 
 function byId<T extends { id: string }>(a: T, b: T): number {
@@ -174,7 +190,7 @@ export async function openProgressStore(
     },
 
     async saveCardProgress(id, fsrs) {
-      // Deep-copies and fails fast on values JSON can't carry.
+      // Deep copy through JSON, so what is stored is exactly what export/import carries.
       const plain = JSON.parse(JSON.stringify(fsrs)) as JsonValue
       return update('cardProgress', id, (prev) => ({ id, fsrs: plain, ...stamp(prev) }))
     },
@@ -208,16 +224,10 @@ export async function openProgressStore(
     async recordActivity(kind, count = 1, at = now()) {
       if (!Number.isFinite(count)) throw new RangeError('count must be a finite number')
       const date = localDateKey(at)
-      return update('activity', date, (prev) => {
-        const next: ActivityRecord = {
-          id: date,
-          questions: prev?.questions ?? 0,
-          cards: prev?.cards ?? 0,
-          pbqs: prev?.pbqs ?? 0,
-          ...stamp(prev),
-        }
-        next[kind] += count
-        return next
+      return update('activity', date, (prev): ActivityRecord => {
+        const mine = { ...(prev?.byDevice[deviceId] ?? emptyCounts()) }
+        mine[kind] += count
+        return { id: date, byDevice: { ...prev?.byDevice, [deviceId]: mine }, ...stamp(prev) }
       })
     },
 

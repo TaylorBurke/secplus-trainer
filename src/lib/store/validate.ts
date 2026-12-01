@@ -39,7 +39,11 @@ const recordChecks: Record<SyncedStoreName, (r: Obj) => boolean> = {
     (r.examDate === undefined || typeof r.examDate === 'string') &&
     (r.dailyGoals === undefined || isObj(r.dailyGoals)) &&
     isOptNum(r.newCardLimit),
-  activity: (r) => isNum(r.questions) && isNum(r.cards) && isNum(r.pbqs),
+  activity: (r) =>
+    isObj(r.byDevice) &&
+    Object.values(r.byDevice).every(
+      (c) => isObj(c) && isNum(c.questions) && isNum(c.cards) && isNum(c.pbqs),
+    ),
 }
 
 /**
