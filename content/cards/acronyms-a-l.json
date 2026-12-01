@@ -157,7 +157,7 @@
       "objective": "5.6",
       "front": "CBT",
       "back": "Computer-Based Training. Self-paced online instruction, commonly used for security awareness.",
-      "topics": ["Phishing awareness"]
+      "topics": ["User guidance and training"]
     },
     {
       "id": "c-acronyms-a-l-024",
@@ -214,19 +214,6 @@
       "front": "CIS",
       "back": "Center for Internet Security. A nonprofit that publishes hardening benchmarks and the CIS Controls.",
       "topics": ["Secure baselines"]
-    },
-    {
-      "id": "c-acronyms-a-l-032",
-      "objective": "5.4",
-      "front": "CMMC",
-      "back": "Cybersecurity Maturity Model Certification. A US Department of Defense program requiring contractors to prove a level of cybersecurity practice.",
-      "topics": ["Compliance reporting"]
-    },
-    {
-      "id": "c-acronyms-a-l-033",
-      "objective": "4.1",
-      "front": "CMS",
-      "back": "Content Management System. Software for creating and managing website content; plugins and themes are a common source of vulnerabilities."
     },
     {
       "id": "c-acronyms-a-l-034",
@@ -297,13 +284,6 @@
       "front": "CSU",
       "back": "Channel Service Unit. A device that terminates a digital line, such as a T1, at the customer's site and works with a DSU.",
       "topics": ["Network infrastructure"]
-    },
-    {
-      "id": "c-acronyms-a-l-044",
-      "objective": "1.4",
-      "front": "CTM",
-      "back": "Counter Mode. A block cipher mode that encrypts an incrementing counter to build a keystream, allowing parallel processing; also written CTR.",
-      "topics": ["Encryption transport and algorithms"]
     },
     {
       "id": "c-acronyms-a-l-045",
@@ -412,9 +392,10 @@
     },
     {
       "id": "c-acronyms-a-l-060",
-      "objective": "3.2",
+      "objective": "3.1",
       "front": "DSL",
-      "back": "Digital Subscriber Line. Broadband access delivered over a telephone line."
+      "back": "Digital Subscriber Line. Broadband access delivered over a telephone line.",
+      "topics": ["Network infrastructure"]
     },
     {
       "id": "c-acronyms-a-l-061",
@@ -473,9 +454,10 @@
     },
     {
       "id": "c-acronyms-a-l-069",
-      "objective": "3.2",
+      "objective": "4.1",
       "front": "ESN",
-      "back": "Electronic Serial Number. A unique identifier assigned to a mobile device, historically used on CDMA phones."
+      "back": "Electronic Serial Number. A unique identifier assigned to a mobile device, historically used on CDMA phones.",
+      "topics": ["Mobile solutions"]
     },
     {
       "id": "c-acronyms-a-l-070",
@@ -564,7 +546,8 @@
       "id": "c-acronyms-a-l-082",
       "objective": "3.3",
       "front": "GPS",
-      "back": "Global Positioning System. A satellite system that gives location; used for geolocation and geofencing."
+      "back": "Global Positioning System. A satellite system that gives location; used for geolocation and geofencing.",
+      "topics": ["Geolocation"]
     },
     {
       "id": "c-acronyms-a-l-083",
@@ -596,7 +579,8 @@
       "id": "c-acronyms-a-l-087",
       "objective": "4.5",
       "front": "HIDS",
-      "back": "Host-based Intrusion Detection System. Monitors a single host for suspicious activity and alerts without blocking."
+      "back": "Host-based Intrusion Detection System. Monitors a single host for suspicious activity and alerts without blocking.",
+      "topics": ["IDS/IPS"]
     },
     {
       "id": "c-acronyms-a-l-088",
@@ -609,7 +593,8 @@
       "id": "c-acronyms-a-l-089",
       "objective": "4.5",
       "front": "HIPS",
-      "back": "Host-based Intrusion Prevention System. Monitors one host and actively blocks malicious activity."
+      "back": "Host-based Intrusion Prevention System. Monitors one host and actively blocks malicious activity.",
+      "topics": ["IDS/IPS"]
     },
     {
       "id": "c-acronyms-a-l-090",
@@ -702,9 +687,10 @@
     },
     {
       "id": "c-acronyms-a-l-103",
-      "objective": "4.1",
+      "objective": "3.2",
       "front": "IEEE",
-      "back": "Institute of Electrical and Electronics Engineers. The body that publishes networking standards such as 802.11 for Wi-Fi."
+      "back": "Institute of Electrical and Electronics Engineers. The body that publishes networking standards such as 802.11 for Wi-Fi.",
+      "topics": ["Connectivity"]
     },
     {
       "id": "c-acronyms-a-l-104",
@@ -717,7 +703,8 @@
       "id": "c-acronyms-a-l-105",
       "objective": "2.2",
       "front": "IM",
-      "back": "Instant Messaging. Real-time text chat, which can be a vector for phishing and malware."
+      "back": "Instant Messaging. Real-time text chat, which can be a vector for phishing and malware.",
+      "topics": ["Message-based vectors"]
     },
     {
       "id": "c-acronyms-a-l-106",
@@ -783,9 +770,10 @@
     },
     {
       "id": "c-acronyms-a-l-115",
-      "objective": "3.2",
+      "objective": "3.1",
       "front": "ISP",
-      "back": "Internet Service Provider. The company that supplies internet connectivity."
+      "back": "Internet Service Provider. The company that supplies internet connectivity.",
+      "topics": ["Network infrastructure"]
     },
     {
       "id": "c-acronyms-a-l-116",
@@ -830,9 +818,10 @@
     },
     {
       "id": "c-acronyms-a-l-122",
-      "objective": "3.2",
+      "objective": "3.1",
       "front": "LAN",
-      "back": "Local Area Network. A network covering a small area such as an office or building."
+      "back": "Local Area Network. A network covering a small area such as an office or building.",
+      "topics": ["Network infrastructure"]
     },
     {
       "id": "c-acronyms-a-l-123",
