@@ -1,0 +1,227 @@
+[
+  {
+    "id": "q-3.4-005",
+    "objective": "3.4",
+    "stem": "Which high availability technique distributes incoming requests across several servers so that no single server is overwhelmed?",
+    "options": ["Load balancing", "Snapshot", "Geofencing", "Journaling"],
+    "answers": [0],
+    "explanations": [
+      "Correct. A load balancer spreads traffic across a pool of servers and can stop sending requests to failed members.",
+      "A snapshot captures system state at a point in time; it does not spread traffic.",
+      "Geofencing restricts access by location and does not distribute load.",
+      "Journaling logs changes for recovery and does not balance requests."
+    ],
+    "difficulty": 1,
+    "topics": ["High availability"]
+  },
+  {
+    "id": "q-3.4-006",
+    "objective": "3.4",
+    "stem": "A database must fail over automatically to a standby node, which takes over the same service address when the primary fails. Which design is this?",
+    "options": [
+      "Round-robin DNS across stateless web servers",
+      "An active-passive cluster",
+      "A cold site",
+      "Full backup to tape"
+    ],
+    "answers": [1],
+    "explanations": [
+      "This spreads requests but does not provide stateful failover with a shared address.",
+      "Correct. A standby node waits idle and assumes the service when the active node fails.",
+      "A cold site is an empty facility for slow recovery, not an automatic failover node.",
+      "Restoring from tape is manual and slow, not automatic failover."
+    ],
+    "difficulty": 2,
+    "topics": ["High availability"]
+  },
+  {
+    "id": "q-3.4-007",
+    "objective": "3.4",
+    "stem": "A small charity can tolerate weeks of downtime and wants the cheapest recovery option: a leased space with power and network connectivity but no installed equipment. Which site type is this?",
+    "options": ["Hot site", "Warm site", "Cold site", "Mirror site"],
+    "answers": [2],
+    "explanations": [
+      "A hot site has equipment and current data ready and is the most expensive.",
+      "A warm site has some equipment and connectivity ready, costing more than empty space.",
+      "Correct. A cold site provides only the space and basic utilities; equipment and data must be brought in.",
+      "A mirror is a continuously updated duplicate, which is costly and far beyond what the charity needs."
+    ],
+    "difficulty": 1,
+    "topics": ["Site considerations"]
+  },
+  {
+    "id": "q-3.4-008",
+    "objective": "3.4",
+    "stem": "A company's primary and recovery data centers are both in the same flood plain. A regional flood takes both offline. Which design principle was neglected?",
+    "options": [
+      "Platform diversity",
+      "Capacity planning",
+      "Load balancing",
+      "Geographic dispersion"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Platform diversity uses different technologies; both sites could have used different platforms and still flooded.",
+      "Capacity planning forecasts resource needs, not the placement of sites.",
+      "Load balancing spreads requests but cannot help if all sites share one regional risk.",
+      "Correct. Recovery sites should be far enough apart that one regional event cannot affect both."
+    ],
+    "difficulty": 2,
+    "topics": ["Site considerations"]
+  },
+  {
+    "id": "q-3.4-009",
+    "objective": "3.4",
+    "stem": "During a utility outage, servers must keep running for the 30 to 60 seconds it takes a standby generator to start. Which device provides this short bridge?",
+    "options": [
+      "Uninterruptible power supply (UPS)",
+      "Standby generator",
+      "Surge protector",
+      "Managed PDU"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Correct. A UPS uses batteries to supply power instantly until the generator takes over.",
+      "A generator needs time to start and reach output, so it cannot cover the gap by itself.",
+      "A surge protector only clamps voltage spikes; it has no stored energy to keep systems on.",
+      "A managed PDU distributes and monitors power but does not store any."
+    ],
+    "difficulty": 2,
+    "topics": ["Power"]
+  },
+  {
+    "id": "q-3.4-010",
+    "objective": "3.4",
+    "stem": "An analyst projects that, at the current growth rate, the file storage array will be full in eight months, and recommends purchasing more before then. Which activity is this?",
+    "options": ["Tabletop exercise", "Capacity planning", "Failover testing", "Replication"],
+    "answers": [1],
+    "explanations": [
+      "A tabletop is a discussion-based test of a plan, not a forecast of resource needs.",
+      "Correct. Capacity planning forecasts the people, technology and infrastructure needed so demand does not outgrow resources.",
+      "Failover testing checks that a standby takes over; it does not predict growth.",
+      "Replication copies data to another location and does not add forecast capacity."
+    ],
+    "difficulty": 2,
+    "topics": ["Capacity planning"]
+  },
+  {
+    "id": "q-3.4-011",
+    "objective": "3.4",
+    "stem": "Executives and IT leaders sit around a table and talk through how they would respond to a ransomware scenario, without touching any live systems. Which type of test is this?",
+    "options": [
+      "Failover test",
+      "Parallel processing test",
+      "Tabletop exercise",
+      "Penetration test"
+    ],
+    "answers": [2],
+    "explanations": [
+      "A failover test actually moves workloads to standby systems.",
+      "This runs recovery systems alongside production, which involves real systems.",
+      "Correct. A tabletop is a discussion-based walk-through of a scenario that tests roles and the plan.",
+      "A penetration test attacks systems to find weaknesses; it is not a plan walk-through."
+    ],
+    "difficulty": 1,
+    "topics": ["Testing"]
+  },
+  {
+    "id": "q-3.4-012",
+    "objective": "3.4",
+    "stem": "To validate a recovery environment, a company runs it alongside production, feeds it the same transactions and compares results, without switching users over. Which test is this?",
+    "options": [
+      "Tabletop exercise",
+      "Failover test",
+      "Walk-through of the plan document",
+      "Parallel processing"
+    ],
+    "answers": [3],
+    "explanations": [
+      "A tabletop is a discussion and uses no systems.",
+      "A failover test shifts live operations to the standby, which does not happen here.",
+      "A walk-through reviews the written plan and does not process transactions.",
+      "Correct. Parallel processing runs the recovery system next to production on the same input to compare outputs without cutting over."
+    ],
+    "difficulty": 3,
+    "topics": ["Testing"]
+  },
+  {
+    "id": "q-3.4-013",
+    "objective": "3.4",
+    "stem": "A company wants backups it can rely on after a fire destroys its main office. Which TWO practices BEST support that? (Choose two.)",
+    "options": [
+      "Keep a copy of the backups at an offsite or cloud location",
+      "Store backups on a second disk in the same server",
+      "Regularly test restores from the backups",
+      "Rely on RAID 1 as the backup strategy"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Correct. A copy stored away from the primary site survives a site-wide disaster.",
+      "A fire in that location would destroy both disks.",
+      "Correct. Only a successful restore proves that backups are complete and usable.",
+      "RAID provides disk redundancy, not backups; it mirrors deletions, corruption and site loss."
+    ],
+    "difficulty": 2,
+    "topics": ["Backups", "Testing"]
+  },
+  {
+    "id": "q-3.4-014",
+    "objective": "3.4",
+    "stem": "A sysadmin applies a faulty patch to a virtual machine and needs to return it to its state from ten minutes ago as quickly as possible. Which technique is BEST?",
+    "options": [
+      "Replication to a remote site",
+      "Taking a snapshot before the change and reverting to it",
+      "Restoring a weekly tape backup",
+      "Switching to a hot site"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Replication would copy the bad state to the remote copy too, so it is not designed for rollback.",
+      "Correct. A snapshot records point-in-time VM state and allows a fast rollback.",
+      "This would lose far more than ten minutes of changes and is slow.",
+      "A hot site is for site-level disasters and would also carry the faulty patch if data was replicated."
+    ],
+    "difficulty": 2,
+    "topics": ["Backups"]
+  },
+  {
+    "id": "q-3.4-015",
+    "objective": "3.4",
+    "stem": "Which TWO are benefits of a multi-cloud strategy? (Choose two.)",
+    "options": [
+      "It simplifies management with a single toolset",
+      "It reduces dependence on a single vendor",
+      "It removes the need for backups",
+      "It lets services keep running if one provider has an outage"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "Multi-cloud usually adds complexity because each provider has its own tools and APIs.",
+      "Correct. Using several providers helps avoid vendor lock-in and improves negotiating position.",
+      "Providers can still lose or corrupt data, and users can delete it; backups remain necessary.",
+      "Correct. Workloads spread across providers can survive the failure of a single one."
+    ],
+    "difficulty": 3,
+    "topics": ["Multi-cloud systems", "High availability"]
+  },
+  {
+    "id": "q-3.4-016",
+    "objective": "3.4",
+    "stem": "A government agency documents which mission-essential functions must continue during any disruption, who takes over if leaders are unavailable, and where staff will work. Which plan is this?",
+    "options": [
+      "Incident response plan",
+      "Capacity plan",
+      "Continuity of operations plan",
+      "Change management plan"
+    ],
+    "answers": [2],
+    "explanations": [
+      "An incident response plan guides handling a security incident and does not define alternate leadership and work locations for essential functions.",
+      "A capacity plan forecasts resource needs and does not address continuing essential functions.",
+      "Correct. COOP identifies essential functions, succession and alternate locations so they continue through a disruption.",
+      "Change management governs how modifications are approved and made, not how operations continue in a disruption."
+    ],
+    "difficulty": 3,
+    "topics": ["Continuity of operations"]
+  }
+]
