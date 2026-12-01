@@ -255,21 +255,21 @@
     "topics": ["Wireless devices"]
   },
   {
-    "id": "q-4.1-016",
+    "id": "q-4.1-017",
     "objective": "4.1",
-    "stem": "A mobile device management (MDM) platform reports that an employee's phone has been jailbroken. Why is this a security concern?",
+    "stem": "A company's MDM agent detects that one of its corporate phones has been jailbroken. Which automated response BEST fits the company's mobile hardening policy?",
     "options": [
-      "It enables full-disk encryption, which prevents administrators from managing the phone",
-      "It forces the phone to use only cellular data and disables Wi-Fi",
-      "It bypasses OS protections such as app sandboxing and code-signing checks",
-      "It increases the battery drain so the phone cannot run the MDM agent"
+      "Mark it non-compliant and block corporate email and apps until it is restored",
+      "Push a Wi-Fi profile that limits the phone to the corporate SSID and its VLAN",
+      "Enable geofencing so the camera and microphone are disabled inside the office",
+      "Prompt the user to install the latest app store updates for all business apps"
     ],
-    "answers": [2],
+    "answers": [0],
     "explanations": [
-      "Jailbreaking does not enable disk encryption, and a security concern is not that MDM becomes unmanageable but that OS protections are bypassed.",
-      "Jailbreaking does not change which radios the phone can use.",
-      "Jailbreaking bypasses built-in protections, so malicious apps may access data they otherwise could not, and the device should be treated as non-compliant.",
-      "Battery effects are not the security issue; the removal of OS protections is."
+      "Correct. A jailbroken phone has lost OS protections such as app sandboxing and code-signing checks, so conditional access should cut it off from corporate data until it is back to a supported state.",
+      "Restricting which network the phone joins does nothing about the bypassed OS protections that let malicious apps reach corporate data.",
+      "Geofencing limits device features by location; it does not address the compromised operating system.",
+      "App updates cannot restore the OS-level protections that the jailbreak removed."
     ],
     "difficulty": 2,
     "topics": ["Mobile solutions"]
