@@ -70,8 +70,11 @@ function ExhibitViewer({
                 className="sticky left-0 shrink-0 select-none bg-surface px-2 text-right text-text-muted"
                 style={{ minWidth: `${width + 4}ch` }}
               >
-                {n}
-                {glyph[mark]}
+                {tone && <span className={`absolute inset-0 ${tone}`} />}
+                <span className="relative">
+                  {n}
+                  {glyph[mark]}
+                </span>
               </span>
               <span className="whitespace-pre px-2">{text || ' '}</span>
             </>
@@ -194,21 +197,41 @@ function QuestionView({
       <p className="text-sm text-danger">Exhibit not found.</p>
     )
   } else if (q.kind === 'dropdown') {
+    const chosen = got[0]
+    const wrong = graded && !item.correct
     body = (
-      <select
-        aria-label={q.prompt}
-        disabled={disabled}
-        value={got[0] ?? ''}
-        onChange={(e) => onAnswer(e.target.value === '' ? undefined : Number(e.target.value))}
-        className="max-w-full self-start rounded-md border border-border bg-surface px-3 py-2 text-text"
-      >
-        <option value="">Choose...</option>
-        {q.options.map((o, i) => (
-          <option key={i} value={i}>
-            {o}
-          </option>
-        ))}
-      </select>
+      <>
+        <select
+          aria-label={q.prompt}
+          disabled={disabled}
+          value={chosen ?? ''}
+          onChange={(e) => onAnswer(e.target.value === '' ? undefined : Number(e.target.value))}
+          className={`max-w-full self-start rounded-md border bg-surface px-3 py-2 text-text ${
+            graded ? (item.correct ? 'border-success' : 'border-danger') : 'border-border'
+          }`}
+        >
+          <option value="">Choose...</option>
+          {q.options.map((o, i) => (
+            <option key={i} value={i}>
+              {o}
+            </option>
+          ))}
+        </select>
+        {graded && (
+          <p className="text-sm">
+            <span className={`font-semibold ${item.correct ? 'text-success' : 'text-danger'}`}>
+              {item.correct ? 'Correct' : 'Incorrect'}
+            </span>
+            {chosen === undefined && ' (no answer)'}
+            {wrong && (
+              <>
+                {'. Correct answer: '}
+                {want.map((w) => q.options[w]).join('; ')}
+              </>
+            )}
+          </p>
+        )}
+      </>
     )
   } else {
     const multi = q.kind === 'multi'

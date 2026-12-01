@@ -109,4 +109,74 @@ describe('LogAnalysisRenderer', () => {
     expect(within(panel).getByText('22/tcp open ssh')).toBeInTheDocument()
     expect(within(panel).queryByText(/login ok/)).toBeNull()
   })
+
+  it('binds a lines question to its own, non-first exhibit', () => {
+    const pbq = {
+      ...logAnalysisFixture,
+      payload: {
+        exhibits: [
+          ...logAnalysisFixture.payload.exhibits,
+          { id: 'scan', title: 'nmap output', lines: ['22/tcp open ssh', '80/tcp open http'] },
+        ],
+        questions: [
+          { id: 'bad', kind: 'lines' as const, prompt: 'Pick the open web port.', exhibit: 'scan' },
+        ],
+      },
+      solution: { answers: { bad: [2] } },
+    }
+    render(<Harness pbq={pbq} />)
+    const picker = screen.getByRole('group', { name: 'Select lines in nmap output' })
+    expect(within(picker).getByText('80/tcp open http')).toBeInTheDocument()
+    expect(within(picker).queryByText(/login ok/)).toBeNull()
+  })
+
+  it('says so when a lines question names a missing exhibit', () => {
+    const pbq = {
+      ...logAnalysisFixture,
+      payload: {
+        ...logAnalysisFixture.payload,
+        questions: [{ id: 'bad', kind: 'lines' as const, prompt: 'Pick.', exhibit: 'nope' }],
+      },
+      solution: { answers: { bad: [1] } },
+    }
+    render(<Harness pbq={pbq} />)
+    expect(screen.getByText('Exhibit not found.')).toBeInTheDocument()
+  })
+
+  it('clears a dropdown back to Choose...', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.selectOptions(screen.getByRole('combobox'), '203.0.113.9')
+    expect(resp().src).toBe(1)
+    await user.selectOptions(screen.getByRole('combobox'), '')
+    expect(resp().src).toBeUndefined()
+  })
+
+  it('grades a dropdown with the verdict and the correct answer as text', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.selectOptions(screen.getByRole('combobox'), '10.0.0.5')
+    await user.click(screen.getByRole('button', { name: 'grade' }))
+    expect(screen.getByText(/Correct answer: 203\.0\.113\.9/)).toBeInTheDocument()
+    expect(screen.getByRole('combobox')).toBeDisabled()
+  })
+
+  it('grades a correct and an unanswered dropdown', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.selectOptions(screen.getByRole('combobox'), '203.0.113.9')
+    await user.click(screen.getByRole('button', { name: 'grade' }))
+    expect(screen.getByText('Correct', { selector: 'p span' })).toBeInTheDocument()
+    expect(screen.queryByText(/Correct answer:/)).toBeNull()
+  })
+
+  it('labels a wrong single-choice question Incorrect', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('radio', { name: 'Normal use' }))
+    await user.click(screen.getByRole('button', { name: 'grade' }))
+    const q = screen.getByText(/1\. What does the log show/).closest('li') as HTMLElement
+    expect(within(q).getByText('Incorrect', { selector: 'div > span' })).toBeInTheDocument()
+    expect(within(q).getByText('Missed')).toBeInTheDocument()
+  })
 })
