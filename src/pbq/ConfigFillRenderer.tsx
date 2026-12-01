@@ -23,7 +23,8 @@ export function ConfigFillRenderer({
   const results = new Map(score?.items.map((i) => [i.id, i]))
 
   const set = (blank: string, value: string) => {
-    const blanks = { ...response.blanks }
+    // No prototype, so a blank ID like "__proto__" is stored as an own key.
+    const blanks: Record<string, string> = Object.assign(Object.create(null), response.blanks)
     if (value === '') delete blanks[blank]
     else blanks[blank] = value
     onChange({ blanks })
@@ -93,8 +94,13 @@ export function ConfigFillRenderer({
                           onChange={(e) => set(cell.blank, e.target.value)}
                         >
                           <option value="">Choose…</option>
-                          {column.options.map((o) => (
-                            <option key={o} value={o}>
+                          {value !== '' && !column.options.includes(value) && (
+                            <option value={value} disabled>
+                              (invalid) {value}
+                            </option>
+                          )}
+                          {column.options.map((o, oi) => (
+                            <option key={`${oi}-${o}`} value={o}>
                               {o}
                             </option>
                           ))}
