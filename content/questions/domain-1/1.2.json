@@ -19,16 +19,16 @@
     "objective": "1.2",
     "stem": "A company wants only company-managed laptops, rather than merely valid users on any device, to be able to reach an internal application. Which approach BEST authenticates the system itself?",
     "options": [
-      "Issue each managed laptop a device certificate from the internal CA and require it at connection time",
-      "Enforce a stronger password policy for users",
-      "Run more security awareness training",
-      "Lock the account after five failed attempts"
+      "Issue each managed laptop a device certificate and check it on connect",
+      "Require users to complete MFA with an authenticator app on their phone",
+      "Allow connections only from the IP address ranges of company offices",
+      "Lock the account after five failed sign-in attempts"
     ],
     "answers": [0],
     "explanations": [
-      "A device certificate proves the machine's identity, so the application can verify the system as well as the user.",
-      "Stronger user passwords authenticate people, but any personal device could still be used with them.",
-      "Training changes user behavior but does not authenticate a device.",
+      "A device certificate from the internal CA proves the machine's identity, so the application can verify the system as well as the user.",
+      "MFA makes user sign-in stronger, but it still authenticates the person. A valid user could pass MFA from an unmanaged personal laptop.",
+      "An IP range shows where traffic comes from, not which device sent it. A personal laptop on the office network would still get through.",
       "Account lockout slows password guessing. It does not identify which device is connecting."
     ],
     "difficulty": 2,
@@ -41,14 +41,14 @@
     "options": [
       "Mandatory access control (MAC)",
       "Discretionary access control (DAC)",
-      "Role-based access control (RBAC)",
+      "Attribute-based access control (ABAC)",
       "Rule-based access control"
     ],
     "answers": [1],
     "explanations": [
       "MAC uses system-enforced labels and clearances, and owners cannot grant access on their own.",
       "In DAC the resource owner has discretion to grant access to others.",
-      "RBAC assigns permissions to roles, and users get access through role membership instead of owner decisions.",
+      "ABAC grants access by evaluating user, resource and environment attributes against central policy. Owners do not hand out access document by document.",
       "Rule-based control applies system-wide rules, such as time-of-day restrictions, not per-owner decisions."
     ],
     "difficulty": 2,
@@ -112,13 +112,18 @@
     "id": "q-1.2-013",
     "objective": "1.2",
     "stem": "Which physical control is specifically designed to let only one person pass at a time and so prevent tailgating into a secure area?",
-    "options": ["Bollard", "Access control vestibule", "Motion sensor", "Security camera"],
+    "options": [
+      "Bollard",
+      "Access control vestibule",
+      "Motion sensor",
+      "Badge reader on the entry door"
+    ],
     "answers": [1],
     "explanations": [
       "Bollards stop vehicles from approaching a building. They do not control individuals entering the door.",
       "A vestibule (mantrap) has two interlocked doors, so only authenticated people pass and followers are held back.",
       "A motion sensor detects movement and alerts, but it does not stop someone following through the door.",
-      "A camera records events and may deter, but it does not physically limit passage."
+      "A badge reader checks the first person's credential, but a follower can still walk in while the door is open, so it does not stop tailgating on its own."
     ],
     "difficulty": 1,
     "topics": ["Physical security"]
@@ -211,19 +216,19 @@
   {
     "id": "q-1.2-019",
     "objective": "1.2",
-    "stem": "An attacker compromises a laptop that is connected over VPN and then moves freely between internal servers. Which Zero Trust principle would MOST directly limit this movement?",
+    "stem": "An attacker compromises a laptop that is connected over VPN and then moves freely between internal servers. Which change, in line with Zero Trust, would MOST directly limit this movement?",
     "options": [
-      "Implicit trust for any device on the internal network",
-      "A larger rule set on the perimeter firewall",
-      "Longer VPN session timeouts",
-      "Continuous verification with access granted per resource instead of per network"
+      "Add stricter inbound rules to the perimeter firewall and the VPN concentrator",
+      "Require MFA when the VPN session starts, then trust the session until it ends",
+      "Place all internal servers in one trusted zone behind the VPN",
+      "Verify every request and grant access per resource, not per network"
     ],
     "answers": [3],
     "explanations": [
-      "Implicit trust based on network location is exactly the assumption Zero Trust rejects.",
-      "Perimeter controls do not stop traffic that is already inside the network.",
-      "Longer sessions give an attacker more time and do not restrict lateral movement.",
-      "Zero Trust re-evaluates trust for each request and limits a session to specific resources, so a compromised device cannot roam."
+      "The attacker is already inside on a legitimate VPN session. Perimeter rules filter traffic at the edge and do not stop movement between internal servers.",
+      "Verifying once at connection time and then trusting the whole session is the implicit trust Zero Trust rejects. The compromised laptop already passed that check.",
+      "A single trusted zone is exactly what lets a compromised device roam. It widens access instead of limiting it.",
+      "Zero Trust re-evaluates trust for each request and limits a session to specific resources, so a compromised device cannot roam between servers."
     ],
     "difficulty": 3,
     "topics": ["Zero Trust"]
@@ -233,14 +238,14 @@
     "objective": "1.2",
     "stem": "In a Zero Trust architecture, which statement BEST describes the control plane?",
     "options": [
-      "It carries user traffic between the subject and the resource",
-      "It holds the components that define and evaluate access policy, such as the policy engine and administrator",
+      "It carries and enforces user traffic between the subject and the resource",
+      "It holds the policy engine and policy administrator that decide on access",
       "It is the network area where untrusted requests originate",
-      "It stores the application data requested by users"
+      "It stores the application data and resources that users request access to"
     ],
     "answers": [1],
     "explanations": [
-      "Carrying and enforcing traffic is the data plane.",
+      "Carrying traffic and enforcing decisions on it is the data plane, where the policy enforcement point sits.",
       "The control plane decides how access is granted, while the data plane carries traffic and enforces those decisions.",
       "That describes an untrusted zone, which is not what the control plane is.",
       "The control plane manages policy. Stored application data belongs to the resource itself."

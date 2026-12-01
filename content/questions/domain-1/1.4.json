@@ -24,14 +24,14 @@
     "objective": "1.4",
     "stem": "An administrator creates a certificate for an internal test server with a command-line tool and signs it with the server's own key. Why do browsers show a trust warning for it?",
     "options": [
-      "Certificates can only be used with HTTP",
+      "It was generated with a command-line tool instead of a CA's web portal",
       "The server's private key was published with the certificate",
       "The certificate uses asymmetric cryptography",
-      "It is self-signed and does not chain to a trusted root certificate authority"
+      "It is self-signed, so it does not chain to a trusted root CA"
     ],
     "answers": [3],
     "explanations": [
-      "Certificates are used with TLS. They are not tied to plain HTTP.",
+      "The tool used to create a certificate does not matter. The same tool can produce a CSR that a trusted CA signs, and that certificate would be accepted.",
       "Private keys are never included in a certificate, and publishing one would not explain this warning.",
       "Asymmetric cryptography is how all certificates work, so it is not a cause of a warning.",
       "A self-signed certificate has no trusted CA vouching for it, so clients cannot validate its chain."
@@ -65,15 +65,15 @@
     "stem": "After a TLS handshake completes, which type of key encrypts the bulk of the data in the session, and why?",
     "options": [
       "The server's public key, because it is shared with every client",
-      "A hash of the page, because hashes can be decrypted by the client",
-      "A symmetric session key, because symmetric encryption is much faster for large amounts of data",
+      "An ephemeral Diffie-Hellman key pair, because it provides forward secrecy",
+      "A symmetric session key, because symmetric ciphers are fast on bulk data",
       "The certificate authority's private key, because it signed the certificate"
     ],
     "answers": [2],
     "explanations": [
       "Asymmetric operations are too slow for bulk data, so they are used only to establish the session key.",
-      "Hashes are one-way and cannot be decrypted, so they cannot protect data confidentiality.",
-      "The handshake uses asymmetric methods to establish a shared key, then the session uses fast symmetric encryption.",
+      "Ephemeral Diffie-Hellman lets both sides agree on a shared secret with forward secrecy during the handshake, but the bulk data is encrypted with the symmetric key derived from it.",
+      "The handshake uses asymmetric methods to establish a shared key, then the session uses fast symmetric encryption for the data.",
       "The CA's private key is used only to sign certificates and is never involved in session encryption."
     ],
     "difficulty": 2,
@@ -82,7 +82,7 @@
   {
     "id": "q-1.4-011",
     "objective": "1.4",
-    "stem": "A design review lists several ciphers. Choose the two that rely on a public and private key pair.",
+    "stem": "A design review lists several cryptographic algorithms. Which two rely on a public and private key pair? (Choose two.)",
     "options": ["AES", "RSA", "Elliptic curve cryptography (ECC)", "ChaCha20"],
     "answers": [1, 2],
     "explanations": [
@@ -179,17 +179,17 @@
     "objective": "1.4",
     "stem": "What makes a blockchain ledger tamper-evident?",
     "options": [
-      "Each block is encrypted with a shared password",
+      "Each block is encrypted with a key shared by all of the network's nodes",
       "Only one administrator holds the master copy of the ledger",
       "Old blocks are deleted after verification",
-      "Each block includes the hash of the previous block, so changing an old block breaks every later link"
+      "Each block stores the previous block's hash, so edits break the chain"
     ],
     "answers": [3],
     "explanations": [
-      "Blocks are linked by hashes. A shared password would not reveal changes to the chain.",
+      "Blocks are linked by hashes, not protected by a shared key. Encryption with a shared key would not reveal changes to the chain.",
       "Blockchains are replicated across many nodes instead of resting on one controlling copy.",
       "Blocks are retained, because the history is what makes the ledger verifiable.",
-      "Because the blocks are chained by hashes, altering one block invalidates the ones after it and is noticed."
+      "Because the blocks are chained by hashes, altering one block invalidates every block after it, and the change is noticed."
     ],
     "difficulty": 2,
     "topics": ["Blockchain", "Hashing"]
@@ -197,7 +197,7 @@
   {
     "id": "q-1.4-017",
     "objective": "1.4",
-    "stem": "A consortium of strangers wants a record of transactions that any participant can verify independently, with copies held on many nodes and no single owner. Which solution fits BEST?",
+    "stem": "A loose community of participants who do not know or trust one another wants a record of transactions that anyone can verify independently, with copies held on many nodes and no single owner. Which solution fits BEST?",
     "options": [
       "A public blockchain used as an open public ledger",
       "A single database run by one member with audit logging",
@@ -218,13 +218,13 @@
     "id": "q-1.4-018",
     "objective": "1.4",
     "stem": "A security researcher hides a secret message inside the pixel data of a photograph so that observers do not realize a message exists. Which obfuscation technique is this?",
-    "options": ["Tokenization", "Steganography", "Data masking", "Salting"],
+    "options": ["Tokenization", "Steganography", "Data masking", "Base64 encoding"],
     "answers": [1],
     "explanations": [
       "Tokenization replaces sensitive values with substitute tokens. It does not hide a message inside media.",
       "Steganography conceals the very existence of a message inside another file such as an image.",
       "Masking replaces parts of a value, such as showing only the last four digits. It does not embed hidden data.",
-      "Salting adds random data to a password before hashing and is not a way to hide messages."
+      "Base64 changes how data looks, but anyone can see the encoded text and decode it. It does not hide the existence of a message inside an image."
     ],
     "difficulty": 2,
     "topics": ["Obfuscation"]
