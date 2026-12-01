@@ -1,0 +1,83 @@
+{
+  "id": "pbq-match-003",
+  "objective": "2.2",
+  "type": "match",
+  "topics": [
+    "Message-based vectors",
+    "Voice call vectors",
+    "Human vectors and social engineering",
+    "Vulnerable software vectors"
+  ],
+  "prompt": "A security awareness team is building a casebook. Drag each real-world scenario to the attack that best describes it. Each attack matches exactly one scenario, and one scenario is not an attack at all and belongs nowhere.",
+  "payload": {
+    "items": [
+      {
+        "id": "fake-bank-email",
+        "label": "An email styled as the company's payroll provider asks every employee to click a link and re-enter their credentials to avoid a suspended account"
+      },
+      {
+        "id": "fake-it-call",
+        "label": "A recorded voice message phones staff, says their corporate account will be locked within ten minutes, and asks them to key their account PIN into the phone keypad"
+      },
+      {
+        "id": "sms-parcel",
+        "label": "A text message claims a parcel could not be delivered and links to a page that asks for card details"
+      },
+      {
+        "id": "pretext-auditor",
+        "label": "A visitor invents a detailed story about being an external auditor on a deadline, and talks the receptionist into printing confidential reports"
+      },
+      {
+        "id": "lookalike-domain",
+        "label": "Staff who mistype examp1e.com instead of example.com land on a clone of the company login page"
+      },
+      {
+        "id": "compromised-forum",
+        "label": "Attackers infect a niche engineering forum that company developers visit daily, so the developers' browsers are exploited when they load a page"
+      },
+      {
+        "id": "benign-ext",
+        "label": "A colleague phones the front desk to ask which extension to dial to book a meeting room, and asks for nothing sensitive"
+      }
+    ],
+    "targets": [
+      {
+        "id": "phishing",
+        "label": "Phishing"
+      },
+      {
+        "id": "vishing",
+        "label": "Vishing"
+      },
+      {
+        "id": "smishing",
+        "label": "Smishing"
+      },
+      {
+        "id": "pretexting",
+        "label": "Pretexting"
+      },
+      {
+        "id": "typosquatting",
+        "label": "Typosquatting"
+      },
+      {
+        "id": "watering-hole",
+        "label": "Watering hole"
+      }
+    ],
+    "allowMultiplePerTarget": false
+  },
+  "solution": {
+    "placements": {
+      "fake-bank-email": "phishing",
+      "fake-it-call": "vishing",
+      "sms-parcel": "smishing",
+      "pretext-auditor": "pretexting",
+      "lookalike-domain": "typosquatting",
+      "compromised-forum": "watering-hole",
+      "benign-ext": null
+    }
+  },
+  "explanation": "Fake payroll email: a deceptive email that harvests credentials is phishing (a message-based vector). Recorded urgent call asking for a PIN: the attack is carried by a phone call and relies on urgency rather than an invented identity, so it is vishing. Vishing and pretexting can overlap, but they differ in emphasis: vishing is defined by the voice channel, while pretexting is defined by the elaborate false backstory, whatever channel carries it. Parcel text: the same lure delivered by SMS is smishing. Invented auditor story: a fabricated identity and backstory used to extract information is pretexting; the key feature is the elaborate false scenario, not the channel. Mistyped domain: registering a name that differs from a real one by a likely typing error is typosquatting. Compromised forum: infecting a site that a specific group already visits is a watering hole attack. The room-extension call is ordinary, asks for nothing sensitive and invents no authority, so it is not an attack."
+}

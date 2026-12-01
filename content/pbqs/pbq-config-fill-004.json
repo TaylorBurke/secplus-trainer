@@ -1,0 +1,109 @@
+{
+  "id": "pbq-config-fill-004",
+  "objective": "4.6",
+  "type": "config-fill",
+  "topics": ["Permission assignments and implications", "Access controls"],
+  "prompt": "Set the access control list for the file server shares. Apply least privilege: give each group the lowest permission that still meets its stated need.",
+  "payload": {
+    "scenario": "Permission levels, lowest to highest: None, Read (view only), Modify (view, edit and delete files), Full control (Modify plus changing permissions). Requirements: Finance staff edit the reports. The finance manager owns the folder and must be able to change who has access. Auditors only inspect the reports. Interns have no business need for finance data. IT administrators run the server but must not see finance data. Everyone in the company may read the policies folder, and only HR administrators may maintain them.",
+    "columns": [
+      {
+        "id": "group",
+        "label": "Group"
+      },
+      {
+        "id": "resource",
+        "label": "Share"
+      },
+      {
+        "id": "perm",
+        "label": "Permission",
+        "options": ["None", "Read", "Modify", "Full control"]
+      }
+    ],
+    "rows": [
+      {
+        "id": "r1",
+        "cells": [
+          "Finance-Staff",
+          "\\\\files01\\finance-reports",
+          {
+            "blank": "r1"
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "cells": [
+          "Finance-Manager",
+          "\\\\files01\\finance-reports",
+          {
+            "blank": "r2"
+          }
+        ]
+      },
+      {
+        "id": "r3",
+        "cells": [
+          "Auditors",
+          "\\\\files01\\finance-reports",
+          {
+            "blank": "r3"
+          }
+        ]
+      },
+      {
+        "id": "r4",
+        "cells": [
+          "Interns",
+          "\\\\files01\\finance-reports",
+          {
+            "blank": "r4"
+          }
+        ]
+      },
+      {
+        "id": "r5",
+        "cells": [
+          "IT-Admins",
+          "\\\\files01\\finance-reports",
+          {
+            "blank": "r5"
+          }
+        ]
+      },
+      {
+        "id": "r6",
+        "cells": [
+          "All-Employees",
+          "\\\\files01\\policies",
+          {
+            "blank": "r6"
+          }
+        ]
+      },
+      {
+        "id": "r7",
+        "cells": [
+          "HR-Admins",
+          "\\\\files01\\policies",
+          {
+            "blank": "r7"
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "blanks": {
+      "r1": ["Modify"],
+      "r2": ["Full control"],
+      "r3": ["Read"],
+      "r4": ["None"],
+      "r5": ["None"],
+      "r6": ["Read"],
+      "r7": ["Modify"]
+    }
+  },
+  "explanation": "Finance-Staff must edit reports, so Modify is enough (Full control would let them change permissions). The finance manager is the owner who has to grant and remove access, which only Full control allows. Auditors inspect and should not be able to alter what they audit, so Read. Interns and IT administrators have no need for the data: None. Administering the server does not justify seeing its business data, which is why permissions are given by need to know rather than by job title. All-Employees may read the policies, and HR-Admins maintain them, so Modify; neither needs to change permissions."
+}
