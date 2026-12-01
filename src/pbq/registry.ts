@@ -8,6 +8,7 @@
  */
 import type { Pbq, PbqType } from '../lib/content/schema'
 import { initialResponses, scorers } from '../lib/pbq'
+import { LogAnalysisRenderer } from './LogAnalysisRenderer'
 import { PlaceholderRenderer } from './PlaceholderRenderer'
 import type { PbqRegistry, PbqTypeDef } from './types'
 
@@ -30,10 +31,9 @@ export const pbqRegistry: PbqRegistry = {
   },
   'log-analysis': {
     label: 'Log analysis',
-    Renderer: PlaceholderRenderer,
+    Renderer: LogAnalysisRenderer,
     score: scorers['log-analysis'],
     initialResponse: initialResponses['log-analysis'],
-    placeholder: true,
   },
   'config-fill': {
     label: 'Config fill-in',

@@ -1,0 +1,112 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { PbqSchema } from '../lib/content/schema'
+import { scoreLogAnalysis, type PbqResponse } from '../lib/pbq'
+import { logAnalysisFixture } from '../lib/pbq/testing'
+import { LogAnalysisRenderer } from './LogAnalysisRenderer'
+import { pbqRegistry } from './registry'
+
+function Harness({ pbq = logAnalysisFixture }: { pbq?: typeof logAnalysisFixture }) {
+  const [response, setResponse] = useState<PbqResponse<'log-analysis'>>({ answers: {} })
+  const [score, setScore] = useState<ReturnType<typeof scoreLogAnalysis>>()
+  return (
+    <>
+      <LogAnalysisRenderer
+        pbq={pbq}
+        response={response}
+        onChange={setResponse}
+        disabled={!!score}
+        score={score}
+      />
+      <button onClick={() => setScore(scoreLogAnalysis(pbq.payload, pbq.solution, response))}>
+        grade
+      </button>
+      <output data-testid="resp">{JSON.stringify(response.answers)}</output>
+    </>
+  )
+}
+
+const resp = () => JSON.parse(screen.getByTestId('resp').textContent ?? '{}')
+
+describe('LogAnalysisRenderer', () => {
+  it('is registered as a real renderer', () => {
+    expect(pbqRegistry['log-analysis'].Renderer).toBe(LogAnalysisRenderer)
+    expect(pbqRegistry['log-analysis'].placeholder).toBeUndefined()
+  })
+
+  it('shows the exhibit with line numbers', () => {
+    render(<Harness />)
+    const viewer = screen.getByRole('group', { name: 'Exhibit auth.log' })
+    expect(within(viewer).getByText('1')).toBeInTheDocument()
+    expect(within(viewer).getByText(/09:00:12 login ok/)).toBeInTheDocument()
+    expect(screen.queryByRole('tablist')).toBeNull()
+  })
+
+  it('records single, multi and dropdown answers', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('radio', { name: 'Password guessing' }))
+    await user.click(screen.getByRole('checkbox', { name: 'amy' }))
+    await user.click(screen.getByRole('checkbox', { name: 'bob' }))
+    await user.selectOptions(screen.getByRole('combobox'), '203.0.113.9')
+    expect(resp()).toEqual({ kind: 0, which: [0, 2], src: 1 })
+    await user.click(screen.getByRole('checkbox', { name: 'amy' }))
+    expect(resp().which).toEqual([2])
+    await user.click(screen.getByRole('checkbox', { name: 'bob' }))
+    expect(resp().which).toBeUndefined()
+  })
+
+  it('toggles lines by click and keyboard', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    const line = (n: number) => screen.getByRole('button', { name: new RegExp(`^Line ${n}:`) })
+    await user.click(line(3))
+    expect(line(3)).toHaveAttribute('aria-pressed', 'true')
+    line(2).focus()
+    await user.keyboard('{Enter}')
+    expect(resp().bad).toEqual([2, 3])
+    await user.keyboard(' ')
+    expect(line(2)).toHaveAttribute('aria-pressed', 'false')
+    expect(resp().bad).toEqual([3])
+  })
+
+  it('marks correct, incorrect and missed answers after grading', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('radio', { name: 'Normal use' }))
+    await user.click(screen.getByRole('checkbox', { name: 'amy' }))
+    await user.click(screen.getByRole('checkbox', { name: 'bob' }))
+    await user.click(screen.getByRole('button', { name: /^Line 1:/ }))
+    await user.click(screen.getByRole('button', { name: /^Line 3:/ }))
+    await user.click(screen.getByRole('button', { name: 'grade' }))
+
+    expect(screen.getByRole('radio', { name: /Normal use/ })).toBeDisabled()
+    expect(screen.getAllByText('Correct', { selector: 'label span' })).toHaveLength(2)
+    expect(screen.getByText('Missed', { selector: 'label span' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Line 1, incorrect/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^Line 3, correct/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Line 2, missed/ })).toBeInTheDocument()
+    expect(screen.getByRole('combobox')).toBeDisabled()
+  })
+
+  it('shows tabs for several exhibits and switches between them', async () => {
+    const user = userEvent.setup()
+    const pbq = PbqSchema.parse({
+      ...logAnalysisFixture,
+      payload: {
+        ...logAnalysisFixture.payload,
+        exhibits: [
+          ...logAnalysisFixture.payload.exhibits,
+          { id: 'scan', title: 'nmap output', lines: ['22/tcp open ssh'] },
+        ],
+      },
+    }) as typeof logAnalysisFixture
+    render(<Harness pbq={pbq} />)
+    expect(screen.getByRole('tab', { name: 'auth.log' })).toHaveAttribute('aria-selected', 'true')
+    await user.click(screen.getByRole('tab', { name: 'nmap output' }))
+    const panel = screen.getByRole('tabpanel')
+    expect(within(panel).getByText('22/tcp open ssh')).toBeInTheDocument()
+    expect(within(panel).queryByText(/login ok/)).toBeNull()
+  })
+})
