@@ -1,0 +1,332 @@
+[
+  {
+    "id": "q-2.2-005",
+    "objective": "2.2",
+    "stem": "Which term describes a phishing attack delivered through SMS text messages?",
+    "options": ["Whaling", "Pharming", "Vishing", "Smishing"],
+    "answers": [3],
+    "explanations": [
+      "Whaling targets senior executives and can use any channel; it is defined by the target, not by SMS.",
+      "Pharming redirects users to a fake site by tampering with name resolution; it does not rely on text messages.",
+      "Vishing uses voice calls, not text messages.",
+      "Smishing is phishing carried out over SMS, usually with a link or a request to call a number."
+    ],
+    "difficulty": 1,
+    "topics": ["Message-based vectors", "Human vectors and social engineering"]
+  },
+  {
+    "id": "q-2.2-006",
+    "objective": "2.2",
+    "stem": "A web forum allows members to upload profile pictures. An attacker uploads an SVG image containing embedded JavaScript, and the script runs in the browser of every member who views the profile. Which attack vector does this represent?",
+    "options": [
+      "Image-based vector",
+      "Voice call vector",
+      "Removable device vector",
+      "Default credentials vector"
+    ],
+    "answers": [0],
+    "explanations": [
+      "The malicious payload is carried inside an image file, and rendering the image triggers it.",
+      "No telephone or voice channel is involved in the attack.",
+      "The payload was delivered over the web, not through physical media.",
+      "The attacker did not log in with a vendor default; the payload came from an uploaded file."
+    ],
+    "difficulty": 2,
+    "topics": ["Image-based vectors"]
+  },
+  {
+    "id": "q-2.2-007",
+    "objective": "2.2",
+    "stem": "A user downloads a spreadsheet from a shared link. Opening it displays a banner asking the user to enable macros, and enabling them launches a PowerShell command that downloads malware. Which vector was used to deliver the malicious code?",
+    "options": [
+      "Unsecure network vector",
+      "File-based vector",
+      "Supply chain vector",
+      "Open service port vector"
+    ],
+    "answers": [1],
+    "explanations": [
+      "The compromise came from the file's content; the network the user was on was not the weakness.",
+      "The malicious code lives in a document that runs when the user opens it and enables active content.",
+      "The file came from an external link, not from a trusted supplier's product or service.",
+      "No listening service on the host was attacked; the user opened the file."
+    ],
+    "difficulty": 2,
+    "topics": ["File-based vectors", "Human vectors and social engineering"]
+  },
+  {
+    "id": "q-2.2-008",
+    "objective": "2.2",
+    "stem": "Which scenario is an example of a removable device vector?",
+    "options": [
+      "A vendor ships a software update that includes a backdoor",
+      "An employee reuses a password from a breached website",
+      "An employee plugs in a USB drive found in the parking lot and it installs malware",
+      "An employee clicks a link in an unexpected text message"
+    ],
+    "answers": [2],
+    "explanations": [
+      "That is a supply chain vector.",
+      "That is a credential exposure problem, not delivery through removable media.",
+      "Physical media that runs or delivers malware when connected is the textbook removable device vector.",
+      "A malicious link in a text message is a message-based vector."
+    ],
+    "difficulty": 1,
+    "topics": ["Removable device vectors"]
+  },
+  {
+    "id": "q-2.2-009",
+    "objective": "2.2",
+    "stem": "A manufacturer must keep running a production-line controller whose operating system reached end of support years ago. The vendor issues no more patches, and the controller cannot be upgraded without recertifying the line. Which action is the MOST appropriate way to reduce risk?",
+    "options": [
+      "Install a second antivirus product to compensate for the missing patches",
+      "Lengthen the administrator password policy",
+      "Rename the device to something less obvious",
+      "Isolate it on a dedicated network segment with strict access rules and monitoring"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Extra endpoint tools do not fix unpatched flaws in the OS and may not even run on such an old system.",
+      "Stronger passwords do not remove remotely exploitable vulnerabilities that will never be patched.",
+      "Obscuring the host name does not stop scanners or exploits against known flaws.",
+      "When replacement or patching is impossible, compensating controls such as segmentation, tight ACLs and monitoring limit exposure."
+    ],
+    "difficulty": 3,
+    "topics": ["Unsupported systems and applications"]
+  },
+  {
+    "id": "q-2.2-010",
+    "objective": "2.2",
+    "stem": "Sales staff regularly connect their laptops to open Wi-Fi in cafes and airports and then use internal web applications. Which control BEST reduces the risk from this unsecure network vector?",
+    "options": [
+      "Increase the length of the laptops' hard drive encryption key",
+      "Require a VPN or equivalent always-on encrypted tunnel before any corporate access",
+      "Hide the company's own Wi-Fi SSID",
+      "Disable the laptops' screen saver timeout"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Disk encryption protects data at rest on a lost laptop, not traffic crossing a hostile network.",
+      "An encrypted tunnel protects traffic from eavesdropping and on-path attacks on untrusted networks.",
+      "The risk comes from the public network the staff join, not from the visibility of the corporate SSID.",
+      "This has no effect on network eavesdropping, and removing it would weaken physical security."
+    ],
+    "difficulty": 2,
+    "topics": ["Unsecure networks"]
+  },
+  {
+    "id": "q-2.2-011",
+    "objective": "2.2",
+    "stem": "What is the most direct way to reduce the attack surface created by open service ports on a server?",
+    "options": [
+      "Disable unneeded services and block their ports",
+      "Enable more verbose application logging",
+      "Add a banner warning to every login page",
+      "Lengthen the DNS record time-to-live"
+    ],
+    "answers": [0],
+    "explanations": [
+      "If a service is not running or reachable, it cannot be attacked, so removing what is unnecessary shrinks the surface.",
+      "Logging helps detection but leaves the exposed services in place.",
+      "A banner is a notice for users and does nothing to stop attacks on open ports.",
+      "DNS caching has no effect on which ports a server exposes."
+    ],
+    "difficulty": 1,
+    "topics": ["Open service ports"]
+  },
+  {
+    "id": "q-2.2-012",
+    "objective": "2.2",
+    "stem": "Researchers find thousands of internet-connected IP cameras being recruited into a botnet. The cameras still use the manufacturer's default administrator password and expose a management interface to the internet. Which action would BEST have prevented the compromise on deployed cameras?",
+    "options": [
+      "Install the camera software on a separate server",
+      "Change the default credentials at installation and restrict the management interface to internal networks",
+      "Replace the cameras' power supplies with surge-protected models",
+      "Increase the resolution of the video stream"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Moving the software elsewhere does not change the exposed interface or the known default password on the cameras.",
+      "Eliminating the default credential and the unnecessary exposure removes both parts of the attack path.",
+      "Power protection has no bearing on remote access to the management interface.",
+      "Video quality is unrelated to how the cameras are accessed or secured."
+    ],
+    "difficulty": 2,
+    "topics": ["Default credentials", "Open service ports"]
+  },
+  {
+    "id": "q-2.2-013",
+    "objective": "2.2",
+    "stem": "Which TWO situations are examples of supply chain vectors? (Choose two.)",
+    "options": [
+      "A managed service provider's remote management tool is compromised and used to reach its customers",
+      "An attacker repeatedly guesses the password of an internet-facing remote desktop server",
+      "An executive's assistant receives a spoofed email from a person posing as the CEO",
+      "A switch bought from an unauthorized reseller turns out to be counterfeit with modified firmware"
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "Attackers abuse a trusted third party that has legitimate access to many customer networks.",
+      "This is a brute-force attack on an exposed service, not a compromise through a supplier.",
+      "This is a message-based social engineering attack on the organization directly, not via a supplier.",
+      "Tampered hardware entering through the procurement channel is a supply chain compromise."
+    ],
+    "difficulty": 2,
+    "topics": ["Supply chain vectors"]
+  },
+  {
+    "id": "q-2.2-014",
+    "objective": "2.2",
+    "stem": "A caller emails a new hire claiming to be from the IT audit team. Using an invented story about a failed compliance check, the caller pressures the new hire to reveal login details to avoid a penalty. Which social engineering technique is this?",
+    "options": ["Shoulder surfing", "Typosquatting", "Pretexting", "Watering hole"],
+    "answers": [2],
+    "explanations": [
+      "Shoulder surfing is secretly observing a person's screen or keyboard, not persuading them with a story.",
+      "Typosquatting depends on users mistyping a domain name, which did not happen here.",
+      "Pretexting relies on a fabricated scenario and false identity to make the victim comply.",
+      "A watering hole compromises a site the victim group visits; no fake website is involved here."
+    ],
+    "difficulty": 2,
+    "topics": ["Human vectors and social engineering"]
+  },
+  {
+    "id": "q-2.2-015",
+    "objective": "2.2",
+    "stem": "Attackers compromise the website of an industry association that engineers at a target company visit every day, and plant code that infects visitors' browsers. Which technique is this?",
+    "options": ["Smishing", "Watering hole attack", "Tailgating", "Pretexting"],
+    "answers": [1],
+    "explanations": [
+      "Smishing is delivered by text message, which is not the channel in this scenario.",
+      "The attackers infect a site frequented by the intended victims instead of attacking the victims directly.",
+      "Tailgating is following an authorized person through a physical door.",
+      "Pretexting depends on an invented story told to the victim, not on infecting a trusted website."
+    ],
+    "difficulty": 2,
+    "topics": ["Human vectors and social engineering"]
+  },
+  {
+    "id": "q-2.2-016",
+    "objective": "2.2",
+    "stem": "Employees who mistype the company's domain name, for example swapping two letters, land on a near-identical login page that captures their credentials, even though their DNS settings are normal. Which technique BEST explains this?",
+    "options": ["Watering hole", "Whaling", "Pharming", "Typosquatting"],
+    "answers": [3],
+    "explanations": [
+      "A watering hole compromises a legitimate site; here the attacker runs a separate lookalike domain.",
+      "Whaling is defined by targeting senior executives, not by exploiting mistyped domains.",
+      "Pharming sends users to a fake site even when they type the right address, by corrupting DNS or host files; here DNS is normal and the users made a typing error.",
+      "The attacker registered a lookalike domain that catches mistyped addresses."
+    ],
+    "difficulty": 3,
+    "topics": ["Human vectors and social engineering", "Message-based vectors"]
+  },
+  {
+    "id": "q-2.2-017",
+    "objective": "2.2",
+    "stem": "Which statement BEST distinguishes spear phishing from ordinary phishing?",
+    "options": [
+      "Spear phishing uses personal details about a specific person or small group to make the message convincing",
+      "Spear phishing only targets unsecured wireless networks",
+      "Spear phishing is always carried out over the telephone",
+      "Spear phishing exploits a software flaw in the mail server"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Tailoring the message to named targets is what sets spear phishing apart from bulk campaigns.",
+      "Spear phishing is about the personalization of the lure, not the network the target is on.",
+      "Voice-based attacks are vishing; spear phishing is usually email.",
+      "It relies on deceiving the recipient; it does not require a server vulnerability."
+    ],
+    "difficulty": 3,
+    "topics": ["Message-based vectors", "Human vectors and social engineering"]
+  },
+  {
+    "id": "q-2.2-018",
+    "objective": "2.2",
+    "stem": "A fabricated press release, made to look as if it came from a company, spreads on social media claiming that the company suffered a massive breach. The creator deliberately invented the claim to damage the company's reputation. Which term BEST describes this?",
+    "options": ["Dumpster diving", "Tailgating", "Disinformation", "Shoulder surfing"],
+    "answers": [2],
+    "explanations": [
+      "This is searching discarded materials for sensitive information.",
+      "This is following someone through a secured door.",
+      "Deliberately created false information intended to mislead is disinformation.",
+      "This is the covert observation of someone's screen or keyboard, not spreading false stories."
+    ],
+    "difficulty": 2,
+    "topics": ["Human vectors and social engineering"]
+  },
+  {
+    "id": "q-2.2-019",
+    "objective": "2.2",
+    "stem": "Which TWO network configurations expose an organization to unsecure network vectors? (Choose two.)",
+    "options": [
+      "A guest wireless network with no authentication or encryption",
+      "Bluetooth left discoverable on company phones with the default pairing code",
+      "Separate VLANs with access control lists between them",
+      "A wireless network using WPA3 with 802.1X authentication"
+    ],
+    "answers": [0, 1],
+    "explanations": [
+      "Anyone nearby can join and capture traffic, which makes the network an easy entry point.",
+      "Discoverable devices with predictable pairing codes can be paired with by nearby attackers.",
+      "Segmentation with ACLs reduces exposure rather than creating it.",
+      "This is a strong, authenticated and encrypted configuration."
+    ],
+    "difficulty": 3,
+    "topics": ["Unsecure networks"]
+  },
+  {
+    "id": "q-2.2-020",
+    "objective": "2.2",
+    "stem": "Which technique conceals data, such as a hidden payload or message, inside an ordinary-looking image file?",
+    "options": ["Salting", "Tokenization", "Hashing", "Steganography"],
+    "answers": [3],
+    "explanations": [
+      "Salting adds random data to a password before hashing; it has nothing to do with images.",
+      "Tokenization substitutes sensitive values with surrogate tokens; it does not hide data inside files.",
+      "Hashing creates a fixed-length digest for integrity checks and does not conceal a payload within an image.",
+      "Steganography hides information in carrier files, such as the pixel data of an image, so that nothing looks unusual."
+    ],
+    "difficulty": 1,
+    "topics": ["Image-based vectors"]
+  },
+  {
+    "id": "q-2.2-021",
+    "objective": "2.2",
+    "stem": "A public web server runs a supported application, but a patch released months ago for a remote code execution flaw has never been applied. Exploit code for the flaw is publicly available. Which vector does the exposure MOST accurately represent?",
+    "options": [
+      "Default credentials vector",
+      "Unsupported application vector",
+      "Vulnerable software vector",
+      "Removable device vector"
+    ],
+    "answers": [2],
+    "explanations": [
+      "The risk comes from a code flaw, not from an unchanged vendor password.",
+      "The application is still supported; the vendor already provided a fix, which has not been applied.",
+      "A known, fixable flaw left unpatched in a running application is the definition of a vulnerable software vector.",
+      "No physical media is involved; the flaw is reachable over the network."
+    ],
+    "difficulty": 2,
+    "topics": ["Vulnerable software vectors"]
+  },
+  {
+    "id": "q-2.2-022",
+    "objective": "2.2",
+    "stem": "An attacker compromises a staff member's account on the company's team chat platform and posts a link to a shared 'salary spreadsheet' in several channels. Colleagues click it and are asked to sign in on a fake page. Which vector is used to deliver the lure?",
+    "options": [
+      "Image-based vector",
+      "Message-based vector via instant messaging",
+      "Removable device vector",
+      "Voice call vector"
+    ],
+    "answers": [1],
+    "explanations": [
+      "The lure is a link in a chat message, not a payload hidden in an image.",
+      "Chat and collaboration platforms deliver messages just like email or SMS, and here the lure arrives through a message.",
+      "No physical media is used.",
+      "Nobody phoned the victims; the attack is carried in written chat messages."
+    ],
+    "difficulty": 2,
+    "topics": ["Message-based vectors", "Human vectors and social engineering"]
+  }
+]

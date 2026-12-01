@@ -1,0 +1,427 @@
+[
+  {
+    "id": "q-2.3-006",
+    "objective": "2.3",
+    "stem": "Which vulnerability occurs when a program writes more data to a memory buffer than it was allocated, overwriting adjacent memory?",
+    "options": ["Race condition", "Side loading", "Buffer overflow", "Cross-site scripting"],
+    "answers": [2],
+    "explanations": [
+      "A race condition depends on the timing of operations, not on writing past a buffer's end.",
+      "Side loading is installing apps from outside an official store, not a memory flaw.",
+      "Excess input spills past the buffer's boundary and can corrupt memory or allow attacker-supplied code to run.",
+      "Cross-site scripting injects script into web pages and is not a memory error."
+    ],
+    "difficulty": 1,
+    "topics": ["Application vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-007",
+    "objective": "2.3",
+    "stem": "A privileged program checks that a user has permission to a file, and then opens the file a moment later. An attacker repeatedly swaps the file for a link to a protected system file between the check and the open, and eventually gains access. Which vulnerability does this describe?",
+    "options": [
+      "Race condition (time-of-check to time-of-use)",
+      "Buffer overflow",
+      "SQL injection",
+      "Resource reuse"
+    ],
+    "answers": [0],
+    "explanations": [
+      "The state of the resource changes between the permission check and its use, which is the signature of a TOCTOU race condition.",
+      "No memory is overwritten; the flaw is in the timing between two operations.",
+      "No database query is manipulated in this scenario.",
+      "Resource reuse is residual data exposed to a new virtual machine; here the file's state is changed between check and use."
+    ],
+    "difficulty": 3,
+    "topics": ["Application vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-008",
+    "objective": "2.3",
+    "stem": "Which attack inserts malicious code into the address space of a legitimate running process so that it executes under that process's identity?",
+    "options": ["Jailbreaking", "Memory injection", "Session fixation", "Directory traversal"],
+    "answers": [1],
+    "explanations": [
+      "Jailbreaking removes vendor restrictions on a mobile device and is not an injection technique.",
+      "Injecting code into a running process's memory lets malware hide inside a trusted process.",
+      "This forces a victim to use a known session identifier and does not inject code into a process.",
+      "This uses path sequences to read files outside the intended directory; it does not place code in a process's memory."
+    ],
+    "difficulty": 1,
+    "topics": ["Application vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-009",
+    "objective": "2.3",
+    "stem": "A login form builds its database query by concatenating the username and password fields into a string. An attacker enters ' OR '1'='1 and gains access without valid credentials. Which change would BEST remediate the underlying flaw?",
+    "options": [
+      "Enable verbose error messages for failed logins",
+      "Add JavaScript validation on the login page only",
+      "Use parameterized queries (prepared statements)",
+      "Require longer passwords"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Detailed errors usually help an attacker; they do not prevent injection.",
+      "Client-side checks can be bypassed by sending requests directly to the server.",
+      "Separating code from data means user input can never change the structure of the query.",
+      "Password length does not matter when the attacker bypasses the credential check altogether."
+    ],
+    "difficulty": 2,
+    "topics": ["Web-based vulnerabilities", "Application vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-010",
+    "objective": "2.3",
+    "stem": "A website echoes the value of a URL query parameter into the search results page without encoding it. An attacker emails a victim a crafted link, and when the victim clicks it, a script runs in the victim's browser with the site's privileges. Nothing is saved on the server. Which vulnerability is this?",
+    "options": [
+      "Stored cross-site scripting",
+      "Cross-site request forgery",
+      "SQL injection",
+      "Reflected cross-site scripting"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Stored XSS is saved on the server and served to later visitors; here nothing is stored.",
+      "CSRF makes a browser perform an action using the user's session; it does not run attacker script on the page.",
+      "The unencoded input is returned to the browser rather than being used in a database query.",
+      "The payload is carried in the request and reflected straight back in the response, so it affects only users who follow the crafted link."
+    ],
+    "difficulty": 3,
+    "topics": ["Web-based vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-011",
+    "objective": "2.3",
+    "stem": "A banking user is logged in and opens a malicious page in another tab. The page silently submits a form to the bank that transfers money, and the bank processes it because the request carries the user's valid session cookie. Which vulnerability is being exploited?",
+    "options": [
+      "Cross-site request forgery",
+      "Directory traversal",
+      "Cross-site scripting",
+      "Buffer overflow"
+    ],
+    "answers": [0],
+    "explanations": [
+      "The bank trusts any request carrying the session cookie without verifying that the user intended it.",
+      "No file paths are manipulated in this attack.",
+      "XSS runs attacker script within the vulnerable site; here the attacker's own page makes the request.",
+      "The attack abuses trust in session cookies, not memory handling."
+    ],
+    "difficulty": 2,
+    "topics": ["Web-based vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-012",
+    "objective": "2.3",
+    "stem": "Which TWO are operating system-based vulnerabilities? (Choose two.)",
+    "options": [
+      "A virtual machine snapshot stored on shared storage without access control",
+      "A web form that builds database queries from raw user input",
+      "An unpatched kernel flaw that lets a local user become administrator",
+      "An operating system version that no longer receives security updates"
+    ],
+    "answers": [2, 3],
+    "explanations": [
+      "This is a virtualization storage issue rather than an OS vulnerability.",
+      "This is a web application flaw, not a weakness of the operating system.",
+      "Privilege escalation flaws in the OS kernel are a classic OS vulnerability.",
+      "An unsupported OS accumulates known, unfixable vulnerabilities."
+    ],
+    "difficulty": 2,
+    "topics": ["Operating system (OS)-based vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-013",
+    "objective": "2.3",
+    "stem": "What is the main security risk of continuing to use a network appliance after the vendor's end-of-life date?",
+    "options": [
+      "No new firmware patches will be released for newly discovered flaws",
+      "The appliance's hardware encryption keys will expire",
+      "The appliance will stop forwarding packets on that date",
+      "The appliance will automatically revert to default credentials"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Without vendor support, newly found vulnerabilities in the firmware remain open indefinitely.",
+      "Support dates are unrelated to key expiry.",
+      "End-of-life ends vendor support; it does not disable the device.",
+      "End-of-life does not change configuration or reset passwords."
+    ],
+    "difficulty": 1,
+    "topics": ["Hardware vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-014",
+    "objective": "2.3",
+    "stem": "An attacker with brief physical access modifies a laptop's UEFI firmware so that malware reloads even after the operating system is wiped and reinstalled. Which control BEST addresses this class of vulnerability?",
+    "options": [
+      "Increase the user's password length",
+      "Enable Secure Boot and require signed firmware updates with a firmware password",
+      "Install a second antivirus product in the OS",
+      "Reinstall the operating system more frequently"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A stronger password does not stop someone with physical access from altering firmware without protections.",
+      "Verifying signatures on boot code and firmware, and restricting who can change settings, blocks unauthorized firmware modification.",
+      "Software in the OS usually cannot see or clean firmware-level code that loads before the OS.",
+      "The malicious code lives in firmware and survives OS reinstalls."
+    ],
+    "difficulty": 3,
+    "topics": ["Hardware vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-015",
+    "objective": "2.3",
+    "stem": "An attacker running code inside a guest virtual machine breaks out and gains control of the hypervisor, allowing access to other guests on the same host. What is this attack called?",
+    "options": ["VM sprawl", "VM escape", "Resource reuse", "Race condition"],
+    "answers": [1],
+    "explanations": [
+      "VM sprawl is the uncontrolled growth of unmanaged virtual machines, not a breakout.",
+      "VM escape defeats the isolation between guest and host and is the most serious virtualization vulnerability.",
+      "Resource reuse is exposure of leftover data between tenants, not a breakout to the hypervisor.",
+      "A race condition is a timing flaw; it does not by itself describe a guest breaking out of isolation."
+    ],
+    "difficulty": 1,
+    "topics": ["Virtualization vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-016",
+    "objective": "2.3",
+    "stem": "A cloud tenant deletes a virtual machine and its virtual disk. Later, a different tenant is given a new VM and discovers fragments of the earlier tenant's data on newly allocated storage. Which vulnerability does this describe?",
+    "options": ["VM sprawl", "Race condition", "VM escape", "Resource reuse"],
+    "answers": [3],
+    "explanations": [
+      "Sprawl concerns unmanaged, forgotten VMs, not residual data on reassigned storage.",
+      "The exposure comes from incomplete clearing of reused resources, not from a timing problem between operations.",
+      "No guest broke out of its isolation; the data was left behind on reallocated resources.",
+      "Memory or storage that is reallocated without being properly cleared can expose residual data to the next user."
+    ],
+    "difficulty": 3,
+    "topics": ["Virtualization vulnerabilities", "Cloud-specific vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-017",
+    "objective": "2.3",
+    "stem": "A cloud-hosted web application's instance role was given a wildcard policy allowing all actions on all storage buckets. After an attacker exploits a flaw in the app and uses the role's credentials, every bucket in the account is exposed. Which weakness MOST contributed to the scope of the breach?",
+    "options": [
+      "Excessive permissions through a misconfigured identity and access policy",
+      "Hypervisor escape on the provider's host",
+      "Jailbroken administrator phone",
+      "Weak Wi-Fi encryption in the data center"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Granting far more access than the workload needs turned a single flaw into a total data exposure.",
+      "Nothing indicates the provider's virtualization layer was attacked; the credentials gave legitimate access.",
+      "No mobile device is part of this scenario.",
+      "The attack used an application flaw and the role's credentials, not a wireless weakness."
+    ],
+    "difficulty": 2,
+    "topics": ["Cloud-specific vulnerabilities", "Misconfiguration"]
+  },
+  {
+    "id": "q-2.3-018",
+    "objective": "2.3",
+    "stem": "A company uses a software-as-a-service (SaaS) email platform. Which of the following security tasks still remains the customer's responsibility?",
+    "options": [
+      "Securing the physical data center hosting the service",
+      "Maintaining the hypervisor that runs the platform's virtual machines",
+      "Configuring user accounts, MFA and external sharing settings",
+      "Patching the operating system of the provider's mail servers"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Physical facility security belongs to the provider.",
+      "Virtualization infrastructure is operated by the provider, not by SaaS customers.",
+      "Even in SaaS, the customer controls who has access and how data may be shared; poor settings here cause many cloud data exposures.",
+      "The provider manages the servers and platform in SaaS."
+    ],
+    "difficulty": 1,
+    "topics": ["Cloud-specific vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-019",
+    "objective": "2.3",
+    "stem": "A developer accidentally commits a cloud access key to a public source repository, and an alert shows the key was used from an unknown address. Which TWO actions should be taken to remediate? (Choose two.)",
+    "options": [
+      "Revoke and rotate the exposed key immediately",
+      "Rename the repository",
+      "Move secrets into a managed secrets store rather than source code",
+      "Delete only the latest commit and leave the key active"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "The key must be treated as compromised, since anyone who copied it can still use it.",
+      "Renaming does not make the credential invalid or hide it from those who already copied it.",
+      "This prevents credentials from being committed to repositories again.",
+      "Repository history and forks may still hold the key, and an active key is still usable."
+    ],
+    "difficulty": 3,
+    "topics": ["Cloud-specific vulnerabilities", "Misconfiguration"]
+  },
+  {
+    "id": "q-2.3-020",
+    "objective": "2.3",
+    "stem": "A building's HVAC maintenance contractor has remote access to the company's network. Attackers steal the contractor's credentials and use them to reach the company's systems. Which supply chain category does this represent?",
+    "options": ["Hardware provider", "Service provider", "Unsupported system", "Software provider"],
+    "answers": [1],
+    "explanations": [
+      "No tampered or counterfeit equipment is involved; the compromise came through the contractor's access.",
+      "A third party with legitimate access was compromised and used as the route in.",
+      "The weakness lies in a supplier's credentials, not in outdated systems.",
+      "No vendor software or update was altered in this case."
+    ],
+    "difficulty": 2,
+    "topics": ["Supply chain vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-021",
+    "objective": "2.3",
+    "stem": "A company wants to lower the chance of receiving tampered or counterfeit network equipment. Which procurement control is MOST effective?",
+    "options": [
+      "Buy from the lowest-priced seller on a marketplace",
+      "Install antivirus on the delivery trucks",
+      "Extend the warranty period on each device",
+      "Buy only from the manufacturer or authorized distributors and verify firmware integrity on receipt"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Cheaper unknown sellers raise the chance of counterfeit goods.",
+      "Antivirus does not apply to physical shipments.",
+      "A warranty covers repair and replacement but does not detect or prevent tampering.",
+      "Controlling the purchase channel and checking integrity limits the opportunities to insert tampered devices."
+    ],
+    "difficulty": 3,
+    "topics": ["Supply chain vulnerabilities", "Hardware vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-022",
+    "objective": "2.3",
+    "stem": "A web application pulls in dozens of open-source libraries, and a widely reported flaw is found in one of them. The security team cannot quickly tell which of its applications include it. Which practice would BEST address this gap?",
+    "options": [
+      "Encrypt the application's database",
+      "Enforce longer user passwords",
+      "Maintain a software bill of materials and run software composition analysis",
+      "Disable the application's logging"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Encryption protects stored data but does not inventory components.",
+      "Password rules do not reveal which third-party components an application contains.",
+      "An SBOM lists the components in each application, so affected software can be identified quickly when a flaw is announced.",
+      "Turning off logging reduces visibility and does not help find vulnerable components."
+    ],
+    "difficulty": 3,
+    "topics": ["Supply chain vulnerabilities", "Application vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-023",
+    "objective": "2.3",
+    "stem": "A vulnerability scan reports that a payment server still accepts connections using SSL 3.0 and the RC4 cipher. Which TWO actions BEST fix this? (Choose two.)",
+    "options": [
+      "Enable logging of failed logins",
+      "Disable legacy protocol versions such as SSL 3.0 and early TLS",
+      "Increase the session timeout for logged-in users",
+      "Remove weak cipher suites such as RC4 from the server configuration"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "Logging helps detection but does not remove the weak protocol and cipher.",
+      "Removing obsolete protocol versions prevents downgrade and the known weaknesses in them.",
+      "A longer timeout has no effect on which protocols or ciphers are accepted.",
+      "Ciphers with known weaknesses should not be offered, so only strong suites remain."
+    ],
+    "difficulty": 2,
+    "topics": ["Cryptographic vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-024",
+    "objective": "2.3",
+    "stem": "Which TWO are cryptographic vulnerabilities? (Choose two.)",
+    "options": [
+      "Using the deprecated DES algorithm to protect sensitive data",
+      "Storing an encryption key in plaintext in a configuration file in the application repository",
+      "Failing to use parameterized database queries",
+      "Leaving a hypervisor management interface exposed"
+    ],
+    "answers": [0, 1],
+    "explanations": [
+      "DES has a key length far too short to resist modern brute-force attacks.",
+      "Anyone who reads the file can decrypt the data, so the encryption provides little protection.",
+      "This leads to injection flaws, not to a cryptographic weakness.",
+      "This is a virtualization exposure rather than a cryptographic weakness."
+    ],
+    "difficulty": 2,
+    "topics": ["Cryptographic vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-025",
+    "objective": "2.3",
+    "stem": "A penetration test of a production web server finds that error pages reveal full stack traces and database connection strings, and that the administration console is reachable from the internet using its out-of-the-box settings. Which category BEST describes these findings?",
+    "options": ["Buffer overflow", "Zero-day vulnerability", "Misconfiguration", "Race condition"],
+    "answers": [2],
+    "explanations": [
+      "No memory handling error is involved.",
+      "The issues are known settings problems, not an undisclosed software flaw.",
+      "The software is working as designed but has been deployed insecurely, with debugging detail exposed and defaults left unchanged.",
+      "These are deployment settings, not timing flaws in the code."
+    ],
+    "difficulty": 2,
+    "topics": ["Misconfiguration", "Web-based vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-026",
+    "objective": "2.3",
+    "stem": "A user installs an Android app from a website instead of the official app store. What is this practice called?",
+    "options": ["Side loading", "Tethering", "Jailbreaking", "Geofencing"],
+    "answers": [0],
+    "explanations": [
+      "Installing apps from outside the official store bypasses the store's vetting and increases the chance of malware.",
+      "Tethering shares a device's internet connection with other devices.",
+      "Jailbreaking removes manufacturer restrictions on the operating system; the user here only installed an app.",
+      "Geofencing applies policies based on location and is unrelated to how an app was installed."
+    ],
+    "difficulty": 1,
+    "topics": ["Mobile device vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-027",
+    "objective": "2.3",
+    "stem": "An MDM platform reports that an employee's phone has been jailbroken. What is the PRIMARY security concern with that device?",
+    "options": [
+      "The phone can no longer make voice calls",
+      "The phone's battery will drain faster",
+      "The phone's screen will be visible to nearby users",
+      "Built-in protections such as app sandboxing and code signing enforcement can be bypassed"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Jailbreaking does not disable calling; the risk is the weakened security model.",
+      "Battery impact is a convenience issue, not the primary security concern.",
+      "Screen visibility is unaffected by jailbreaking.",
+      "Jailbreaking removes OS restrictions, so malicious apps can access data and processes they would normally be isolated from."
+    ],
+    "difficulty": 2,
+    "topics": ["Mobile device vulnerabilities"]
+  },
+  {
+    "id": "q-2.3-028",
+    "objective": "2.3",
+    "stem": "A vendor announces that an actively exploited flaw in its VPN appliance has no patch yet, but a configuration workaround is available. Which action BEST reduces risk until a patch is released?",
+    "options": [
+      "Disable logging on the appliance to improve performance",
+      "Apply the vendor's workaround, add intrusion prevention rules for known exploit behavior, and increase monitoring of the appliance",
+      "Rely solely on signature-based antivirus on endpoints",
+      "Wait for the patch and take no interim action"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Logging helps detect exploitation; disabling it would hide any compromise.",
+      "Mitigations and extra detection reduce exposure to a flaw that cannot be patched yet.",
+      "Signatures for an unpatched, newly disclosed flaw may not exist, and endpoint antivirus does not protect the appliance.",
+      "Active exploitation means that waiting leaves the organization exposed."
+    ],
+    "difficulty": 2,
+    "topics": ["Zero-day vulnerabilities"]
+  }
+]

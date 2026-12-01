@@ -1,0 +1,237 @@
+[
+  {
+    "id": "q-2.1-004",
+    "objective": "2.1",
+    "stem": "Which description best fits an unskilled attacker?",
+    "options": [
+      "An employee who abuses legitimate access to the company's own systems",
+      "Someone who runs pre-built tools or scripts written by others, with little understanding of how they work",
+      "A government-funded team that develops its own exploits over several years",
+      "A criminal group with a structured operation that sells stolen data for profit"
+    ],
+    "answers": [1],
+    "explanations": [
+      "That describes an insider threat; the defining attribute is internal access, not low skill.",
+      "This is the classic profile: low sophistication, little funding, and reliance on publicly available tools.",
+      "That describes a nation-state actor, which has high resources and sophistication.",
+      "That describes organized crime, which is typically well resourced and organized."
+    ],
+    "difficulty": 1,
+    "topics": ["Threat actors", "Attributes of actors"]
+  },
+  {
+    "id": "q-2.1-005",
+    "objective": "2.1",
+    "stem": "A criminal group breaks into a regional hospital's network, encrypts its patient systems, and demands payment in cryptocurrency to restore access. The group also runs an affiliate program and shares profits with partners. Which threat actor and motivation BEST describe this activity?",
+    "options": [
+      "A hacktivist motivated by philosophical beliefs",
+      "An unskilled attacker motivated by curiosity",
+      "A nation-state motivated by espionage",
+      "Organized crime motivated by financial gain"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Hacktivists pursue a cause and usually publicize it; a payment demand and affiliate profit-sharing point to profit instead.",
+      "The scale, affiliate structure and payment handling show an organized, resourced operation, not a novice experimenting.",
+      "Espionage aims to collect secret information quietly; encrypting systems for payment is not an espionage goal.",
+      "Ransomware operations run as a profit-driven business, often with affiliates and defined roles, which matches organized crime."
+    ],
+    "difficulty": 2,
+    "topics": ["Threat actors", "Motivations"]
+  },
+  {
+    "id": "q-2.1-006",
+    "objective": "2.1",
+    "stem": "A SOC analyst reviewing a breach finds the attacker used a valid VPN account belonging to a current employee, was inside the network the whole time, and already knew where the finance share was located. Which attribute of the actor is MOST strongly indicated?",
+    "options": [
+      "Internal, with pre-existing knowledge of the environment",
+      "High funding and state backing",
+      "Low sophistication, reliant on public tools",
+      "External, with no prior access to the organization"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Valid credentials plus knowledge of where sensitive data lives are the hallmarks of an internal actor or one acting with internal help.",
+      "Nothing in the evidence points to resources or sponsorship; the clue is access and familiarity.",
+      "Using a legitimate account says nothing about skill level; the distinguishing attribute here is insider position.",
+      "The attacker already had a valid account and layout knowledge, which an outsider starting cold would lack."
+    ],
+    "difficulty": 2,
+    "topics": ["Threat actors", "Attributes of actors"]
+  },
+  {
+    "id": "q-2.1-007",
+    "objective": "2.1",
+    "stem": "An administrator who was passed over for promotion gives notice. On the last day, the administrator deletes backup jobs and several production databases. Which threat actor and motivation does this represent?",
+    "options": [
+      "Shadow IT motivated by convenience",
+      "An unskilled attacker motivated by data exfiltration",
+      "An insider threat motivated by revenge",
+      "A hacktivist motivated by service disruption"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Shadow IT is unapproved technology used to get work done, not deliberate destruction of systems.",
+      "The administrator is an authorized, skilled user and is destroying data rather than stealing it.",
+      "The actor has legitimate access and acts out of a personal grievance, which is a revenge motivation.",
+      "There is no public cause or message; the act stems from a personal grievance by a trusted employee."
+    ],
+    "difficulty": 2,
+    "topics": ["Threat actors", "Motivations"]
+  },
+  {
+    "id": "q-2.1-008",
+    "objective": "2.1",
+    "stem": "Analysts investigate an intrusion into a power utility's engineering network. The attacker used two previously unknown exploits, operated for months, copied grid design documents, and made no ransom or payment demand. Which conclusion is BEST supported?",
+    "options": [
+      "An unskilled attacker running public tools",
+      "A nation-state actor pursuing espionage",
+      "A hacktivist pursuing a political message",
+      "An organized crime group pursuing financial gain"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Burning two unknown exploits and sustaining access for months requires sophistication and funding well beyond a novice.",
+      "Multiple zero-day exploits, long persistence, high resources, and quiet theft of strategic documents with no demand for money fit state-sponsored espionage.",
+      "Hacktivists generally want visibility, through defacement or leaks; this attacker stayed hidden for months.",
+      "Criminal groups usually monetize quickly through ransom, fraud or data sales; there was no demand and the target data has strategic rather than resale value."
+    ],
+    "difficulty": 3,
+    "topics": ["Threat actors", "Attributes of actors", "Motivations"]
+  },
+  {
+    "id": "q-2.1-009",
+    "objective": "2.1",
+    "stem": "A teenager downloads a point-and-click exploitation tool from a forum and runs it against a small business's web server, only to see what happens. The teenager does not understand how the tool works. How should this actor be classified?",
+    "options": [
+      "Organized crime with substantial funding",
+      "Insider threat with internal access",
+      "Unskilled attacker with low sophistication and minimal resources",
+      "Nation-state actor with high sophistication"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Nothing indicates a profit-driven structure or funding; the actor is acting out of curiosity.",
+      "The teenager has no relationship to the business, so this is an external actor.",
+      "Using ready-made tools without understanding them is the defining trait of an unskilled attacker.",
+      "A state actor builds its own tooling and understands it; downloading a forum tool does not match."
+    ],
+    "difficulty": 2,
+    "topics": ["Threat actors", "Attributes of actors"]
+  },
+  {
+    "id": "q-2.1-010",
+    "objective": "2.1",
+    "stem": "Which TWO attributes are most useful when comparing how capable different threat actors are? (Choose two.)",
+    "options": [
+      "Level of resources and funding",
+      "The compliance framework the victim follows",
+      "The patch cadence of the victim's servers",
+      "Level of sophistication and capability"
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "Money, staff and infrastructure determine how long and how hard an actor can attack.",
+      "This describes the target's obligations, not a characteristic of the attacker.",
+      "This is a property of the victim's environment; it does not describe the actor's capability.",
+      "Skill and tooling determine whether an actor can develop exploits or only reuse existing ones."
+    ],
+    "difficulty": 2,
+    "topics": ["Attributes of actors"]
+  },
+  {
+    "id": "q-2.1-011",
+    "objective": "2.1",
+    "stem": "A security researcher discovers a flaw in a company's customer portal while testing it. The researcher reports the flaw through the company's published disclosure program and does not access any customer data. Which motivation BEST describes the researcher?",
+    "options": [
+      "Financial gain through extortion",
+      "Ethical, aiming to improve security",
+      "Revenge against the company",
+      "Espionage on behalf of a competitor"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Extortion would involve demanding payment or threatening release; the researcher used the sanctioned program.",
+      "Responsible disclosure through an official channel without misusing access is the mark of an ethical (white-hat) motivation.",
+      "Reporting through an official program is cooperative, not retaliatory.",
+      "There is no collection of secret information or sponsor; the flaw was reported to the owner."
+    ],
+    "difficulty": 2,
+    "topics": ["Threat actors", "Motivations"]
+  },
+  {
+    "id": "q-2.1-012",
+    "objective": "2.1",
+    "stem": "During a controversial merger, a loosely organized online collective launches a flood of traffic against the acquirer's website and posts a statement explaining its opposition. Which TWO descriptions fit this actor? (Choose two.)",
+    "options": [
+      "Its motivation is philosophical or political belief",
+      "Its goal is long-term espionage for a foreign government",
+      "Its goal is to blackmail executives for payment",
+      "Its chosen impact is service disruption"
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "The collective is acting on a cause it publicly states.",
+      "No sponsor or secret collection is involved; the action is public and loud.",
+      "The collective explains its position publicly and makes no payment demand.",
+      "A traffic flood aims to take the website offline to draw attention to the cause."
+    ],
+    "difficulty": 3,
+    "topics": ["Threat actors", "Motivations"]
+  },
+  {
+    "id": "q-2.1-013",
+    "objective": "2.1",
+    "stem": "Which motivation describes collecting secret information about a rival government or company to gain a strategic advantage?",
+    "options": ["Revenge", "Chaos", "Espionage", "Service disruption"],
+    "answers": [2],
+    "explanations": [
+      "Revenge is driven by a personal grievance rather than by strategic information gathering.",
+      "Chaos describes disruption for its own sake, not targeted information gathering.",
+      "Espionage is the covert gathering of sensitive information for political, military or competitive advantage.",
+      "Service disruption aims to make systems unavailable, not to collect information."
+    ],
+    "difficulty": 1,
+    "topics": ["Motivations"]
+  },
+  {
+    "id": "q-2.1-014",
+    "objective": "2.1",
+    "stem": "A company receives an email stating that a copy of its customer database has been stolen and will be published unless a payment is made within 48 hours. The sender provides sample records as proof. Which motivation is MOST clearly shown?",
+    "options": [
+      "Ethical disclosure",
+      "Blackmail for financial gain",
+      "Philosophical or political belief",
+      "Espionage"
+    ],
+    "answers": [1],
+    "explanations": [
+      "An ethical researcher reports flaws without conditions or payment demands.",
+      "Threatening to release stolen data unless paid is extortion, a financially driven blackmail motivation.",
+      "The sender asks for money rather than promoting a cause.",
+      "Espionage values secrecy; this attacker is openly announcing the theft."
+    ],
+    "difficulty": 2,
+    "topics": ["Motivations"]
+  },
+  {
+    "id": "q-2.1-015",
+    "objective": "2.1",
+    "stem": "Which pairing of threat actor and typical motivation is MOST accurate?",
+    "options": [
+      "Unskilled attacker, multi-year espionage using custom zero-day exploits",
+      "Organized crime, selling stolen payment card data for profit",
+      "Insider threat, an anonymous attack launched from outside the network",
+      "Hacktivist, extorting a bank for ransom payments"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Custom zero-days and sustained campaigns reflect high sophistication, the opposite of an unskilled attacker.",
+      "Organized crime groups are profit-driven and commonly monetize stolen financial data.",
+      "An insider is by definition internal; an outside attack does not fit.",
+      "Hacktivists are typically driven by a cause, not profit."
+    ],
+    "difficulty": 3,
+    "topics": ["Threat actors", "Motivations"]
+  }
+]
