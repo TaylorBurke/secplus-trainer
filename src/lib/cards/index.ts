@@ -1,5 +1,7 @@
 export * from './state'
 export * from './scheduler'
+export { formatInterval, nextDueTime } from './interval'
+export { countUnseen, sameCardState } from './compare'
 export {
   DEFAULT_NEW_CARD_LIMIT,
   buildCardCounts,
