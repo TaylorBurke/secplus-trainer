@@ -1,0 +1,83 @@
+{
+  "id": "pbq-match-002",
+  "objective": "2.4",
+  "type": "match",
+  "topics": [
+    "Password attacks",
+    "Network attacks",
+    "Application attacks",
+    "Indicators of malicious activity"
+  ],
+  "prompt": "An analyst is reviewing seven observations from different systems. Drag each observation to the attack it most strongly indicates. Each attack matches at most one observation, and one observation is routine activity that matches no attack.",
+  "payload": {
+    "items": [
+      {
+        "id": "one-account-many-guesses",
+        "label": "4,000 failed logins in ten minutes against the single account “jsmith”, each with a different password, from one IP address"
+      },
+      {
+        "id": "one-password-many-accounts",
+        "label": "The same password tried once each against 900 different accounts, spread over six hours"
+      },
+      {
+        "id": "leaked-pairs",
+        "label": "Logins from many botnet IP addresses, each using a username and password pair that appeared in another site’s public breach, one attempt per account"
+      },
+      {
+        "id": "quote-error",
+        "label": "A product search containing a single quote returns a raw database syntax error"
+      },
+      {
+        "id": "script-reflected",
+        "label": "A URL parameter containing <script> tags is echoed back unencoded in the page that the victim’s browser then runs"
+      },
+      {
+        "id": "gateway-mac",
+        "label": "Several hosts suddenly show the default gateway’s IP address mapped to a workstation’s MAC address in their ARP tables"
+      },
+      {
+        "id": "backup-job",
+        "label": "A scheduled full backup job finishes at 02:00 and writes 400 GB to the backup server"
+      }
+    ],
+    "targets": [
+      {
+        "id": "brute-force",
+        "label": "Brute force"
+      },
+      {
+        "id": "password-spraying",
+        "label": "Password spraying"
+      },
+      {
+        "id": "credential-stuffing",
+        "label": "Credential stuffing"
+      },
+      {
+        "id": "sql-injection",
+        "label": "SQL injection"
+      },
+      {
+        "id": "reflected-xss",
+        "label": "Reflected cross-site scripting"
+      },
+      {
+        "id": "arp-poisoning",
+        "label": "ARP poisoning"
+      }
+    ],
+    "allowMultiplePerTarget": false
+  },
+  "solution": {
+    "placements": {
+      "one-account-many-guesses": "brute-force",
+      "one-password-many-accounts": "password-spraying",
+      "leaked-pairs": "credential-stuffing",
+      "quote-error": "sql-injection",
+      "script-reflected": "reflected-xss",
+      "gateway-mac": "arp-poisoning",
+      "backup-job": null
+    }
+  },
+  "explanation": "Brute force hammers ONE account with many guesses. Password spraying is the reverse: one (or a few) common passwords across MANY accounts, slowly, to stay under lockout thresholds. Credential stuffing reuses real username/password pairs leaked from a different site, usually one attempt per account from many addresses. A raw database error after a stray quote shows user input reaching a SQL query unsanitised, the classic SQL injection probe. A script that is echoed back and executed in the victim’s browser from a crafted URL is reflected XSS. Several hosts mapping the gateway IP to a workstation MAC is ARP poisoning, which sets up an on-path (man-in-the-middle) position. The nightly backup job is expected, scheduled behaviour and indicates no attack."
+}
