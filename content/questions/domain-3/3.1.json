@@ -13,7 +13,7 @@
     "explanations": [
       "Hybrid designs split workloads across environments that have different tooling, so consistent policy, identity and visibility are the hard part.",
       "That describes a purely public, provider-run model; a hybrid design keeps some infrastructure under the organization's own control.",
-      "Hybrid cloud, a mix of on-premises and public services mixes platforms; there is no single-hypervisor requirement.",
+      "Hybrid cloud mixes on-premises and public platforms, so there is no requirement for a single hypervisor or operating system.",
       "Site-to-site VPNs, private links and TLS commonly protect hybrid connectivity, so encryption is fully possible."
     ],
     "difficulty": 1,
@@ -45,7 +45,7 @@
     "stem": "A monolithic application is split into dozens of microservices that call each other over internal APIs. Which new security concern MOST directly follows from this change?",
     "options": [
       "A flaw in one module now necessarily crashes the entire application, because all code shares one process.",
-      "Many service-to-service calls enlarge the attack surface, so each call needs authentication and authorization such as mutual TLS.",
+      "Service-to-service calls widen the attack surface, so each needs authentication such as mutual TLS.",
       "Individual components can no longer be patched separately from the rest of the application.",
       "Encryption cannot be used between internal services because they share one trusted internal network."
     ],
@@ -67,7 +67,7 @@
       "Replace Telnet with FTP for configuration backups and keep managing devices from the user VLANs.",
       "Add more wireless access points to the user VLANs so administrators can reach devices from anywhere.",
       "Enable port mirroring on all access ports and send the copies to a central analysis server.",
-      "Change the default credentials, replace Telnet with SSH, and restrict management to a dedicated management network."
+      "Change default credentials, use SSH, and manage devices only from a dedicated management network."
     ],
     "answers": [3],
     "explanations": [
@@ -105,7 +105,7 @@
     "stem": "Which statement BEST describes software-defined networking (SDN)?",
     "options": [
       "Each switch independently decides forwarding using only its own local configuration and routing tables.",
-      "The control plane is separated from the data plane and managed centrally by a controller that programs the forwarding devices.",
+      "A central controller separates the control plane from the data plane and programs the forwarding devices.",
       "All network devices are replaced by virtual machines running on a single central server.",
       "Network traffic is encrypted end to end by default between all of the connected endpoints."
     ],
@@ -124,7 +124,7 @@
     "objective": "3.1",
     "stem": "A hospital keeps a legacy imaging system in its own data center so it controls the hardware, data location and patch schedule. Which trade-off comes with that choice?",
     "options": [
-      "The hospital carries the full cost and responsibility for physical security, patching, capacity and disaster recovery.",
+      "The hospital bears the full cost of physical security, patching, capacity and disaster recovery.",
       "A provider automatically patches the hypervisor and the underlying hardware for the hospital.",
       "Capacity scales automatically during demand spikes without any new hardware purchases or lead time.",
       "The hospital gives up control over where its data physically resides."
@@ -147,7 +147,7 @@
       "It removes any single point of failure from the design.",
       "Policy is applied uniformly and analysts can monitor and correlate events from a single place.",
       "A compromise is naturally contained to one store.",
-      "Each store can tune controls to local needs with no risk of inconsistency."
+      "Each store can tune controls to its own local needs without any risk of inconsistency."
     ],
     "answers": [1],
     "explanations": [
@@ -204,10 +204,10 @@
     "objective": "3.1",
     "stem": "What is a VM escape?",
     "options": [
-      "Creating so many virtual machines that nobody tracks or patches them.",
-      "An attack in which code in a guest virtual machine breaks out to interact with the hypervisor or other guests.",
-      "Moving a running virtual machine from one host to another.",
-      "Saving the state of a virtual machine so it can be restored later."
+      "Creating so many virtual machines that nobody tracks, patches or retires them.",
+      "Code in a guest VM breaks out of isolation to reach the hypervisor or other guests.",
+      "Moving a running virtual machine from one physical host to another without downtime.",
+      "Saving the state of a virtual machine so it can be restored to that point later."
     ],
     "answers": [1],
     "explanations": [
@@ -240,7 +240,7 @@
     "stem": "Smart cameras with hard-coded default credentials and no firmware updates are installed on the corporate LAN. Which response is BEST?",
     "options": [
       "Put them on the same VLAN as the servers so that the cameras are easy to manage and monitor.",
-      "Place them on an isolated VLAN with restrictive firewall rules, change the default credentials, and disable unneeded services.",
+      "Isolate them on a restricted VLAN, change the default credentials and disable unneeded services.",
       "Rely on the cameras' built-in encryption alone and leave the credentials and firmware as they are.",
       "Install an endpoint antivirus agent on each camera and schedule weekly scans of the devices."
     ],
@@ -280,15 +280,15 @@
     "stem": "Which TWO characteristics make embedded systems hard to secure? Choose two.",
     "options": [
       "Limited processing power and memory leave little room for security agents or heavy cryptography.",
-      "They always run a full desktop operating system with automatic updates.",
-      "They are always managed from a central cloud console that enforces policy.",
+      "They usually run a full desktop operating system that patches itself automatically.",
+      "They are usually enrolled in a central management console that enforces policy.",
       "Long lifecycles with updates that are infrequent or unavailable."
     ],
     "answers": [0, 3],
     "explanations": [
       "Constrained resources restrict which controls can run on the device.",
-      "Embedded devices generally run purpose-built firmware, not a full desktop OS.",
-      "Many embedded devices have no central management at all.",
+      "Embedded devices generally run purpose-built firmware, not a self-updating desktop OS, and that is part of why they are hard to patch.",
+      "Many embedded devices have no central management at all, and central policy enforcement would make them easier, not harder, to secure.",
       "Devices often remain in service for years after the vendor stops issuing patches."
     ],
     "difficulty": 3,
@@ -362,7 +362,7 @@
       "All liability transfers to the provider regardless of the company's own configuration choices.",
       "The provider becomes the data owner and the company has no compliance duties.",
       "Moving to SaaS eliminates the need to classify or protect data.",
-      "The contract can shift some risk, but the company stays accountable for its data and regulatory obligations."
+      "A contract can shift some risk, but the company stays accountable for its data and compliance."
     ],
     "answers": [3],
     "explanations": [
@@ -377,19 +377,14 @@
   {
     "id": "q-3.1-026",
     "objective": "3.1",
-    "stem": "Which cloud deployment model is shared by several organizations with common requirements, such as the same compliance rules?",
-    "options": [
-      "Public cloud, open to any customer of the provider",
-      "Private cloud, built for one organization alone",
-      "Hybrid cloud",
-      "Community cloud, shared by a group with common requirements"
-    ],
+    "stem": "Several regional hospitals with the same regulatory obligations jointly fund cloud infrastructure that only their members may use. Which deployment model is this?",
+    "options": ["Multitenant public cloud", "Private cloud", "Hybrid cloud", "Community cloud"],
     "answers": [3],
     "explanations": [
-      "Public cloud serves the general public or many unrelated tenants, not a defined group.",
-      "Private cloud is dedicated to a single organization.",
+      "A public cloud is multitenant but open to any customer of the provider, not restricted to a defined group with shared requirements.",
+      "A private cloud is dedicated to a single organization, not shared by several.",
       "Hybrid combines two or more distinct models; it is not defined by shared membership.",
-      "A community cloud serves a defined group with shared concerns."
+      "A community cloud serves a defined group of organizations with shared concerns, such as common compliance rules."
     ],
     "difficulty": 1,
     "topics": ["Cloud"]
