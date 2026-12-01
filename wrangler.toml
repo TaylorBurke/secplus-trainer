@@ -1,3 +1,14 @@
 name = "secplus-trainer"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-11-01"
+
+# Sync storage (functions/api/sync.ts). Namespace IDs are not secrets.
+# Production uses the top-level binding; preview deployments use their own namespace.
+# kv_namespaces is non-inheritable, so [env.preview] restates the binding.
+[[kv_namespaces]]
+binding = "SYNC_KV"
+id = "e553c583a3454326bcd3086641fde887"
+
+[[env.preview.kv_namespaces]]
+binding = "SYNC_KV"
+id = "134f1e6d950f48caa1f1c11460ef7ee0"

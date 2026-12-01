@@ -14,7 +14,8 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "validate:content": "tsx scripts/validate-content.ts",
-    "pages:dev": "npm run build && wrangler pages dev dist --port 8788"
+    "pages:dev": "npm run build && wrangler pages dev dist --port 8788",
+    "hash-passphrase": "tsx scripts/hash-passphrase.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -23,6 +24,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
