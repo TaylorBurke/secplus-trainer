@@ -35,9 +35,6 @@ import type { PbqRendererProps } from './types'
 const collide: CollisionDetection = (args) =>
   args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args)
 
-/** How long the click after a drag is ignored; the click follows within the same gesture. */
-const SKIP_CLICK_MS = 300
-
 type Item = PbqRendererProps<'match'>['pbq']['payload']['items'][number]
 
 export function MatchRenderer({
@@ -69,40 +66,31 @@ export function MatchRenderer({
   // (a mouse drag released off the chip produces no click at all).
   const dragActive = useRef(false)
   const skipClick = useRef(false)
-  const skipTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  /** Swallow the click that follows a drag, but only briefly: an assistive-tech click with no keydown must still work. */
+  /** Swallow the one click that follows a drag; it is consumed by the next chip click. No time window. */
   const armSkipClick = () => {
     skipClick.current = true
-    clearTimeout(skipTimer.current)
-    skipTimer.current = setTimeout(() => {
-      skipClick.current = false
-    }, SKIP_CLICK_MS)
   }
   useEffect(() => {
     const clear = () => {
       if (!dragActive.current) skipClick.current = false
     }
-    // The click after a Space drop comes with the key's release, so let that click land first.
-    const clearAfterKeyUp = () => {
-      setTimeout(clear, 0)
-    }
-    const events = ['mousedown', 'touchstart', 'keydown'] as const
+    const events = ['pointerdown', 'mousedown', 'touchstart', 'keydown'] as const
     for (const e of events) document.addEventListener(e, clear, true)
-    document.addEventListener('keyup', clearAfterKeyUp, true)
     return () => {
       for (const e of events) document.removeEventListener(e, clear, true)
-      document.removeEventListener('keyup', clearAfterKeyUp, true)
-      clearTimeout(skipTimer.current)
     }
   }, [])
 
   // After a move the chip remounts in its new zone; put focus back on it (by item id).
-  const focusAfter = useRef<string | null>(null)
+  const focusAfter = useRef<{ id: string; zone: string | null } | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const id = focusAfter.current
-    if (id === null) return
+    const want = focusAfter.current
+    if (want === null) return
+    // Consumed by the first placements update either way; focus only if that update holds the move.
     focusAfter.current = null
+    if ((response.placements[want.id] ?? null) !== want.zone) return
+    const id = want.id
     const chips = rootRef.current?.querySelectorAll<HTMLElement>('[data-item-id]') ?? []
     for (const c of chips) if (c.dataset.itemId === id) c.focus()
   }, [response.placements])
@@ -121,7 +109,7 @@ export function MatchRenderer({
     const next = change(latest.current)
     if (next === latest.current) return
     latest.current = next
-    if (focusId !== undefined) focusAfter.current = focusId
+    if (focusId !== undefined) focusAfter.current = { id: focusId, zone: next[focusId] ?? null }
     onChange({ placements: next })
   }
 

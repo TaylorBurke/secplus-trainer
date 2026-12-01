@@ -17,20 +17,22 @@ const prefersReducedMotion = () =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Whether the primary pointer is coarse (a touch screen), so the swipe hint is worth showing. */
+const ANY_COARSE = '(any-pointer: coarse)'
+
+/** Whether the device has any touch input (a laptop with a touch screen included), so the swipe hint is worth showing. */
 export function useCoarsePointer(): boolean {
+  const hasMatchMedia = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
   const query = () =>
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(pointer: coarse)').matches
+    (hasMatchMedia && window.matchMedia(ANY_COARSE).matches) ||
+    (typeof navigator !== 'undefined' && (navigator.maxTouchPoints ?? 0) > 0)
   const [coarse, setCoarse] = useState(query)
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
-    const mq = window.matchMedia('(pointer: coarse)')
-    const onChange = () => setCoarse(mq.matches)
+    if (!hasMatchMedia) return
+    const mq = window.matchMedia(ANY_COARSE)
+    const onChange = () => setCoarse(mq.matches || navigator.maxTouchPoints > 0)
     mq.addEventListener?.('change', onChange)
     return () => mq.removeEventListener?.('change', onChange)
-  }, [])
+  }, [hasMatchMedia])
   return coarse
 }
 

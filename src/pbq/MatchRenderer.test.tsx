@@ -239,17 +239,54 @@ describe('MatchRenderer focus after a move', () => {
   })
 })
 
-describe('MatchRenderer skipClick expiry', () => {
-  it('a click with no keydown long after a drag still selects', async () => {
-    const spy = mockLayout()
+describe('MatchRenderer click guard', () => {
+  let spy: ReturnType<typeof mockLayout>
+  beforeEach(() => {
+    spy = mockLayout()
+  })
+  afterEach(() => spy.mockRestore())
+
+  it('never swallows a click when no drag came before it (an AT click)', () => {
+    render(<Harness />)
+    const chip = screen.getByRole('button', { name: 'Door lock' })
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('swallows exactly one click after a drag, however long it takes', async () => {
     render(<Harness />)
     const chip = screen.getByRole('button', { name: 'Door lock' })
     await keyboardPickUp(chip)
     fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' })
-    await tick(400)
-    fireEvent.click(chip) // e.g. a screen reader's activate: no keydown first
+    await tick(600) // no time window
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(chip)
     expect(chip).toHaveAttribute('aria-pressed', 'true')
-    spy.mockRestore()
+  })
+
+  it('a fresh pointerdown or keydown clears a stale flag', async () => {
+    render(<Harness />)
+    const chip = screen.getByRole('button', { name: 'Door lock' })
+    await keyboardPickUp(chip)
+    fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' })
+    await tick(10)
+    fireEvent.keyDown(document, { code: 'Tab', key: 'Tab' })
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('swallows the click that follows a keyboard Space drop', async () => {
+    render(<Harness />)
+    await keyboardPickUp(screen.getByRole('button', { name: 'Door lock' }))
+    await arrowDown(8)
+    fireEvent.keyDown(document, { code: 'Space', key: ' ' })
+    await waitFor(() => expect(state()).toEqual({ lock: 'physical' }))
+    const moved = within(zone('Physical')).getByRole('button', { name: 'Door lock' })
+    fireEvent.keyUp(moved, { code: 'Space', key: ' ' })
+    fireEvent.click(moved) // the click that comes with the key release
+    expect(moved).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('button', { name: /^Return Door lock/ })).toBeNull()
   })
 })
 
