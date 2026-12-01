@@ -288,6 +288,17 @@ describe('MatchRenderer click guard', () => {
     expect(moved).toHaveAttribute('aria-pressed', 'false')
     expect(screen.queryByRole('button', { name: /^Return Door lock/ })).toBeNull()
   })
+
+  it('a fresh pointerdown also clears a stale flag', async () => {
+    render(<Harness />)
+    const chip = screen.getByRole('button', { name: 'Door lock' })
+    await keyboardPickUp(chip)
+    fireEvent.keyDown(document, { code: 'Escape', key: 'Escape' })
+    await tick(10)
+    fireEvent.pointerDown(chip)
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+  })
 })
 
 describe('MatchRenderer back-to-back updates', () => {

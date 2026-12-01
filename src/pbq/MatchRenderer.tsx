@@ -71,7 +71,10 @@ export function MatchRenderer({
     skipClick.current = true
   }
   useEffect(() => {
-    const clear = () => {
+    const clear = (e: Event) => {
+      // Auto-repeat keydowns from a held Space/Enter belong to the drop itself,
+      // not a fresh press, so they must not clear the flag before the key's click.
+      if (e instanceof KeyboardEvent && e.repeat) return
       if (!dragActive.current) skipClick.current = false
     }
     const events = ['pointerdown', 'mousedown', 'touchstart', 'keydown'] as const
