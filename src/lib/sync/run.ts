@@ -29,6 +29,11 @@ export interface RunSyncOptions {
   backoff?: (attempt: number) => Promise<void>
   /** Clock, epoch ms. */
   now?: () => number
+  /**
+   * Cancels the sync: in-flight requests are aborted, and once it fires no
+   * PUT is sent and `lastSyncAt` is not written. Rejects with reason `aborted`.
+   */
+  signal?: AbortSignal
 }
 
 export interface SyncResult {
@@ -53,10 +58,15 @@ export async function runSync(options: RunSyncOptions): Promise<SyncResult> {
   const maxAttempts = Math.max(1, options.maxAttempts ?? DEFAULT_MAX_ATTEMPTS)
   const backoff = options.backoff ?? defaultBackoff
   const now = options.now ?? Date.now
+  const { signal } = options
+  const checkAborted = () => {
+    if (signal?.aborted) throw new SyncError('aborted')
+  }
   let applied = 0
 
   for (let attempt = 1; ; attempt++) {
-    const remote = await api.pull(passphrase)
+    const remote = await api.pull(passphrase, signal)
+    checkAborted()
 
     let remoteRecords: ProgressRecords | null = null
     if (remote.data !== null) {
@@ -79,13 +89,16 @@ export async function runSync(options: RunSyncOptions): Promise<SyncResult> {
       remoteRecords === null ? isEmpty(localRecords) : sameRecords(localRecords, remoteRecords)
     if (upToDate) return finish(false, attempt)
 
-    const result = await api.push(passphrase, JSON.stringify(local), remote.version)
+    checkAborted()
+    const result = await api.push(passphrase, JSON.stringify(local), remote.version, signal)
     if (result.status === 'ok') return finish(true, attempt)
     if (attempt >= maxAttempts) throw new SyncError('conflict', { status: 412 })
     await backoff(attempt)
+    checkAborted()
   }
 
   async function finish(pushed: boolean, attempts: number): Promise<SyncResult> {
+    checkAborted()
     const at = now()
     await storeCall(() => store.setLastSyncAt(at))
     return { at, applied, pushed, attempts }

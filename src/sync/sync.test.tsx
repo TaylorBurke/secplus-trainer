@@ -58,12 +58,15 @@ describe('startSync', () => {
     const { engine } = fakeEngine({ state: 'idle', lastSyncAt: null })
     const stop = startSync(engine)
     expect(startSync(engine)).toBe(stop)
-    expect(engine.syncNow).toHaveBeenCalledTimes(1)
-    window.dispatchEvent(new Event('online'))
+    // App open is an automatic sync (it respects a rejected passphrase), not a manual one.
     expect(engine.requestSync).toHaveBeenCalledTimes(1)
+    expect(engine.requestSync).toHaveBeenCalledWith({ immediate: true })
+    expect(engine.syncNow).not.toHaveBeenCalled()
+    window.dispatchEvent(new Event('online'))
+    expect(engine.requestSync).toHaveBeenCalledTimes(2)
     stop()
     window.dispatchEvent(new Event('online'))
-    expect(engine.requestSync).toHaveBeenCalledTimes(1)
+    expect(engine.requestSync).toHaveBeenCalledTimes(2)
   })
 })
 
@@ -85,6 +88,27 @@ describe('the app engine', () => {
     fetch.mockRestore()
     engine.dispose()
     ;(await getProgressStore()).close()
+  })
+
+  it('does not retry a passphrase another tab or an earlier load had rejected', async () => {
+    globalThis.indexedDB = new IDBFactory()
+    vi.resetModules()
+    const { getSyncEngine, startSync } = await import('./browser')
+    const { getProgressStore } = await import('../store')
+    const store = await getProgressStore()
+    await store.setSyncPassphrase('rejected-earlier')
+    await store.markSyncPassphraseRejected('rejected-earlier')
+    const fetch = vi.spyOn(globalThis, 'fetch')
+    const engine = getSyncEngine()
+    const stop = startSync()
+    await vi.waitFor(() =>
+      expect(engine.getStatus()).toMatchObject({ state: 'error', reason: 'auth' }),
+    )
+    stop()
+    expect(fetch).not.toHaveBeenCalled()
+    fetch.mockRestore()
+    engine.dispose()
+    store.close()
   })
 })
 

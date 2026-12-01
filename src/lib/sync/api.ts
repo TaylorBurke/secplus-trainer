@@ -24,12 +24,18 @@ export type PushResult =
   | { status: 'conflict' }
 
 export interface SyncApi {
-  pull(passphrase: string): Promise<RemoteBlob>
+  /** `signal` cancels the request (rejects with reason `aborted`). */
+  pull(passphrase: string, signal?: AbortSignal): Promise<RemoteBlob>
   /**
    * Uploads `body` (JSON text). `version` is what the pull returned: it is sent
    * as `If-Match`, or as `If-None-Match: *` when null (first upload).
    */
-  push(passphrase: string, body: string, version: string | null): Promise<PushResult>
+  push(
+    passphrase: string,
+    body: string,
+    version: string | null,
+    signal?: AbortSignal,
+  ): Promise<PushResult>
 }
 
 export interface SyncApiOptions {
@@ -52,10 +58,11 @@ export function createSyncApi(options: SyncApiOptions = {}): SyncApi {
       // Headers.set throws TypeError for characters a header can't carry.
       throw new SyncError('invalid-passphrase', { cause: err })
     }
+    if (init.signal?.aborted) throw new SyncError('aborted')
     try {
       return await doFetch(url, { ...init, cache: 'no-store', credentials: 'same-origin' })
     } catch (err) {
-      throw new SyncError('network', { cause: err })
+      throw new SyncError(init.signal?.aborted ? 'aborted' : 'network', { cause: err })
     }
   }
 
@@ -68,8 +75,8 @@ export function createSyncApi(options: SyncApiOptions = {}): SyncApi {
   }
 
   return {
-    async pull(passphrase) {
-      const res = await request(passphrase, { method: 'GET', headers: new Headers() })
+    async pull(passphrase, signal) {
+      const res = await request(passphrase, { method: 'GET', headers: new Headers(), signal })
       if (!res.ok) throw errorFor(res.status)
       const body = await readJson(res)
       if (!isObj(body)) throw new SyncError('server', { status: res.status })
@@ -82,14 +89,14 @@ export function createSyncApi(options: SyncApiOptions = {}): SyncApi {
       return { version, data }
     },
 
-    async push(passphrase, body, version) {
+    async push(passphrase, body, version, signal) {
       if (new TextEncoder().encode(body).length > SYNC_MAX_BODY_BYTES) {
         throw new SyncError('too-large')
       }
       const headers = new Headers({ 'Content-Type': 'application/json' })
       if (version === null) headers.set('If-None-Match', '*')
       else headers.set('If-Match', `"${version}"`)
-      const res = await request(passphrase, { method: 'PUT', headers, body })
+      const res = await request(passphrase, { method: 'PUT', headers, body, signal })
       if (res.status === 412) return { status: 'conflict' }
       if (!res.ok) throw errorFor(res.status)
       const result = await readJson(res)

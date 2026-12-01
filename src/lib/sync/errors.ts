@@ -23,6 +23,8 @@ export type SyncErrorReason =
   | 'store'
   /** Any other unexpected response. */
   | 'server'
+  /** Cancelled through its `AbortSignal` (the passphrase changed or was removed). */
+  | 'aborted'
 
 export const SYNC_ERROR_MESSAGES: Record<SyncErrorReason, string> = {
   offline: "You're offline. Sync will run again when you reconnect.",
@@ -37,6 +39,7 @@ export const SYNC_ERROR_MESSAGES: Record<SyncErrorReason, string> = {
     'The synced copy was saved by a newer version of the app or is damaged. Reload the page to update.',
   store: "Couldn't read your local progress. Reload the page.",
   server: 'The sync server returned an unexpected response.',
+  aborted: 'Sync was cancelled because the passphrase changed.',
 }
 
 export class SyncError extends Error {

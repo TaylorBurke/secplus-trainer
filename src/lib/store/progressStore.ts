@@ -128,12 +128,17 @@ export interface ProgressStore {
   setSyncPassphrase(passphrase: string | null): Promise<void>
   /**
    * Remembers (as a SHA-256 hash, device-local) that the server rejected
-   * `passphrase`, or with null forgets it. Shared by every tab and kept
-   * across reloads, so automatic syncs stop retrying a bad passphrase.
-   * `setSyncPassphrase` clears it.
+   * `passphrase`. Shared by every tab and kept across reloads, so automatic
+   * syncs stop retrying a bad passphrase; `setSyncPassphrase` clears it.
+   * Writes only if `passphrase` is still the saved one (checked in the same
+   * transaction), so a sync that raced a passphrase change can't mark the new
+   * one. Returns whether it wrote. Without Web Crypto (an insecure context)
+   * the marker is off: this does nothing and returns false.
    */
-  markSyncPassphraseRejected(passphrase: string | null): Promise<void>
-  /** True if `passphrase` is the one last marked as rejected. */
+  markSyncPassphraseRejected(passphrase: string): Promise<boolean>
+  /** Clears the marker, but only if it is for `passphrase` (say, one that just worked). */
+  clearSyncPassphraseRejected(passphrase: string): Promise<void>
+  /** True if `passphrase` is the one marked as rejected (always false without Web Crypto). */
   isSyncPassphraseRejected(passphrase: string): Promise<boolean>
 
   /** Every synced record as one JSON-safe blob (meta excluded). */
@@ -193,9 +198,19 @@ export function isSyncPassphrase(passphrase: unknown): passphrase is string {
   )
 }
 
-async function sha256Hex(text: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+/**
+ * SHA-256 of `text` as hex, or null when Web Crypto is unavailable (an
+ * insecure context such as plain HTTP on a LAN address) or fails.
+ */
+async function sha256Hex(text: string): Promise<string | null> {
+  const subtle = (globalThis.crypto as Crypto | undefined)?.subtle
+  if (!subtle) return null
+  try {
+    const digest = await subtle.digest('SHA-256', new TextEncoder().encode(text))
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+  } catch {
+    return null
+  }
 }
 
 function byId<T extends { id: string }>(a: T, b: T): number {
@@ -293,13 +308,19 @@ export async function openProgressStore(
   }
 
   /** Read-modify-write of the meta record; emits a `meta` change. */
-  async function updateMeta(build: (m: StoredMeta) => StoredMeta): Promise<void> {
+  /**
+   * Read-modify-write of the meta record; emits a `meta` change. `build`
+   * returns undefined to leave the record as it is (nothing written or emitted).
+   */
+  async function updateMeta(build: (m: StoredMeta) => StoredMeta | undefined): Promise<boolean> {
     assertOpen()
     const tx = db.transaction('meta', 'readwrite')
     const m = await tx.store.get(META_KEY)
-    if (m) await tx.store.put(build(m), META_KEY)
+    const next = m && build(m)
+    if (next) await tx.store.put(next, META_KEY)
     await tx.done
-    emit({ store: 'meta' })
+    if (next) emit({ store: 'meta' })
+    return next !== undefined
   }
 
   /** `prev` with `count` added to this device's tally of `kind`. */
@@ -514,11 +535,22 @@ export async function openProgressStore(
 
     async markSyncPassphraseRejected(passphrase) {
       // Hash first: only IndexedDB requests may be awaited inside the transaction.
-      const hash = passphrase === null ? undefined : await sha256Hex(passphrase)
+      const hash = await sha256Hex(passphrase)
+      if (hash === null) return false
+      return updateMeta((m) =>
+        m.syncPassphrase === passphrase && m.syncRejectedHash !== hash
+          ? { ...m, syncRejectedHash: hash }
+          : undefined,
+      )
+    },
+
+    async clearSyncPassphraseRejected(passphrase) {
+      const hash = await sha256Hex(passphrase)
+      if (hash === null) return
       await updateMeta((m) => {
+        if (m.syncRejectedHash !== hash) return undefined
         const next = { ...m }
-        if (hash === undefined) delete next.syncRejectedHash
-        else next.syncRejectedHash = hash
+        delete next.syncRejectedHash
         return next
       })
     },
@@ -526,7 +558,8 @@ export async function openProgressStore(
     async isSyncPassphraseRejected(passphrase) {
       assertOpen()
       const stored = (await db.get('meta', META_KEY))?.syncRejectedHash
-      return stored !== undefined && stored === (await sha256Hex(passphrase))
+      if (stored === undefined) return false
+      return stored === (await sha256Hex(passphrase))
     },
 
     async exportAll() {

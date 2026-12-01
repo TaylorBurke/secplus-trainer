@@ -26,17 +26,25 @@ export interface SyncEngine {
   /** Called on every status change. Returns an unsubscribe function. */
   subscribe(listener: (status: SyncStatus) => void): () => void
   /**
-   * Asks for a sync soon (debounced). Call it after a study session, on focus
-   * or reconnect. Does nothing without a passphrase, and doesn't retry a
-   * passphrase the server already rejected, in any tab or before a reload
-   * (use `syncNow`).
+   * Asks for an automatic sync, debounced unless `immediate` (app open). Call
+   * it after a study session, on focus or reconnect. Does nothing without a
+   * passphrase, and doesn't retry a passphrase the server already rejected, in
+   * any tab or after a reload (only `syncNow` does).
    */
-  requestSync(): void
-  /** Syncs right away (after any sync in progress) and resolves with the resulting status. */
+  requestSync(options?: { immediate?: boolean }): void
+  /**
+   * A sync the user asked for ("Sync now"): runs right away (after any sync in
+   * progress), retries even a rejected passphrase, and resolves with the
+   * resulting status.
+   */
   syncNow(): Promise<SyncStatus>
   /** Tries `passphrase` against the server without saving it or touching progress. */
   checkPassphrase(passphrase: string): Promise<PassphraseCheck>
-  /** Saves (and syncs with) a passphrase, or removes it with null. */
+  /**
+   * Saves (and syncs with) a passphrase, or removes it with null. Either way a
+   * sync in progress is cancelled: it sends no further request and can't
+   * report success for the old passphrase.
+   */
   setPassphrase(passphrase: string | null): Promise<SyncStatus>
   /** Cancels a pending debounced sync and stops further ones. */
   dispose(): void
@@ -81,6 +89,9 @@ export function createSyncEngine(options: SyncEngineOptions): SyncEngine {
   /** A sync asked for while one runs (at most one is queued); `manual` if any asker was. */
   let pending: { manual: boolean } | undefined
   let disposed = false
+  /** Bumped when the passphrase changes; a run from an older generation is stale. */
+  let generation = 0
+  let controller = new AbortController()
 
   const setStatus = (next: SyncStatus) => {
     status = next
@@ -91,6 +102,9 @@ export function createSyncEngine(options: SyncEngineOptions): SyncEngine {
     status.state === 'ok' ? status.at : status.state === 'not-configured' ? null : status.lastSyncAt
 
   async function syncOnce(manual: boolean): Promise<void> {
+    const gen = generation
+    const { signal } = controller
+    const current = () => gen === generation && !disposed
     let store: ProgressStore
     let passphrase: string | null
     let lastSyncAt: number | null
@@ -101,9 +115,10 @@ export function createSyncEngine(options: SyncEngineOptions): SyncEngine {
       lastSyncAt = (await store.getMeta()).lastSyncAt
       if (passphrase !== null) rejected = await store.isSyncPassphraseRejected(passphrase)
     } catch (err) {
-      setStatus(errorStatus(toSyncError(err), lastSuccess()))
+      if (current()) setStatus(errorStatus(toSyncError(err), lastSuccess()))
       return
     }
+    if (!current()) return
     if (passphrase === null) {
       setStatus({ state: 'not-configured' })
       return
@@ -127,17 +142,22 @@ export function createSyncEngine(options: SyncEngineOptions): SyncEngine {
         maxAttempts: options.maxAttempts,
         backoff: options.backoff,
         now: options.now,
+        signal,
       })
     } catch (err) {
+      if (!current()) return // the passphrase changed meanwhile; this outcome is stale
       const e = toSyncError(err)
       if (e.reason === 'auth') {
+        // The store writes it only if this is still the saved passphrase.
         await store.markSyncPassphraseRejected(passphrase).catch(() => {})
       }
-      setStatus(errorStatus(e, lastSyncAt))
+      if (current()) setStatus(errorStatus(e, lastSyncAt))
       return
     }
-    if (rejected) await store.markSyncPassphraseRejected(null).catch(() => {})
-    setStatus({ state: 'ok', at: result.at })
+    if (!current()) return
+    // Only clears a marker for the passphrase that just worked.
+    if (rejected) await store.clearSyncPassphraseRejected(passphrase).catch(() => {})
+    if (current()) setStatus({ state: 'ok', at: result.at })
   }
 
   async function drain(): Promise<void> {
@@ -175,9 +195,13 @@ export function createSyncEngine(options: SyncEngineOptions): SyncEngine {
       }
     },
 
-    requestSync() {
+    requestSync(requestOptions) {
       if (disposed) return
       cancelTimer()
+      if (requestOptions?.immediate) {
+        void schedule(false)
+        return
+      }
       timer = setTimeout(() => {
         timer = undefined
         void schedule(false)
@@ -218,6 +242,10 @@ export function createSyncEngine(options: SyncEngineOptions): SyncEngine {
         setStatus(errorStatus(toSyncError(err), lastSuccess()))
         return status
       }
+      // Cancel any sync still using the old passphrase.
+      generation++
+      controller.abort()
+      controller = new AbortController()
       if (passphrase === null) {
         cancelTimer()
         setStatus({ state: 'not-configured' })
@@ -232,6 +260,7 @@ export function createSyncEngine(options: SyncEngineOptions): SyncEngine {
     dispose() {
       disposed = true
       cancelTimer()
+      controller.abort()
       listeners.clear()
     },
   }

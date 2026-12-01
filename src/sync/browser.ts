@@ -61,7 +61,8 @@ let stop: (() => void) | undefined
 export function startSync(engine: SyncEngine = getSyncEngine()): () => void {
   if (!stop) {
     const detach = attachSyncTriggers(engine)
-    void engine.syncNow()
+    // Automatic, not manual: a passphrase already rejected (this or another tab) isn't retried.
+    engine.requestSync({ immediate: true })
     stop = () => {
       detach()
       stop = undefined

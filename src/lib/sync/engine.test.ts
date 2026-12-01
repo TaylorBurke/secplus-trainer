@@ -170,6 +170,68 @@ describe('sync engine', () => {
     expect(second.fetch).toHaveBeenCalledTimes(2)
   })
 
+  it('still syncs when Web Crypto is unavailable (the 401 marker is just off)', async () => {
+    await store.setSyncPassphrase(PASS)
+    await store.recordQuestionAttempt('q-1', { correct: true })
+    vi.spyOn(globalThis, 'crypto', 'get').mockReturnValue({} as Crypto)
+    try {
+      const { engine } = makeEngine()
+      expect(await engine.syncNow()).toMatchObject({ state: 'ok' })
+      server.forceStatus = 401
+      expect(await engine.syncNow()).toMatchObject({ state: 'error', reason: 'auth' })
+    } finally {
+      vi.restoreAllMocks()
+    }
+    expect(await store.isSyncPassphraseRejected(PASS)).toBe(false)
+  })
+
+  it('removing the passphrase cancels a sync in progress', async () => {
+    await store.setSyncPassphrase(PASS)
+    await store.recordQuestionAttempt('q-1', { correct: true })
+    let gate: () => void = () => {}
+    const signals: (AbortSignal | null | undefined)[] = []
+    // A GET that ignores its signal, so only the engine's own checks can stop the PUT.
+    const heldFetch: typeof server.fetch = async (url, init) => {
+      signals.push(init.signal)
+      if ((init.method ?? 'GET') === 'GET') await new Promise<void>((r) => (gate = r))
+      return server.fetch(url, init)
+    }
+    const { engine, states } = makeEngine({ api: createSyncApi({ fetch: heldFetch }) })
+    const running = engine.syncNow()
+    await vi.waitFor(() => expect(signals).toHaveLength(1))
+    const removed = engine.setPassphrase(null)
+    await vi.waitFor(() => expect(signals[0]?.aborted).toBe(true))
+    gate()
+    await Promise.all([running, removed])
+    await wait(30)
+    expect(server.count('PUT')).toBe(0)
+    expect(engine.getStatus()).toEqual({ state: 'not-configured' })
+    expect(states).not.toContain('ok')
+    expect((await store.getMeta()).lastSyncAt).toBeNull()
+  })
+
+  it('changing the passphrase aborts the old run and syncs with the new one', async () => {
+    await store.setSyncPassphrase('old-passphrase-value')
+    let aborted = 0
+    const abortable: typeof server.fetch = (url, init) =>
+      new Promise((resolve, reject) => {
+        const t = setTimeout(() => resolve(server.fetch(url, init)), 40)
+        init.signal?.addEventListener('abort', () => {
+          aborted++
+          clearTimeout(t)
+          reject(new DOMException('aborted', 'AbortError'))
+        })
+      })
+    const { engine } = makeEngine({ api: createSyncApi({ fetch: abortable }) })
+    const running = engine.syncNow()
+    await wait(10)
+    expect(await engine.setPassphrase(PASS)).toMatchObject({ state: 'ok' })
+    await running
+    expect(aborted).toBe(1)
+    // The old passphrase's 401 never arrived, so nothing was marked.
+    expect(await store.isSyncPassphraseRejected('old-passphrase-value')).toBe(false)
+  })
+
   it('checks a passphrase without saving it', async () => {
     const { engine, fetch } = makeEngine()
     expect(await engine.checkPassphrase('nope')).toMatchObject({ ok: false, reason: 'auth' })

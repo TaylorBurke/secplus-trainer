@@ -173,7 +173,10 @@ describe('sync passphrase', () => {
 
     const { store: reopened } = await makeStore('rejected')
     expect(await reopened.isSyncPassphraseRejected('bad-passphrase-one')).toBe(true)
-    await reopened.markSyncPassphraseRejected(null)
+    // Clearing for another passphrase leaves it; clearing for this one removes it.
+    await reopened.clearSyncPassphraseRejected('another-passphrase')
+    expect(await reopened.isSyncPassphraseRejected('bad-passphrase-one')).toBe(true)
+    await reopened.clearSyncPassphraseRejected('bad-passphrase-one')
     expect(await reopened.isSyncPassphraseRejected('bad-passphrase-one')).toBe(false)
 
     // Saving a passphrase (even the same one) or removing it clears the marker.
@@ -183,6 +186,30 @@ describe('sync passphrase', () => {
     await reopened.markSyncPassphraseRejected('bad-passphrase-one')
     await reopened.setSyncPassphrase(null)
     expect(await reopened.isSyncPassphraseRejected('bad-passphrase-one')).toBe(false)
+  })
+
+  it('marks only the passphrase that is still saved', async () => {
+    const { store } = await makeStore()
+    await store.setSyncPassphrase('new-passphrase')
+    // A sync that used the old passphrase got its 401 after the change.
+    expect(await store.markSyncPassphraseRejected('old-passphrase')).toBe(false)
+    expect(await store.isSyncPassphraseRejected('old-passphrase')).toBe(false)
+    expect(await store.isSyncPassphraseRejected('new-passphrase')).toBe(false)
+    expect(await store.markSyncPassphraseRejected('new-passphrase')).toBe(true)
+  })
+
+  it('turns the marker off without Web Crypto instead of failing', async () => {
+    const { store } = await makeStore()
+    await store.setSyncPassphrase('insecure-context')
+    vi.spyOn(globalThis, 'crypto', 'get').mockReturnValue({} as Crypto)
+    try {
+      expect(await store.markSyncPassphraseRejected('insecure-context')).toBe(false)
+      expect(await store.isSyncPassphraseRejected('insecure-context')).toBe(false)
+      await expect(store.clearSyncPassphraseRejected('insecure-context')).resolves.toBeUndefined()
+    } finally {
+      vi.restoreAllMocks()
+    }
+    expect(await store.isSyncPassphraseRejected('insecure-context')).toBe(false)
   })
 })
 
