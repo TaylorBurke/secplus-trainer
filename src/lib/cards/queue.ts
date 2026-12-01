@@ -4,13 +4,20 @@
  */
 import type { Card } from '../content/schema'
 import type { Deck } from '../content/assemble'
-import { localDateKey } from '../store/progressStore'
+import { localDateKey } from '../localDate'
 import type { CardProgress } from '../store/types'
 import { isDue } from './scheduler'
 import { parseReviewedState, type StoredCardState } from './state'
 
 /** Daily new-card limit when settings don't set one. */
 export const DEFAULT_NEW_CARD_LIMIT = 20
+
+/** `value` if it is a usable new-card limit (a non-negative integer), else the default. */
+export function normaliseNewCardLimit(value: unknown): number {
+  return Number.isSafeInteger(value) && (value as number) >= 0
+    ? (value as number)
+    : DEFAULT_NEW_CARD_LIMIT
+}
 
 /** Narrows the queue to one deck and/or one exam objective (e.g. "2.4"). */
 export interface CardFilter {
@@ -24,7 +31,10 @@ export interface QueueInput extends CardFilter {
   states: ReadonlyMap<string, StoredCardState>
   /** Epoch ms. */
   now: number
-  /** New cards allowed per local day, across all decks (default `DEFAULT_NEW_CARD_LIMIT`). */
+  /**
+   * New cards allowed per local day, across all decks. Missing or invalid
+   * values fall back to `DEFAULT_NEW_CARD_LIMIT`.
+   */
   newLimit?: number
 }
 
@@ -67,24 +77,34 @@ export function indexCardStates(records: readonly CardProgress[]): Map<string, S
   return map
 }
 
-/** Cards first reviewed on the local date of `now`, across every deck. */
+/**
+ * Cards in the content, across every deck, first reviewed on the local date
+ * of `now`. Progress for cards no longer in the content doesn't count.
+ */
 export function newCardsStartedToday(
+  decks: readonly Deck[],
   states: ReadonlyMap<string, StoredCardState>,
   now: number,
 ): number {
   const today = localDateKey(now)
   let n = 0
-  for (const s of states.values()) if (localDateKey(s.firstReview) === today) n++
+  for (const d of decks) {
+    for (const card of d.cards) {
+      const s = states.get(card.id)
+      if (s && localDateKey(s.firstReview) === today) n++
+    }
+  }
   return n
 }
 
 /** How many more new cards may be started today under `newLimit`. */
 export function newCardsRemaining(
+  decks: readonly Deck[],
   states: ReadonlyMap<string, StoredCardState>,
   now: number,
-  newLimit = DEFAULT_NEW_CARD_LIMIT,
+  newLimit?: number,
 ): number {
-  return Math.max(0, newLimit - newCardsStartedToday(states, now))
+  return Math.max(0, normaliseNewCardLimit(newLimit) - newCardsStartedToday(decks, states, now))
 }
 
 function* filteredCards(decks: readonly Deck[], filter: CardFilter) {
@@ -105,7 +125,8 @@ function split(input: QueueInput) {
     if (state) reviewed.push({ ...item, state })
     else unseen.push(item)
   }
-  return { reviewed, unseen }
+  const remaining = newCardsRemaining(input.decks, input.states, input.now, input.newLimit)
+  return { reviewed, unseen, remaining }
 }
 
 /**
@@ -115,17 +136,17 @@ function split(input: QueueInput) {
  * Progress for cards no longer in the content is ignored.
  */
 export function buildDueQueue(input: QueueInput): DueQueue {
-  const { reviewed, unseen } = split(input)
+  const { reviewed, unseen, remaining } = split(input)
   const due = reviewed
     .filter((i) => isDue(i.state, input.now))
     .sort((a, b) => a.state.due - b.state.due || (a.card.id < b.card.id ? -1 : 1))
-  const fresh = unseen.slice(0, newCardsRemaining(input.states, input.now, input.newLimit))
+  const fresh = unseen.slice(0, remaining)
   return { due, new: fresh, items: [...due, ...fresh] }
 }
 
 /** Counts for a deck picker or home screen, with the same filter as the queue. */
 export function buildCardCounts(input: QueueInput): CardCounts {
-  const { reviewed, unseen } = split(input)
+  const { reviewed, unseen, remaining } = split(input)
   const today = localDateKey(input.now)
   let due = 0
   let reviewedToday = 0
@@ -133,6 +154,5 @@ export function buildCardCounts(input: QueueInput): CardCounts {
     if (isDue(state, input.now)) due++
     if (state.lastReview !== null && localDateKey(state.lastReview) === today) reviewedToday++
   }
-  const remaining = newCardsRemaining(input.states, input.now, input.newLimit)
   return { due, newAvailable: Math.min(unseen.length, remaining), reviewedToday }
 }

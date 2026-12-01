@@ -34,9 +34,8 @@ export function review(
   grade: CardGrade,
   now: number,
 ): StoredCardState {
-  const rating = RATINGS[grade]
-  if (rating === undefined) throw new RangeError(`Unknown grade: ${String(grade)}`)
-  const { card } = scheduler.next(asCard(prev, now), new Date(now), rating)
+  if (!Object.hasOwn(RATINGS, grade)) throw new RangeError(`Unknown grade: ${String(grade)}`)
+  const { card } = scheduler.next(asCard(prev, now), new Date(now), RATINGS[grade])
   return toStoredState(card, prev?.firstReview ?? now)
 }
 
