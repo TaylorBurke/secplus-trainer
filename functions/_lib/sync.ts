@@ -88,8 +88,12 @@ async function putBlob(request: Request, kv: KVNamespace, options: SyncOptions):
     return jsonError(400, 'body is not valid JSON')
   }
 
-  // KV has no compare-and-set, so this check is best-effort: two writes landing in the same
-  // instant can both pass. Fine for one person syncing a few devices.
+  // The If-Match check is BEST-EFFORT, not a lock. KV has no compare-and-set, and reads are
+  // eventually consistent (a write can take about 60 s to reach other locations). So this read
+  // can be stale, If-Match can pass against it, and the put can overwrite newer data written
+  // from elsewhere. The client (#24) must therefore keep its local per-item records and re-merge
+  // after every pull; a write lost here then comes back on the next sync from the device that
+  // made it.
   const current = await kv.getWithMetadata<BlobMetadata>(SYNC_KEY, 'text')
   const exists = current.value !== null
   const currentVersion = exists ? (current.metadata?.version ?? '') : null

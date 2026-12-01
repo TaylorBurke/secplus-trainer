@@ -105,6 +105,21 @@ describe('auth', () => {
     expect(res.status).toBe(401)
   })
 
+  it('returns 401 for an empty Bearer token', async () => {
+    for (const value of ['Bearer', 'Bearer ', 'Bearer    ']) {
+      const res = await call({ headers: { Authorization: value } })
+      expect(res.status).toBe(401)
+    }
+    expect(sleep).toHaveBeenCalledTimes(3)
+  })
+
+  it('accepts SYNC_SECRET_HASH in uppercase hex (hex is case-insensitive)', async () => {
+    const upper = { ...env, SYNC_SECRET_HASH: env.SYNC_SECRET_HASH!.toUpperCase() }
+    expect((await call({ headers: auth }, upper)).status).toBe(200)
+    const wrong = await call({ headers: { Authorization: 'Bearer nope' } }, upper)
+    expect(wrong.status).toBe(401)
+  })
+
   it('does not delay a correct passphrase', async () => {
     const res = await call({ headers: auth })
     expect(res.status).toBe(200)
@@ -175,9 +190,32 @@ describe('GET and PUT', () => {
     expect((await put('{}', { 'If-None-Match': '*' })).status).toBe(412)
   })
 
+  it('If-Match: * overwrites whatever is stored, but not an empty store', async () => {
+    expect((await put('{"n":0}', { 'If-Match': '*' })).status).toBe(412)
+    await put('{"n":1}', { 'If-None-Match': '*' })
+    await put('{"n":2}', { 'If-Match': '"v1"' })
+
+    const res = await put('{"n":3}', { 'If-Match': '*' })
+    expect(res.status).toBe(200)
+    expect(await res.json()).toMatchObject({ version: 'v3' })
+    expect(kv.store.get(SYNC_KEY)?.value).toBe('{"n":3}')
+  })
+
+  it('returns 412 when a weak or listed If-None-Match tag is the current version', async () => {
+    await put('{"n":1}', { 'If-None-Match': '*' })
+    expect((await put('{}', { 'If-None-Match': 'W/"v1"' })).status).toBe(412)
+    expect((await put('{}', { 'If-None-Match': '"other", "v1"' })).status).toBe(412)
+    expect((await put('{}', { 'If-None-Match': '"other", W/"v0"' })).status).toBe(200)
+  })
+
   it('returns 428 when PUT has no precondition', async () => {
     expect((await put('{}')).status).toBe(428)
     expect(kv.store.size).toBe(0)
+  })
+
+  it('checks Content-Type (415) before preconditions (428)', async () => {
+    const res = await put('{}', { 'Content-Type': 'text/plain' })
+    expect(res.status).toBe(415)
   })
 })
 

@@ -94,28 +94,47 @@ Every request needs `Authorization: Bearer <passphrase>`. Other responses, all J
 - `413` body over 2 MiB. `415` `Content-Type` not `application/json`. `400` body not a JSON object. `428` PUT without `If-Match` or `If-None-Match`.
 - `503` `SYNC_SECRET_HASH` or the `SYNC_KV` binding is missing or malformed. The function fails closed.
 
-KV has no compare-and-set, so the version check is best-effort: two PUTs landing at the same instant could both pass. KV reads can also lag a write made from another region by up to about a minute. Both are fine for one person syncing a few devices.
+**The version check is best-effort, not a lock.** KV has no compare-and-set, and it is eventually consistent: a write can take about 60 seconds to reach other Cloudflare locations. A PUT can therefore pass `If-Match` against a stale read and overwrite newer data that another device wrote. The client (#24) must handle this:
+
+- keep its own per-item records locally (never treat the server copy as the only copy), and
+- re-merge after every pull, then push the merged result.
+
+A write lost this way then self-heals: the device that made it still has its records, and they go back up on its next sync.
 
 ### Passphrase and `SYNC_SECRET_HASH`
 
-`SYNC_SECRET_HASH` is `<salt>:<hash>` in lowercase hex: a 16-byte random salt, then SHA-256 of the salt bytes followed by the UTF-8 passphrase. The function hashes the presented passphrase the same way and compares in constant time.
+`SYNC_SECRET_HASH` is `<salt>:<hash>` in hex: a 16-byte random salt, then SHA-256 of the salt bytes followed by the UTF-8 passphrase. Uppercase hex is accepted too. The function hashes the presented passphrase the same way and compares in constant time.
 
-The hash is only salted SHA-256, so the passphrase itself must be strong: **long and random**, for example 24+ characters from a password manager. It travels in an HTTP header, so use printable ASCII with no leading or trailing spaces.
+**Why a generated passphrase.** The server-side defences are light:
 
-1. Generate the value. The script prompts twice with echo off and reads only stdin, never arguments, so the passphrase stays out of shell history:
+- The 1 second delay on a failed attempt slows sequential guessing but not parallel requests.
+- The stored hash is a single fast SHA-256, not a slow KDF.
+
+What makes guessing infeasible is the secret itself. The script generates 24 random bytes (192 bits, 32 base64url characters). At even a billion guesses per second, offline against a leaked hash or online against the API, that is far beyond reach. A human-chosen passphrase is not, so `--custom` exists but refuses anything under 20 characters. Use it only for something equally random, such as a password manager's generator.
+
+1. Generate the passphrase and hash:
 
    ```sh
    npm run -s hash-passphrase
    ```
 
-   It prints one line, `<salt>:<hash>`. Piping from a password manager CLI also works (one trailing newline is dropped). Do not `echo` the passphrase into it.
+   The passphrase is printed once, to stderr, with "store this in your password manager". Save it; it is not shown again. The `<salt>:<hash>` line goes to stdout.
 
-2. Store it as a **secret** (not a plain variable) for production and for preview:
+   To bring your own passphrase instead, run `npm run -s hash-passphrase -- --custom`. It prompts twice with echo off, or reads piped stdin (one trailing newline is dropped). The script never accepts a passphrase as an argument, so it stays out of shell history. Do not `echo` it into the script.
+
+2. **Use a different passphrase for production and for preview.** Run the script once for each environment. Preview deployments run whatever code is on a branch, so a preview secret must not unlock production data.
+
+3. Store each value as a **secret** (not a plain variable):
    - Production: `npx wrangler pages secret put SYNC_SECRET_HASH --project-name secplus-trainer`, and paste the value at the prompt.
-   - Preview: the same command with `--env preview` added (or the dashboard: Workers & Pages, `secplus-trainer`, Settings, Variables and Secrets, Preview, type Secret).
+   - Preview: the same command with `--env preview` added. Or use the dashboard: Workers & Pages, `secplus-trainer`, Settings, Variables and Secrets, Preview, type Secret.
    - Redeploy (push a commit or retry the deployment) so the new secret is picked up.
 
-To change the passphrase, run the script again and replace the secret. Never commit the value: `.dev.vars` is gitignored for local use only.
+4. Optional, recommended: a Cloudflare **WAF rate-limiting rule** on `/api/sync`:
+   - Example rule: URI path equals `/api/sync`, counted per IP, block for a while after about 10 requests in 10 seconds.
+   - This needs the site on a custom domain in your Cloudflare zone, because zone WAF rules do not apply to `*.pages.dev` hostnames.
+   - It caps parallel guessing, which the per-request delay does not.
+
+To change the passphrase, run the script again and replace the secret. Never commit the value: `.dev.vars` is gitignored and for local use only.
 
 ### KV namespaces
 
@@ -130,10 +149,10 @@ and put the printed IDs in `wrangler.toml`. Namespace IDs are not secrets. Becau
 
 ### Local development
 
-1. Make a throwaway passphrase and hash, and put the hash in `.dev.vars` (gitignored):
+1. Make a throwaway passphrase and write its hash to `.dev.vars` (gitignored). The script writes the file only after it has succeeded, keeps any other lines, and prints the passphrase to stderr:
 
    ```sh
-   echo "SYNC_SECRET_HASH=$(npm run -s hash-passphrase)" > .dev.vars
+   npm run -s hash-passphrase -- --dev-vars
    ```
 
 2. `npm run pages:dev`, then try it (KV is simulated locally in `.wrangler/`):
