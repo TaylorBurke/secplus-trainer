@@ -25,8 +25,8 @@
     "stem": "A cloud team deploys every virtual network from a reviewed infrastructure-as-code template that already includes the approved firewall rules, logging and encryption settings. Which benefit does this MOST directly provide?",
     "options": [
       "Eliminating the need to ever patch the deployed systems",
-      "Guaranteeing that the template itself contains no mistakes",
-      "Enforcing standard baselines so that every deployment is configured securely and consistently",
+      "Guaranteeing that the template itself contains no misconfigurations or mistakes",
+      "Consistent, secure baseline configuration across every deployment",
       "Replacing the need for logging and monitoring"
     ],
     "answers": [2],
@@ -104,8 +104,8 @@
     "objective": "4.7",
     "stem": "In cloud and automation platforms, what is the purpose of guard rails?",
     "options": [
-      "They are physical barriers that restrict entry to the data center",
-      "They set automated limits on what actions or configurations are allowed, so mistakes or misuse are prevented",
+      "They are physical barriers and mantraps that restrict who can enter the data center",
+      "They automatically block disallowed actions or settings before they take effect",
       "They record the history of every change made to a system",
       "They replicate data to a secondary site automatically"
     ],
@@ -125,16 +125,16 @@
     "stem": "A SOC is overwhelmed by alerts and analysts often forget to open tickets or page the on-call engineer for critical detections. Which automation would MOST directly fix this?",
     "options": [
       "Disabling the lower-severity detections",
-      "Assigning each analyst a larger monitoring screen",
-      "A workflow that creates tickets for each alert and escalates critical ones to the on-call engineer",
-      "Extending log retention from 90 days to 365 days"
+      "A wall dashboard that shows every open alert, color-coded by severity",
+      "A workflow that opens a ticket per alert and pages on-call for critical ones",
+      "Extending log retention from 90 to 365 days so missed alerts can be reviewed later"
     ],
     "answers": [2],
     "explanations": [
       "This hides alerts rather than handling them and would reduce visibility.",
-      "A bigger screen does not fix missed ticketing or paging.",
+      "A dashboard makes alerts more visible but still relies on analysts remembering to open tickets and page the on-call engineer.",
       "Automated ticketing and escalation ensures nothing is missed and critical items reach the right person quickly.",
-      "Longer retention does not help with creating tickets or escalating alerts."
+      "Longer retention keeps data for later review but does not create tickets or escalate alerts when they happen."
     ],
     "difficulty": 2,
     "topics": ["Automation use cases", "Benefits of automation"]

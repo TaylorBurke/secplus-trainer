@@ -4,17 +4,17 @@
     "objective": "4.9",
     "stem": "An analyst needs to learn whether an internal host was allowed to connect to an external IP address on the internet and which firewall rule permitted it. Which data source is MOST useful?",
     "options": [
-      "Firewall logs",
-      "Badge reader logs",
+      "The firewall's connection logs",
+      "DNS query logs",
       "Vulnerability scan results",
-      "Printer queue logs"
+      "DHCP lease logs"
     ],
     "answers": [0],
     "explanations": [
       "Firewall logs record allowed and denied connections with addresses, ports and often the rule that matched.",
-      "These record physical entry and show nothing about network connections.",
+      "DNS logs show which names the host looked up, not whether a connection was allowed or which rule permitted it.",
       "Scan results describe weaknesses on hosts, not which connections were made.",
-      "Print logs show print jobs and not network connections to the internet."
+      "DHCP logs map IP addresses to devices but do not record connections or firewall decisions."
     ],
     "difficulty": 2,
     "topics": ["Log data", "Data sources"]
@@ -27,7 +27,7 @@
       "Dashboard widgets",
       "Vulnerability scan report",
       "DHCP lease table",
-      "Packet capture"
+      "A full packet capture"
     ],
     "answers": [3],
     "explanations": [
@@ -86,14 +86,14 @@
     "options": [
       "Packet capture archives for the day",
       "The DHCP server's lease log",
-      "Badge reader logs",
-      "IPS logs"
+      "The web server's access logs",
+      "The IPS alert and block logs"
     ],
     "answers": [3],
     "explanations": [
       "A capture holds the traffic but does not itself say whether a device matched a signature or dropped it.",
       "Leases map addresses to devices and do not describe attack signatures.",
-      "Badge logs are about physical access and unrelated to network attacks.",
+      "Access logs show requests that reached the web server, not whether an inline device matched a signature or dropped traffic.",
       "IPS logs record signature matches and the action taken, such as drop or alert, which the permit-only firewall entry cannot show."
     ],
     "difficulty": 3,
@@ -105,14 +105,14 @@
     "stem": "A single laptop is suspected of running malware. Which TWO data sources would MOST directly show what happened on that laptop? (Choose two.)",
     "options": [
       "Endpoint protection (EDR or antivirus) logs",
-      "Physical badge reader logs",
+      "The DHCP server's lease history",
       "The vulnerability scanner's schedule",
       "The laptop's operating system logs"
     ],
     "answers": [0, 3],
     "explanations": [
       "These record detections, process activity and the actions taken on the host.",
-      "These record door access, not what happened on the laptop.",
+      "Lease history shows which address the laptop held, not what ran or changed on it.",
       "The schedule says when scans run and not what the malware did.",
       "OS logs show process, logon, service and system events that help reconstruct what happened."
     ],
@@ -126,7 +126,7 @@
     "options": [
       "A forensic disk image",
       "A packet capture file",
-      "A dashboard",
+      "A live security dashboard",
       "A vulnerability scan template"
     ],
     "answers": [2],
@@ -147,14 +147,14 @@
       "A real-time dashboard on the SOC wall",
       "An automated report",
       "A packet capture of the login server",
-      "A hex dump of the authentication binary"
+      "A SIEM correlation rule that alerts on failed logins"
     ],
     "answers": [1],
     "explanations": [
       "A dashboard is for live monitoring and does not deliver a scheduled summary to auditors.",
       "Scheduled reports compile and distribute results on a set cadence without manual effort.",
       "A capture holds raw traffic and does not summarize events for auditors.",
-      "This is a low-level analysis of a program and says nothing about login activity."
+      "A correlation rule raises real-time alerts for analysts; it does not compile and deliver a monthly summary to auditors."
     ],
     "difficulty": 3,
     "topics": ["Data sources"]

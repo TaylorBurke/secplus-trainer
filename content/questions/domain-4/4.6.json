@@ -6,7 +6,7 @@
     "options": [
       "Identity proofing, which verifies a person's identity at enrollment",
       "Federation, which lets partners authenticate with their own identity provider",
-      "De-provisioning, which should disable or remove accounts promptly when access is no longer needed",
+      "De-provisioning, which removes accounts when access ends",
       "Single sign-on, which reduces the number of logins"
     ],
     "answers": [2],
@@ -97,14 +97,14 @@
       "Create separate local accounts in the SaaS application for every employee",
       "Share one administrator account among all employees",
       "Require employees to email passwords to the vendor",
-      "Choose an application and identity provider that both support an open standard such as SAML or OpenID Connect"
+      "Pick products that support an open standard such as SAML or OIDC"
     ],
     "answers": [3],
     "explanations": [
       "This duplicates identities and creates ongoing administration and de-provisioning risk instead of using existing accounts.",
       "Sharing an account removes accountability and violates good identity practice.",
       "Sending passwords by email is insecure and is not an interoperability mechanism.",
-      "Correct. Open standards allow different vendors' products to exchange authentication data, which is interoperability."
+      "Correct. When the SaaS application and the identity provider both support SAML or OpenID Connect, different vendors' products can exchange authentication data, which is interoperability."
     ],
     "difficulty": 3,
     "topics": ["Interoperability", "Federation"]
@@ -195,14 +195,14 @@
     "stem": "Users of a company's push-based authenticator app begin reporting a flood of unexpected approval prompts at night, and one user eventually taps Approve to make them stop. Which change would BEST reduce the risk of this MFA fatigue attack?",
     "options": [
       "Increase the password minimum length",
-      "Require number matching or a phishing-resistant method such as FIDO2 security keys",
-      "Send the approval prompt by SMS instead",
-      "Disable MFA for accounts that report prompts"
+      "Require number matching or FIDO2 security keys",
+      "Send the approval prompt by SMS text message instead of push",
+      "Disable MFA temporarily for accounts that report unexpected prompts"
     ],
     "answers": [1],
     "explanations": [
       "A stronger password does not stop an attacker who already has the password from spamming prompts.",
-      "Correct. Number matching or FIDO2 forces the user to prove presence at the actual login, so blind approvals no longer succeed.",
+      "Correct. Number matching makes the user enter a code shown at the real login, and FIDO2 keys are phishing-resistant, so blind approvals no longer succeed.",
       "SMS prompts can be spammed or intercepted and are not more resistant to approval fatigue.",
       "Removing MFA would eliminate the second factor entirely."
     ],
@@ -237,14 +237,14 @@
       "Password history together with a minimum password age",
       "Password expiration alone",
       "Account lockout threshold",
-      "A hint stored in the profile"
+      "Password complexity rules requiring symbols and mixed case"
     ],
     "answers": [0],
     "explanations": [
       "Correct. History blocks reuse of recent passwords and minimum age stops users from changing repeatedly to return to an old one.",
       "Expiration forces changes but does nothing to stop a user from reusing an earlier password.",
       "Lockout limits guessing attempts and has no effect on password reuse.",
-      "Password hints weaken security and do not prevent password reuse."
+      "Complexity rules control what a password must contain but do nothing to stop a user returning to an earlier password."
     ],
     "difficulty": 2,
     "topics": ["Password concepts"]
@@ -297,7 +297,7 @@
       "Identity proofing, in which applicants' identities are verified at enrollment",
       "Attestation, in which managers formally certify that users' access is appropriate",
       "Federation, in which partners authenticate with their own identity provider",
-      "Password expiration, in which credentials are changed on a schedule"
+      "Password expiration, in which every user's credentials are changed on a fixed schedule"
     ],
     "answers": [1],
     "explanations": [

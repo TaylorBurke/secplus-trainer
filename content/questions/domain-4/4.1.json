@@ -5,8 +5,8 @@
     "stem": "An audit finds that several production servers built from the same hardened image now run services and settings that differ from the approved configuration. Which practice would BEST keep the servers aligned with the secure baseline over time?",
     "options": [
       "Re-image each server once, at deployment, and rely on the build to stay valid",
-      "Document the baseline in the security policy and trust administrators to follow it",
-      "Continuously compare each server against the baseline and remediate any drift, ideally with automated configuration management",
+      "Document the baseline in the security policy and require administrators to follow it on every change",
+      "Automated configuration management that detects and corrects drift from the baseline",
       "Increase the retention period for server logs"
     ],
     "answers": [2],
@@ -45,7 +45,7 @@
     "stem": "After a new office floor is wired, users report weak signal and dropped connections in some meeting rooms, while other areas work well. Which tool would BEST help the network team decide where to move or add access points?",
     "options": [
       "A wireless site survey that produces a heat map of signal strength and interference",
-      "A vulnerability scan of the access points' management interfaces",
+      "A vulnerability scan of the access points' management interfaces and firmware versions",
       "A packet capture of traffic on the wired core switch",
       "A port scan of the DHCP server"
     ],
@@ -161,8 +161,8 @@
     "options": [
       "The code is free of vulnerabilities and has been fully tested",
       "The application will run without a license key",
-      "The installer is encrypted so nobody can read it in transit",
-      "The code came from the stated publisher and has not been altered since it was signed"
+      "The installer is encrypted, so nobody can read or copy its contents in transit",
+      "It came from the stated publisher and was not altered after signing"
     ],
     "answers": [3],
     "explanations": [
@@ -261,7 +261,7 @@
     "options": [
       "It enables full-disk encryption, which prevents administrators from managing the phone",
       "It forces the phone to use only cellular data and disables Wi-Fi",
-      "It removes OS-enforced restrictions, such as app sandboxing and signed-code requirements, weakening the device's protections",
+      "It bypasses OS protections such as app sandboxing and code-signing checks",
       "It increases the battery drain so the phone cannot run the MDM agent"
     ],
     "answers": [2],

@@ -37,19 +37,19 @@
   {
     "id": "q-4.3-005",
     "objective": "4.3",
-    "stem": "An analyst is deciding which of four findings to remediate FIRST. All have a CVSS base score of 8.8. Which one should be fixed first?",
+    "stem": "An analyst is deciding which of four findings to remediate FIRST. All have a CVSS base score of 8.8. Which affected system should be fixed first?",
     "options": [
-      "A flaw on an internal test server, with no known exploit",
-      "A flaw on an internet-facing customer database server, with a public exploit in active use",
-      "A flaw on a decommissioned lab workstation, powered off",
-      "A flaw on an internal printer, reachable only from the guest VLAN"
+      "An internal test server with no known exploit",
+      "An internet-facing customer database with a public exploit in active use",
+      "A decommissioned lab workstation that is powered off and awaiting disposal",
+      "An internal printer reachable only from an isolated management VLAN"
     ],
     "answers": [1],
     "explanations": [
       "A test server with no known exploit has lower likelihood and lower business impact than the alternatives.",
       "Exposure, exploit availability and asset criticality all raise priority above the base score, so this finding carries the greatest real risk.",
       "A powered-off, decommissioned system is not exposed and can be handled later.",
-      "A printer limited to a guest VLAN is lower value and less exposed than a customer database."
+      "A printer reachable only from an isolated management VLAN is lower value and far less exposed than a customer database."
     ],
     "difficulty": 3,
     "topics": ["Analysis"]
@@ -61,14 +61,14 @@
     "options": [
       "A severity score for the flaw",
       "A patch for the flaw",
-      "A prediction of when the flaw will be exploited",
+      "A prediction of when attackers are likely to exploit the flaw in the wild",
       "A unique, standard name for a publicly disclosed vulnerability"
     ],
     "answers": [3],
     "explanations": [
       "Severity scores come from CVSS, not from the CVE identifier itself.",
       "A CVE entry is a record that names the flaw; it does not supply a fix.",
-      "CVE does not predict exploitation.",
+      "CVE does not predict exploitation; estimating exploit likelihood is the goal of models such as EPSS.",
       "CVE gives each publicly known vulnerability a unique ID so different tools and teams can refer to the same flaw."
     ],
     "difficulty": 1,
@@ -97,19 +97,19 @@
   {
     "id": "q-4.3-008",
     "objective": "4.3",
-    "stem": "A hospital joins an industry information-sharing organization that distributes details of new threats and vulnerabilities seen at member organizations. In vulnerability identification terms, what is this?",
+    "stem": "A hospital joins its sector's information sharing and analysis center (ISAC), whose members exchange details of new threats and vulnerabilities they have observed. Which vulnerability identification method does this give the hospital?",
     "options": [
       "A penetration test",
       "A credentialed scan",
-      "A threat feed from an information-sharing organization",
-      "A system audit"
+      "A threat feed",
+      "A responsible disclosure program"
     ],
     "answers": [2],
     "explanations": [
       "A penetration test is an authorized attack by testers, not a feed of shared intelligence.",
       "A credentialed scan is an active check of a system using login access.",
-      "Threat feeds, including ones from information-sharing organizations, help identify vulnerabilities and threats that others have seen.",
-      "A system audit checks compliance with a standard or policy, rather than sharing threat information."
+      "Correct. An ISAC is an information-sharing organization, one of the threat feed sources, that alerts members to threats and vulnerabilities others have seen.",
+      "Responsible disclosure is how outside researchers report flaws they find to a vendor, not how member organizations share threat details with each other."
     ],
     "difficulty": 2,
     "topics": ["Identification methods"]
@@ -120,7 +120,7 @@
     "stem": "A manager asks how a penetration test differs from a vulnerability scan. Which statement is accurate?",
     "options": [
       "A vulnerability scan exploits flaws to prove impact, while a penetration test only lists them",
-      "A penetration test actively attempts to exploit weaknesses to show real impact, while a scan identifies and reports them",
+      "A pen test tries to exploit weaknesses to show impact; a scan identifies and reports them",
       "They are the same activity, performed by different tools",
       "A penetration test can only be run by the internal IT team"
     ],
@@ -141,15 +141,15 @@
     "options": [
       "Ignore the finding because no patch exists",
       "Disable logging on the controller to reduce noise",
-      "Increase the frequency of the vulnerability scans",
-      "Segment the controller onto an isolated network and restrict access with compensating controls, such as allow-listed hosts and monitoring"
+      "Increase the vulnerability scan frequency to weekly so the risk is tracked more closely",
+      "Isolate the controller on a segmented network with compensating controls"
     ],
     "answers": [3],
     "explanations": [
       "Ignoring the finding leaves the risk unmanaged and undocumented.",
       "Disabling logging removes visibility and does nothing to reduce the vulnerability.",
       "More scans only report the same flaw more often; they do not reduce the risk.",
-      "Segmentation and compensating controls reduce exposure when patching is not possible."
+      "Segmentation and compensating controls, such as allow-listed hosts and monitoring, reduce exposure when patching is not possible."
     ],
     "difficulty": 3,
     "topics": ["Vulnerability response and remediation"]
@@ -159,17 +159,17 @@
     "objective": "4.3",
     "stem": "A vulnerability in a vendor-supported application cannot be fixed this quarter because the patch breaks a critical business process. The application owner, with the CISO's agreement, accepts the risk for six months and records interim safeguards. What has been created?",
     "options": [
-      "A documented exception (or exemption) with compensating controls and an expiry date",
+      "An approved exception with compensating controls",
       "A false positive",
       "A completed remediation",
-      "A change freeze"
+      "A change freeze on the application until a working patch is released"
     ],
     "answers": [0],
     "explanations": [
-      "A formal, approved and time-limited exception records the accepted risk and the safeguards used in the meantime.",
+      "A formal, approved and time-limited exception (or exemption) records the accepted risk and the safeguards used in the meantime.",
       "A false positive means the finding is not real; here the flaw is real.",
       "The flaw still exists, so remediation has not happened.",
-      "A change freeze blocks changes; it does not record acceptance of a risk."
+      "A change freeze blocks changes for a period; it does not record acceptance of a risk or the interim safeguards."
     ],
     "difficulty": 3,
     "topics": ["Vulnerability response and remediation"]
@@ -180,9 +180,9 @@
     "stem": "A web application flaw was reported by a tester and the developers say they have fixed it. Which action gives the STRONGEST evidence that the flaw can no longer be exploited?",
     "options": [
       "Reading the developers' commit message",
-      "Retesting by repeating the original exploit steps against the updated application",
+      "Retesting with the original exploit steps against the updated app",
       "Checking that the ticket was moved to Done",
-      "Waiting to see whether customers report problems"
+      "Waiting a month to see whether customers or monitoring report any new problems"
     ],
     "answers": [1],
     "explanations": [
@@ -242,14 +242,14 @@
       "The version of the scanner software that found the flaw",
       "Whether the affected system is exposed to the internet",
       "How critical the affected asset is to business operations",
-      "The color scheme of the scan report"
+      "The number of checks the scanner ran against the host"
     ],
     "answers": [1, 2],
     "explanations": [
       "The scanner's version does not change how risky the flaw is for the organization.",
       "Internet exposure raises the likelihood of an attacker reaching and exploiting the flaw.",
       "Asset criticality determines business impact if the flaw is exploited.",
-      "Report formatting has no bearing on risk."
+      "How many checks ran describes scan coverage, not how risky this flaw is for the organization."
     ],
     "difficulty": 2,
     "topics": ["Analysis"]
