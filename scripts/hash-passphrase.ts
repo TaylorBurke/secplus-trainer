@@ -12,15 +12,18 @@
  * instead of stdout, and only after everything else succeeded.
  */
 import { randomBytes } from 'node:crypto'
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { chmodSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { bytesToHex, hashPassphrase } from '../functions/_lib/passphrase'
 
 export const GENERATED_BYTES = 24
 export const CUSTOM_MIN_LENGTH = 20
+export const CUSTOM_MIN_DISTINCT = 10
 export const SALT_BYTES = 16
-const DEV_VARS = fileURLToPath(new URL('../.dev.vars', import.meta.url))
+// HASH_PASSPHRASE_DEV_VARS overrides the target so tests can use a temp dir.
+const devVarsPath = () =>
+  process.env.HASH_PASSPHRASE_DEV_VARS ?? fileURLToPath(new URL('../.dev.vars', import.meta.url))
 
 export interface Options {
   custom: boolean
@@ -34,7 +37,8 @@ export function parseArgs(args: string[]): Options | string {
     if (arg === '--custom') options.custom = true
     else if (arg === '--dev-vars') options.devVars = true
     else {
-      return `unknown argument "${arg.startsWith('-') ? arg : '…'}". The passphrase is never taken from arguments; use --custom and type or pipe it.`
+      // Never echo the value: it might be a passphrase typed in the wrong place.
+      return 'unknown argument (only --custom and --dev-vars are accepted). The passphrase is never taken from arguments; use --custom and type or pipe it.'
     }
   }
   return options
@@ -64,7 +68,20 @@ export function passphraseProblem(passphrase: string): string | null {
   if (passphrase.length < CUSTOM_MIN_LENGTH) {
     return `use at least ${CUSTOM_MIN_LENGTH} characters, ideally random (or drop --custom to generate one)`
   }
+  if (new Set(passphrase).size < CUSTOM_MIN_DISTINCT || isRepeatedPattern(passphrase)) {
+    return 'this looks low-entropy (few distinct characters or a repeated pattern). Drop --custom and use the generated passphrase instead.'
+  }
   return null
+}
+
+/** True when the text is one short unit repeated (the last copy may be cut off), e.g. "abcabcab". */
+export function isRepeatedPattern(text: string): boolean {
+  for (let unit = 1; unit <= text.length / 2; unit++) {
+    let repeats = true
+    for (let i = unit; i < text.length && repeats; i++) repeats = text[i] === text[i % unit]
+    if (repeats) return true
+  }
+  return false
 }
 
 /** The two hidden entries must match, or a typo would lock you out. */
@@ -79,14 +96,20 @@ export async function makeSecretHash(
   return `${bytesToHex(salt)}:${bytesToHex(await hashPassphrase(passphrase, salt))}`
 }
 
-/** .dev.vars contents with SYNC_SECRET_HASH set to `value`, keeping any other lines. */
+/**
+ * .dev.vars contents with SYNC_SECRET_HASH set to `value`. Every other line, blank lines included,
+ * is kept as is, and the file's line ending (LF or CRLF) is reused.
+ */
 export function upsertDevVars(existing: string | null, value: string): string {
   const line = `SYNC_SECRET_HASH=${value}`
-  const lines = (existing ?? '').split('\n').filter((l) => l !== '')
+  const eol = existing?.includes('\r\n') ? '\r\n' : '\n'
+  if (!existing) return `${line}${eol}`
+  const lines = existing.split(/\r?\n/)
+  if (lines[lines.length - 1] === '') lines.pop()
   const i = lines.findIndex((l) => /^\s*SYNC_SECRET_HASH\s*=/.test(l))
   if (i >= 0) lines[i] = line
   else lines.push(line)
-  return `${lines.join('\n')}\n`
+  return `${lines.join(eol)}${eol}`
 }
 
 async function readAll(stream: NodeJS.ReadableStream): Promise<string> {
@@ -135,11 +158,19 @@ async function readCustomPassphrase(): Promise<string> {
   return first
 }
 
+/** Writes .dev.vars through a fresh, private temp file in the same directory, then renames it. */
 function writeDevVars(value: string): void {
-  const existing = existsSync(DEV_VARS) ? readFileSync(DEV_VARS, 'utf8') : null
-  const tmp = `${DEV_VARS}.tmp`
-  writeFileSync(tmp, upsertDevVars(existing, value), { mode: 0o600 })
-  renameSync(tmp, DEV_VARS)
+  const target = devVarsPath()
+  const existing = existsSync(target) ? readFileSync(target, 'utf8') : null
+  const tmp = join(dirname(target), `.dev.vars.${randomBytes(8).toString('hex')}.tmp`)
+  try {
+    writeFileSync(tmp, upsertDevVars(existing, value), { flag: 'wx', mode: 0o600 })
+    chmodSync(tmp, 0o600)
+    renameSync(tmp, target)
+  } catch (err) {
+    rmSync(tmp, { force: true })
+    throw err
+  }
 }
 
 async function main(args: string[]): Promise<number> {
@@ -164,18 +195,23 @@ async function main(args: string[]): Promise<number> {
   }
 
   const value = await makeSecretHash(passphrase)
+  // Write first, so a failed write never shows a passphrase that matches nothing.
+  if (options.devVars) {
+    try {
+      writeDevVars(value)
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code
+      return fail(`could not write .dev.vars${code ? ` (${code})` : ''}; nothing was changed`)
+    }
+  }
   if (!options.custom) {
     console.error(
       'Generated passphrase (store this in your password manager; it is not shown again):\n' +
         `\n  ${passphrase}\n`,
     )
   }
-  if (options.devVars) {
-    writeDevVars(value)
-    console.error('Wrote SYNC_SECRET_HASH to .dev.vars')
-  } else {
-    console.log(value)
-  }
+  if (options.devVars) console.error('Wrote SYNC_SECRET_HASH to .dev.vars')
+  else console.log(value)
   return 0
 }
 

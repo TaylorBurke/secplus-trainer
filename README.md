@@ -110,7 +110,7 @@ A write lost this way then self-heals: the device that made it still has its rec
 - The 1 second delay on a failed attempt slows sequential guessing but not parallel requests.
 - The stored hash is a single fast SHA-256, not a slow KDF.
 
-What makes guessing infeasible is the secret itself. The script generates 24 random bytes (192 bits, 32 base64url characters). At even a billion guesses per second, offline against a leaked hash or online against the API, that is far beyond reach. A human-chosen passphrase is not, so `--custom` exists but refuses anything under 20 characters. Use it only for something equally random, such as a password manager's generator.
+What makes guessing infeasible is the secret itself. The script generates 24 random bytes (192 bits, 32 base64url characters). At even a billion guesses per second, offline against a leaked hash or online against the API, that is far beyond reach. A human-chosen passphrase is not, so `--custom` exists but refuses anything under 20 characters, with fewer than 10 distinct characters, or made of a short repeated pattern. Use it only for something equally random, such as a password manager's generator.
 
 1. Generate the passphrase and hash:
 
@@ -149,7 +149,7 @@ and put the printed IDs in `wrangler.toml`. Namespace IDs are not secrets. Becau
 
 ### Local development
 
-1. Make a throwaway passphrase and write its hash to `.dev.vars` (gitignored). The script writes the file only after it has succeeded, keeps any other lines, and prints the passphrase to stderr:
+1. Make a throwaway passphrase and write its hash to `.dev.vars` (gitignored). The script writes it through a private temp file and a rename, keeps any other lines (and their line endings), and only then prints the passphrase to stderr. If the write fails it exits 1 and shows no passphrase.
 
    ```sh
    npm run -s hash-passphrase -- --dev-vars
