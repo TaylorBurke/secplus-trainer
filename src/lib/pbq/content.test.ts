@@ -4,6 +4,7 @@
  */
 import { content } from '../content/loader'
 import type { Pbq } from '../content/schema'
+import { initialResponse } from './response'
 import { scorePbq } from './score'
 import type { PbqResponse } from './types'
 
@@ -37,6 +38,29 @@ describe('shipped PBQs', () => {
       expect(s.possible).toBeGreaterThan(0)
       expect(s.earned).toBe(s.possible)
       expect(s.items.every((i) => i.correct)).toBe(true)
+    },
+  )
+
+  it.each(content.pbqs.map((p) => [p.id, p] as const))(
+    '%s scores below full marks for an empty response',
+    (_id, pbq) => {
+      const empty = initialResponse(pbq, () => 0)
+      const s = scorePbq(pbq, pbq.type === 'ordering' ? { order: [] } : empty)
+      expect(s.earned).toBeLessThan(s.possible)
+    },
+  )
+
+  it.each(content.pbqs.filter((p) => p.type === 'config-fill').map((p) => [p.id, p] as const))(
+    '%s accepts every listed value for each blank',
+    (_id, pbq) => {
+      if (pbq.type !== 'config-fill') return
+      for (const [id, accepted] of Object.entries(pbq.solution.blanks)) {
+        for (const value of accepted) {
+          const response = solutionResponse(pbq) as { blanks: Record<string, string> }
+          const s = scorePbq(pbq, { blanks: { ...response.blanks, [id]: value } })
+          expect(s.earned).toBe(s.possible)
+        }
+      }
     },
   )
 })
