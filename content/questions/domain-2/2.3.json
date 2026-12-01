@@ -87,7 +87,7 @@
   {
     "id": "q-2.3-011",
     "objective": "2.3",
-    "stem": "A banking user is logged in and opens a malicious page in another tab. The page silently submits a form to the bank that transfers money, and the bank processes it because the request carries the user's valid session cookie. Which vulnerability is being exploited?",
+    "stem": "A banking user is logged in and opens a malicious page in another tab. The attacker's page silently submits a transfer form to the bank. The attacker never sees or obtains the session cookie; the user's browser attaches it to the request automatically, and the bank processes the transfer. Which vulnerability is being exploited?",
     "options": [
       "Cross-site request forgery",
       "Directory traversal",
@@ -385,14 +385,14 @@
     "stem": "An MDM platform reports that an employee's phone has been jailbroken. What is the PRIMARY security concern with that device?",
     "options": [
       "The device's warranty and carrier support agreement are voided by the change",
-      "The phone's storage encryption is automatically switched off",
+      "The phone can no longer install apps from the official app store",
       "The device can no longer connect to the corporate Wi-Fi network",
       "OS protections such as app sandboxing and code signing can be bypassed"
     ],
     "answers": [3],
     "explanations": [
       "A voided warranty is a support and cost issue, not the primary security concern.",
-      "Jailbreaking does not by itself turn off storage encryption; the core risk is the bypassed security model.",
+      "A jailbroken phone can generally still use the official store; the main concern is that the OS security model can be bypassed.",
       "Jailbreaking does not stop Wi-Fi from working; it weakens the OS protections that keep apps isolated.",
       "Jailbreaking removes OS restrictions, so malicious apps can access data and processes they would normally be isolated from."
     ],

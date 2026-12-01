@@ -137,16 +137,16 @@
   {
     "id": "q-2.2-012",
     "objective": "2.2",
-    "stem": "Researchers find thousands of internet-connected IP cameras being recruited into a botnet. The cameras still use the manufacturer's default administrator password and expose a management interface to the internet. Which action would BEST have prevented the compromise on deployed cameras?",
+    "stem": "Researchers find thousands of internet-connected IP cameras being recruited into a botnet. The attackers simply logged in to each camera's internet-facing management interface using the manufacturer's published default administrator password. Which action would BEST have prevented the compromise on deployed cameras?",
     "options": [
-      "Enable HTTPS on the management interface so passwords are encrypted in transit",
+      "Back up each camera's recorded footage automatically to an off-site cloud storage service",
       "Change default passwords at setup and keep the admin interface off the internet",
       "Encrypt the stored video footage on each camera with AES-256",
       "Record each camera's serial number and location in the asset inventory"
     ],
     "answers": [1],
     "explanations": [
-      "Encrypting the login does not help when the password is the published factory default and the interface is open to the internet.",
+      "Off-site backups protect the footage, but the default login and the internet-facing interface that the botnet used stay exactly as they were.",
       "Eliminating the default credential and the unnecessary exposure removes both parts of the attack path.",
       "Encrypting recordings protects footage at rest but leaves the default login and exposed interface that the botnet used.",
       "An inventory helps track devices but does not change the default password or the internet exposure."
