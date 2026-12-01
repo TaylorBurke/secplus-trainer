@@ -10,6 +10,7 @@ Security+ study app (React, Vite, TypeScript, Tailwind). See README.md for the d
 - `npm run lint` ESLint and Prettier check
 - `npm run typecheck` TypeScript project build check
 - `npm test` run Vitest once (non-watch)
+- `npm run -s hash-passphrase` generate a sync passphrase and print its `SYNC_SECRET_HASH` value (`-- --custom` to bring your own, `-- --dev-vars` to write `.dev.vars`) (README "Sync API")
 - `npm run validate:content` check everything under `content/` (see content/README.md for the rules and ID conventions)
 
 ## Folders
@@ -19,7 +20,7 @@ Security+ study app (React, Vite, TypeScript, Tailwind). See README.md for the d
 - `content/` JSON content (questions, cards, PBQs, objectives); authoring guide in content/README.md
 - `src/lib/content/` content schemas, inferred types, validator and loader
 - `scripts/` Node scripts run with tsx
-- `functions/` Cloudflare Pages Functions
+- `functions/` Cloudflare Pages Functions (`functions/_lib/` shared logic and tests; typed by `tsconfig.functions.json` with Workers types)
 
 ## Rules
 
