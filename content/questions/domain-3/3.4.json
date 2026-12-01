@@ -207,7 +207,7 @@
   {
     "id": "q-3.4-016",
     "objective": "3.4",
-    "stem": "A government agency documents which mission-essential functions must continue during any disruption, who takes over if leaders are unavailable, and where staff will work. Which plan is this?",
+    "stem": "A government agency documents how its mission-essential functions, not just its IT systems, will keep running across the whole organization during any disruption, including who takes over if leaders are unavailable and where staff will work. Which plan is this?",
     "options": [
       "Disaster recovery plan for data center systems",
       "Capacity plan",

@@ -349,16 +349,16 @@
     "objective": "3.2",
     "stem": "Which TWO are characteristics of an SD-WAN? Choose two.",
     "options": [
-      "It replaces the Internet links at each branch with dedicated MPLS circuits.",
+      "It routes all branch traffic over a single carrier's dedicated MPLS circuits.",
       "Centralized policy and orchestration across branch locations.",
-      "It authenticates each remote user before granting access to individual applications.",
+      "It requires each branch router to be configured by hand from a local console.",
       "Dynamic path selection across multiple transports such as broadband and LTE."
     ],
     "answers": [1, 3],
     "explanations": [
-      "SD-WAN is designed to use a mix of transports, often adding broadband and LTE alongside or instead of MPLS, rather than mandating MPLS.",
+      "Tying every branch to one carrier's private circuits is the traditional WAN model that SD-WAN was designed to move beyond.",
       "A central controller manages configuration and policy for all sites.",
-      "Per-user, per-application access decisions describe zero trust network access (ZTNA); SD-WAN connects sites and steers traffic between them.",
+      "Box-by-box manual configuration is the operational model SD-WAN is designed to replace.",
       "Traffic can be steered to the best link based on policy and measured performance."
     ],
     "difficulty": 1,

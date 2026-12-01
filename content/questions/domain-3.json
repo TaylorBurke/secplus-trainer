@@ -122,7 +122,7 @@
   {
     "id": "q-3.2-001",
     "objective": "3.2",
-    "stem": "A company must host a public web server reachable from the Internet. If it is compromised, the attacker must not gain direct access to the internal user network. Where should it be placed?",
+    "stem": "A company must host a public web server reachable from the Internet. If it is compromised, the attacker must not gain direct access to any internal network segment, including internal server VLANs. Where should it be placed?",
     "options": [
       "On the same VLAN as the internal database servers, behind the edge firewall",
       "Outside the firewall directly on the Internet with no filtering",
@@ -131,9 +131,9 @@
     ],
     "answers": [2],
     "explanations": [
-      "The edge firewall filters Internet traffic, but sharing a segment with internal systems still gives a compromised web server direct reach to them.",
+      "The database VLAN is an internal segment, so a compromised web server there has direct reach to internal systems; the edge firewall only filters traffic from the Internet.",
       "Removing all filtering exposes the server to unnecessary attack and gives no containment for the rest of the design.",
-      "A screened subnet separates exposed services from internal systems, so a compromised web server still has to pass a firewall to reach the LAN.",
+      "A screened subnet separates exposed services from every internal segment, so a compromised web server still has to pass a firewall to reach any internal system.",
       "The management network should be tightly restricted; placing an Internet-facing server there puts critical administrative access at risk."
     ],
     "difficulty": 2,
@@ -196,8 +196,8 @@
     "options": [
       "A hardware firewall cluster at the data center edge that inspects all backhauled branch traffic",
       "A cloud-delivered service that combines SD-WAN networking with security such as SWG and ZTNA",
-      "An overlay that steers branch traffic across broadband and LTE links based on performance",
-      "A cloud broker that only enforces policy on users' access to sanctioned SaaS applications"
+      "A standalone overlay that steers branch traffic across broadband and LTE links by performance",
+      "A standalone cloud broker that enforces policy on users' access to sanctioned SaaS apps"
     ],
     "answers": [1],
     "explanations": [
@@ -206,7 +206,7 @@
       "This describes SD-WAN, a networking component that SASE can include, but on its own it lacks the converged cloud security services.",
       "This describes a cloud access security broker (CASB), which is one security function within SASE rather than the whole converged service."
     ],
-    "difficulty": 1,
+    "difficulty": 2,
     "topics": ["Secure Access Service Edge (SASE)", "Software-defined wide area network (SD-WAN)"]
   },
   {
