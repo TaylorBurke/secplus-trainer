@@ -116,7 +116,7 @@ const coverageOf = (o: ObjectiveRow) =>
 
 function matches(o: ObjectiveRow, filter: FilterMode): boolean {
   if (filter === 'unseen') return o.questionsSeen === 0
-  if (filter === 'below60') return o.mastery < 0.6
+  if (filter === 'below60') return o.questionsTotal > 0 && o.mastery < 0.6
   return true
 }
 
@@ -135,8 +135,13 @@ export function arrangeRows(
     .map((d) => ({ ...d, objectives: d.objectives.filter((o) => matches(o, filter)) }))
     .filter((d) => d.objectives.length > 0)
   if (sort === 'exam') return out
+  // Objectives with no questions have nothing to be weak at: they sort after the rest.
   const cmpObjective = (a: ObjectiveRow, b: ObjectiveRow) =>
-    (sort === 'weakest' ? a.mastery - b.mastery : coverageOf(a) - coverageOf(b)) || byId(a, b)
+    sort === 'weakest'
+      ? Number(a.questionsTotal === 0) - Number(b.questionsTotal === 0) ||
+        a.mastery - b.mastery ||
+        byId(a, b)
+      : coverageOf(a) - coverageOf(b) || byId(a, b)
   const domainKey = (d: DomainRow) =>
     sort === 'weakest'
       ? d.mastery

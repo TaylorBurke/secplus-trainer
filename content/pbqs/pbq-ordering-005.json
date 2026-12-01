@@ -1,0 +1,50 @@
+{
+  "id": "pbq-ordering-005",
+  "objective": "4.3",
+  "type": "ordering",
+  "topics": [
+    "Identification methods",
+    "Analysis",
+    "Vulnerability response and remediation",
+    "Validation of remediation",
+    "Reporting"
+  ],
+  "prompt": "Place the steps of one vulnerability management cycle in order. Six of the seven listed steps belong in a sound cycle; one does not and should be left out.",
+  "payload": {
+    "pick": 6,
+    "items": [
+      {
+        "id": "scope",
+        "label": "Define the scan scope and credentials for the target hosts"
+      },
+      {
+        "id": "scan",
+        "label": "Run the vulnerability scan"
+      },
+      {
+        "id": "analyse",
+        "label": "Review the results, remove false positives and prioritise findings by severity and exposure"
+      },
+      {
+        "id": "remediate",
+        "label": "Patch or otherwise remediate the prioritised findings through change management"
+      },
+      {
+        "id": "rescan",
+        "label": "Rescan to confirm the findings are gone"
+      },
+      {
+        "id": "report",
+        "label": "Report the outcome and update the risk register"
+      },
+      {
+        "id": "delete-findings",
+        "label": "Delete the original scan results so old findings are not counted again"
+      }
+    ]
+  },
+  "solution": {
+    "order": ["scope", "scan", "analyse", "remediate", "rescan", "report"]
+  },
+  "explanation": "The cycle starts with identification: scope and credentials are set before the scan runs. Analysis follows, because raw output contains false positives and must be prioritised by severity and exposure before anyone fixes anything. Remediation (patching or a compensating control) comes next, through change management. Validation by rescanning proves the fix worked, and only then is the outcome reported and the risk register updated. Deleting the original scan results is not a step: the findings are evidence and the baseline against which remediation and trends are measured."
+}

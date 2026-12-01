@@ -1,6 +1,13 @@
 import { buildReadiness } from '../readiness'
 import { buildStats } from '../stats'
-import { arrangeRows, buildObjectiveRows, countBy, type DomainInfo } from './view'
+import {
+  arrangeRows,
+  buildObjectiveRows,
+  countBy,
+  type DomainInfo,
+  type DomainRow,
+  type ObjectiveRow,
+} from './view'
 
 const domains: DomainInfo[] = [
   {
@@ -65,10 +72,29 @@ describe('buildObjectiveRows', () => {
   })
 })
 
-describe('arrangeRows', () => {
-  const ids = (r: ReturnType<typeof arrangeRows>) =>
-    r.flatMap((d) => [d.id, ...d.objectives.map((o) => o.id)])
+const obj = (id: string, mastery: number, seen: number, total: number): ObjectiveRow => ({
+  id,
+  title: id,
+  topics: [],
+  mastery,
+  confidence: 'low',
+  questionsTotal: total,
+  questionsSeen: seen,
+  accuracy: null,
+  cards: 0,
+  pbqs: 0,
+})
+const dom = (id: string, mastery: number, objectives: ObjectiveRow[]): DomainRow => ({
+  id,
+  title: id,
+  weight: 20,
+  mastery,
+  confidence: 'low',
+  objectives,
+})
+const ids = (r: DomainRow[]) => r.flatMap((d) => [d.id, ...d.objectives.map((o) => o.id)])
 
+describe('arrangeRows', () => {
   it('keeps exam order', () => {
     expect(ids(arrangeRows(rows, 'exam', 'all'))).toEqual(['1', '1.1', '1.2', '2', '2.1'])
   })
@@ -80,16 +106,64 @@ describe('arrangeRows', () => {
     expect(m).toEqual([...m].sort((a, b) => a - b))
   })
 
-  it('sorts least covered first', () => {
-    expect(arrangeRows(rows, 'coverage', 'all')[0].objectives[0].id).toBe('1.2')
+  it('orders weakest first fully: domains by mastery, objectives by mastery, ties by ID', () => {
+    const data = [
+      dom('1', 0.5, [obj('1.1', 0.9, 4, 4), obj('1.2', 0.2, 4, 4), obj('1.3', 0.2, 4, 4)]),
+      dom('2', 0.1, [obj('2.1', 0.4, 4, 4), obj('2.2', 0.05, 4, 4)]),
+      dom('3', 0.5, [obj('3.1', 0.3, 4, 4)]),
+    ]
+    expect(ids(arrangeRows(data, 'weakest', 'all'))).toEqual([
+      '2',
+      '2.2',
+      '2.1',
+      '1',
+      '1.2',
+      '1.3',
+      '1.1',
+      '3',
+      '3.1',
+    ])
+  })
+
+  it('sorts objectives with no questions after studied ones when weakest first', () => {
+    const data = [dom('1', 0, [obj('1.1', 0, 0, 0), obj('1.2', 0.8, 3, 4), obj('1.3', 0, 0, 5)])]
+    expect(ids(arrangeRows(data, 'weakest', 'all'))).toEqual(['1', '1.3', '1.2', '1.1'])
+  })
+
+  it('sorts least covered first, with domains by mean coverage', () => {
+    const data = [
+      dom('1', 0, [obj('1.1', 0, 4, 4), obj('1.2', 0, 2, 4)]), // mean 0.75
+      dom('2', 0, [obj('2.1', 0, 1, 4), obj('2.2', 0, 0, 4)]), // mean 0.125
+      dom('3', 0, [obj('3.1', 0, 2, 4)]), // 0.5
+    ]
+    expect(ids(arrangeRows(data, 'coverage', 'all'))).toEqual([
+      '2',
+      '2.2',
+      '2.1',
+      '3',
+      '3.1',
+      '1',
+      '1.2',
+      '1.1',
+    ])
   })
 
   it('filters to unseen and drops empty domains', () => {
     expect(ids(arrangeRows(rows, 'exam', 'unseen'))).toEqual(['1', '1.2'])
   })
 
-  it('filters below 60% mastery', () => {
-    expect(ids(arrangeRows(rows, 'exam', 'below60'))).toEqual(['1', '1.1', '1.2', '2', '2.1'])
+  it('below 60% excludes objectives at or above 60% and ones with no questions', () => {
+    const data = [
+      dom('1', 0, [
+        obj('1.1', 0.59, 3, 4),
+        obj('1.2', 0.6, 3, 4),
+        obj('1.3', 0.95, 4, 4),
+        obj('1.4', 0, 0, 0),
+        obj('1.5', 0, 0, 4),
+      ]),
+      dom('2', 0.9, [obj('2.1', 0.9, 4, 4)]),
+    ]
+    expect(ids(arrangeRows(data, 'exam', 'below60'))).toEqual(['1', '1.1', '1.5'])
     expect(arrangeRows([], 'exam', 'below60')).toEqual([])
   })
 })

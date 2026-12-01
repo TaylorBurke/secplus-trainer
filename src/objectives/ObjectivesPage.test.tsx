@@ -139,4 +139,55 @@ describe('ObjectivesPage', () => {
     await user.click(screen.getByRole('button', { name: 'Collapse domains' }))
     expect(domainButton('2')).toHaveAttribute('aria-expanded', 'false')
   })
+
+  it('keeps the expand/collapse button in step with the open domains', async () => {
+    const user = await renderPage()
+    expect(screen.getByRole('button', { name: 'Expand domains' })).toBeInTheDocument()
+    await user.click(domainButton('1'))
+    expect(screen.getByRole('button', { name: 'Expand domains' })).toBeInTheDocument()
+    await user.click(domainButton('2'))
+    expect(screen.getByRole('button', { name: 'Collapse domains' })).toBeInTheDocument()
+    await user.click(domainButton('1'))
+    expect(screen.getByRole('button', { name: 'Expand domains' })).toBeInTheDocument()
+  })
+
+  it('keeps open domains open when sorting', async () => {
+    const user = await renderPage()
+    await user.click(domainButton('1'))
+    await user.selectOptions(screen.getByLabelText('Sort'), 'weakest')
+    expect(domainButton('1')).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('leaves objectives with no questions out of the below 60% filter', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <ProgressStoreProvider store={store}>
+          <ObjectivesPage
+            domains={domains}
+            questions={questions.filter((q) => q.objective !== '1.2')}
+            pbqs={pbqs}
+            cards={cards}
+          />
+        </ProgressStoreProvider>
+      </MemoryRouter>,
+    )
+    await screen.findByRole('list', { name: 'Domains' })
+    await user.click(screen.getByRole('button', { name: 'Expand domains' }))
+    await user.selectOptions(screen.getByLabelText('Show'), 'below60')
+    expect(objectiveIds().sort()).toEqual(['1.1', '2.1'])
+  })
+
+  it('shows an alert when the store fails', async () => {
+    const failing = Promise.reject(new Error('store is broken'))
+    failing.catch(() => {})
+    render(
+      <MemoryRouter>
+        <ProgressStoreProvider store={failing}>
+          <ObjectivesPage domains={domains} questions={questions} pbqs={pbqs} cards={cards} />
+        </ProgressStoreProvider>
+      </MemoryRouter>,
+    )
+    expect(await screen.findByRole('alert')).toHaveTextContent('store is broken')
+  })
 })

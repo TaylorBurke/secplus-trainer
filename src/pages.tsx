@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { QuizPage } from './quiz/QuizPage'
 import { Badge, Card, EmptyState, ProgressBar } from './components/ui'
+import { SettingsPage } from './settings/SettingsPage'
 import { CardsPage } from './components/cards/CardsPage'
 import { PbqPage } from './components/pbq/PbqPage'
 import { ObjectivesPage } from './objectives/ObjectivesPage'
@@ -60,7 +61,11 @@ export const Objectives = () => (
     <ObjectivesPage />
   </Page>
 )
-export const Settings = () => <Page title="Settings" />
+export const Settings = () => (
+  <Page title="Settings">
+    <SettingsPage />
+  </Page>
+)
 
 export const NotFound = () => (
   <Page title="Page not found">

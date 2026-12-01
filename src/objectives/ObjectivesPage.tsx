@@ -128,8 +128,7 @@ function ObjectiveItem({ o }: { o: ObjectiveRow }) {
   )
 }
 
-function DomainItem({ d, initiallyOpen }: { d: DomainRow; initiallyOpen: boolean }) {
-  const [open, setOpen] = useState(initiallyOpen)
+function DomainItem({ d, open, onToggle }: { d: DomainRow; open: boolean; onToggle: () => void }) {
   const panel = useId()
   const conf = CONFIDENCE[d.confidence]
   return (
@@ -139,7 +138,7 @@ function DomainItem({ d, initiallyOpen }: { d: DomainRow; initiallyOpen: boolean
           type="button"
           aria-expanded={open}
           aria-controls={panel}
-          onClick={() => setOpen(!open)}
+          onClick={() => onToggle()}
           className="flex min-h-11 w-full flex-col gap-2 p-4 text-start"
         >
           <span className="flex items-start gap-2">
@@ -183,8 +182,7 @@ export function ObjectivesPage({
 }: ObjectivesPageProps) {
   const [sort, setSort] = useState<SortMode>('exam')
   const [filter, setFilter] = useState<FilterMode>('all')
-  // Expand/collapse all remounts the domains with that starting state.
-  const [all, setAll] = useState(false)
+  const [openDomains, setOpenDomains] = useState<ReadonlySet<string>>(new Set())
 
   const weighted = useMemo(
     () => domains.map((d) => ({ id: d.id, weight: d.weight, objectives: d.objectives })),
@@ -220,6 +218,14 @@ export function ObjectivesPage({
   }
   if (!rows) return <p className="text-text-muted">Loading your progress...</p>
 
+  const allOpen = shown.length > 0 && shown.every((d) => openDomains.has(d.id))
+  const toggleDomain = (id: string) =>
+    setOpenDomains((prev) => {
+      const next = new Set(prev)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
+  const setAll = () => setOpenDomains(allOpen ? new Set() : new Set(shown.map((d) => d.id)))
   const total = shown.reduce((n, d) => n + d.objectives.length, 0)
 
   return (
@@ -253,8 +259,8 @@ export function ObjectivesPage({
             ))}
           </select>
         </label>
-        <Button variant="secondary" onClick={() => setAll(!all)}>
-          {all ? 'Collapse domains' : 'Expand domains'}
+        <Button variant="secondary" onClick={setAll}>
+          {allOpen ? 'Collapse domains' : 'Expand domains'}
         </Button>
       </div>
       <p className="text-sm text-text-muted" role="status">
@@ -270,7 +276,12 @@ export function ObjectivesPage({
       ) : (
         <ul className="flex flex-col gap-3" aria-label="Domains">
           {shown.map((d) => (
-            <DomainItem key={`${d.id}|${all}`} d={d} initiallyOpen={all === true} />
+            <DomainItem
+              key={d.id}
+              d={d}
+              open={openDomains.has(d.id)}
+              onToggle={() => toggleDomain(d.id)}
+            />
           ))}
         </ul>
       )}

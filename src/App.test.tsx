@@ -18,6 +18,17 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1, name: label })).toBeInTheDocument()
   })
 
+  it('preselects the objective from /quiz?objective=', async () => {
+    renderAt('/quiz?objective=1.1')
+    expect(await screen.findByRole('radio', { name: /By objective/ })).toBeChecked()
+    expect(screen.getByLabelText('Objective')).toHaveValue('1.1')
+  })
+
+  it('preselects the objective from /cards?objective=', async () => {
+    renderAt('/cards?objective=1.1')
+    expect(await screen.findByLabelText('Objective')).toHaveValue('1.1')
+  })
+
   it('renders Not Found with a link home on unknown routes', () => {
     renderAt('/nope')
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
