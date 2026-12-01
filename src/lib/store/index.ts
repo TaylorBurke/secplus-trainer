@@ -1,9 +1,19 @@
 export * from './types'
-export { compareVersions, isNewer, mergeActivity, mergeRecord, mergeRecordLists } from './merge'
+export {
+  compareVersions,
+  isNewer,
+  mergeActivity,
+  mergeAttemptRecord,
+  mergeAttempts,
+  mergeRecord,
+  mergeRecordLists,
+} from './merge'
 export {
   activityTotals,
   getProgressStore,
+  isSyncPassphrase,
   localDateKey,
+  MAX_PASSPHRASE_LENGTH,
   onProgressStoreBlocked,
   openProgressStore,
   type MergeResult,
