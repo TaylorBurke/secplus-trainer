@@ -1,0 +1,272 @@
+[
+  {
+    "id": "q-4.8-003",
+    "objective": "4.8",
+    "stem": "Which phase of the incident response process includes writing the incident response plan, forming the response team and preparing tools and communication lists before any incident occurs?",
+    "options": ["Preparation", "Containment", "Eradication", "Lessons learned"],
+    "answers": [0],
+    "explanations": [
+      "Preparation is the work done in advance: plans, roles, tools, contact lists and training.",
+      "Containment limits the spread of an active incident and happens after one is identified.",
+      "Eradication removes the cause of an incident, so it needs an incident to exist.",
+      "This phase reviews a completed incident and improves the process afterward."
+    ],
+    "difficulty": 1,
+    "topics": ["Incident response process"]
+  },
+  {
+    "id": "q-4.8-004",
+    "objective": "4.8",
+    "stem": "A SIEM alert shows unusual outbound traffic from a database server. An analyst reviews related logs to confirm whether it is a real compromise and to determine which systems and data are affected. Which phase is the analyst in?",
+    "options": ["Recovery", "Preparation", "Analysis", "Lessons learned"],
+    "answers": [2],
+    "explanations": [
+      "Recovery restores systems to normal operation after the threat is removed, which has not happened yet.",
+      "Preparation takes place before incidents, not after an alert is raised.",
+      "Analysis validates the alert as a true incident and establishes its scope and impact.",
+      "This phase comes at the end, after the incident is resolved."
+    ],
+    "difficulty": 2,
+    "topics": ["Incident response process"]
+  },
+  {
+    "id": "q-4.8-005",
+    "objective": "4.8",
+    "stem": "What is a tabletop exercise?",
+    "options": [
+      "A live attack against production systems by an external team",
+      "An automated scan for missing patches",
+      "A hands-on lab that has teams execute technical containment steps on a mirrored environment",
+      "A discussion-based session in which participants walk through a hypothetical incident and talk through their responses"
+    ],
+    "answers": [3],
+    "explanations": [
+      "That describes a penetration test, not a discussion-based exercise.",
+      "That is vulnerability scanning.",
+      "That is a simulation, which is more hands-on than a tabletop discussion.",
+      "It tests the plan and people's understanding of their roles without touching live systems."
+    ],
+    "difficulty": 1,
+    "topics": ["Testing"]
+  },
+  {
+    "id": "q-4.8-006",
+    "objective": "4.8",
+    "stem": "During a phishing incident, several employees did not know whom to tell and waited two days before reporting the message. Which action would BEST reduce this problem in the future?",
+    "options": [
+      "Remove email access from all users",
+      "Provide regular security awareness and reporting training with a simple, well-known way to report",
+      "Add a longer password requirement",
+      "Upgrade the firewall's throughput"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Removing email would stop business, and it does not teach anyone to report problems.",
+      "Staff who know what to look for and how to report shorten detection and response time.",
+      "Password length does not affect whether staff report phishing.",
+      "Throughput has no bearing on the reporting behaviour of people."
+    ],
+    "difficulty": 2,
+    "topics": ["Training"]
+  },
+  {
+    "id": "q-4.8-007",
+    "objective": "4.8",
+    "stem": "A company wants to confirm that its responders can actually perform containment steps and that detection alerts fire, using a realistic scenario in a test environment rather than only discussing the plan. Which activity BEST meets this goal?",
+    "options": [
+      "A tabletop exercise",
+      "A lessons-learned review",
+      "A simulation exercise",
+      "A policy acknowledgment campaign"
+    ],
+    "answers": [2],
+    "explanations": [
+      "A tabletop is a discussion and does not prove that people can execute the technical steps.",
+      "This looks back at a real incident and is not a way to test readiness in advance.",
+      "A simulation has responders carry out realistic actions with real tooling, exposing gaps a discussion would miss.",
+      "Having staff sign policies does not test response capability."
+    ],
+    "difficulty": 3,
+    "topics": ["Testing"]
+  },
+  {
+    "id": "q-4.8-008",
+    "objective": "4.8",
+    "stem": "After a breach investigation, which finding is a root cause rather than a symptom?",
+    "options": [
+      "Files on the file server were encrypted",
+      "The administrator's account had no multifactor authentication and reused a password exposed in an earlier third-party breach",
+      "The EDR product raised an alert at 02:14",
+      "The affected server was isolated from the network"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Encryption was the visible effect, not why the attacker had access.",
+      "This is the underlying condition that allowed the attacker in, and fixing it prevents recurrence.",
+      "The alert was a detection event and says nothing about how the attacker got in.",
+      "Isolation was a response action, not the reason the incident happened."
+    ],
+    "difficulty": 3,
+    "topics": ["Root cause analysis"]
+  },
+  {
+    "id": "q-4.8-009",
+    "objective": "4.8",
+    "stem": "Which statement BEST describes threat hunting?",
+    "options": [
+      "Waiting for the IDS to raise an alert before investigating",
+      "Restoring systems from backups after ransomware",
+      "Collecting evidence to be used in court",
+      "Proactively searching systems and logs for signs of compromise that existing alerts have not detected"
+    ],
+    "answers": [3],
+    "explanations": [
+      "That is reactive alert handling, not hunting.",
+      "That is a recovery activity.",
+      "That describes digital forensics.",
+      "Hunters form hypotheses and look for hidden activity rather than waiting for an alert."
+    ],
+    "difficulty": 1,
+    "topics": ["Threat hunting"]
+  },
+  {
+    "id": "q-4.8-010",
+    "objective": "4.8",
+    "stem": "An investigator hands a seized laptop to a colleague, who later passes it to a third person. No record of who held the laptop or when was kept, and the defense argues the evidence may have been altered. Which forensic requirement was missed?",
+    "options": [
+      "Chain of custody documentation",
+      "Order of volatility",
+      "Legal hold",
+      "Data minimization"
+    ],
+    "answers": [0],
+    "explanations": [
+      "A chain of custody logs every handler, time and location so the evidence can be shown to be untampered.",
+      "This decides the order in which data is collected, not who handled the evidence.",
+      "A legal hold preserves records from deletion but does not log who touched physical evidence.",
+      "This is a privacy principle about collecting only what is needed."
+    ],
+    "difficulty": 2,
+    "topics": ["Digital forensics"]
+  },
+  {
+    "id": "q-4.8-011",
+    "objective": "4.8",
+    "stem": "A forensic examiner is acquiring the hard drive of a seized workstation. Which TWO actions support the integrity of the evidence? (Choose two.)",
+    "options": [
+      "Connect the drive through a write blocker and make a bit-for-bit image",
+      "Run antivirus on the original drive first to clean it",
+      "Boot the suspect operating system and copy files to a USB drive",
+      "Calculate hashes of the original and the image and confirm they match"
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "A write blocker prevents changes to the original, and a bit-for-bit image captures all the data, including deleted and unallocated space.",
+      "Scanning and cleaning alter the original and destroy evidence.",
+      "Booting the system changes timestamps and data, and a file copy misses deleted and slack data.",
+      "Matching hashes demonstrate that the copy is identical to the original and has not changed since."
+    ],
+    "difficulty": 2,
+    "topics": ["Digital forensics"]
+  },
+  {
+    "id": "q-4.8-012",
+    "objective": "4.8",
+    "stem": "What is the purpose of a legal hold in a digital investigation?",
+    "options": [
+      "To block all access to a system while it is being patched",
+      "To encrypt evidence for transport to the court",
+      "To require that potentially relevant data be preserved and not deleted or altered while litigation or investigation is possible",
+      "To delay reporting a breach to affected customers"
+    ],
+    "answers": [2],
+    "explanations": [
+      "That describes maintenance downtime and has nothing to do with legal preservation.",
+      "Encryption protects data but is not the purpose of a legal hold.",
+      "A hold suspends normal deletion and retention rules so relevant information is kept for e-discovery.",
+      "A hold does not govern notification timing, and delaying notices is not its purpose."
+    ],
+    "difficulty": 1,
+    "topics": ["Digital forensics"]
+  },
+  {
+    "id": "q-4.8-013",
+    "objective": "4.8",
+    "stem": "Which of the following is an example of eradication rather than containment?",
+    "options": [
+      "Placing the affected servers in a quarantine VLAN",
+      "Blocking the command-and-control address at the perimeter firewall",
+      "Disabling the compromised user account while the investigation continues",
+      "Removing the attacker's web shell and patching the vulnerability that was exploited"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Quarantine limits spread, which is containment.",
+      "Blocking the address cuts off the attacker's communication but leaves the malware in place, so it is containment.",
+      "Disabling the account stops its use in the short term, which is containment.",
+      "Eradication eliminates the attacker's foothold and the weakness behind it."
+    ],
+    "difficulty": 3,
+    "topics": ["Incident response process"]
+  },
+  {
+    "id": "q-4.8-014",
+    "objective": "4.8",
+    "stem": "After closing a major incident, the team holds a lessons-learned meeting. Which TWO outputs does this phase typically produce? (Choose two.)",
+    "options": [
+      "Deletion of the incident logs to reduce storage costs",
+      "Updates to the incident response plan and playbooks based on what went well or poorly",
+      "Identified gaps in detection, tooling or training, with owners and follow-up actions",
+      "Rebuilding the affected servers from scratch"
+    ],
+    "answers": [1, 2],
+    "explanations": [
+      "Logs may be needed for evidence, audits and trend analysis, and discarding them is not an output of the review.",
+      "The review feeds improvements back into the plan so the next response is better.",
+      "Findings only help if they become tracked improvements.",
+      "Rebuilding is a recovery action that happens before the review."
+    ],
+    "difficulty": 2,
+    "topics": ["Incident response process"]
+  },
+  {
+    "id": "q-4.8-015",
+    "objective": "4.8",
+    "stem": "A team has removed malware from a server and patched the flaw used to compromise it. Which activity belongs to the recovery phase?",
+    "options": [
+      "Interviewing staff to build a timeline of the intrusion",
+      "Restoring data from a known-good backup, returning the server to production and monitoring it closely",
+      "Writing the incident response plan from scratch",
+      "Isolating the server from the network"
+    ],
+    "answers": [1],
+    "explanations": [
+      "That is part of analysis or the lessons-learned review, not recovery.",
+      "Recovery returns systems to normal operation and watches for signs of reinfection.",
+      "Plan writing is preparation.",
+      "Isolation is containment, which should already be done."
+    ],
+    "difficulty": 2,
+    "topics": ["Incident response process"]
+  },
+  {
+    "id": "q-4.8-016",
+    "objective": "4.8",
+    "stem": "Which TWO statements describe threat hunting? (Choose two.)",
+    "options": [
+      "It is often driven by a hypothesis, such as a new technique reported in threat intelligence",
+      "It starts only after the SIEM raises a high-severity alert",
+      "It assumes an attacker may already be present even though no alert has fired",
+      "It is performed only by automated tools with no analyst involvement"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Hunters pick an attacker behavior to look for in their own data.",
+      "That is reactive incident handling, and hunting is proactive.",
+      "Hunting looks for hidden compromise that automated detections missed.",
+      "Hunting depends on analyst skill and judgment, though tools support it."
+    ],
+    "difficulty": 3,
+    "topics": ["Threat hunting"]
+  }
+]

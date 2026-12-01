@@ -1,0 +1,162 @@
+[
+  {
+    "id": "q-4.7-003",
+    "objective": "4.7",
+    "stem": "When a new employee is added in the HR system, an automated workflow creates their directory account, mailbox and role-based group memberships within minutes. Which automation use case does this describe?",
+    "options": [
+      "Ticket escalation",
+      "User provisioning",
+      "Continuous integration",
+      "Resource containment"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Escalation routes unresolved tickets to higher tiers; it does not create accounts.",
+      "Provisioning automation creates accounts and access from an authoritative trigger, which makes onboarding fast and consistent with the person's role.",
+      "CI builds and tests code changes and has no role in creating user accounts.",
+      "Containment isolates affected systems during an incident, which is not what is happening here."
+    ],
+    "difficulty": 2,
+    "topics": ["Automation use cases"]
+  },
+  {
+    "id": "q-4.7-004",
+    "objective": "4.7",
+    "stem": "A cloud team deploys every virtual network from a reviewed infrastructure-as-code template that already includes the approved firewall rules, logging and encryption settings. Which benefit does this MOST directly provide?",
+    "options": [
+      "Eliminating the need to ever patch the deployed systems",
+      "Guaranteeing that the template itself contains no mistakes",
+      "Enforcing standard baselines so that every deployment is configured securely and consistently",
+      "Replacing the need for logging and monitoring"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Templates set the starting configuration; systems still need patching afterward.",
+      "Automation repeats whatever the template says, including a flawed rule, so templates still need review.",
+      "Templates remove hand-configuration, so each environment starts from the same approved settings and drift is easier to spot.",
+      "The template enables logging, but someone still has to monitor it."
+    ],
+    "difficulty": 2,
+    "topics": ["Benefits of automation"]
+  },
+  {
+    "id": "q-4.7-005",
+    "objective": "4.7",
+    "stem": "Which TWO outcomes are benefits of automating repetitive tier 1 SOC tasks such as alert enrichment and ticket creation? (Choose two.)",
+    "options": [
+      "Alerts no longer need any human oversight",
+      "Faster reaction time because routine steps run without waiting for an analyst",
+      "False positives are guaranteed to disappear",
+      "Analysts are freed for higher-value work, acting as a workforce multiplier and reducing burnout"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "Automation still needs tuning and review; judgment calls remain with people.",
+      "Machines enrich and route alerts in seconds, shortening the time between detection and response.",
+      "Automation can speed up handling of false positives but does not stop detections from generating them.",
+      "Removing repetitive toil lets the same team handle more and also helps retention."
+    ],
+    "difficulty": 2,
+    "topics": ["Benefits of automation"]
+  },
+  {
+    "id": "q-4.7-006",
+    "objective": "4.7",
+    "stem": "An engineer who left the company wrote a set of undocumented scripts that automatically disable accounts after suspicious sign-ins. The scripts now fail on the new identity platform and nobody understands them. Which automation consideration does this MOST clearly illustrate?",
+    "options": [
+      "Technical debt from automation that was built without documentation or a plan for ongoing support",
+      "Cost savings from reduced staffing",
+      "Single point of failure in the identity platform",
+      "Scalability of the response process"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Unsupported, undocumented automation becomes a liability that must be paid back later through rework.",
+      "The scenario describes a failure and extra work, not a saving.",
+      "The platform is not described as failing; the scripts are what broke, because nobody can maintain them.",
+      "Nothing in the scenario concerns handling a growing workload."
+    ],
+    "difficulty": 3,
+    "topics": ["Automation considerations"]
+  },
+  {
+    "id": "q-4.7-007",
+    "objective": "4.7",
+    "stem": "A development team wants every code commit to be scanned for vulnerable dependencies and hard-coded secrets, with failing builds blocked automatically before release. Which approach fits this goal?",
+    "options": [
+      "Schedule a manual penetration test each year",
+      "Email developers a monthly list of known CVEs",
+      "Ask reviewers to read each pull request for secrets",
+      "Add automated security tests as a stage in the CI/CD pipeline"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Annual manual testing is too infrequent to catch issues on each commit.",
+      "A monthly email is neither per-commit nor enforced.",
+      "Manual review is slow and inconsistent, and it does not block a release automatically.",
+      "Pipeline stages run on every commit and can gate the release, which gives consistent, early checks."
+    ],
+    "difficulty": 2,
+    "topics": ["Automation use cases"]
+  },
+  {
+    "id": "q-4.7-008",
+    "objective": "4.7",
+    "stem": "In cloud and automation platforms, what is the purpose of guard rails?",
+    "options": [
+      "They are physical barriers that restrict entry to the data center",
+      "They set automated limits on what actions or configurations are allowed, so mistakes or misuse are prevented",
+      "They record the history of every change made to a system",
+      "They replicate data to a secondary site automatically"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Physical barriers are a physical security control, not an automation concept.",
+      "Guard rails such as policy checks block risky settings, like a public storage bucket, before they take effect.",
+      "That describes change logging or auditing; guard rails actively restrict actions.",
+      "That is a backup or replication function."
+    ],
+    "difficulty": 1,
+    "topics": ["Automation use cases"]
+  },
+  {
+    "id": "q-4.7-009",
+    "objective": "4.7",
+    "stem": "A SOC is overwhelmed by alerts and analysts often forget to open tickets or page the on-call engineer for critical detections. Which automation would MOST directly fix this?",
+    "options": [
+      "Disabling the lower-severity detections",
+      "Assigning each analyst a larger monitoring screen",
+      "A workflow that creates tickets for each alert and escalates critical ones to the on-call engineer",
+      "Extending log retention from 90 days to 365 days"
+    ],
+    "answers": [2],
+    "explanations": [
+      "This hides alerts rather than handling them and would reduce visibility.",
+      "A bigger screen does not fix missed ticketing or paging.",
+      "Automated ticketing and escalation ensures nothing is missed and critical items reach the right person quickly.",
+      "Longer retention does not help with creating tickets or escalating alerts."
+    ],
+    "difficulty": 2,
+    "topics": ["Automation use cases", "Benefits of automation"]
+  },
+  {
+    "id": "q-4.7-010",
+    "objective": "4.7",
+    "stem": "A team is evaluating a SOAR platform. Which TWO factors should it weigh before committing? (Choose two.)",
+    "options": [
+      "The ongoing cost and effort to maintain integrations and playbooks as tools and APIs change",
+      "Whether automation removes the need to write incident response documentation",
+      "The added complexity and the risk that the platform becomes a single point of failure for response",
+      "Whether it will automatically shrink the organization's attack surface"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Playbooks and connectors break when vendors update their products, so upkeep is a continuing cost.",
+      "Playbooks need documented procedures behind them; automation does not remove that need.",
+      "If the response process depends on one platform, an outage or error there can stall everything, so a fallback is needed.",
+      "A SOAR platform speeds response; it does not reduce exposed systems by itself."
+    ],
+    "difficulty": 3,
+    "topics": ["Automation considerations"]
+  }
+]

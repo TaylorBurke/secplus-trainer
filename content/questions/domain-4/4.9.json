@@ -1,0 +1,202 @@
+[
+  {
+    "id": "q-4.9-003",
+    "objective": "4.9",
+    "stem": "An analyst needs to learn whether an internal host was allowed to connect to an external IP address on the internet and which firewall rule permitted it. Which data source is MOST useful?",
+    "options": [
+      "Firewall logs",
+      "Badge reader logs",
+      "Vulnerability scan results",
+      "Printer queue logs"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Firewall logs record allowed and denied connections with addresses, ports and often the rule that matched.",
+      "These record physical entry and show nothing about network connections.",
+      "Scan results describe weaknesses on hosts, not which connections were made.",
+      "Print logs show print jobs and not network connections to the internet."
+    ],
+    "difficulty": 2,
+    "topics": ["Log data", "Data sources"]
+  },
+  {
+    "id": "q-4.9-004",
+    "objective": "4.9",
+    "stem": "Which data source records the full contents of the traffic crossing a network segment, allowing an analyst to reconstruct what was actually sent?",
+    "options": [
+      "Dashboard widgets",
+      "Vulnerability scan report",
+      "DHCP lease table",
+      "Packet capture"
+    ],
+    "answers": [3],
+    "explanations": [
+      "A dashboard summarizes data visually and does not store the traffic itself.",
+      "A report lists identified weaknesses and not the traffic observed.",
+      "The lease table maps addresses to devices and holds no traffic contents.",
+      "A packet capture stores the packets, including payloads, for detailed analysis."
+    ],
+    "difficulty": 1,
+    "topics": ["Data sources"]
+  },
+  {
+    "id": "q-4.9-005",
+    "objective": "4.9",
+    "stem": "Investigators suspect a brute-force attack against a domain account. Which source would BEST show the failed and successful sign-in attempts, with timestamps and source workstation, on a Windows domain controller?",
+    "options": [
+      "The web server's access log",
+      "The domain controller's operating system security log",
+      "The email gateway's spam report",
+      "The backup job history"
+    ],
+    "answers": [1],
+    "explanations": [
+      "That log records HTTP requests rather than domain authentication events.",
+      "The OS security log records authentication events such as failed and successful logons.",
+      "Spam reports describe filtered mail and not logons.",
+      "Backup history shows when backups ran and not who tried to sign in."
+    ],
+    "difficulty": 2,
+    "topics": ["Log data"]
+  },
+  {
+    "id": "q-4.9-006",
+    "objective": "4.9",
+    "stem": "Which of the following BEST describes metadata?",
+    "options": [
+      "Data about data, such as a file's author, creation time and the sending server of an email",
+      "The compressed backup of a file system",
+      "A real-time visual summary of alerts",
+      "A list of weaknesses found by a scanner"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Metadata describes properties of content and can help identify who created or sent something and when.",
+      "A backup contains the data itself, not information describing it.",
+      "That is a dashboard.",
+      "That is vulnerability scan output."
+    ],
+    "difficulty": 1,
+    "topics": ["Data sources"]
+  },
+  {
+    "id": "q-4.9-007",
+    "objective": "4.9",
+    "stem": "An analyst must determine whether network traffic to a web server matched a known exploit signature and whether the device blocked it. A plain firewall log shows only that port 443 traffic was permitted. Which source should the analyst consult?",
+    "options": [
+      "Packet capture archives for the day",
+      "The DHCP server's lease log",
+      "Badge reader logs",
+      "IPS logs"
+    ],
+    "answers": [3],
+    "explanations": [
+      "A capture holds the traffic but does not itself say whether a device matched a signature or dropped it.",
+      "Leases map addresses to devices and do not describe attack signatures.",
+      "Badge logs are about physical access and unrelated to network attacks.",
+      "IPS logs record signature matches and the action taken, such as drop or alert, which the permit-only firewall entry cannot show."
+    ],
+    "difficulty": 3,
+    "topics": ["Log data"]
+  },
+  {
+    "id": "q-4.9-008",
+    "objective": "4.9",
+    "stem": "A single laptop is suspected of running malware. Which TWO data sources would MOST directly show what happened on that laptop? (Choose two.)",
+    "options": [
+      "Endpoint protection (EDR or antivirus) logs",
+      "Physical badge reader logs",
+      "The vulnerability scanner's schedule",
+      "The laptop's operating system logs"
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "These record detections, process activity and the actions taken on the host.",
+      "These record door access, not what happened on the laptop.",
+      "The schedule says when scans run and not what the malware did.",
+      "OS logs show process, logon, service and system events that help reconstruct what happened."
+    ],
+    "difficulty": 2,
+    "topics": ["Log data", "Data sources"]
+  },
+  {
+    "id": "q-4.9-009",
+    "objective": "4.9",
+    "stem": "A SOC manager wants a continuously updating at-a-glance view of alert volumes, top sources and trends on a wall display. Which data source BEST fits?",
+    "options": [
+      "A forensic disk image",
+      "A packet capture file",
+      "A dashboard",
+      "A vulnerability scan template"
+    ],
+    "answers": [2],
+    "explanations": [
+      "An image preserves a drive for investigation and is not a live monitoring view.",
+      "A capture is raw traffic data that is not suited to at-a-glance viewing.",
+      "Dashboards present live or near-live summaries of security data for quick monitoring.",
+      "A template defines scan settings and displays no trends."
+    ],
+    "difficulty": 1,
+    "topics": ["Data sources"]
+  },
+  {
+    "id": "q-4.9-010",
+    "objective": "4.9",
+    "stem": "Auditors require a summary of failed logins and privilege changes delivered to them by email on the first of every month without an analyst having to run any queries. Which data source BEST meets this requirement?",
+    "options": [
+      "A real-time dashboard on the SOC wall",
+      "An automated report",
+      "A packet capture of the login server",
+      "A hex dump of the authentication binary"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A dashboard is for live monitoring and does not deliver a scheduled summary to auditors.",
+      "Scheduled reports compile and distribute results on a set cadence without manual effort.",
+      "A capture holds raw traffic and does not summarize events for auditors.",
+      "This is a low-level analysis of a program and says nothing about login activity."
+    ],
+    "difficulty": 3,
+    "topics": ["Data sources"]
+  },
+  {
+    "id": "q-4.9-011",
+    "objective": "4.9",
+    "stem": "A user of a custom order-management application changed the shipping address on several orders and denies it. The network and firewall logs show only normal traffic. Which source BEST identifies which authenticated account made each change?",
+    "options": [
+      "Application logs",
+      "Firewall logs",
+      "DNS query logs",
+      "Vulnerability scan results"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Application logs record user actions inside the application, tied to the account and the time.",
+      "Firewall logs show connections but not actions within the application.",
+      "DNS logs show name lookups, not what a user did after connecting.",
+      "Scans list weaknesses and do not record user actions."
+    ],
+    "difficulty": 2,
+    "topics": ["Log data"]
+  },
+  {
+    "id": "q-4.9-012",
+    "objective": "4.9",
+    "stem": "A team needs months of data showing which hosts communicated with each other, when, and how much data moved, but storing full packet captures that long is too costly. Which source is the BEST fit?",
+    "options": [
+      "Full packet captures with payloads",
+      "Endpoint antivirus quarantine lists",
+      "Network flow logs",
+      "File metadata from shared drives"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Captures give full detail but are exactly what is too costly to keep for months.",
+      "Those list quarantined files, not network conversations.",
+      "Flow records summarize conversations, such as addresses, ports and byte counts, at a small fraction of the storage a full capture needs.",
+      "File metadata describes documents and not communications between hosts."
+    ],
+    "difficulty": 3,
+    "topics": ["Log data", "Data sources"]
+  }
+]
