@@ -312,7 +312,7 @@
       "id": "c-terms-domain-1-044",
       "objective": "1.4",
       "front": "Steganography versus encryption: what distinguishes them?",
-      "back": "Encryption makes the data unreadable but visibly present. Steganography hides the existence of the message inside another file, such as an image. SY0-701 groups steganography with tokenization and data masking as obfuscation techniques; encryption is a separate control.",
+      "back": "Encryption makes the data unreadable but visibly present. Steganography hides the existence of the message inside another file, such as an image. Steganography, tokenization and data masking are obfuscation techniques; encryption is treated as a separate control.",
       "topics": ["Obfuscation"]
     },
     {
