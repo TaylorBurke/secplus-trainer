@@ -95,7 +95,7 @@ describe('deck picker', () => {
     await store.saveCardProgress('c-beta-001', future)
     renderPage([decks[1]])
     expect(await screen.findByText('Nothing due right now')).toBeInTheDocument()
-    expect(screen.getByText(/Your next review is due in/)).toBeInTheDocument()
+    expect(screen.getByText(/Next review is due in/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Study All due' })).toBeDisabled()
   })
 })
@@ -311,6 +311,8 @@ describe('review session', () => {
   })
 })
 
+const idle = { due: 0, newAvailable: 0, reviewedToday: 0 }
+
 describe('empty session', () => {
   it('shows an empty state with a way back', async () => {
     const onExit = vi.fn()
@@ -319,8 +321,7 @@ describe('empty session', () => {
       <ReviewSession
         store={store}
         items={[]}
-        counts={{ due: 0, newAvailable: 0, reviewedToday: 0 }}
-        nextDue={Date.now() + 3_600_000}
+        summarize={(at) => ({ counts: idle, unseen: 0, nextDue: at + 3_600_000 })}
         onExit={onExit}
       />,
     )
@@ -328,5 +329,81 @@ describe('empty session', () => {
     expect(screen.getByText(/Next review is due in 1h/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Back to decks' }))
     expect(onExit).toHaveBeenCalled()
+  })
+
+  it('says the new-card limit was reached when unseen cards remain', () => {
+    render(
+      <ReviewSession
+        store={store}
+        items={[]}
+        summarize={() => ({ counts: idle, unseen: 2 })}
+        onExit={() => {}}
+      />,
+    )
+    expect(screen.getByText('New-card limit reached for today')).toBeInTheDocument()
+    expect(screen.getByText(/2 unseen cards remain/)).toBeInTheDocument()
+    expect(screen.queryByText('Nothing to review')).not.toBeInTheDocument()
+  })
+})
+
+describe('timing', () => {
+  const items = [{ card: decks[1].cards[0], deck: 'beta' }]
+
+  it('grades at the time of the click and summarises at the time it finishes', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      const summarize = vi.fn((at: number) => ({
+        counts: idle,
+        unseen: 0,
+        nextDue: at + 120_000,
+      }))
+      const user = userEvent.setup()
+      render(
+        <ProgressStoreProvider store={store}>
+          <ReviewSession store={store} items={items} summarize={summarize} onExit={() => {}} />
+        </ProgressStoreProvider>,
+      )
+      const shown = Date.now()
+      vi.setSystemTime(shown + 30 * 60_000)
+      await user.keyboard(' 3')
+      await screen.findByText('Session complete')
+      const later = shown + 30 * 60_000
+      const saved = (await store.get('cardProgress', 'c-beta-001'))?.fsrs as {
+        lastReview: number
+        due: number
+      }
+      expect(saved.lastReview).toBe(later)
+      expect(saved.due).toBeGreaterThan(later)
+      expect(summarize).toHaveBeenLastCalledWith(later)
+      expect(screen.getByText(/Next review is due in 2m/)).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+describe('new-card limit', () => {
+  it('tells the picker apart from nothing at all', async () => {
+    await store.updateSettings({ newCardLimit: 0 })
+    renderPage()
+    expect(await screen.findByText('New-card limit reached for today')).toBeInTheDocument()
+    expect(screen.getByText(/3 unseen cards remain/)).toBeInTheDocument()
+    expect(screen.queryByText('Nothing due right now')).not.toBeInTheDocument()
+  })
+})
+
+describe('undo guard', () => {
+  it('still undoes when the stored state only differs in key order', async () => {
+    const user = await startBeta()
+    await user.keyboard(' 3')
+    await screen.findByText('Session complete')
+    const stored = (await store.get('cardProgress', 'c-beta-001'))!.fsrs as Record<string, never>
+    await store.saveCardProgress(
+      'c-beta-001',
+      Object.fromEntries(Object.entries(stored).reverse()) as never,
+    )
+    await user.click(screen.getByRole('button', { name: 'Undo last grade' }))
+    await screen.findByText('Card 1 of 1')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 })

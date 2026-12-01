@@ -3,6 +3,7 @@ import {
   CardChangedError,
   CardReviewInProgressError,
   CARD_GRADES,
+  sameCardState,
   formatInterval,
   previewReview,
   rateCard,
@@ -15,6 +16,7 @@ import type { ProgressStore } from '../../store'
 
 const nowMs = () => Date.now()
 import { Badge, Button, Card, EmptyState, ProgressBar } from '../ui'
+import { emptyState, nextLine } from './messages'
 import { useReviewShortcuts } from './useReviewShortcuts'
 
 const GRADE_LABEL: Record<CardGrade, string> = {
@@ -43,20 +45,29 @@ interface LastGrade {
   next: StoredCardState
 }
 
+export interface SessionSummary {
+  counts: CardCounts
+  /** Cards never reviewed (the daily new-card limit may hide them). */
+  unseen: number
+  /** Epoch ms of the next card that becomes due, if any. */
+  nextDue?: number
+}
+
 export interface ReviewSessionProps {
   store: ProgressStore
   /** The queue for this session, fixed when it started. */
   items: readonly QueueItem[]
-  /** What is still due or new after the latest grade (live from the store). */
-  counts: CardCounts
-  /** Epoch ms of the next card that becomes due, if any. */
-  nextDue?: number
+  /**
+   * What is left at time `at` (epoch ms), from the store's current state:
+   * called each render, so the summary reflects the moment it is shown.
+   */
+  summarize: (at: number) => SessionSummary
   onExit: () => void
 }
 
 const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
-export function ReviewSession({ store, items, counts, nextDue, onExit }: ReviewSessionProps) {
+export function ReviewSession({ store, items, summarize, onExit }: ReviewSessionProps) {
   const [index, setIndex] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const [shownAt, setShownAt] = useState(nowMs)
@@ -68,6 +79,7 @@ export function ReviewSession({ store, items, counts, nextDue, onExit }: ReviewS
   const [pending, setPending] = useState(false)
   const busy = useRef(false)
 
+  const summary = summarize(shownAt)
   const item = items[index] as QueueItem | undefined
   const done = index >= items.length
   const previews = useMemo(
@@ -88,8 +100,9 @@ export function ReviewSession({ store, items, counts, nextDue, onExit }: ReviewS
     setError(undefined)
     setNotice(undefined)
     try {
+      // Graded at the time of the click, not when the card was shown.
       const { previous, next } = await rateCard(store, item.card.id, g, {
-        now: shownAt,
+        now: nowMs(),
         expected: item.state,
       })
       setTally((t) => ({ ...t, [g]: t[g] + 1 }))
@@ -123,7 +136,7 @@ export function ReviewSession({ store, items, counts, nextDue, onExit }: ReviewS
       // write: the store has no conditional save, so a write landing between
       // the two is not caught.)
       const stored = await store.get('cardProgress', last.cardId)
-      if (JSON.stringify(stored?.fsrs ?? null) !== JSON.stringify(last.next)) {
+      if (!sameCardState(stored?.fsrs, last.next)) {
         setNotice('That card changed somewhere else, so undo was skipped.')
         setLast(undefined)
         return
@@ -171,8 +184,13 @@ export function ReviewSession({ store, items, counts, nextDue, onExit }: ReviewS
     return (
       <div className="flex flex-col gap-4">
         <EmptyState
-          title="Nothing to review"
-          description={nextLine(nextDue)}
+          {...emptyState(
+            summary.unseen,
+            summary.nextDue,
+            shownAt,
+            'Nothing to review',
+            'There are no cards to review for this selection.',
+          )}
           action={<Button onClick={onExit}>Back to decks</Button>}
         />
       </div>
@@ -201,7 +219,8 @@ export function ReviewSession({ store, items, counts, nextDue, onExit }: ReviewS
             ))}
           </ul>
           <p className="text-sm text-text-muted">
-            {counts.due} due now, {counts.newAvailable} new available. {nextLine(nextDue)}
+            {summary.counts.due} due now, {summary.counts.newAvailable} new available.{' '}
+            {nextLine(summary.nextDue, shownAt)}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button onClick={onExit}>Back to decks</Button>
@@ -282,10 +301,4 @@ export function ReviewSession({ store, items, counts, nextDue, onExit }: ReviewS
       </div>
     </div>
   )
-}
-
-function nextLine(nextDue: number | undefined): string {
-  return nextDue === undefined
-    ? 'No other reviews are scheduled yet.'
-    : `Next review is due in ${formatInterval(nextDue - Date.now())}.`
 }

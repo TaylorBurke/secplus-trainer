@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   buildCardCounts,
+  countUnseen,
   dueQueue,
-  formatInterval,
   indexCardStates,
   nextDueTime,
   normaliseNewCardLimit,
@@ -13,6 +13,7 @@ import type { Deck } from '../../lib/content'
 import { content } from '../../lib/content/loader'
 import { useProgressList, useProgressStore, useSettings } from '../../store'
 import { Button, Card, EmptyState } from '../ui'
+import { emptyState } from './messages'
 import { ReviewSession } from './ReviewSession'
 
 export interface CardsPageProps {
@@ -36,7 +37,6 @@ const REFRESH_MS = 30_000
 interface Active {
   filter: CardFilter
   items: QueueItem[]
-  at: number
 }
 
 export function CardsPage({
@@ -77,9 +77,8 @@ export function CardsPage({
     setStarting(true)
     setStartError(undefined)
     try {
-      const at = nowMs()
-      const queue = await dueQueue(store, decks, { ...filter, now: at })
-      setActive({ filter, items: queue.items, at })
+      const queue = await dueQueue(store, decks, { ...filter, now: nowMs() })
+      setActive({ filter, items: queue.items })
     } catch (e) {
       setStartError(`Could not load the cards: ${e instanceof Error ? e.message : String(e)}`)
     } finally {
@@ -110,8 +109,11 @@ export function CardsPage({
         key={JSON.stringify(active.filter) + active.items.length}
         store={store}
         items={active.items}
-        counts={buildCardCounts({ decks, states, now: active.at, newLimit, ...active.filter })}
-        nextDue={nextDueTime(decks, states, active.at, active.filter)}
+        summarize={(at) => ({
+          counts: buildCardCounts({ decks, states, now: at, newLimit, ...active.filter }),
+          unseen: countUnseen(decks, states, active.filter),
+          nextDue: nextDueTime(decks, states, at, active.filter),
+        })}
         onExit={exit}
       />
     )
@@ -158,12 +160,13 @@ export function CardsPage({
 
       {nothing && (
         <EmptyState
-          title="Nothing due right now"
-          description={
-            next === undefined
-              ? 'There are no cards to review for this selection.'
-              : `Your next review is due in ${formatInterval(next - now)}.`
-          }
+          {...emptyState(
+            countUnseen(decks, states, base),
+            next,
+            now,
+            'Nothing due right now',
+            'There are no cards to review for this selection.',
+          )}
         />
       )}
 
