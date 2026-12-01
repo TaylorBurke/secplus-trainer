@@ -35,10 +35,13 @@ export function QuizPage({
   questions = content.questions,
   domains = bundledDomains,
   rng,
+  initialObjective,
 }: {
   questions?: readonly Question[]
   domains?: readonly DomainInfo[]
   rng?: Rng | number | string
+  /** Opens setup on "By objective" with this objective picked (from `?objective=`). */
+  initialObjective?: string
 }) {
   const { store, error: storeError } = useProgressStore()
   const progress = useProgressList('questionProgress')
@@ -140,6 +143,7 @@ export function QuizPage({
       <Setup
         questions={questions}
         domains={domains}
+        initialObjective={initialObjective}
         ready={!progress.loading || storeError !== undefined}
         storeError={storeError?.message}
         onStart={start}

@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { QuizPage } from './quiz/QuizPage'
 import { Badge, Card, EmptyState, ProgressBar } from './components/ui'
 import { CardsPage } from './components/cards/CardsPage'
 import { PbqPage } from './components/pbq/PbqPage'
+import { ObjectivesPage } from './objectives/ObjectivesPage'
 
 const linkButton =
   'inline-flex min-h-11 items-center justify-center rounded-md bg-accent px-4 text-sm font-semibold text-accent-contrast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
@@ -33,22 +34,32 @@ export const Home = () => (
     </Card>
   </Page>
 )
-export const Quiz = () => (
-  <Page title="Quiz">
-    <QuizPage />
-  </Page>
-)
-export const Cards = () => (
-  <Page title="Cards">
-    <CardsPage />
-  </Page>
-)
+export const Quiz = () => {
+  const [params] = useSearchParams()
+  return (
+    <Page title="Quiz">
+      <QuizPage initialObjective={params.get('objective') ?? undefined} />
+    </Page>
+  )
+}
+export const Cards = () => {
+  const [params] = useSearchParams()
+  return (
+    <Page title="Cards">
+      <CardsPage initialObjective={params.get('objective') ?? undefined} />
+    </Page>
+  )
+}
 export const Pbq = () => (
   <Page title="PBQs">
     <PbqPage />
   </Page>
 )
-export const Objectives = () => <Page title="Objectives" />
+export const Objectives = () => (
+  <Page title="Objectives">
+    <ObjectivesPage />
+  </Page>
+)
 export const Settings = () => <Page title="Settings" />
 
 export const NotFound = () => (

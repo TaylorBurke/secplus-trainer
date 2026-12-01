@@ -38,10 +38,14 @@ beforeEach(async () => {
 
 afterEach(() => store.close())
 
-function renderPage(d: Deck[] = decks) {
+function renderPage(d: Deck[] = decks, initialObjective?: string) {
   return render(
     <ProgressStoreProvider store={store}>
-      <CardsPage decks={d} objectiveTitles={new Map([['1.1', 'Compare controls']])} />
+      <CardsPage
+        decks={d}
+        objectiveTitles={new Map([['1.1', 'Compare controls']])}
+        initialObjective={initialObjective}
+      />
     </ProgressStoreProvider>,
   )
 }
@@ -423,5 +427,18 @@ describe('undo guard', () => {
     await user.click(screen.getByRole('button', { name: 'Undo last grade' }))
     await screen.findByText('Card 1 of 1')
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+})
+
+describe('initialObjective', () => {
+  it('preselects the objective', async () => {
+    renderPage(decks, '2.2')
+    expect(await screen.findByLabelText('Objective')).toHaveValue('2.2')
+    expect(screen.getByTestId('all-new')).toHaveTextContent('1 new')
+  })
+
+  it('ignores an unknown objective', async () => {
+    renderPage(decks, '9.9')
+    expect(await screen.findByLabelText('Objective')).toHaveValue('')
   })
 })

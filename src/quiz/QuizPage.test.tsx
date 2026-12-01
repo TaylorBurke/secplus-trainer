@@ -50,6 +50,26 @@ const answerWrong = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole('radio', { name: /^\d\s*B$/ }))
 
 describe('quiz setup', () => {
+  it('presets by objective from initialObjective', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <ProgressStoreProvider store={store}>
+          <QuizPage
+            questions={makeBank({ '1.1': 1, '2.1': 2 })}
+            domains={domains}
+            rng={1}
+            initialObjective="2.1"
+          />
+        </ProgressStoreProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('radio', { name: /By objective/ })).toBeChecked()
+    expect(screen.getByLabelText('Objective')).toHaveValue('2.1')
+    await start(user)
+    expect(screen.getByText('Objective 2.1')).toBeInTheDocument()
+  })
+
   it('offers every mode and length', () => {
     setup()
     for (const name of ['Mixed', 'By domain', 'By objective', 'Weak areas', 'Unseen']) {

@@ -54,17 +54,19 @@ function Choice({
 export function Setup({
   questions,
   domains,
+  initialObjective,
   ready,
   storeError,
   onStart,
 }: {
   questions: readonly Question[]
   domains: readonly DomainInfo[]
+  initialObjective?: string
   ready: boolean
   storeError?: string
   onStart: (filter: QuizFilter, length: number) => void
 }) {
-  const [mode, setMode] = useState<Mode>('all')
+  const [mode, setMode] = useState<Mode>(initialObjective ? 'objective' : 'all')
   const [length, setLength] = useState<number>(SESSION_LENGTHS[0])
 
   const withQuestions = useMemo(() => new Set(questions.map((q) => q.objective)), [questions])
@@ -74,7 +76,7 @@ export function Setup({
   )
   // Keep the picks valid when the lists change: fall back to the first option.
   const [domainPick, setDomain] = useState('')
-  const [objectivePick, setObjective] = useState('')
+  const [objectivePick, setObjective] = useState(initialObjective ?? '')
   const domain = domainOptions.some((d) => d.id === domainPick)
     ? domainPick
     : (domainOptions[0]?.id ?? '')
