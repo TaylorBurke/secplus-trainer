@@ -7,6 +7,7 @@ export {
   indexCardStates,
   newCardsRemaining,
   newCardsStartedToday,
+  normaliseNewCardLimit,
   type CardCounts,
   type CardFilter,
   type DueQueue,
@@ -14,10 +15,13 @@ export {
   type QueueItem,
 } from './queue'
 export {
+  CardChangedError,
+  CardReviewInProgressError,
   cardCounts,
   dueQueue,
   getNewCardLimit,
   rateCard,
+  type RateOptions,
   type RateResult,
   type StudyOptions,
 } from './study'
