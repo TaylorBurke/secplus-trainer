@@ -35,11 +35,11 @@
       },
       {
         "id": "manual-review",
-        "label": "Daily manual review of logs from an unpatchable legacy controller that is segmented from the main network"
+        "label": "Isolating a legacy controller on its own VLAN behind a strict allow-list firewall, adopted because the vendor patch cannot be installed"
       },
       {
         "id": "reimage",
-        "label": "Reimaging a laptop after malware was removed from the network"
+        "label": "Reimaging an infected laptop to restore it to a known-good state"
       },
       {
         "id": "motion-sensor",
@@ -86,5 +86,5 @@
       "motion-sensor": "detective"
     }
   },
-  "explanation": "Badge reader: it stops unapproved people from entering, so it is preventive. Login banner: it discourages by warning, it does not stop anyone technically, so it is deterrent. IDS alert and motion sensor: both only notice and report an event that is already happening, so both are detective (neither blocks anything). Restoring from backup and reimaging a laptop: both return a system to a good state after an incident, so both are corrective. Acceptable use policy: it directs behaviour by stating what is required, so it is directive. Manual log review of an unpatchable legacy controller: the normal control (patching) is not possible, so this is a substitute that offsets the weakness, which makes it compensating."
+  "explanation": "Badge reader: it stops unapproved people from entering, so it is preventive. Login banner: it discourages by warning, it does not stop anyone technically, so it is deterrent. IDS alert and motion sensor: both only notice and report an event that is already happening, so both are detective (neither blocks anything). Restoring from backup and reimaging an infected laptop: both return a system to a good state after an incident, so both are corrective. Acceptable use policy: it directs behaviour by stating what is required, so it is directive. Isolating the legacy controller behind a strict allow-list firewall: the normal control (patching) cannot be applied, so this is an alternative that offsets the unfixed weakness, which makes it compensating."
 }
