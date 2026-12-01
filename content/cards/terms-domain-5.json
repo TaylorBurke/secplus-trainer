@@ -1,0 +1,265 @@
+{
+  "deck": "terms-domain-5",
+  "title": "Terms: security program management (domain 5)",
+  "cards": [
+    {
+      "id": "c-terms-domain-5-001",
+      "objective": "5.1",
+      "front": "Policy vs. standard vs. procedure vs. guideline",
+      "back": "Policy: what must be done and why, set by management. Standard: the specific measurable requirement. Procedure: the step-by-step how-to. Guideline: optional advice.",
+      "topics": ["Policies"]
+    },
+    {
+      "id": "c-terms-domain-5-002",
+      "objective": "5.1",
+      "front": "Acceptable use policy (AUP)",
+      "back": "Defines what users may and may not do with company systems and data. Staff usually sign it.",
+      "topics": ["Policies"]
+    },
+    {
+      "id": "c-terms-domain-5-003",
+      "objective": "5.1",
+      "front": "Business continuity vs. disaster recovery plan",
+      "back": "The business continuity plan keeps critical business functions running through a disruption. The disaster recovery plan restores IT systems and data afterwards.",
+      "topics": ["Policies"]
+    },
+    {
+      "id": "c-terms-domain-5-004",
+      "objective": "5.1",
+      "front": "Change management",
+      "back": "A formal process to request, assess, approve, test and record changes, with a rollback plan. It cuts the risk of outage from unplanned change.",
+      "topics": ["Procedures"]
+    },
+    {
+      "id": "c-terms-domain-5-005",
+      "objective": "5.1",
+      "front": "Governance structure types",
+      "back": "Boards, committees and government entities. Centralized governance sets policy from one place; decentralized pushes decisions to business units.",
+      "topics": ["Types of governance structures"]
+    },
+    {
+      "id": "c-terms-domain-5-006",
+      "objective": "5.1",
+      "front": "Data owner, steward, custodian, controller and processor",
+      "back": "Owner: accountable for the data and its classification. Steward: manages quality and handling. Custodian: runs the technical controls. Controller decides why data is processed; processor handles it on the controller's behalf.",
+      "topics": ["Roles and responsibilities for systems and data"]
+    },
+    {
+      "id": "c-terms-domain-5-007",
+      "objective": "5.2",
+      "front": "Qualitative vs. quantitative risk analysis",
+      "back": "Qualitative rates risk by rank (high, medium, low). Quantitative uses numbers and currency, such as SLE and ALE.",
+      "topics": ["Risk assessment"]
+    },
+    {
+      "id": "c-terms-domain-5-008",
+      "objective": "5.2",
+      "front": "SLE, ARO and ALE formulas",
+      "back": "SLE (single loss expectancy) = asset value x exposure factor. ARO (annualized rate of occurrence) is how many times a year it is expected. ALE = SLE x ARO.",
+      "topics": ["Risk analysis"]
+    },
+    {
+      "id": "c-terms-domain-5-009",
+      "objective": "5.2",
+      "front": "Risk appetite vs. risk tolerance",
+      "back": "Appetite: the overall amount and type of risk the organization is willing to accept to reach its goals. Tolerance: the acceptable variation around a particular objective or limit.",
+      "topics": ["Risk appetite"]
+    },
+    {
+      "id": "c-terms-domain-5-010",
+      "objective": "5.2",
+      "front": "Risk appetite postures",
+      "back": "Expansionary: willing to take more risk for growth. Conservative: prefers low risk. Neutral: balanced between the two.",
+      "topics": ["Risk appetite"]
+    },
+    {
+      "id": "c-terms-domain-5-011",
+      "objective": "5.2",
+      "front": "Four risk responses",
+      "back": "Mitigate (reduce), transfer (shift, such as insurance), avoid (stop the activity), accept (live with it).",
+      "topics": ["Risk management strategies"]
+    },
+    {
+      "id": "c-terms-domain-5-012",
+      "objective": "5.2",
+      "front": "Inherent vs. residual risk",
+      "back": "Inherent risk is the risk before any controls. Residual risk is what remains after controls are applied.",
+      "topics": ["Risk analysis"]
+    },
+    {
+      "id": "c-terms-domain-5-013",
+      "objective": "5.2",
+      "front": "Risk register",
+      "back": "A record of identified risks with owner, likelihood, impact, planned response and status. It is the main tool for tracking and reporting risk.",
+      "topics": ["Risk register"]
+    },
+    {
+      "id": "c-terms-domain-5-014",
+      "objective": "5.2",
+      "front": "RTO vs. RPO",
+      "back": "RTO (recovery time objective): the maximum time a system can be down. RPO (recovery point objective): the maximum amount of data loss, measured in time, since the last good copy.",
+      "topics": ["Business impact analysis"]
+    },
+    {
+      "id": "c-terms-domain-5-015",
+      "objective": "5.2",
+      "front": "MTTR vs. MTBF vs. MTD",
+      "back": "MTTR: mean time to repair, how long a fix takes. MTBF: mean time between failures, how reliable it is. MTD: maximum tolerable downtime before the business is harmed.",
+      "topics": ["Business impact analysis"]
+    },
+    {
+      "id": "c-terms-domain-5-016",
+      "objective": "5.2",
+      "front": "Business impact analysis (BIA)",
+      "back": "Identifies critical functions and the effect of their loss. It produces the RTO, RPO and priorities for recovery.",
+      "topics": ["Business impact analysis"]
+    },
+    {
+      "id": "c-terms-domain-5-017",
+      "objective": "5.3",
+      "front": "Due diligence",
+      "back": "Researching a vendor's security posture before signing. It reduces the risk of poor controls or a conflict of interest.",
+      "topics": ["Vendor selection"]
+    },
+    {
+      "id": "c-terms-domain-5-018",
+      "objective": "5.3",
+      "front": "MOU vs. MOA",
+      "back": "A memorandum of understanding states shared intent, usually non-binding. A memorandum of agreement is more formal and binding.",
+      "topics": ["Agreement types"]
+    },
+    {
+      "id": "c-terms-domain-5-019",
+      "objective": "5.3",
+      "front": "MSA vs. SOW",
+      "back": "A master service agreement sets general terms for ongoing work. A statement of work defines the scope, deliverables and timelines of a specific job.",
+      "topics": ["Agreement types"]
+    },
+    {
+      "id": "c-terms-domain-5-020",
+      "objective": "5.3",
+      "front": "SLA",
+      "back": "Service level agreement: the measurable service levels, such as uptime, that a provider commits to, with penalties for missing them.",
+      "topics": ["Agreement types"]
+    },
+    {
+      "id": "c-terms-domain-5-021",
+      "objective": "5.3",
+      "front": "NDA",
+      "back": "Non-disclosure agreement: a contract forbidding sharing of confidential information. Used with vendors, staff and partners.",
+      "topics": ["Agreement types"]
+    },
+    {
+      "id": "c-terms-domain-5-022",
+      "objective": "5.3",
+      "front": "BPA",
+      "back": "Business partners agreement: sets out how partners share profit, loss, responsibilities and exit terms.",
+      "topics": ["Agreement types"]
+    },
+    {
+      "id": "c-terms-domain-5-023",
+      "objective": "5.3",
+      "front": "Security questionnaires",
+      "back": "Standard sets of questions a vendor answers to show its controls. A cheap, early way to compare vendors.",
+      "topics": ["Questionnaires"]
+    },
+    {
+      "id": "c-terms-domain-5-024",
+      "objective": "5.3",
+      "front": "Rules of engagement",
+      "back": "Defines the scope, timing, methods and limits of a test, such as a penetration test, and who to contact. It must be agreed before the work.",
+      "topics": ["Rules of engagement"]
+    },
+    {
+      "id": "c-terms-domain-5-025",
+      "objective": "5.4",
+      "front": "Consequences of non-compliance",
+      "back": "Fines, sanctions, loss of license, reputational damage and loss of contracts.",
+      "topics": ["Consequences of non-compliance"]
+    },
+    {
+      "id": "c-terms-domain-5-026",
+      "objective": "5.4",
+      "front": "Due diligence vs. due care",
+      "back": "Due diligence: investigating before acting. Due care: doing what a reasonable person would to protect assets day to day.",
+      "topics": ["Compliance monitoring"]
+    },
+    {
+      "id": "c-terms-domain-5-027",
+      "objective": "5.4",
+      "front": "GDPR",
+      "back": "The EU General Data Protection Regulation: governs personal data of people in the EU. It gives rights such as access and erasure.",
+      "topics": ["Privacy"]
+    },
+    {
+      "id": "c-terms-domain-5-028",
+      "objective": "5.4",
+      "front": "Right to be forgotten",
+      "back": "A data subject's right to ask for personal data to be erased, in certain conditions. A GDPR right.",
+      "topics": ["Privacy"]
+    },
+    {
+      "id": "c-terms-domain-5-029",
+      "objective": "5.5",
+      "front": "Internal vs. external audit",
+      "back": "Internal is done by the organization's own staff, to check controls and prepare. External is performed by an independent party, and carries more weight with regulators and customers.",
+      "topics": ["Internal audits and assessments"]
+    },
+    {
+      "id": "c-terms-domain-5-030",
+      "objective": "5.5",
+      "front": "Attestation in audits",
+      "back": "An auditor's formal opinion that a statement or control is accurate. A SOC 2 report is an example.",
+      "topics": ["Attestation"]
+    },
+    {
+      "id": "c-terms-domain-5-031",
+      "objective": "5.5",
+      "front": "Penetration test environments",
+      "back": "Known environment (white box): full information. Partially known (gray box): some information. Unknown (black box): none.",
+      "topics": ["Penetration testing"]
+    },
+    {
+      "id": "c-terms-domain-5-032",
+      "objective": "5.5",
+      "front": "Active vs. passive reconnaissance",
+      "back": "Active reconnaissance interacts with the target, such as port scanning, so it can be detected. Passive gathers publicly available information without touching the target.",
+      "topics": ["Penetration testing"]
+    },
+    {
+      "id": "c-terms-domain-5-033",
+      "objective": "5.6",
+      "front": "Phishing, vishing and smishing",
+      "back": "Phishing is by email, vishing by voice call, smishing by SMS text. All trick a victim into giving up data or access.",
+      "topics": ["Phishing awareness"]
+    },
+    {
+      "id": "c-terms-domain-5-034",
+      "objective": "5.6",
+      "front": "Phishing simulation",
+      "back": "Sending fake phishing emails to staff to measure who clicks, and training those who do. It is for education, not punishment.",
+      "topics": ["Phishing awareness"]
+    },
+    {
+      "id": "c-terms-domain-5-035",
+      "objective": "5.6",
+      "front": "Insider threat indicators",
+      "back": "Unusual hours, large data transfers, accessing systems not part of their job, or sudden policy violations.",
+      "topics": ["Anomalous behavior recognition"]
+    },
+    {
+      "id": "c-terms-domain-5-036",
+      "objective": "5.6",
+      "front": "Role-based training",
+      "back": "Training tailored to a role, such as extra training for admins or finance staff, because their risk differs.",
+      "topics": ["User guidance and training"]
+    },
+    {
+      "id": "c-terms-domain-5-037",
+      "objective": "5.6",
+      "front": "Security awareness program development",
+      "back": "Set goals, find the audience's needs, build the content and measure it. It should be updated as threats change.",
+      "topics": ["Development"]
+    }
+  ]
+}
