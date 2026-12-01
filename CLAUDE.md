@@ -19,6 +19,7 @@ Security+ study app (React, Vite, TypeScript, Tailwind). See README.md for the d
 - `src/lib/` pure logic (scheduling, scoring); no React or DOM, unit tested
 - `content/` JSON content (questions, cards, PBQs, objectives); authoring guide in content/README.md
 - `src/lib/content/` content schemas, inferred types, validator and loader
+- `src/lib/store/` + `src/store/` progress store (IndexedDB) and its React hooks; `src/lib/sync/` + `src/sync/` client sync and `useSyncStatus` (README "Client sync")
 - `scripts/` Node scripts run with tsx
 - `functions/` Cloudflare Pages Functions (`functions/_lib/` shared logic and tests; typed by `tsconfig.functions.json` with Workers types)
 
