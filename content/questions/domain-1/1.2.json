@@ -111,7 +111,7 @@
   {
     "id": "q-1.2-013",
     "objective": "1.2",
-    "stem": "Which physical control is specifically designed to let only one person pass at a time and so prevent tailgating into a secure area?",
+    "stem": "Which physical control prevents tailgating into a secure area by holding each entrant between two interlocking doors until that person is verified?",
     "options": [
       "Bollard",
       "Access control vestibule",
@@ -123,7 +123,7 @@
       "Bollards stop vehicles from approaching a building. They do not control individuals entering the door.",
       "A vestibule (mantrap) has two interlocked doors, so only authenticated people pass and followers are held back.",
       "A motion sensor detects movement and alerts, but it does not stop someone following through the door.",
-      "A badge reader checks the first person's credential, but a follower can still walk in while the door is open, so it does not stop tailgating on its own."
+      "A badge reader checks the first person's credential, but it controls a single door, so a follower can still walk in while it is open."
     ],
     "difficulty": 1,
     "topics": ["Physical security"]
@@ -218,14 +218,14 @@
     "objective": "1.2",
     "stem": "An attacker compromises a laptop that is connected over VPN and then moves freely between internal servers. Which change, in line with Zero Trust, would MOST directly limit this movement?",
     "options": [
-      "Add stricter inbound rules to the perimeter firewall and the VPN concentrator",
+      "Add stricter perimeter and VPN rules, then trust traffic once it is inside",
       "Require MFA when the VPN session starts, then trust the session until it ends",
       "Place all internal servers in one trusted zone behind the VPN",
       "Verify every request and grant access per resource, not per network"
     ],
     "answers": [3],
     "explanations": [
-      "The attacker is already inside on a legitimate VPN session. Perimeter rules filter traffic at the edge and do not stop movement between internal servers.",
+      "This still grants trust by network location. The attacker is already inside on a legitimate VPN session, so tighter edge rules do nothing to stop movement between internal servers.",
       "Verifying once at connection time and then trusting the whole session is the implicit trust Zero Trust rejects. The compromised laptop already passed that check.",
       "A single trusted zone is exactly what lets a compromised device roam. It widens access instead of limiting it.",
       "Zero Trust re-evaluates trust for each request and limits a session to specific resources, so a compromised device cannot roam between servers."

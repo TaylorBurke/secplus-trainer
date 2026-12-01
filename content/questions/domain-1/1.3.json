@@ -62,7 +62,7 @@
   {
     "id": "q-1.3-007",
     "objective": "1.3",
-    "stem": "After a certificate was replaced on a load balancer, a partner integration failed because the partner had pinned the old certificate. Which step would MOST likely have prevented the outage?",
+    "stem": "After a certificate was replaced on a load balancer, a partner integration failed because the partner had pinned the old certificate. Which step, taken before deployment, would MOST likely have prevented the outage?",
     "options": [
       "Issuing the new certificate with a longer validity period",
       "Scheduling the change inside an approved, low-traffic maintenance window",
@@ -73,7 +73,7 @@
     "explanations": [
       "Validity length has nothing to do with the failure. The partner rejected the new certificate because it was not the one they had pinned.",
       "Timing does not remove the dependency. The partner would still fail whenever the certificate changed.",
-      "A backout plan shortens the outage after it starts, but it does not prevent the break from happening.",
+      "A backout plan limits how long the outage lasts by speeding recovery, but the partner integration would still break when the certificate changed, so it does not prevent the outage.",
       "Mapping dependencies would have revealed the partner's pinned certificate, so the new one could be shared and the pin updated before the change."
     ],
     "difficulty": 3,

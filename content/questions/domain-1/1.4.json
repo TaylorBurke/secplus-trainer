@@ -62,7 +62,7 @@
   {
     "id": "q-1.4-010",
     "objective": "1.4",
-    "stem": "After a TLS handshake completes, which type of key encrypts the bulk of the data in the session, and why?",
+    "stem": "After a TLS handshake completes, which key actually encrypts the bulk application data sent in the session, and why?",
     "options": [
       "The server's public key, because it is shared with every client",
       "An ephemeral Diffie-Hellman key pair, because it provides forward secrecy",
@@ -72,7 +72,7 @@
     "answers": [2],
     "explanations": [
       "Asymmetric operations are too slow for bulk data, so they are used only to establish the session key.",
-      "Ephemeral Diffie-Hellman lets both sides agree on a shared secret with forward secrecy during the handshake, but the bulk data is encrypted with the symmetric key derived from it.",
+      "Not the answer: ephemeral Diffie-Hellman keys never encrypt the session data. They only let both sides agree on a shared secret, with forward secrecy, during the handshake. The symmetric session key derived from that secret does the bulk encryption.",
       "The handshake uses asymmetric methods to establish a shared key, then the session uses fast symmetric encryption for the data.",
       "The CA's private key is used only to sign certificates and is never involved in session encryption."
     ],
@@ -217,14 +217,14 @@
   {
     "id": "q-1.4-018",
     "objective": "1.4",
-    "stem": "A security researcher hides a secret message inside the pixel data of a photograph so that observers do not realize a message exists. Which obfuscation technique is this?",
-    "options": ["Tokenization", "Steganography", "Data masking", "Base64 encoding"],
+    "stem": "A security researcher hides a secret message inside the pixel data of a photograph so that observers do not realize a message exists at all. Which technique conceals the existence of the message in this way?",
+    "options": ["Tokenization", "Steganography", "Data masking", "Symmetric encryption"],
     "answers": [1],
     "explanations": [
       "Tokenization replaces sensitive values with substitute tokens. It does not hide a message inside media.",
       "Steganography conceals the very existence of a message inside another file such as an image.",
       "Masking replaces parts of a value, such as showing only the last four digits. It does not embed hidden data.",
-      "Base64 changes how data looks, but anyone can see the encoded text and decode it. It does not hide the existence of a message inside an image."
+      "Encryption makes the content unreadable, but the ciphertext is plainly visible, so observers still know a message exists."
     ],
     "difficulty": 2,
     "topics": ["Obfuscation"]
