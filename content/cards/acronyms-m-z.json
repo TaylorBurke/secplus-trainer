@@ -6,7 +6,7 @@
       "id": "c-acronyms-m-z-001",
       "objective": "3.2",
       "front": "MAC (media access control)",
-      "back": "Media Access Control. The hardware address burned into a network interface, used at layer 2 on the local segment and often filtered for port security.",
+      "back": "Media Access Control. The layer 2 sublayer that controls access to the network medium. Its MAC address, assigned to each network interface by the manufacturer (and easy to spoof), identifies hosts on the local segment and is often filtered for port security.",
       "topics": ["Connectivity"]
     },
     {
@@ -74,7 +74,7 @@
       "id": "c-acronyms-m-z-011",
       "objective": "1.2",
       "front": "MSCHAP",
-      "back": "Microsoft Challenge-Handshake Authentication Protocol. A challenge-response protocol used in PPP and PEAP; version 1 and weak configurations are crackable.",
+      "back": "Microsoft Challenge-Handshake Authentication Protocol. A challenge-response protocol used in PPP and inside PEAP. Both versions are weak: a captured MS-CHAPv2 exchange can be cracked offline, so it should only run inside a protected TLS tunnel.",
       "topics": ["Authenticating people and systems"]
     },
     {
@@ -249,7 +249,7 @@
       "id": "c-acronyms-m-z-036",
       "objective": "2.3",
       "front": "OWASP",
-      "back": "Open Worldwide Application Security Project. A nonprofit that publishes web security guidance, including the Top 10 list of common web risks.",
+      "back": "Open Worldwide Application Security Project (formerly Open Web Application Security Project). A nonprofit that publishes web security guidance, including the Top 10 list of common web risks.",
       "topics": ["Web-based vulnerabilities"]
     },
     {
@@ -466,7 +466,7 @@
       "id": "c-acronyms-m-z-067",
       "objective": "4.8",
       "front": "RAM",
-      "back": "Random Access Memory. Volatile working memory whose contents vanish at power-off, so forensics captures it first.",
+      "back": "Random Access Memory. Volatile working memory whose contents vanish at power-off, so forensics captures it early: after CPU registers and cache, before disk.",
       "topics": ["Digital forensics"]
     },
     {

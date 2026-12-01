@@ -7,7 +7,7 @@
     "Alerting and monitoring tools",
     "Monitoring computing resources"
   ],
-  "prompt": "A SIEM raised four alerts overnight. Triage them using the exhibit and answer the questions.",
+  "prompt": "A SIEM raised four alerts in the last 24 hours. Triage them using the exhibit and answer the questions.",
   "payload": {
     "exhibits": [
       {

@@ -51,7 +51,7 @@
         "id": "compromise",
         "kind": "lines",
         "exhibit": "auth",
-        "prompt": "Select the line that shows the attacker gaining access.",
+        "prompt": "Select the line that shows the attacker successfully authenticating.",
         "explanation": "The Accepted password entry for deploy from 203.0.113.45 is the first success after the failures. The next line is the session being opened, not the authentication itself."
       },
       {
