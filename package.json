@@ -14,6 +14,7 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "validate:content": "tsx scripts/validate-content.ts",
+    "content:report": "tsx scripts/content-report.ts",
     "pages:dev": "npm run build && wrangler pages dev dist --port 8788",
     "hash-passphrase": "tsx scripts/hash-passphrase.ts"
   },
