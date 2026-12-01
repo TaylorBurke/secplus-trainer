@@ -216,6 +216,17 @@ describe('review session', () => {
     await screen.findByText('Card 2 of 3')
   })
 
+  it('U undoes the last grade from the keyboard', async () => {
+    const user = await startAll()
+    await user.keyboard('u') // nothing to undo yet
+    expect(screen.getByText('Card 1 of 3')).toBeInTheDocument()
+    await user.keyboard(' 3')
+    await screen.findByText('Card 2 of 3')
+    await user.keyboard('u')
+    await screen.findByText('Card 1 of 3')
+    expect(screen.getByText('Answer to Alpha one')).toBeInTheDocument()
+  })
+
   it('ends with a summary, updates the picker counts and allows undo', async () => {
     const user = await startAll()
     await user.keyboard(' 3')
