@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CardChangedError,
   CardReviewInProgressError,
@@ -13,6 +13,7 @@ import {
   type StoredCardState,
 } from '../../lib/cards'
 import type { ProgressStore } from '../../store'
+import { requestSync } from '../../sync'
 
 const nowMs = () => Date.now()
 import { Badge, Button, Card, EmptyState, ProgressBar } from '../ui'
@@ -82,6 +83,11 @@ export function ReviewSession({ store, items, summarize, onExit }: ReviewSession
   const summary = summarize(shownAt)
   const item = items[index] as QueueItem | undefined
   const done = index >= items.length
+
+  // Session over: sync the reviews (debounced; does nothing without a passphrase).
+  useEffect(() => {
+    if (done && items.length > 0) requestSync()
+  }, [done, items.length])
   const previews = useMemo(
     () => (item && revealed ? previewReview(item.state, shownAt) : undefined),
     [item, revealed, shownAt],

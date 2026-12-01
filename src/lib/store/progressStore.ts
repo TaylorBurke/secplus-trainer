@@ -6,6 +6,7 @@ import {
   openProgressDb,
   type Migration,
   type ProgressDb,
+  type StoredMeta,
 } from './schema'
 import {
   EXPORT_FORMAT,
@@ -127,6 +128,31 @@ export interface ProgressStore {
 
   getMeta(): Promise<Meta>
   setLastSyncAt(at: number): Promise<void>
+  /**
+   * The sync passphrase saved on this device, or null. It is stored
+   * unencrypted in IndexedDB meta: device-local, never exported, imported,
+   * merged or synced.
+   */
+  getSyncPassphrase(): Promise<string | null>
+  /**
+   * Saves (trimmed) or, with null, removes the sync passphrase. It must be
+   * printable ASCII, since it is sent in an HTTP header. Emits a `meta` change.
+   */
+  setSyncPassphrase(passphrase: string | null): Promise<void>
+  /**
+   * Remembers (as a SHA-256 hash, device-local) that the server rejected
+   * `passphrase`. Shared by every tab and kept across reloads, so automatic
+   * syncs stop retrying a bad passphrase; `setSyncPassphrase` clears it.
+   * Writes only if `passphrase` is still the saved one (checked in the same
+   * transaction), so a sync that raced a passphrase change can't mark the new
+   * one. Returns whether it wrote. Without Web Crypto (an insecure context)
+   * the marker is off: this does nothing and returns false.
+   */
+  markSyncPassphraseRejected(passphrase: string): Promise<boolean>
+  /** Clears the marker, but only if it is for `passphrase` (say, one that just worked). */
+  clearSyncPassphraseRejected(passphrase: string): Promise<void>
+  /** True if `passphrase` is the one marked as rejected (always false without Web Crypto). */
+  isSyncPassphraseRejected(passphrase: string): Promise<boolean>
 
   /** Every synced record as one JSON-safe blob (meta excluded). */
   exportAll(): Promise<ProgressExport>
@@ -134,7 +160,9 @@ export interface ProgressStore {
   importAll(blob: unknown): Promise<void>
   /**
    * Merges a remote blob item by item: `activity` takes the per-device union,
-   * every other store keeps whichever version is newer (last write wins).
+   * question and PBQ histories take the union of attempts (de-duplicated by
+   * `at`, capped), and every other store keeps whichever version is newer
+   * (last write wins). See `mergeRecord`.
    */
   mergeRecords(remote: unknown): Promise<MergeResult>
 
@@ -163,6 +191,39 @@ export function activityTotals(
     total.pbqs += c.pbqs
   }
   return total
+}
+
+/** Longest sync passphrase accepted. */
+export const MAX_PASSPHRASE_LENGTH = 512
+// Printable ASCII: it goes in an `Authorization` header, which can't carry other characters.
+const PRINTABLE_ASCII = /^[\x20-\x7e]+$/
+
+/**
+ * True if `passphrase` (already trimmed) can be saved and sent: 1 to
+ * `MAX_PASSPHRASE_LENGTH` printable ASCII characters. It travels in an HTTP
+ * header, which can't carry anything else (same rule as `hash-passphrase`).
+ */
+export function isSyncPassphrase(passphrase: unknown): passphrase is string {
+  return (
+    typeof passphrase === 'string' &&
+    passphrase.length <= MAX_PASSPHRASE_LENGTH &&
+    PRINTABLE_ASCII.test(passphrase)
+  )
+}
+
+/**
+ * SHA-256 of `text` as hex, or null when Web Crypto is unavailable (an
+ * insecure context such as plain HTTP on a LAN address) or fails.
+ */
+async function sha256Hex(text: string): Promise<string | null> {
+  const subtle = (globalThis.crypto as Crypto | undefined)?.subtle
+  if (!subtle) return null
+  try {
+    const digest = await subtle.digest('SHA-256', new TextEncoder().encode(text))
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+  } catch {
+    return null
+  }
 }
 
 function byId<T extends { id: string }>(a: T, b: T): number {
@@ -257,6 +318,21 @@ export async function openProgressStore(
     await tx.done
     emit({ store, id })
     return next
+  }
+
+  /**
+   * Read-modify-write of the meta record; emits a `meta` change. `build`
+   * returns undefined to leave the record as it is (nothing written or emitted).
+   */
+  async function updateMeta(build: (m: StoredMeta) => StoredMeta | undefined): Promise<boolean> {
+    assertOpen()
+    const tx = db.transaction('meta', 'readwrite')
+    const m = await tx.store.get(META_KEY)
+    const next = m && build(m)
+    if (next) await tx.store.put(next, META_KEY)
+    await tx.done
+    if (next) emit({ store: 'meta' })
+    return next !== undefined
   }
 
   /** `prev` with `count` added to this device's tally of `kind`. */
@@ -450,17 +526,70 @@ export async function openProgressStore(
       assertOpen()
       const m = await db.get('meta', META_KEY)
       if (!m) throw new Error('Progress store meta record is missing')
-      return m
+      // Never hand out the passphrase with the rest of meta.
+      return { deviceId: m.deviceId, lastSyncAt: m.lastSyncAt, schemaVersion: m.schemaVersion }
     },
 
     async setLastSyncAt(at) {
       requireTimestamp('at', at)
+      await updateMeta((m) => ({ ...m, lastSyncAt: at }))
+    },
+
+    async getSyncPassphrase() {
       assertOpen()
-      const tx = db.transaction('meta', 'readwrite')
-      const m = await tx.store.get(META_KEY)
-      if (m) await tx.store.put({ ...m, lastSyncAt: at }, META_KEY)
-      await tx.done
-      emit({ store: 'meta' })
+      return (await db.get('meta', META_KEY))?.syncPassphrase ?? null
+    },
+
+    async setSyncPassphrase(passphrase) {
+      if (passphrase === null) {
+        await updateMeta((m) => {
+          const next = { ...m }
+          delete next.syncPassphrase
+          delete next.syncRejectedHash
+          return next
+        })
+        return
+      }
+      const clean = typeof passphrase === 'string' ? passphrase.trim() : ''
+      if (!isSyncPassphrase(clean)) {
+        throw new TypeError(
+          `Sync passphrase must be 1 to ${MAX_PASSPHRASE_LENGTH} printable ASCII characters`,
+        )
+      }
+      await updateMeta((m) => {
+        const next = { ...m, syncPassphrase: clean }
+        delete next.syncRejectedHash
+        return next
+      })
+    },
+
+    async markSyncPassphraseRejected(passphrase) {
+      // Hash first: only IndexedDB requests may be awaited inside the transaction.
+      const hash = await sha256Hex(passphrase)
+      if (hash === null) return false
+      return updateMeta((m) =>
+        m.syncPassphrase === passphrase && m.syncRejectedHash !== hash
+          ? { ...m, syncRejectedHash: hash }
+          : undefined,
+      )
+    },
+
+    async clearSyncPassphraseRejected(passphrase) {
+      const hash = await sha256Hex(passphrase)
+      if (hash === null) return
+      await updateMeta((m) => {
+        if (m.syncRejectedHash !== hash) return undefined
+        const next = { ...m }
+        delete next.syncRejectedHash
+        return next
+      })
+    },
+
+    async isSyncPassphraseRejected(passphrase) {
+      assertOpen()
+      const stored = (await db.get('meta', META_KEY))?.syncRejectedHash
+      if (stored === undefined) return false
+      return stored === (await sha256Hex(passphrase))
     },
 
     async exportAll() {
