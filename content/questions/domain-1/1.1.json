@@ -1,0 +1,127 @@
+[
+  {
+    "id": "q-1.1-006",
+    "objective": "1.1",
+    "stem": "A web application firewall is configured to drop any request that matches a known SQL injection pattern before it reaches the application. Which control type BEST describes this?",
+    "options": ["Detective", "Corrective", "Preventive", "Directive"],
+    "answers": [2],
+    "explanations": [
+      "A detective control only identifies and reports activity as it occurs. This WAF rule blocks the request outright.",
+      "Corrective controls repair damage or restore normal operation after an incident. Nothing is being repaired here.",
+      "The WAF stops the malicious request from ever reaching the application, so it blocks the incident before it happens.",
+      "A directive control tells people what they must or must not do, such as a policy. A WAF rule is enforced by a device, not by instruction."
+    ],
+    "difficulty": 1,
+    "topics": ["Preventive controls", "Control categories: technical"]
+  },
+  {
+    "id": "q-1.1-007",
+    "objective": "1.1",
+    "stem": "A security team reviews authentication logs every morning and runs a monthly security awareness session for staff. Which control category do these day-to-day activities MOST directly fall under?",
+    "options": ["Operational", "Technical", "Managerial", "Physical"],
+    "answers": [0],
+    "explanations": [
+      "Operational controls are carried out by people as part of daily activity, such as log review, awareness training and procedures.",
+      "Technical controls are implemented in systems, such as encryption or firewalls. Here people perform the activity.",
+      "Managerial controls govern risk through policy, assessment and planning, not the routine execution of tasks.",
+      "Physical controls protect facilities and equipment, such as locks and barriers. Neither activity involves the physical environment."
+    ],
+    "difficulty": 2,
+    "topics": ["Control categories: operational"]
+  },
+  {
+    "id": "q-1.1-008",
+    "objective": "1.1",
+    "stem": "While hardening a data center, a team adds the items below. Which two additions are physical controls? (Choose two.)",
+    "options": [
+      "Full-disk encryption on laptops",
+      "A badge-controlled door on the server room",
+      "An acceptable use policy",
+      "A video surveillance camera covering the server room entrance"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "Encryption is implemented in software and is a technical control, even though it protects a physical device.",
+      "A locked, badge-controlled door is a physical barrier that prevents unauthorized entry.",
+      "A policy is documented guidance, which is a managerial (and directive) control rather than a physical one.",
+      "Cameras monitor the physical environment and record who enters, which makes them a physical detective control."
+    ],
+    "difficulty": 1,
+    "topics": ["Control categories: physical", "Preventive controls", "Detective controls"]
+  },
+  {
+    "id": "q-1.1-009",
+    "objective": "1.1",
+    "stem": "A company publishes a policy stating that all remote access must use multifactor authentication and that employees must never share credentials. Which control type does this policy represent?",
+    "options": ["Preventive", "Detective", "Compensating", "Directive"],
+    "answers": [3],
+    "explanations": [
+      "A preventive control physically or technically stops an action. The policy states a rule but does not itself block anything.",
+      "Detective controls discover violations, for example through log review. The policy does not look for anything.",
+      "Compensating controls substitute for a control that cannot be applied. No primary control is missing in this scenario.",
+      "A directive control tells people what is required or forbidden. A policy that mandates behavior is the classic example."
+    ],
+    "difficulty": 2,
+    "topics": ["Directive controls", "Control categories: managerial"]
+  },
+  {
+    "id": "q-1.1-010",
+    "objective": "1.1",
+    "stem": "A policy states that all laptops must use full-disk encryption, and the IT team enables BitLocker on every laptop to comply. Which statement correctly categorizes the policy and the BitLocker deployment?",
+    "options": [
+      "The policy is an operational control and BitLocker is a technical control",
+      "The policy is a managerial control and BitLocker is a technical control",
+      "The policy is a managerial control and BitLocker is a physical control",
+      "The policy is a technical control and BitLocker is a managerial control"
+    ],
+    "answers": [1],
+    "explanations": [
+      "BitLocker is technical, but a written policy that sets requirements is managerial. Operational controls are the day-to-day activities carried out by people.",
+      "The policy sets requirements and direction (managerial, directive), while BitLocker is a control implemented in the operating system (technical, preventive).",
+      "The policy is managerial, but BitLocker is software and is not a physical barrier, so it is technical.",
+      "The categories are reversed. The policy is managerial and the software feature is technical."
+    ],
+    "difficulty": 3,
+    "topics": [
+      "Control categories: managerial",
+      "Control categories: technical",
+      "Directive controls",
+      "Preventive controls"
+    ]
+  },
+  {
+    "id": "q-1.1-011",
+    "objective": "1.1",
+    "stem": "A data center installs motion sensors that sound an alarm in the security office when movement is detected in the cage area after hours. Which control type does the sensor BEST represent?",
+    "options": ["Detective", "Preventive", "Corrective", "Directive"],
+    "answers": [0],
+    "explanations": [
+      "The sensor does not stop anyone. It identifies a possible intrusion and alerts staff, which is the purpose of a detective control.",
+      "A preventive control, such as a locked cage, would stop the entry. The sensor only reports it.",
+      "Corrective controls fix damage or restore systems after an event. The sensor does not remediate anything.",
+      "Directive controls are instructions such as policies and procedures, not detection hardware."
+    ],
+    "difficulty": 2,
+    "topics": ["Detective controls", "Control categories: physical"]
+  },
+  {
+    "id": "q-1.1-012",
+    "objective": "1.1",
+    "stem": "A company posts visible signs reading \"Premises monitored by CCTV\" at its entrances and also records the camera footage. Which pair of control types does the signage and the recording serve?",
+    "options": [
+      "The signs are detective and the recordings are deterrent",
+      "The signs are preventive and the recordings are corrective",
+      "The signs are deterrent and the recordings are detective",
+      "The signs are directive and the recordings are compensating"
+    ],
+    "answers": [2],
+    "explanations": [
+      "The roles are reversed. Signs cannot identify an event, and recorded footage does not discourage anyone who cannot see it.",
+      "Signs do not physically stop anyone, and recordings do not repair or restore anything.",
+      "Signs discourage would-be intruders from trying (deterrent), while recorded footage lets staff identify what happened (detective).",
+      "The signs are not internal instructions for staff, and the recordings are not substituting for a failed control."
+    ],
+    "difficulty": 3,
+    "topics": ["Deterrent controls", "Detective controls", "Control categories: physical"]
+  }
+]
