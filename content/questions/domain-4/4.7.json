@@ -26,7 +26,7 @@
     "options": [
       "Eliminating the need to ever patch the deployed systems",
       "Guaranteeing that the template itself contains no misconfigurations or mistakes",
-      "Consistent, secure baseline configuration across every deployment",
+      "Enforcing a consistent, secure baseline across every deployment",
       "Replacing the need for logging and monitoring"
     ],
     "answers": [2],

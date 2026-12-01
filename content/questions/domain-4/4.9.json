@@ -2,9 +2,9 @@
   {
     "id": "q-4.9-003",
     "objective": "4.9",
-    "stem": "An analyst needs to learn whether an internal host was allowed to connect to an external IP address on the internet and which firewall rule permitted it. Which data source is MOST useful?",
+    "stem": "An analyst needs to learn whether an internal host was allowed to connect to an external IP address on the internet and which rule permitted it. Which data source is MOST useful?",
     "options": [
-      "The firewall's connection logs",
+      "Firewall traffic logs",
       "DNS query logs",
       "Vulnerability scan results",
       "DHCP lease logs"

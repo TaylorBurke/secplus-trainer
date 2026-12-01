@@ -232,18 +232,18 @@
   {
     "id": "q-4.6-016",
     "objective": "4.6",
-    "stem": "Security wants to stop users from cycling through a small set of passwords to get around a required change. Which pair of settings would BEST prevent this?",
+    "stem": "Security wants to stop users from cycling through a small set of passwords to get around a required change. Which configuration would BEST prevent this?",
     "options": [
       "Password history together with a minimum password age",
-      "Password expiration alone",
-      "Account lockout threshold",
+      "Password expiration together with an account lockout threshold",
+      "Account lockout together with a longer minimum password length",
       "Password complexity rules requiring symbols and mixed case"
     ],
     "answers": [0],
     "explanations": [
       "Correct. History blocks reuse of recent passwords and minimum age stops users from changing repeatedly to return to an old one.",
-      "Expiration forces changes but does nothing to stop a user from reusing an earlier password.",
-      "Lockout limits guessing attempts and has no effect on password reuse.",
+      "Expiration forces changes and lockout limits guessing, but neither stops a user from going back to an earlier password.",
+      "Lockout limits guessing and length adds strength; neither has any effect on password reuse.",
       "Complexity rules control what a password must contain but do nothing to stop a user returning to an earlier password."
     ],
     "difficulty": 2,

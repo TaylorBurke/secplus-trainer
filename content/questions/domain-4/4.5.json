@@ -205,26 +205,6 @@
     "topics": ["Email security"]
   },
   {
-    "id": "q-4.5-015",
-    "objective": "4.5",
-    "stem": "A file integrity monitoring (FIM) agent alerts that the SSH daemon binary on a Linux server has changed, although no patch was scheduled. How did the FIM tool MOST likely detect the change?",
-    "options": [
-      "It matched the binary against an antivirus database of known malware",
-      "It saw the binary being copied out of the network in outbound traffic",
-      "It compared the file's current hash with a known-good baseline hash",
-      "It noticed the server's CPU utilization rise above its normal baseline"
-    ],
-    "answers": [2],
-    "explanations": [
-      "Signature matching is how antivirus finds known malware; FIM flags any change to a monitored file, malicious or not.",
-      "Watching outbound data is a DLP or network monitoring function; FIM examines the file on the host.",
-      "Correct. FIM stores cryptographic hashes and attributes of monitored files and alerts when a recomputed hash no longer matches the baseline.",
-      "Resource monitoring can hint at malware but cannot tell which file changed."
-    ],
-    "difficulty": 2,
-    "topics": ["File integrity monitoring"]
-  },
-  {
     "id": "q-4.5-016",
     "objective": "4.5",
     "stem": "An unmanaged contractor laptop is plugged into a conference room wall jack. The organization wants it kept off the production VLAN unless its operating system is patched and its antimalware is running. Which solution does this?",
@@ -323,5 +303,25 @@
     ],
     "difficulty": 2,
     "topics": ["User behavior analytics"]
+  },
+  {
+    "id": "q-4.5-021",
+    "objective": "4.5",
+    "stem": "A file integrity monitoring (FIM) agent alerts that the SSH daemon binary on a Linux server has changed, although no patch was scheduled. How did the FIM tool MOST likely detect the change?",
+    "options": [
+      "It matched the binary against an antivirus database of known malware",
+      "It saw the binary being copied out of the network in outbound traffic",
+      "It compared the file's current hash with a known-good baseline hash",
+      "It noticed the server's CPU utilization rise above its normal baseline"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Signature matching is how antivirus finds known malware; FIM flags any change to a monitored file, malicious or not.",
+      "Watching outbound data is a DLP or network monitoring function; FIM examines the file on the host.",
+      "Correct. FIM stores cryptographic hashes and attributes of monitored files and alerts when a recomputed hash no longer matches the baseline.",
+      "Resource monitoring can hint at malware but cannot tell which file changed."
+    ],
+    "difficulty": 2,
+    "topics": ["File integrity monitoring"]
   }
 ]

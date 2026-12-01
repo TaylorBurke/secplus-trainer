@@ -55,7 +55,7 @@
     "stem": "During a phishing incident, several employees did not know whom to tell and waited two days before reporting the message. Which action would BEST reduce this problem in the future?",
     "options": [
       "Remove email access from all users",
-      "Regular awareness training plus one simple, well-known way to report suspicious email",
+      "Provide awareness training plus one simple, well-known way to report suspicious email",
       "Add a longer password requirement",
       "Deploy a stricter email gateway that filters more phishing messages before users see them"
     ],
