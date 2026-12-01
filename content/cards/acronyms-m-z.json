@@ -1,0 +1,1113 @@
+{
+  "deck": "acronyms-m-z",
+  "title": "Acronyms M–Z",
+  "cards": [
+    {
+      "id": "c-acronyms-m-z-001",
+      "objective": "3.2",
+      "front": "MAC (media access control)",
+      "back": "Media Access Control. The hardware address burned into a network interface, used at layer 2 on the local segment and often filtered for port security.",
+      "topics": ["Connectivity"]
+    },
+    {
+      "id": "c-acronyms-m-z-002",
+      "objective": "3.1",
+      "front": "MAN",
+      "back": "Metropolitan Area Network. A network spanning a city or campus area, larger than a LAN but smaller than a WAN.",
+      "topics": ["Network infrastructure"]
+    },
+    {
+      "id": "c-acronyms-m-z-003",
+      "objective": "2.4",
+      "front": "MBR",
+      "back": "Master Boot Record. The first sector of a legacy-partitioned disk that holds the boot code; boot-sector malware targets it."
+    },
+    {
+      "id": "c-acronyms-m-z-004",
+      "objective": "1.4",
+      "front": "MD5",
+      "back": "Message Digest 5. A 128-bit hash function with known collisions, so it is unsuitable for security uses and only fine for casual integrity checks.",
+      "topics": ["Hashing"]
+    },
+    {
+      "id": "c-acronyms-m-z-005",
+      "objective": "4.5",
+      "front": "MDR",
+      "back": "Managed Detection and Response. An outsourced service where a provider monitors your environment and responds to threats for you."
+    },
+    {
+      "id": "c-acronyms-m-z-006",
+      "objective": "4.1",
+      "front": "MFD",
+      "back": "Multifunction Device. A printer, scanner, copier and fax in one box; it is a networked computer that needs patching and hardening.",
+      "topics": ["Hardening targets"]
+    },
+    {
+      "id": "c-acronyms-m-z-007",
+      "objective": "4.1",
+      "front": "MFP",
+      "back": "Multifunction Printer. Another name for an MFD: a network-connected printer with storage and services that attackers can abuse.",
+      "topics": ["Hardening targets"]
+    },
+    {
+      "id": "c-acronyms-m-z-008",
+      "objective": "2.2",
+      "front": "MMS",
+      "back": "Multimedia Messaging Service. The mobile messaging system that carries pictures, audio and video, and a possible delivery path for malicious content.",
+      "topics": ["Message-based vectors"]
+    },
+    {
+      "id": "c-acronyms-m-z-009",
+      "objective": "5.3",
+      "front": "MOA",
+      "back": "Memorandum of Agreement. A formal agreement in which the parties commit to specific responsibilities, more binding than an MOU.",
+      "topics": ["Agreement types"]
+    },
+    {
+      "id": "c-acronyms-m-z-010",
+      "objective": "3.2",
+      "front": "MPLS",
+      "back": "Multiprotocol Label Switching. A carrier technology that forwards packets by short labels along pre-set paths, commonly used for private WAN links.",
+      "topics": ["Connectivity"]
+    },
+    {
+      "id": "c-acronyms-m-z-011",
+      "objective": "1.2",
+      "front": "MSCHAP",
+      "back": "Microsoft Challenge-Handshake Authentication Protocol. A challenge-response protocol used in PPP and PEAP; version 1 and weak configurations are crackable.",
+      "topics": ["Authenticating people and systems"]
+    },
+    {
+      "id": "c-acronyms-m-z-012",
+      "objective": "3.1",
+      "front": "MSP",
+      "back": "Managed Service Provider. A third party that runs part of a customer's IT operations, so its access becomes part of the customer's risk.",
+      "topics": ["Third-party vendors"]
+    },
+    {
+      "id": "c-acronyms-m-z-013",
+      "objective": "3.1",
+      "front": "MSSP",
+      "back": "Managed Security Service Provider. A third party that runs security functions such as monitoring or firewall management for a customer.",
+      "topics": ["Third-party vendors"]
+    },
+    {
+      "id": "c-acronyms-m-z-014",
+      "objective": "5.2",
+      "front": "MTBF",
+      "back": "Mean Time Between Failures. The average operating time between failures of a repairable system, a measure of reliability.",
+      "topics": ["Business impact analysis"]
+    },
+    {
+      "id": "c-acronyms-m-z-015",
+      "objective": "5.2",
+      "front": "MTTF",
+      "back": "Mean Time To Failure. The average life expectancy of a non-repairable component, such as a drive, before it fails.",
+      "topics": ["Business impact analysis"]
+    },
+    {
+      "id": "c-acronyms-m-z-016",
+      "objective": "5.2",
+      "front": "MTTR",
+      "back": "Mean Time To Repair (or Recover). The average time it takes to restore a failed system or service to working order.",
+      "topics": ["Business impact analysis"]
+    },
+    {
+      "id": "c-acronyms-m-z-017",
+      "objective": "3.1",
+      "front": "MTU",
+      "back": "Maximum Transmission Unit. The largest packet size an interface will send without fragmenting; VPN encapsulation overhead can force it lower.",
+      "topics": ["Network infrastructure"]
+    },
+    {
+      "id": "c-acronyms-m-z-018",
+      "objective": "3.4",
+      "front": "NAS",
+      "back": "Network Attached Storage. A file-level storage device shared over the network, often used as a backup target.",
+      "topics": ["Backups"]
+    },
+    {
+      "id": "c-acronyms-m-z-019",
+      "objective": "5.3",
+      "front": "NDA",
+      "back": "Non-Disclosure Agreement. A contract that legally binds parties to keep specified information confidential.",
+      "topics": ["Agreement types"]
+    },
+    {
+      "id": "c-acronyms-m-z-020",
+      "objective": "4.1",
+      "front": "NFC",
+      "back": "Near-Field Communication. A very short-range wireless technology used for contactless payments and tags, open to skimming and relay attacks.",
+      "topics": ["Connection methods"]
+    },
+    {
+      "id": "c-acronyms-m-z-021",
+      "objective": "3.1",
+      "front": "NFV",
+      "back": "Network Functions Virtualization. Running network functions such as firewalls and routers as software on standard servers instead of dedicated boxes.",
+      "topics": ["Virtualization"]
+    },
+    {
+      "id": "c-acronyms-m-z-022",
+      "objective": "3.2",
+      "front": "NGFW",
+      "back": "Next-Generation Firewall. A firewall that adds application awareness, user identity and built-in intrusion prevention to stateful filtering.",
+      "topics": ["Firewall types"]
+    },
+    {
+      "id": "c-acronyms-m-z-023",
+      "objective": "4.5",
+      "front": "NIDS",
+      "back": "Network Intrusion Detection System. A sensor that watches network traffic for attacks and raises alerts without blocking.",
+      "topics": ["IDS/IPS"]
+    },
+    {
+      "id": "c-acronyms-m-z-024",
+      "objective": "4.5",
+      "front": "NIPS",
+      "back": "Network Intrusion Prevention System. An inline sensor that inspects network traffic and can drop malicious packets as they pass.",
+      "topics": ["IDS/IPS"]
+    },
+    {
+      "id": "c-acronyms-m-z-025",
+      "objective": "5.1",
+      "front": "NIST",
+      "back": "National Institute of Standards and Technology. The US agency whose publications, such as the CSF and SP 800 series, are widely used security frameworks.",
+      "topics": ["External considerations"]
+    },
+    {
+      "id": "c-acronyms-m-z-026",
+      "objective": "2.5",
+      "front": "NTFS",
+      "back": "New Technology File System. The Windows file system that supports per-file permissions (ACLs), encryption (EFS) and journaling.",
+      "topics": ["Access control"]
+    },
+    {
+      "id": "c-acronyms-m-z-027",
+      "objective": "2.3",
+      "front": "NTLM",
+      "back": "NT LAN Manager. A legacy Windows challenge-response authentication protocol, weak against pass-the-hash and relay attacks.",
+      "topics": ["Operating system (OS)-based vulnerabilities"]
+    },
+    {
+      "id": "c-acronyms-m-z-028",
+      "objective": "4.9",
+      "front": "NTP",
+      "back": "Network Time Protocol. Synchronizes clocks across devices so log timestamps line up during investigations.",
+      "topics": ["Log data"]
+    },
+    {
+      "id": "c-acronyms-m-z-029",
+      "objective": "1.4",
+      "front": "OCSP",
+      "back": "Online Certificate Status Protocol. A real-time check of whether one certificate is revoked, lighter than downloading a full CRL.",
+      "topics": ["Certificates"]
+    },
+    {
+      "id": "c-acronyms-m-z-030",
+      "objective": "1.4",
+      "front": "OID",
+      "back": "Object Identifier. A dotted-number name that uniquely identifies an object type, such as a certificate extension or key usage.",
+      "topics": ["Certificates"]
+    },
+    {
+      "id": "c-acronyms-m-z-031",
+      "objective": "4.5",
+      "front": "OS",
+      "back": "Operating System. The core software that manages hardware and runs applications; patching and hardening it is a baseline control.",
+      "topics": ["Operating system security"]
+    },
+    {
+      "id": "c-acronyms-m-z-032",
+      "objective": "3.1",
+      "front": "OSI",
+      "back": "Open Systems Interconnection. The seven-layer reference model for describing how network communication is divided into functions.",
+      "topics": ["Network infrastructure"]
+    },
+    {
+      "id": "c-acronyms-m-z-033",
+      "objective": "3.1",
+      "front": "OSPF",
+      "back": "Open Shortest Path First. A link-state interior routing protocol that routers use to share topology and compute best paths.",
+      "topics": ["Network infrastructure"]
+    },
+    {
+      "id": "c-acronyms-m-z-034",
+      "objective": "3.1",
+      "front": "OT",
+      "back": "Operational Technology. Hardware and software that monitors or controls physical processes, such as factory equipment and utilities.",
+      "topics": ["Industrial control systems (ICS)/SCADA"]
+    },
+    {
+      "id": "c-acronyms-m-z-035",
+      "objective": "4.3",
+      "front": "OVAL",
+      "back": "Open Vulnerability and Assessment Language. A standard language for describing system state and checking for vulnerabilities or misconfigurations.",
+      "topics": ["Identification methods"]
+    },
+    {
+      "id": "c-acronyms-m-z-036",
+      "objective": "2.3",
+      "front": "OWASP",
+      "back": "Open Worldwide Application Security Project. A nonprofit that publishes web security guidance, including the Top 10 list of common web risks.",
+      "topics": ["Web-based vulnerabilities"]
+    },
+    {
+      "id": "c-acronyms-m-z-037",
+      "objective": "1.4",
+      "front": "P12",
+      "back": "PKCS #12. A password-protected file format (also .pfx) that bundles a certificate with its private key and chain.",
+      "topics": ["Certificates"]
+    },
+    {
+      "id": "c-acronyms-m-z-038",
+      "objective": "3.1",
+      "front": "P2P",
+      "back": "Peer-to-Peer. A model where nodes share resources directly with each other without a central server.",
+      "topics": ["Centralized vs. decentralized"]
+    },
+    {
+      "id": "c-acronyms-m-z-039",
+      "objective": "3.1",
+      "front": "PaaS",
+      "back": "Platform as a Service. A cloud model where the provider runs the OS and runtime and the customer deploys applications and data.",
+      "topics": ["Cloud"]
+    },
+    {
+      "id": "c-acronyms-m-z-040",
+      "objective": "4.5",
+      "front": "PAC",
+      "back": "Proxy Auto-Configuration. A script that tells a browser which proxy to use for each URL.",
+      "topics": ["Web filter"]
+    },
+    {
+      "id": "c-acronyms-m-z-041",
+      "objective": "4.6",
+      "front": "PAP",
+      "back": "Password Authentication Protocol. A simple PPP authentication method that sends the username and password in cleartext.",
+      "topics": ["Password concepts"]
+    },
+    {
+      "id": "c-acronyms-m-z-042",
+      "objective": "3.2",
+      "front": "PAT",
+      "back": "Port Address Translation. A form of NAT that maps many private hosts to one public IP by using different port numbers.",
+      "topics": ["Connectivity"]
+    },
+    {
+      "id": "c-acronyms-m-z-043",
+      "objective": "1.4",
+      "front": "PBKDF2",
+      "back": "Password-Based Key Derivation Function 2. Stretches a password by running a hash many times with a salt, slowing brute-force guessing.",
+      "topics": ["Key stretching"]
+    },
+    {
+      "id": "c-acronyms-m-z-044",
+      "objective": "3.1",
+      "front": "PBX",
+      "back": "Private Branch Exchange. An organization's internal telephone switching system, a target for toll fraud and call interception.",
+      "topics": ["Network infrastructure"]
+    },
+    {
+      "id": "c-acronyms-m-z-045",
+      "objective": "4.9",
+      "front": "PCAP",
+      "back": "Packet Capture. A recording of raw network packets, or the file format that stores them, used to analyze traffic in detail.",
+      "topics": ["Data sources"]
+    },
+    {
+      "id": "c-acronyms-m-z-046",
+      "objective": "5.4",
+      "front": "PCI DSS",
+      "back": "Payment Card Industry Data Security Standard. A contractual standard for organizations that store, process or transmit cardholder data.",
+      "topics": ["Compliance monitoring"]
+    },
+    {
+      "id": "c-acronyms-m-z-047",
+      "objective": "3.4",
+      "front": "PDU",
+      "back": "Power Distribution Unit. A device that distributes electrical power to the equipment in a rack, some with remote monitoring and switching.",
+      "topics": ["Power"]
+    },
+    {
+      "id": "c-acronyms-m-z-048",
+      "objective": "4.1",
+      "front": "PEAP",
+      "back": "Protected Extensible Authentication Protocol. Wraps EAP inside a TLS tunnel so credentials are protected, with only the server needing a certificate.",
+      "topics": ["Wireless security settings"]
+    },
+    {
+      "id": "c-acronyms-m-z-049",
+      "objective": "1.4",
+      "front": "PEM",
+      "back": "Privacy-Enhanced Mail. A Base64 text format with BEGIN/END headers, widely used to store certificates and keys.",
+      "topics": ["Certificates"]
+    },
+    {
+      "id": "c-acronyms-m-z-050",
+      "objective": "1.4",
+      "front": "PFS",
+      "back": "Perfect Forward Secrecy. Uses a fresh ephemeral key per session so a stolen long-term key cannot decrypt past traffic.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-m-z-051",
+      "objective": "1.4",
+      "front": "PGP",
+      "back": "Pretty Good Privacy. An encryption and signing system for email and files that uses a web of trust instead of certificate authorities.",
+      "topics": ["Cryptographic tools"]
+    },
+    {
+      "id": "c-acronyms-m-z-052",
+      "objective": "3.3",
+      "front": "PHI",
+      "back": "Protected Health Information. Individually identifiable health data that is regulated, in the US under HIPAA.",
+      "topics": ["Data types"]
+    },
+    {
+      "id": "c-acronyms-m-z-053",
+      "objective": "1.2",
+      "front": "PIN",
+      "back": "Personal Identification Number. A short numeric secret, a something-you-know factor often paired with a card or device.",
+      "topics": ["Authenticating people and systems"]
+    },
+    {
+      "id": "c-acronyms-m-z-054",
+      "objective": "4.6",
+      "front": "PIV",
+      "back": "Personal Identity Verification. The US federal smart card standard for identity credentials, usable for logon and signing.",
+      "topics": ["Multifactor authentication"]
+    },
+    {
+      "id": "c-acronyms-m-z-055",
+      "objective": "1.4",
+      "front": "PKCS",
+      "back": "Public Key Cryptography Standards. A family of specifications for public key formats and operations, such as PKCS #10 for CSRs and #12 for key bundles.",
+      "topics": ["Public key infrastructure (PKI)"]
+    },
+    {
+      "id": "c-acronyms-m-z-056",
+      "objective": "4.5",
+      "front": "POP",
+      "back": "Post Office Protocol. An email retrieval protocol that downloads messages from a server; plain POP3 uses port 110 without encryption.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-acronyms-m-z-057",
+      "objective": "3.2",
+      "front": "POTS",
+      "back": "Plain Old Telephone Service. The traditional analog voice telephone network.",
+      "topics": ["Connectivity"]
+    },
+    {
+      "id": "c-acronyms-m-z-058",
+      "objective": "3.2",
+      "front": "PPP",
+      "back": "Point-to-Point Protocol. A data link protocol for direct connections such as dial-up and some broadband sessions.",
+      "topics": ["Connectivity"]
+    },
+    {
+      "id": "c-acronyms-m-z-059",
+      "objective": "3.2",
+      "front": "PPTP",
+      "back": "Point-to-Point Tunneling Protocol. An old VPN tunneling protocol with serious weaknesses, so it should not be used.",
+      "topics": ["Tunneling"]
+    },
+    {
+      "id": "c-acronyms-m-z-060",
+      "objective": "4.1",
+      "front": "PSK",
+      "back": "Pre-Shared Key. A secret passphrase that all parties know in advance, as in WPA2/WPA3-Personal wireless networks.",
+      "topics": ["Wireless security settings"]
+    },
+    {
+      "id": "c-acronyms-m-z-061",
+      "objective": "1.2",
+      "front": "PTZ",
+      "back": "Pan-Tilt-Zoom. A camera that can be steered and zoomed remotely or automatically, used for physical surveillance.",
+      "topics": ["Physical security"]
+    },
+    {
+      "id": "c-acronyms-m-z-062",
+      "objective": "2.4",
+      "front": "PUP",
+      "back": "Potentially Unwanted Program. Software the user may have agreed to install but that is unwanted or intrusive, like adware or toolbars.",
+      "topics": ["Malware attacks"]
+    },
+    {
+      "id": "c-acronyms-m-z-063",
+      "objective": "4.1",
+      "front": "QA",
+      "back": "Quality Assurance. The process of checking that software meets requirements and is free of defects before release.",
+      "topics": ["Application security"]
+    },
+    {
+      "id": "c-acronyms-m-z-064",
+      "objective": "3.1",
+      "front": "QoS",
+      "back": "Quality of Service. Traffic prioritization that gives time-sensitive traffic, such as voice, preference over other data.",
+      "topics": ["Network infrastructure"]
+    },
+    {
+      "id": "c-acronyms-m-z-065",
+      "objective": "1.4",
+      "front": "RA",
+      "back": "Registration Authority. The PKI component that verifies identities and approves requests before the CA issues certificates.",
+      "topics": ["Public key infrastructure (PKI)"]
+    },
+    {
+      "id": "c-acronyms-m-z-066",
+      "objective": "4.6",
+      "front": "RADIUS",
+      "back": "Remote Authentication Dial-In User Service. A centralized AAA protocol, widely used for network, VPN and 802.1X logins.",
+      "topics": ["Multifactor authentication"]
+    },
+    {
+      "id": "c-acronyms-m-z-067",
+      "objective": "4.8",
+      "front": "RAM",
+      "back": "Random Access Memory. Volatile working memory whose contents vanish at power-off, so forensics captures it first.",
+      "topics": ["Digital forensics"]
+    },
+    {
+      "id": "c-acronyms-m-z-068",
+      "objective": "3.2",
+      "front": "RAS",
+      "back": "Remote Access Server. A server that lets remote users connect into the internal network, such as by VPN or dial-up.",
+      "topics": ["Remote access"]
+    },
+    {
+      "id": "c-acronyms-m-z-069",
+      "objective": "2.4",
+      "front": "RAT",
+      "back": "Remote Access Trojan. Malware disguised as legitimate software that gives an attacker remote control of the victim's computer.",
+      "topics": ["Malware attacks"]
+    },
+    {
+      "id": "c-acronyms-m-z-070",
+      "objective": "1.4",
+      "front": "RC4",
+      "back": "Rivest Cipher 4. A stream cipher with known biases, now prohibited in TLS and a reason WEP is broken.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-m-z-071",
+      "objective": "2.2",
+      "front": "RCS",
+      "back": "Rich Communication Services. The modern carrier messaging standard meant to replace SMS with chat-style features.",
+      "topics": ["Message-based vectors"]
+    },
+    {
+      "id": "c-acronyms-m-z-072",
+      "objective": "4.5",
+      "front": "RFC",
+      "back": "Request for Comments. A numbered document that defines an internet standard or protocol."
+    },
+    {
+      "id": "c-acronyms-m-z-073",
+      "objective": "2.4",
+      "front": "RFID",
+      "back": "Radio-Frequency Identification. Tags read wirelessly, as in badges and inventory; weak ones can be cloned or skimmed.",
+      "topics": ["Physical attacks"]
+    },
+    {
+      "id": "c-acronyms-m-z-074",
+      "objective": "3.1",
+      "front": "RIP",
+      "back": "Routing Information Protocol. An old distance-vector routing protocol that uses hop count as its metric.",
+      "topics": ["Network infrastructure"]
+    },
+    {
+      "id": "c-acronyms-m-z-075",
+      "objective": "1.4",
+      "front": "RIPEMD",
+      "back": "RACE Integrity Primitives Evaluation Message Digest. A family of hash functions, a European alternative to SHA.",
+      "topics": ["Hashing"]
+    },
+    {
+      "id": "c-acronyms-m-z-076",
+      "objective": "5.2",
+      "front": "ROI",
+      "back": "Return on Investment. A measure of the benefit gained compared with the cost, used to justify security spending.",
+      "topics": ["Risk analysis"]
+    },
+    {
+      "id": "c-acronyms-m-z-077",
+      "objective": "1.4",
+      "front": "RSA",
+      "back": "Rivest-Shamir-Adleman. A widely used asymmetric algorithm whose security rests on factoring large numbers; used for encryption and signatures.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-m-z-078",
+      "objective": "3.2",
+      "front": "RTBH",
+      "back": "Remotely Triggered Black Hole. A routing technique that sends traffic for a targeted address to a null route to absorb a DDoS flood."
+    },
+    {
+      "id": "c-acronyms-m-z-079",
+      "objective": "3.2",
+      "front": "RTP",
+      "back": "Real-time Transport Protocol. Carries streaming voice and video over IP; SRTP is its encrypted form.",
+      "topics": ["Connectivity"]
+    },
+    {
+      "id": "c-acronyms-m-z-080",
+      "objective": "4.5",
+      "front": "S/MIME",
+      "back": "Secure/Multipurpose Internet Mail Extensions. Encrypts and digitally signs email using certificates.",
+      "topics": ["Email security"]
+    },
+    {
+      "id": "c-acronyms-m-z-081",
+      "objective": "3.1",
+      "front": "SaaS",
+      "back": "Software as a Service. A cloud model where the provider runs the whole application and the customer just uses it and manages their data and access.",
+      "topics": ["Cloud"]
+    },
+    {
+      "id": "c-acronyms-m-z-082",
+      "objective": "4.1",
+      "front": "SAE",
+      "back": "Simultaneous Authentication of Equals. The password-based handshake in WPA3-Personal that replaces the PSK exchange and resists offline guessing.",
+      "topics": ["Wireless security settings"]
+    },
+    {
+      "id": "c-acronyms-m-z-083",
+      "objective": "1.4",
+      "front": "SAN (certificate)",
+      "back": "Subject Alternative Name. A certificate field that lists extra hostnames or IPs the certificate is valid for.",
+      "topics": ["Certificates"]
+    },
+    {
+      "id": "c-acronyms-m-z-084",
+      "objective": "3.4",
+      "front": "SAN (storage)",
+      "back": "Storage Area Network. A dedicated high-speed network that gives servers block-level access to shared storage.",
+      "topics": ["Backups"]
+    },
+    {
+      "id": "c-acronyms-m-z-085",
+      "objective": "4.3",
+      "front": "SCAP",
+      "back": "Security Content Automation Protocol. A set of NIST standards for automating vulnerability and configuration checks.",
+      "topics": ["Identification methods"]
+    },
+    {
+      "id": "c-acronyms-m-z-086",
+      "objective": "1.4",
+      "front": "SCEP",
+      "back": "Simple Certificate Enrollment Protocol. Lets devices request and receive certificates from a CA automatically.",
+      "topics": ["Certificates"]
+    },
+    {
+      "id": "c-acronyms-m-z-087",
+      "objective": "4.1",
+      "front": "SDK",
+      "back": "Software Development Kit. A bundle of tools, libraries and docs for building software for a platform; third-party SDKs can bring in vulnerabilities.",
+      "topics": ["Application security"]
+    },
+    {
+      "id": "c-acronyms-m-z-088",
+      "objective": "4.1",
+      "front": "SDLC",
+      "back": "Software Development Life Cycle. The phases software goes through from planning to retirement, with security built into each phase.",
+      "topics": ["Application security"]
+    },
+    {
+      "id": "c-acronyms-m-z-089",
+      "objective": "4.5",
+      "front": "SE Linux",
+      "back": "Security-Enhanced Linux. A kernel feature that enforces mandatory access control policies on processes and files.",
+      "topics": ["Operating system security"]
+    },
+    {
+      "id": "c-acronyms-m-z-090",
+      "objective": "3.3",
+      "front": "SED",
+      "back": "Self-Encrypting Drive. A drive that encrypts its contents in hardware with a key held on the drive.",
+      "topics": ["Methods to secure data"]
+    },
+    {
+      "id": "c-acronyms-m-z-091",
+      "objective": "2.3",
+      "front": "SEH",
+      "back": "Structured Exception Handler. The Windows error-handling mechanism that attackers can overwrite in memory to hijack program flow.",
+      "topics": ["Application vulnerabilities"]
+    },
+    {
+      "id": "c-acronyms-m-z-092",
+      "objective": "4.5",
+      "front": "SFTP",
+      "back": "SSH File Transfer Protocol. Secure file transfer that runs over SSH on TCP port 22.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-acronyms-m-z-093",
+      "objective": "1.4",
+      "front": "SHA",
+      "back": "Secure Hash Algorithm. A family of NIST hash functions; SHA-2 and SHA-3 are current, while SHA-1 is deprecated.",
+      "topics": ["Hashing"]
+    },
+    {
+      "id": "c-acronyms-m-z-094",
+      "objective": "4.1",
+      "front": "SIM",
+      "back": "Subscriber Identity Module. The card that identifies a mobile subscriber to the carrier; SIM swapping hijacks a number.",
+      "topics": ["Mobile solutions"]
+    },
+    {
+      "id": "c-acronyms-m-z-095",
+      "objective": "3.2",
+      "front": "SIP",
+      "back": "Session Initiation Protocol. A signaling protocol that sets up and ends voice and video calls.",
+      "topics": ["Connectivity"]
+    },
+    {
+      "id": "c-acronyms-m-z-096",
+      "objective": "4.5",
+      "front": "SMB",
+      "back": "Server Message Block. The Windows file and printer sharing protocol, typically on TCP 445, and a frequent lateral-movement path.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-acronyms-m-z-097",
+      "objective": "2.2",
+      "front": "SMS",
+      "back": "Short Message Service. Text messaging, a delivery path for smishing and a weak channel for one-time codes.",
+      "topics": ["Message-based vectors"]
+    },
+    {
+      "id": "c-acronyms-m-z-098",
+      "objective": "4.5",
+      "front": "SMTP",
+      "back": "Simple Mail Transfer Protocol. The protocol that sends email between servers, on TCP port 25 by default.",
+      "topics": ["Email security"]
+    },
+    {
+      "id": "c-acronyms-m-z-099",
+      "objective": "4.5",
+      "front": "SMTPS",
+      "back": "SMTP Secure. SMTP wrapped in TLS to protect mail in transit.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-acronyms-m-z-100",
+      "objective": "4.4",
+      "front": "SNMP",
+      "back": "Simple Network Management Protocol. Used to monitor and manage network devices; use v3 for authentication and encryption.",
+      "topics": ["Alerting and monitoring tools"]
+    },
+    {
+      "id": "c-acronyms-m-z-101",
+      "objective": "2.3",
+      "front": "SOAP",
+      "back": "Simple Object Access Protocol. An XML-based messaging protocol for web services.",
+      "topics": ["Web-based vulnerabilities"]
+    },
+    {
+      "id": "c-acronyms-m-z-102",
+      "objective": "3.1",
+      "front": "SoC",
+      "back": "System on a Chip. A single chip that integrates CPU, memory and other components, common in embedded and mobile devices.",
+      "topics": ["Embedded systems"]
+    },
+    {
+      "id": "c-acronyms-m-z-103",
+      "objective": "4.4",
+      "front": "SOC",
+      "back": "Security Operations Center. The team and facility that monitor, detect and respond to security events.",
+      "topics": ["Alerting and monitoring tools"]
+    },
+    {
+      "id": "c-acronyms-m-z-104",
+      "objective": "5.3",
+      "front": "SOW",
+      "back": "Statement of Work. A document that defines the specific tasks, deliverables and timeline for a project or service.",
+      "topics": ["Agreement types"]
+    },
+    {
+      "id": "c-acronyms-m-z-105",
+      "objective": "2.2",
+      "front": "SPIM",
+      "back": "Spam over Instant Messaging. Unsolicited messages sent through chat or instant messaging platforms.",
+      "topics": ["Message-based vectors"]
+    },
+    {
+      "id": "c-acronyms-m-z-106",
+      "objective": "2.4",
+      "front": "SQL",
+      "back": "Structured Query Language. The language for querying relational databases, and the target of injection attacks.",
+      "topics": ["Application attacks"]
+    },
+    {
+      "id": "c-acronyms-m-z-107",
+      "objective": "4.5",
+      "front": "SRTP",
+      "back": "Secure Real-time Transport Protocol. Encrypts and authenticates RTP voice and video streams.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-acronyms-m-z-108",
+      "objective": "4.2",
+      "front": "SSD",
+      "back": "Solid-State Drive. Flash-based storage; wear leveling makes overwriting unreliable, so use cryptographic erase or destroy the drive.",
+      "topics": ["Disposal and decommissioning"]
+    },
+    {
+      "id": "c-acronyms-m-z-109",
+      "objective": "4.5",
+      "front": "SSH",
+      "back": "Secure Shell. An encrypted protocol for remote command-line access and tunneling, on TCP port 22.",
+      "topics": ["Implementation of secure protocols"]
+    },
+    {
+      "id": "c-acronyms-m-z-110",
+      "objective": "4.1",
+      "front": "SSID",
+      "back": "Service Set Identifier. The name a wireless network broadcasts; hiding it is not real security.",
+      "topics": ["Wireless security settings"]
+    },
+    {
+      "id": "c-acronyms-m-z-111",
+      "objective": "1.4",
+      "front": "SSL",
+      "back": "Secure Sockets Layer. The deprecated predecessor of TLS; all versions are insecure and should be disabled.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-acronyms-m-z-112",
+      "objective": "4.3",
+      "front": "STIX",
+      "back": "Structured Threat Information eXpression. A standard format for describing cyber threat intelligence so it can be shared.",
+      "topics": ["Identification methods"]
+    },
+    {
+      "id": "c-acronyms-m-z-113",
+      "objective": "4.5",
+      "front": "SWG",
+      "back": "Secure Web Gateway. A proxy that filters web traffic and enforces policy, blocking malicious sites and content.",
+      "topics": ["Web filter"]
+    },
+    {
+      "id": "c-acronyms-m-z-114",
+      "objective": "4.6",
+      "front": "TACACS+",
+      "back": "Terminal Access Controller Access Control System Plus. A Cisco-originated AAA protocol that encrypts the whole payload and separates authorization.",
+      "topics": ["Multifactor authentication"]
+    },
+    {
+      "id": "c-acronyms-m-z-115",
+      "objective": "4.3",
+      "front": "TAXII",
+      "back": "Trusted Automated eXchange of Intelligence Information. The transport protocol that carries threat intelligence, often in STIX format.",
+      "topics": ["Identification methods"]
+    },
+    {
+      "id": "c-acronyms-m-z-116",
+      "objective": "3.1",
+      "front": "TCP/IP",
+      "back": "Transmission Control Protocol/Internet Protocol. The suite of protocols that the internet and most networks run on.",
+      "topics": ["Network infrastructure"]
+    },
+    {
+      "id": "c-acronyms-m-z-117",
+      "objective": "4.6",
+      "front": "TGT",
+      "back": "Ticket-Granting Ticket. In Kerberos, the ticket obtained at logon that is later used to request service tickets."
+    },
+    {
+      "id": "c-acronyms-m-z-118",
+      "objective": "4.1",
+      "front": "TKIP",
+      "back": "Temporal Key Integrity Protocol. A WPA stopgap that patched WEP's flaws; it is deprecated in favor of AES-CCMP.",
+      "topics": ["Wireless security settings"]
+    },
+    {
+      "id": "c-acronyms-m-z-119",
+      "objective": "4.6",
+      "front": "TOTP",
+      "back": "Time-based One-Time Password. A short code derived from a shared secret and the current time, used by authenticator apps.",
+      "topics": ["Multifactor authentication"]
+    },
+    {
+      "id": "c-acronyms-m-z-120",
+      "objective": "4.8",
+      "front": "TTP",
+      "back": "Tactics, Techniques, and Procedures. The patterns that describe how a threat actor operates, used to hunt for and attribute attacks.",
+      "topics": ["Threat hunting"]
+    },
+    {
+      "id": "c-acronyms-m-z-121",
+      "objective": "4.1",
+      "front": "UAT",
+      "back": "User Acceptance Testing. Final testing by the intended users to confirm the software meets business needs before release.",
+      "topics": ["Application security"]
+    },
+    {
+      "id": "c-acronyms-m-z-122",
+      "objective": "3.2",
+      "front": "UDP",
+      "back": "User Datagram Protocol. A connectionless, low-overhead transport protocol with no delivery guarantee, used by DNS queries and streaming.",
+      "topics": ["Connectivity"]
+    },
+    {
+      "id": "c-acronyms-m-z-123",
+      "objective": "4.1",
+      "front": "UEFI",
+      "back": "Unified Extensible Firmware Interface. The modern replacement for BIOS, supporting Secure Boot to verify boot software.",
+      "topics": ["Hardening targets"]
+    },
+    {
+      "id": "c-acronyms-m-z-124",
+      "objective": "4.1",
+      "front": "UEM",
+      "back": "Unified Endpoint Management. A single console to manage and secure laptops, phones, tablets and other endpoints.",
+      "topics": ["Mobile solutions"]
+    },
+    {
+      "id": "c-acronyms-m-z-125",
+      "objective": "3.4",
+      "front": "UPS",
+      "back": "Uninterruptible Power Supply. A battery backup that keeps equipment running briefly through a power loss and conditions power.",
+      "topics": ["Power"]
+    },
+    {
+      "id": "c-acronyms-m-z-126",
+      "objective": "2.3",
+      "front": "URI",
+      "back": "Uniform Resource Identifier. A string that identifies a resource; a URL is a URI that also says how to reach it.",
+      "topics": ["Web-based vulnerabilities"]
+    },
+    {
+      "id": "c-acronyms-m-z-127",
+      "objective": "4.5",
+      "front": "URL",
+      "back": "Uniform Resource Locator. The web address of a resource, which web filters and phishing defenses inspect.",
+      "topics": ["Web filter"]
+    },
+    {
+      "id": "c-acronyms-m-z-128",
+      "objective": "2.2",
+      "front": "USB",
+      "back": "Universal Serial Bus. A standard connector for peripherals and storage, and a route for malware and rogue devices.",
+      "topics": ["Removable device vectors"]
+    },
+    {
+      "id": "c-acronyms-m-z-129",
+      "objective": "2.2",
+      "front": "USB OTG",
+      "back": "USB On-The-Go. Lets a phone or tablet act as a USB host, so attachments can plug in drives or hostile devices.",
+      "topics": ["Removable device vectors"]
+    },
+    {
+      "id": "c-acronyms-m-z-130",
+      "objective": "3.2",
+      "front": "UTM",
+      "back": "Unified Threat Management. An all-in-one appliance combining firewall, intrusion prevention, antivirus and filtering.",
+      "topics": ["Firewall types"]
+    },
+    {
+      "id": "c-acronyms-m-z-131",
+      "objective": "3.2",
+      "front": "UTP",
+      "back": "Unshielded Twisted Pair. Common copper network cabling with no shielding, so it is susceptible to interference and easy to tap.",
+      "topics": ["Connectivity"]
+    },
+    {
+      "id": "c-acronyms-m-z-132",
+      "objective": "2.2",
+      "front": "VBA",
+      "back": "Visual Basic for Applications. The macro language in Office documents, abused by malicious macros.",
+      "topics": ["File-based vectors"]
+    },
+    {
+      "id": "c-acronyms-m-z-133",
+      "objective": "3.1",
+      "front": "VDE",
+      "back": "Virtual Desktop Environment. A desktop that runs on a remote server and is delivered to the user's device.",
+      "topics": ["Virtualization"]
+    },
+    {
+      "id": "c-acronyms-m-z-134",
+      "objective": "3.1",
+      "front": "VDI",
+      "back": "Virtual Desktop Infrastructure. The platform that hosts and delivers many virtual desktops from central servers.",
+      "topics": ["Virtualization"]
+    },
+    {
+      "id": "c-acronyms-m-z-135",
+      "objective": "3.1",
+      "front": "VLAN",
+      "back": "Virtual Local Area Network. A logical network segment created in switches to separate traffic without separate hardware.",
+      "topics": ["Logical segmentation"]
+    },
+    {
+      "id": "c-acronyms-m-z-136",
+      "objective": "3.1",
+      "front": "VLSM",
+      "back": "Variable-Length Subnet Masking. Using different subnet mask lengths within one network so address space fits each subnet's need.",
+      "topics": ["Network infrastructure"]
+    },
+    {
+      "id": "c-acronyms-m-z-137",
+      "objective": "3.1",
+      "front": "VM",
+      "back": "Virtual Machine. A software-emulated computer running on a hypervisor; a VM escape is the key risk.",
+      "topics": ["Virtualization"]
+    },
+    {
+      "id": "c-acronyms-m-z-138",
+      "objective": "2.2",
+      "front": "VoIP",
+      "back": "Voice over IP. Phone calls carried as packets over a data network, open to eavesdropping and vishing.",
+      "topics": ["Voice call vectors"]
+    },
+    {
+      "id": "c-acronyms-m-z-139",
+      "objective": "3.1",
+      "front": "VPC",
+      "back": "Virtual Private Cloud. An isolated, customer-controlled virtual network inside a public cloud.",
+      "topics": ["Cloud"]
+    },
+    {
+      "id": "c-acronyms-m-z-140",
+      "objective": "3.2",
+      "front": "VPN",
+      "back": "Virtual Private Network. An encrypted tunnel across an untrusted network such as the internet.",
+      "topics": ["Virtual private network (VPN)"]
+    },
+    {
+      "id": "c-acronyms-m-z-141",
+      "objective": "3.2",
+      "front": "VTC",
+      "back": "Video Teleconferencing. Real-time video meetings; they need secure configuration and access control to avoid eavesdropping.",
+      "topics": ["Secure communication and access"]
+    },
+    {
+      "id": "c-acronyms-m-z-142",
+      "objective": "4.1",
+      "front": "WAP",
+      "back": "Wireless Access Point. A device that connects wireless clients to the wired network.",
+      "topics": ["Wireless devices"]
+    },
+    {
+      "id": "c-acronyms-m-z-143",
+      "objective": "4.1",
+      "front": "WEP",
+      "back": "Wired Equivalent Privacy. The original Wi-Fi encryption, built on RC4 and badly broken, so it should never be used.",
+      "topics": ["Wireless security settings"]
+    },
+    {
+      "id": "c-acronyms-m-z-144",
+      "objective": "4.5",
+      "front": "WIDS",
+      "back": "Wireless Intrusion Detection System. Monitors the radio spectrum for rogue access points and attacks and alerts on them.",
+      "topics": ["IDS/IPS"]
+    },
+    {
+      "id": "c-acronyms-m-z-145",
+      "objective": "4.5",
+      "front": "WIPS",
+      "back": "Wireless Intrusion Prevention System. Like a WIDS but able to actively block rogue devices and attacks.",
+      "topics": ["IDS/IPS"]
+    },
+    {
+      "id": "c-acronyms-m-z-146",
+      "objective": "3.3",
+      "front": "WORM",
+      "back": "Write Once, Read Many. Storage that can be written to only once and then not altered, protecting records and backups from tampering.",
+      "topics": ["Methods to secure data"]
+    },
+    {
+      "id": "c-acronyms-m-z-147",
+      "objective": "4.1",
+      "front": "WPA",
+      "back": "Wi-Fi Protected Access. The Wi-Fi security standard family that replaced WEP, now at WPA3.",
+      "topics": ["Wireless security settings"]
+    },
+    {
+      "id": "c-acronyms-m-z-148",
+      "objective": "4.1",
+      "front": "WPS",
+      "back": "Wi-Fi Protected Setup. An easy pairing feature whose PIN method is vulnerable to brute force, so turn it off.",
+      "topics": ["Wireless security settings"]
+    },
+    {
+      "id": "c-acronyms-m-z-149",
+      "objective": "4.1",
+      "front": "WTLS",
+      "back": "Wireless Transport Layer Security. The TLS variant that was designed for the old WAP mobile protocol stack.",
+      "topics": ["Wireless security settings"]
+    },
+    {
+      "id": "c-acronyms-m-z-150",
+      "objective": "3.1",
+      "front": "XaaS",
+      "back": "Anything as a Service. A catch-all for any IT function delivered as a cloud service.",
+      "topics": ["Cloud"]
+    },
+    {
+      "id": "c-acronyms-m-z-151",
+      "objective": "2.3",
+      "front": "XML",
+      "back": "Extensible Markup Language. A text format for structured data; poorly configured parsers are open to XXE injection.",
+      "topics": ["Web-based vulnerabilities"]
+    },
+    {
+      "id": "c-acronyms-m-z-152",
+      "objective": "1.4",
+      "front": "XOR",
+      "back": "Exclusive OR. A bitwise operation that outputs true only when its inputs differ; it is the core of many ciphers and one-time pads.",
+      "topics": ["Cryptographic tools"]
+    },
+    {
+      "id": "c-acronyms-m-z-153",
+      "objective": "2.4",
+      "front": "XSRF",
+      "back": "Cross-Site Request Forgery. Another abbreviation for CSRF, where a victim's browser is tricked into sending an authenticated request to a site.",
+      "topics": ["Application attacks"]
+    },
+    {
+      "id": "c-acronyms-m-z-154",
+      "objective": "1.2",
+      "front": "ZTA",
+      "back": "Zero Trust Architecture. Design that never trusts by network location and verifies every request, user and device explicitly.",
+      "topics": ["Zero Trust"]
+    },
+    {
+      "id": "c-acronyms-m-z-155",
+      "objective": "3.2",
+      "front": "NAT",
+      "back": "Network Address Translation. Rewrites private IP addresses to public ones at a gateway, conserving addresses and hiding internal hosts.",
+      "topics": ["Connectivity"]
+    },
+    {
+      "id": "c-acronyms-m-z-156",
+      "objective": "4.1",
+      "front": "OTA",
+      "back": "Over-the-Air. Delivering updates, configuration or provisioning to devices wirelessly, as with phone and IoT firmware updates.",
+      "topics": ["Mobile solutions"]
+    },
+    {
+      "id": "c-acronyms-m-z-157",
+      "objective": "5.2",
+      "front": "RMF",
+      "back": "Risk Management Framework. NIST's structured process for categorizing systems, selecting controls, authorizing and monitoring them.",
+      "topics": ["Risk management strategies"]
+    },
+    {
+      "id": "c-acronyms-m-z-158",
+      "objective": "4.4",
+      "front": "ML",
+      "back": "Machine Learning. Algorithms that learn patterns from data, used in security tools to spot anomalies and malicious behavior."
+    },
+    {
+      "id": "c-acronyms-m-z-159",
+      "objective": "4.1",
+      "front": "RAD",
+      "back": "Rapid Application Development. A development approach that favors quick prototypes and iteration over detailed upfront planning.",
+      "topics": ["Application security"]
+    }
+  ]
+}
