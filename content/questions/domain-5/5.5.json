@@ -13,7 +13,7 @@
     "explanations": [
       "Active reconnaissance touches the target, for example with port scans, which the tester is not doing.",
       "Pivoting means using a compromised host to reach other systems, which requires a foothold first.",
-      "Correct. Gathering publicly available information without interacting with the target is passive reconnaissance.",
+      "Gathering publicly available information without interacting with the target is passive reconnaissance.",
       "Vulnerability scanning sends probes to the target's systems, and the tester is sending no traffic to them."
     ],
     "difficulty": 1,
@@ -88,7 +88,7 @@
     "explanations": [
       "Auditors assess controls; if they also fixed them, they would end up auditing their own work.",
       "A reporting line inside the company does not replace external audits that regulators or customers require.",
-      "Correct. Reporting outside the audited function reduces the risk that IT management influences the findings.",
+      "Reporting outside the audited function reduces the risk that IT management influences the findings.",
       "The reporting line is about who receives and acts on audit results at the top, not about routing work to engineers."
     ],
     "difficulty": 2,
@@ -109,7 +109,7 @@
       "Internal audits are run by the organization's own staff.",
       "A self-assessment is performed by the supplier on itself.",
       "The reviewers are a customer acting under a contract, not a regulator exercising legal authority.",
-      "Correct. The reviewers come from outside the supplier, so for the supplier it is an external assessment."
+      "The reviewers come from outside the supplier, so for the supplier it is an external assessment."
     ],
     "difficulty": 2,
     "topics": ["External audits and assessments"]
@@ -128,7 +128,7 @@
     "explanations": [
       "Credentials may be supplied later in a known-environment test, but permission and scope must be settled first.",
       "Verbal approval from a team lead leaves no record and may not come from someone with authority to approve testing.",
-      "Correct. Testing without explicit written permission is unauthorized and potentially illegal, so authorization comes first.",
+      "Testing without explicit written permission is unauthorized and potentially illegal, so authorization comes first.",
       "Preparing tooling is premature before authorization and scope exist."
     ],
     "difficulty": 2,
@@ -141,15 +141,15 @@
     "options": [
       "A penetration test attempts to exploit weaknesses to show real impact",
       "A vulnerability assessment typically identifies and prioritizes weaknesses without exploiting them",
-      "A vulnerability assessment always needs a human attacker to chain exploits",
-      "A penetration test is only an automated scan"
+      "A vulnerability assessment confirms each finding by exploiting it in production",
+      "A penetration test aims to list every vulnerability across the whole environment"
     ],
     "answers": [0, 1],
     "explanations": [
       "Exploitation to demonstrate impact is what separates a penetration test.",
       "Assessments find and rank weaknesses, often with automated scanning, and do not exploit them.",
-      "Chaining exploits is a penetration testing activity.",
-      "A penetration test involves manual, goal-driven effort, not just a scan."
+      "Exploiting findings goes beyond a vulnerability assessment, which identifies and ranks weaknesses without exploiting them.",
+      "Breadth is the goal of a vulnerability assessment; a penetration test is goal-driven and follows the paths that show impact."
     ],
     "difficulty": 3,
     "topics": ["Penetration testing"]
@@ -162,14 +162,14 @@
       "Wait for the examiner's report and then remediate whatever is found",
       "Commission a penetration test of the internet-facing network perimeter",
       "Ask the examiner to narrow the scope to areas that already passed",
-      "An internal readiness audit mapped to the regulator's requirements"
+      "Run an internal readiness audit against the regulator's requirements"
     ],
     "answers": [3],
     "explanations": [
       "This leaves gaps uncorrected until the examination reveals them.",
       "A perimeter test finds some technical weaknesses but does not check the bank against everything the regulator will examine.",
       "Examination scope is set by the regulator, not the bank.",
-      "Correct. An internal audit lets the bank find and correct deficiencies before outside examiners arrive."
+      "An internal audit lets the bank find and correct deficiencies before outside examiners arrive."
     ],
     "difficulty": 2,
     "topics": ["Internal audits and assessments"]

@@ -87,14 +87,14 @@
       "Reviewing the vendor's quarterly service reports against the agreed SLA targets",
       "Enforcing SLA penalty credits for months when uptime fell below target",
       "Confirming the vendor returned or destroyed data under the exit clause",
-      "Due diligence on each vendor's security posture and financial stability"
+      "Vetting each vendor's security posture, financial stability and references"
     ],
     "answers": [3],
     "explanations": [
       "Quarterly service reports exist only after service has started, so reviewing them belongs to monitoring.",
       "There is no SLA to enforce until a contract has been signed.",
       "Return or destruction of data happens when a relationship ends, not during selection.",
-      "Correct. Selection should rest on evidence about each vendor's risk before the company commits."
+      "Selection should rest on evidence about each vendor's risk before the company commits."
     ],
     "difficulty": 2,
     "topics": ["Vendor selection", "Vendor assessment"]
@@ -106,14 +106,14 @@
     "options": [
       "An on-site penetration test of each vendor",
       "A standardized security questionnaire",
-      "A signed non-compete agreement",
+      "A signed NDA from each vendor before evaluation",
       "A review of the vendors' marketing websites"
     ],
     "answers": [1],
     "explanations": [
       "This is too slow and costly for an initial screening, and requires permission.",
       "A common set of questions produces consistent, comparable answers at low cost.",
-      "A non-compete does not provide information about controls.",
+      "An NDA protects confidential information but tells the company nothing about the vendor's controls.",
       "Marketing material is not structured, comparable or verified."
     ],
     "difficulty": 1,
@@ -125,14 +125,14 @@
     "stem": "A vendor completed a security questionnaire claiming strong controls. Which TWO items would BEST help the customer verify those claims? (Choose two.)",
     "options": [
       "An independent audit report such as SOC 2 Type II",
-      "The vendor's marketing brochure",
+      "The vendor's published information security policy",
       "Penetration test results performed by an independent firm",
       "A signed copy of the vendor's own questionnaire answers"
     ],
     "answers": [0, 2],
     "explanations": [
       "A third-party attestation tests whether controls operated over time.",
-      "Promotional material is not independent evidence.",
+      "A policy is the vendor's own statement of intent and does not show that controls actually operate.",
       "Independent testing provides evidence rather than self-reporting.",
       "A signature confirms what the vendor says but does not verify it."
     ],
@@ -188,7 +188,7 @@
     "explanations": [
       "Contract terms do not stop a vendor's real controls from changing; a two-year-old assessment cannot show current risk.",
       "Renewal and pricing are commercial triggers; risk can change at any point during the term.",
-      "Correct. Vendor risk changes over time, so monitoring must continue after onboarding.",
+      "Vendor risk changes over time, so monitoring must continue after onboarding.",
       "Notification clauses only cover incidents the vendor detects and chooses to report, leaving the customer blind to weakening controls."
     ],
     "difficulty": 2,
@@ -208,7 +208,7 @@
     "explanations": [
       "A certification's scope may not include the subcontractor's environment.",
       "The customer still bears the risk to its data, so taking no action leaves the exposure unmanaged.",
-      "Correct. Contractual flow-down and transparency extend the customer's requirements through the supply chain.",
+      "Contractual flow-down and transparency extend the customer's requirements through the supply chain.",
       "An NDA covers confidentiality but not the broader security obligations."
     ],
     "difficulty": 3,

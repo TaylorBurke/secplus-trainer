@@ -12,7 +12,7 @@
     "answers": [1],
     "explanations": [
       "An expected message from a known address about a real event has no phishing indicators by itself.",
-      "Correct. Urgency combined with a sender domain that does not match the claimed sender are classic phishing indicators.",
+      "Urgency combined with a sender domain that does not match the claimed sender are classic phishing indicators.",
       "An expected notice from the retailer's usual domain matches an action you took.",
       "Phishing often imitates password reminders, but this one sends you to the usual portal rather than a link, and nothing else is suspicious."
     ],
@@ -34,7 +34,7 @@
       "Other recipients may still have the message and click it, so the report needs follow-up.",
       "Spreading a live malicious link could cause more people to open it.",
       "Blocking the sender stops new messages but leaves copies already delivered and skips confirming what the message does.",
-      "Correct. This confirms whether it is malicious and contains the spread to other recipients."
+      "This confirms whether it is malicious and contains the spread to other recipients."
     ],
     "difficulty": 2,
     "topics": ["Phishing awareness", "Reporting and monitoring"]
@@ -53,7 +53,7 @@
     "explanations": [
       "Risky behavior involves knowingly bypassing safe practices, which the employee did not do.",
       "Unexpected behavior is out-of-pattern activity such as unusual hours or locations, not an honest error.",
-      "Correct. The employee made a mistake without meaning to, which makes it unintentional.",
+      "The employee made a mistake without meaning to, which makes it unintentional.",
       "There is no intent to harm in the scenario."
     ],
     "difficulty": 2,
@@ -113,7 +113,7 @@
     "explanations": [
       "An updated generic video still does not address the distinct threats each group faces.",
       "Finance staff are targeted too, so training only technical staff leaves the invoice-fraud risk unaddressed.",
-      "Correct. Role-specific content makes training relevant and more likely to change behavior.",
+      "Role-specific content makes training relevant and more likely to change behavior.",
       "Technical controls help but do not replace trained users, who still make the payment and commit decisions."
     ],
     "difficulty": 2,
@@ -134,7 +134,7 @@
       "A single launch session misses every later hire and every new threat.",
       "New hires could wait up to a year for training, and post-breach sessions are reactive.",
       "Passive messages can support a program, but they do not build skills or reach new hires at the start.",
-      "Correct. This combines initial and recurring training with current topics."
+      "This combines initial and recurring training with current topics."
     ],
     "difficulty": 2,
     "topics": ["Execution"]
@@ -152,7 +152,7 @@
     "answers": [1],
     "explanations": [
       "Completion shows attendance, not behavior.",
-      "Correct. Falling clicks and rising reports show behavior change, not just participation.",
+      "Falling clicks and rising reports show behavior change, not just participation.",
       "Quiz scores show short-term recall, not behavior in practice.",
       "Hours of delivery measure effort, not outcomes."
     ],
@@ -172,7 +172,7 @@
     "answers": [1],
     "explanations": [
       "Harsher penalties push people to hide mistakes even more.",
-      "Correct. People report quickly when they will not be blamed and reporting is simple.",
+      "People report quickly when they will not be blamed and reporting is simple.",
       "Simulations are useful; the problem is the culture around reporting, which pausing them does not fix.",
       "Routing reports through managers adds delay and exposes staff to the same fear of blame."
     ],
@@ -191,7 +191,7 @@
     ],
     "answers": [0],
     "explanations": [
-      "Correct. Reporting lets the right team investigate without confrontation.",
+      "Reporting lets the right team investigate without confrontation.",
       "Questioning the colleague may tip off a malicious insider and gives them time to cover their tracks.",
       "Access controls are often too broad, and the pattern is anomalous even if access was technically allowed.",
       "Discussing it in a group chat can damage a reputation and compromise an investigation."
@@ -207,14 +207,14 @@
       "Use the company VPN rather than open public Wi-Fi alone",
       "Keep a copy of work files in a personal cloud account for backup",
       "Keep the screen out of view of others and lock it when away",
-      "Let family members use the work laptop"
+      "Turn off automatic OS updates while traveling to save mobile data"
     ],
     "answers": [0, 2],
     "explanations": [
       "A VPN protects traffic on untrusted networks.",
       "Personal storage is unmanaged and risks data leakage.",
       "Protecting the screen reduces shoulder surfing and unattended access.",
-      "Shared use of a managed device exposes company data."
+      "Delaying updates leaves known vulnerabilities unpatched on a device used on untrusted networks."
     ],
     "difficulty": 2,
     "topics": ["Development", "User guidance and training"]
@@ -229,7 +229,7 @@
       "Vishing uses voice calls, not text messages.",
       "Pharming redirects users to fake sites via DNS or host manipulation, not via an unsolicited text.",
       "Whaling is phishing aimed at senior executives; this is a mass text to an ordinary employee.",
-      "Correct. Smishing is phishing delivered by SMS text message."
+      "Smishing is phishing delivered by SMS text message."
     ],
     "difficulty": 1,
     "topics": ["Phishing awareness"]
@@ -246,7 +246,7 @@
     ],
     "answers": [0],
     "explanations": [
-      "Correct. Out-of-band verification stops payment even if the email looks convincing.",
+      "Out-of-band verification stops payment even if the email looks convincing.",
       "The reply goes to the attacker, who will confirm the request.",
       "Logos, signatures and formatting are easily copied, so they prove nothing about the sender.",
       "Reporting is good, but once the wire is paid the money is usually gone."

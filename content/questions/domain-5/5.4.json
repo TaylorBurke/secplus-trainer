@@ -23,7 +23,7 @@
     "explanations": [
       "The hospital decides why and how the recordings are used, so it is the controller, not the service.",
       "The data subjects are the patients described in the notes, not the service.",
-      "Correct. The service processes personal data on behalf of the hospital and under its instructions, which defines a processor.",
+      "The service processes personal data on behalf of the hospital and under its instructions, which defines a processor.",
       "A steward is an internal role that manages data quality and policy inside an organization; it is not a legal role toward a client."
     ],
     "difficulty": 2,
@@ -44,7 +44,7 @@
       "The finding is against the hospital for systemic failures; criminal charges against individual staff require specific wrongdoing and are not the direct result.",
       "Card-brand fines are a contractual consequence of PCI DSS failures, not of a health privacy regulator's finding.",
       "A regulator has no power over a private insurance contract; the insurer may react later, but not automatically.",
-      "Correct. Regulators typically respond to findings with monetary penalties and enforced remediation under oversight."
+      "Regulators typically respond to findings with monetary penalties and enforced remediation under oversight."
     ],
     "difficulty": 2,
     "topics": ["Consequences of non-compliance"]
@@ -61,9 +61,9 @@
     ],
     "answers": [0, 2],
     "explanations": [
-      "Correct. Notifying the supervisory authority within 72 hours, where feasible, is a core reporting duty.",
+      "Notifying the supervisory authority within 72 hours, where feasible, is a core reporting duty.",
       "The 72-hour clock runs from awareness of the breach; details can follow in phases, so waiting for the full investigation breaks the deadline.",
-      "Correct. High-risk breaches must also be communicated to the people affected so they can protect themselves.",
+      "High-risk breaches must also be communicated to the people affected so they can protect themselves.",
       "GDPR-style rules require notice to the competent data protection authority, not to every national cybersecurity agency."
     ],
     "difficulty": 2,
@@ -75,14 +75,14 @@
     "stem": "A company has signed a new supplier whose contract requires specific security controls. Which approach BEST confirms over time that the supplier remains compliant?",
     "options": [
       "Rely on the detailed questionnaire the supplier completed and signed at contract signing",
-      "Periodic reassessments and review of updated attestations and audit reports",
+      "Reassess it periodically and review its updated attestations and audit reports",
       "Accept the supplier's published security whitepaper and trust-center statements",
       "Run an unannounced penetration test of the supplier's network each quarter"
     ],
     "answers": [1],
     "explanations": [
       "A one-time snapshot says nothing about current control status.",
-      "Correct. Compliance must be re-verified over time because supplier controls drift and change.",
+      "Compliance must be re-verified over time because supplier controls drift and change.",
       "Published marketing and trust-center claims are the supplier's own statements, not independent evidence of control effectiveness.",
       "An unannounced test of a third party's network is unauthorized without the supplier's agreement, and even an agreed test shows exploitable weaknesses rather than whether the contracted controls are in place."
     ],
@@ -121,9 +121,9 @@
     ],
     "answers": [0, 2],
     "explanations": [
-      "Correct. The right of access lets individuals obtain their data.",
+      "The right of access lets individuals obtain their data.",
       "Subjects have rights over their own personal data, not over the company's internal security documents.",
-      "Correct. The right to rectification requires the controller to fix incorrect data.",
+      "The right to rectification requires the controller to fix incorrect data.",
       "The right to erasure has exceptions, and one is data the controller must keep to comply with a legal obligation."
     ],
     "difficulty": 3,
@@ -144,7 +144,7 @@
       "A statutory fine is imposed by a regulator or authority, not by a contract partner.",
       "A consent order is a regulatory enforcement action, even though the company agrees to it.",
       "Criminal charges are brought by the state, not by a business partner.",
-      "Correct. Contracts often make a standard or report a condition, so non-compliance can end the business relationship."
+      "Contracts often make a standard or report a condition, so non-compliance can end the business relationship."
     ],
     "difficulty": 1,
     "topics": ["Consequences of non-compliance"]
@@ -162,7 +162,7 @@
     "answers": [1],
     "explanations": [
       "Raw logs are evidence for auditors, not a summary of compliance status for the board.",
-      "Correct. Compliance reporting gives management a summary of status against requirements, exceptions and remediation over time.",
+      "Compliance reporting gives management a summary of status against requirements, exceptions and remediation over time.",
       "A vulnerability list describes technical exposure, not compliance with the control framework.",
       "A penetration test report covers one assessment's exploitable weaknesses, not overall control compliance."
     ],
@@ -181,7 +181,7 @@
     ],
     "answers": [0],
     "explanations": [
-      "Correct. You cannot find, correct or delete data without knowing where it is, so mapping comes first.",
+      "You cannot find, correct or delete data without knowing where it is, so mapping comes first.",
       "Encryption protects data but does not locate it or make requests answerable.",
       "A penetration test finds exploitable weaknesses, not where personal data lives.",
       "The notice tells customers how to make requests; it does not give the company the knowledge it needs to fulfil them."
@@ -201,7 +201,7 @@
     ],
     "answers": [0],
     "explanations": [
-      "Correct. Obligations under the standard apply whether or not a breach occurs; the acquirer or card brands can still penalize the lapse.",
+      "Obligations under the standard apply whether or not a breach occurs; the acquirer or card brands can still penalize the lapse.",
       "Penalties can follow the lapse itself, not only a breach.",
       "The organization bound by the merchant agreement is exposed, not just individual staff.",
       "PCI DSS is enforced contractually through the acquirer and card brands, not by a government regulator."
@@ -224,7 +224,7 @@
       "Writing a schedule sets a requirement; it does not check whether existing controls meet one.",
       "A contract clause creates a compliance obligation for the vendor but does not verify it.",
       "Paying a fine is a consequence of non-compliance, not a way of monitoring compliance.",
-      "Correct. Monitoring means checking on an ongoing basis that controls still meet requirements and that findings get closed."
+      "Monitoring means checking on an ongoing basis that controls still meet requirements and that findings get closed."
     ],
     "difficulty": 1,
     "topics": ["Compliance monitoring"]
@@ -244,7 +244,7 @@
       "Encryption protects cookie contents, but the rule being broken is setting non-essential cookies without agreement.",
       "EU privacy rules allow processing outside the EU with safeguards, and the scenario says nothing about where data is stored.",
       "Access-request deadlines are a real obligation, but nothing in the scenario involves a data subject request.",
-      "Correct. Consent-based privacy rules require users to agree before non-essential cookies are set."
+      "Consent-based privacy rules require users to agree before non-essential cookies are set."
     ],
     "difficulty": 2,
     "topics": ["Privacy"]

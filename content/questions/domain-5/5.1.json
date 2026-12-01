@@ -64,7 +64,7 @@
       "Units deciding for themselves, with only advisory input from the center, is decentralized governance.",
       "If units may choose whether to adopt the standards, authority still sits with each unit, so this is not centralized.",
       "Regulators impose external requirements, but the company's own governance structure still decides how to meet them.",
-      "Correct. Centralized governance concentrates decision-making in one body, which gives consistent policy across all units."
+      "Centralized governance concentrates decision-making in one body, which gives consistent policy across all units."
     ],
     "difficulty": 1,
     "topics": ["Types of governance structures"]
@@ -74,17 +74,17 @@
     "objective": "5.1",
     "stem": "In a publicly traded company, which group is ultimately accountable for overseeing cybersecurity risk on behalf of shareholders?",
     "options": [
-      "The help desk team",
-      "The external penetration testing firm",
-      "The system administrators",
+      "The chief information security officer",
+      "The internal audit function",
+      "The IT steering committee of senior managers",
       "The board of directors"
     ],
     "answers": [3],
     "explanations": [
-      "The help desk handles support requests and has no governance authority over enterprise risk.",
-      "A testing firm provides findings but does not own accountability for the company's risk.",
-      "Administrators operate systems under direction from governance, they do not oversee it.",
-      "The board holds ultimate oversight responsibility and delegates execution to executives and committees."
+      "The CISO runs the security program and reports on risk, but answers to executives and the board rather than holding ultimate oversight.",
+      "Internal audit gives the board independent assurance about controls; it informs oversight but is not accountable for it.",
+      "A steering committee coordinates IT priorities for management; it operates below the board and does not represent shareholders.",
+      "The board holds ultimate oversight responsibility on behalf of shareholders and delegates execution to executives and committees."
     ],
     "difficulty": 1,
     "topics": ["Types of governance structures", "Roles and responsibilities for systems and data"]
@@ -153,7 +153,7 @@
     "explanations": [
       "Frameworks the clinic adopts by choice can shape its program, but they do not legally require anything.",
       "Building codes are local external requirements, but they govern the premises, not the protection of health records.",
-      "Correct. Healthcare privacy law such as HIPAA imposes legally enforceable safeguards on patient data.",
+      "Healthcare privacy law such as HIPAA imposes legally enforceable safeguards on patient data.",
       "Foreign privacy laws protect their own residents; they are not what obliges a US clinic to protect its local patients' records."
     ],
     "difficulty": 2,
@@ -173,8 +173,8 @@
     "explanations": [
       "The board's own risk appetite is an internal governance decision, not a requirement imposed from outside.",
       "Tool consolidation is an internal operational choice made by the company's own security leadership.",
-      "Correct. A state law is a local or regional external requirement that the company's policies must reflect.",
-      "Correct. A condition set by an outside party, such as an insurer, is an external driver of required controls."
+      "A state law is a local or regional external requirement that the company's policies must reflect.",
+      "A condition set by an outside party, such as an insurer, is an external driver of required controls."
     ],
     "difficulty": 2,
     "topics": ["External considerations"]

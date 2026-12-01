@@ -68,7 +68,7 @@
     "explanations": [
       "Five is the number of years between events, not the yearly rate.",
       "An ARO of 1 would mean one event every year.",
-      "Correct. One event in five years is 1/5, or 0.2 occurrences per year.",
+      "One event in five years is 1/5, or 0.2 occurrences per year.",
       "20 is the yearly chance written as a percentage (20%); ARO is expressed as occurrences per year, so it is 0.2."
     ],
     "difficulty": 2,
@@ -82,7 +82,7 @@
     "answers": [1],
     "explanations": [
       "This treats three incidents a year as an ARO of 0.3; the ARO is 3, so ALE = $40,000 x 3.",
-      "Correct. ALE equals SLE times ARO, which is $40,000 times 3.",
+      "ALE equals SLE times ARO, which is $40,000 times 3.",
       "Dividing the loss by the rate inverts the relationship.",
       "That is only the single loss expectancy."
     ],
@@ -163,7 +163,7 @@
     "explanations": [
       "Who may accept risk is set by governance and delegation of authority; the register records the risks themselves.",
       "RTOs and RPOs come from the business impact analysis, not the risk register.",
-      "Correct. The register is the central record used to track and manage risks over time.",
+      "The register is the central record used to track and manage risks over time.",
       "A SIEM log records events as they happen, not assessed risks with owners and treatment plans."
     ],
     "difficulty": 1,
@@ -176,15 +176,15 @@
     "options": [
       "The risk owner",
       "The likelihood and impact rating",
-      "The private keys used by the affected systems",
-      "Individual employee salary data"
+      "The raw SIEM alerts that first revealed the risk",
+      "The configuration baseline for each affected system"
     ],
     "answers": [0, 1],
     "explanations": [
       "Each risk is assigned an owner who is accountable for managing it.",
       "Ratings let the organization prioritize risks.",
-      "Secrets must never be stored in a risk register.",
-      "Compensation data is irrelevant to tracking risks."
+      "Raw alerts are source evidence kept in the SIEM; the register summarizes the risk rather than storing event data.",
+      "Baselines are kept in configuration management; the register records the risk, its rating, owner and treatment."
     ],
     "difficulty": 2,
     "topics": ["Risk register"]
@@ -262,7 +262,7 @@
     "answers": [1],
     "explanations": [
       "Host-level technical data overwhelms a board and does not show business risk.",
-      "Correct. Boards need concise, decision-ready information tied to business impact.",
+      "Boards need concise, decision-ready information tied to business impact.",
       "Operational change logs are a management and audit concern, not board-level risk reporting.",
       "Incident counts alone do not describe the risk position or whether treatment is on track."
     ],
