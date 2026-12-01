@@ -23,6 +23,7 @@ import {
   type SettingsFields,
   type StoreChange,
 } from './types'
+import { MAX_PASSPHRASE_LENGTH } from './progressStore'
 import {
   MAX_ID_LENGTH,
   MAX_NEW_CARD_LIMIT,
@@ -149,6 +150,39 @@ describe('sync passphrase', () => {
       await expect(store.setSyncPassphrase(bad)).rejects.toThrow(TypeError)
     }
     expect(await store.getSyncPassphrase()).toBeNull()
+  })
+
+  it('accepts a passphrase of exactly MAX_PASSPHRASE_LENGTH characters', async () => {
+    const { store } = await makeStore()
+    const longest = 'x'.repeat(MAX_PASSPHRASE_LENGTH)
+    await store.setSyncPassphrase(longest)
+    expect(await store.getSyncPassphrase()).toBe(longest)
+  })
+
+  it('remembers a rejected passphrase by hash, across reopens, until it changes', async () => {
+    const { store } = await makeStore('rejected')
+    await store.setSyncPassphrase('bad-passphrase-one')
+    expect(await store.isSyncPassphraseRejected('bad-passphrase-one')).toBe(false)
+    await store.markSyncPassphraseRejected('bad-passphrase-one')
+    expect(await store.isSyncPassphraseRejected('bad-passphrase-one')).toBe(true)
+    expect(await store.isSyncPassphraseRejected('another-passphrase')).toBe(false)
+    // Stored as a hash, never in getMeta or exports.
+    expect(JSON.stringify(await store.getMeta())).not.toMatch(/bad-passphrase|Rejected/)
+    expect(JSON.stringify(await store.exportAll())).not.toContain('bad-passphrase')
+    store.close()
+
+    const { store: reopened } = await makeStore('rejected')
+    expect(await reopened.isSyncPassphraseRejected('bad-passphrase-one')).toBe(true)
+    await reopened.markSyncPassphraseRejected(null)
+    expect(await reopened.isSyncPassphraseRejected('bad-passphrase-one')).toBe(false)
+
+    // Saving a passphrase (even the same one) or removing it clears the marker.
+    await reopened.markSyncPassphraseRejected('bad-passphrase-one')
+    await reopened.setSyncPassphrase('bad-passphrase-one')
+    expect(await reopened.isSyncPassphraseRejected('bad-passphrase-one')).toBe(false)
+    await reopened.markSyncPassphraseRejected('bad-passphrase-one')
+    await reopened.setSyncPassphrase(null)
+    expect(await reopened.isSyncPassphraseRejected('bad-passphrase-one')).toBe(false)
   })
 })
 

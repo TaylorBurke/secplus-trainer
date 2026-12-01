@@ -2,7 +2,8 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SyncIndicator } from '../components/SyncIndicator'
 import type { SyncEngine, SyncStatus } from '../lib/sync'
-import { attachSyncTriggers, getSyncEngine, startSync, SyncEngineProvider } from '.'
+import { IDBFactory } from 'fake-indexeddb'
+import { attachSyncTriggers, startSync, SyncEngineProvider } from '.'
 
 /** A stand-in engine whose status the test sets. */
 function fakeEngine(initial: SyncStatus) {
@@ -68,6 +69,11 @@ describe('startSync', () => {
 
 describe('the app engine', () => {
   it('makes no network request on app open or triggers without a passphrase', async () => {
+    // Fresh modules and a fresh database: no singleton state from other tests.
+    globalThis.indexedDB = new IDBFactory()
+    vi.resetModules()
+    const { getSyncEngine, startSync } = await import('./browser')
+    const { getProgressStore } = await import('../store')
     const fetch = vi.spyOn(globalThis, 'fetch')
     const engine = getSyncEngine()
     const stop = startSync()
@@ -77,6 +83,8 @@ describe('the app engine', () => {
     stop()
     expect(fetch).not.toHaveBeenCalled()
     fetch.mockRestore()
+    engine.dispose()
+    ;(await getProgressStore()).close()
   })
 })
 

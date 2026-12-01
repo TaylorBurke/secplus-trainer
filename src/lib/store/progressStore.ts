@@ -126,6 +126,15 @@ export interface ProgressStore {
    * printable ASCII, since it is sent in an HTTP header. Emits a `meta` change.
    */
   setSyncPassphrase(passphrase: string | null): Promise<void>
+  /**
+   * Remembers (as a SHA-256 hash, device-local) that the server rejected
+   * `passphrase`, or with null forgets it. Shared by every tab and kept
+   * across reloads, so automatic syncs stop retrying a bad passphrase.
+   * `setSyncPassphrase` clears it.
+   */
+  markSyncPassphraseRejected(passphrase: string | null): Promise<void>
+  /** True if `passphrase` is the one last marked as rejected. */
+  isSyncPassphraseRejected(passphrase: string): Promise<boolean>
 
   /** Every synced record as one JSON-safe blob (meta excluded). */
   exportAll(): Promise<ProgressExport>
@@ -182,6 +191,11 @@ export function isSyncPassphrase(passphrase: unknown): passphrase is string {
     passphrase.length <= MAX_PASSPHRASE_LENGTH &&
     PRINTABLE_ASCII.test(passphrase)
   )
+}
+
+async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
 function byId<T extends { id: string }>(a: T, b: T): number {
@@ -480,6 +494,7 @@ export async function openProgressStore(
         await updateMeta((m) => {
           const next = { ...m }
           delete next.syncPassphrase
+          delete next.syncRejectedHash
           return next
         })
         return
@@ -490,7 +505,28 @@ export async function openProgressStore(
           `Sync passphrase must be 1 to ${MAX_PASSPHRASE_LENGTH} printable ASCII characters`,
         )
       }
-      await updateMeta((m) => ({ ...m, syncPassphrase: clean }))
+      await updateMeta((m) => {
+        const next = { ...m, syncPassphrase: clean }
+        delete next.syncRejectedHash
+        return next
+      })
+    },
+
+    async markSyncPassphraseRejected(passphrase) {
+      // Hash first: only IndexedDB requests may be awaited inside the transaction.
+      const hash = passphrase === null ? undefined : await sha256Hex(passphrase)
+      await updateMeta((m) => {
+        const next = { ...m }
+        if (hash === undefined) delete next.syncRejectedHash
+        else next.syncRejectedHash = hash
+        return next
+      })
+    },
+
+    async isSyncPassphraseRejected(passphrase) {
+      assertOpen()
+      const stored = (await db.get('meta', META_KEY))?.syncRejectedHash
+      return stored !== undefined && stored === (await sha256Hex(passphrase))
     },
 
     async exportAll() {

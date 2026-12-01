@@ -7,6 +7,7 @@ import {
   mergeRecordLists,
 } from './merge'
 import {
+  PBQ_ATTEMPT_CAP,
   QUESTION_ATTEMPT_CAP,
   type ActivityRecord,
   type CardProgress,
@@ -210,6 +211,21 @@ describe('attempt history merge', () => {
     })
     const merged = mergeRecord('pbqProgress', p('A', 10, 1), p('B', 20, 4))
     expect(merged?.attempts.map((x) => x.earned)).toEqual([1, 4])
+  })
+
+  it('caps a merged PBQ history at PBQ_ATTEMPT_CAP, keeping the newest', () => {
+    const p = (deviceId: string, ats: number[]): PbqProgress => ({
+      id: 'p-1',
+      updatedAt: 1,
+      deviceId,
+      attempts: ats.map((at) => ({ at, earned: 1, possible: 2 })),
+    })
+    const cap = PBQ_ATTEMPT_CAP
+    const evens = Array.from({ length: cap }, (_, i) => 2 * i)
+    const odds = Array.from({ length: cap }, (_, i) => 2 * i + 1)
+    const merged = mergeRecord('pbqProgress', p('A', evens), p('B', odds))!
+    expect(merged.attempts).toHaveLength(cap)
+    expect(merged.attempts.map((x) => x.at)).toEqual(Array.from({ length: cap }, (_, i) => cap + i))
   })
 
   it('mergeAttempts handles empty sides', () => {

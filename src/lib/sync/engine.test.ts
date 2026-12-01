@@ -146,6 +146,30 @@ describe('sync engine', () => {
     expect(await engine.setPassphrase(PASS)).toMatchObject({ state: 'ok' })
   })
 
+  it('remembers a 401 for other tabs and reloads; a manual sync that succeeds clears it', async () => {
+    await store.setSyncPassphrase(PASS)
+    const first = makeEngine()
+    server.forceStatus = 401
+    expect(await first.engine.syncNow()).toMatchObject({ state: 'error', reason: 'auth' })
+    expect(await store.isSyncPassphraseRejected(PASS)).toBe(true)
+
+    // Another tab (or the app after a reload) has a fresh engine on the same store.
+    const second = makeEngine()
+    second.engine.requestSync()
+    await vi.waitFor(() =>
+      expect(second.engine.getStatus()).toMatchObject({ state: 'error', reason: 'auth' }),
+    )
+    expect(second.fetch).not.toHaveBeenCalled()
+
+    // The server accepts it again (say the hash was fixed); a manual sync retries and clears it.
+    server.forceStatus = undefined
+    expect(await second.engine.syncNow()).toMatchObject({ state: 'ok' })
+    expect(await store.isSyncPassphraseRejected(PASS)).toBe(false)
+    second.engine.requestSync()
+    await wait(60)
+    expect(second.fetch).toHaveBeenCalledTimes(2)
+  })
+
   it('checks a passphrase without saving it', async () => {
     const { engine, fetch } = makeEngine()
     expect(await engine.checkPassphrase('nope')).toMatchObject({ ok: false, reason: 'auth' })

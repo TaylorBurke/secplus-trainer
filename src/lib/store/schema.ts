@@ -18,6 +18,8 @@ import type {
 /** The meta record as stored: `Meta` plus the device-local sync passphrase. */
 export interface StoredMeta extends Meta {
   syncPassphrase?: string
+  /** SHA-256 (hex) of a passphrase the server rejected (401); see `markSyncPassphraseRejected`. */
+  syncRejectedHash?: string
 }
 
 export interface ProgressDbSchema extends DBSchema {

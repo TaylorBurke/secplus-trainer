@@ -10,6 +10,7 @@ import {
   parseProgressExport,
   ProgressImportError,
   SYNCED_STORES,
+  type ProgressExport,
   type ProgressRecords,
   type ProgressStore,
 } from '../store'
@@ -71,8 +72,11 @@ export async function runSync(options: RunSyncOptions): Promise<SyncResult> {
     }
 
     const local = await storeCall(() => store.exportAll())
+    // Compare both sides as the parser normalises them (known fields only, attempts sorted
+    // and capped), so a difference the parser would erase can't force an upload every time.
+    const localRecords = normalised(local, now())
     const upToDate =
-      remoteRecords === null ? isEmpty(local.records) : sameRecords(local.records, remoteRecords)
+      remoteRecords === null ? isEmpty(localRecords) : sameRecords(localRecords, remoteRecords)
     if (upToDate) return finish(false, attempt)
 
     const result = await api.push(passphrase, JSON.stringify(local), remote.version)
@@ -93,6 +97,15 @@ async function storeCall<T>(fn: () => Promise<T>): Promise<T> {
     return await fn()
   } catch (err) {
     throw err instanceof SyncError ? err : new SyncError('store', { cause: err })
+  }
+}
+
+/** `blob`'s records as `parseProgressExport` would return them; the raw records if it can't parse. */
+function normalised(blob: ProgressExport, now: number): ProgressRecords {
+  try {
+    return parseProgressExport(blob, { now }).records
+  } catch {
+    return blob.records
   }
 }
 

@@ -226,6 +226,40 @@ describe('runSync', () => {
     expect((await caught(a.sync())).reason).toBe('network')
   })
 
+  it('reports a network failure during the push and leaves the server and lastSyncAt alone', async () => {
+    const a = await device('a')
+    await a.store.recordQuestionAttempt('q-1', { correct: true })
+    server.beforePut = async () => {
+      throw new TypeError('connection reset')
+    }
+    expect((await caught(a.sync())).reason).toBe('network')
+    expect(server.data).toBeNull()
+    expect((await a.store.getMeta()).lastSyncAt).toBeNull()
+    server.beforePut = undefined
+    expect(await a.sync()).toMatchObject({ pushed: true })
+  })
+
+  it('compares the local side as the parser normalises it, so extras never force an upload', async () => {
+    const a = await device('a')
+    await a.store.recordQuestionAttempt('q-1', { correct: true })
+    // A store whose export carries a field the parser drops (say, left by an older build).
+    const withExtra = {
+      ...a.store,
+      mergeRecords: (blob: unknown) => a.store.mergeRecords(blob),
+      setLastSyncAt: (at: number) => a.store.setLastSyncAt(at),
+      exportAll: async () => {
+        const blob = await a.store.exportAll()
+        const questionProgress = blob.records.questionProgress.map((r) => ({ ...r, legacy: 1 }))
+        return { ...blob, records: { ...blob.records, questionProgress } }
+      },
+    }
+    const sync = () =>
+      runSync({ store: withExtra, api: a.api, passphrase: PASS, backoff: async () => {} })
+    expect(await sync()).toMatchObject({ pushed: true })
+    expect(await sync()).toMatchObject({ pushed: false })
+    expect(server.count('PUT')).toBe(1)
+  })
+
   it('refuses to upload a blob over the server limit without sending it', async () => {
     const a = await device('a')
     // Card state is opaque JSON, so one big value pushes the export past 2 MiB.
@@ -259,6 +293,15 @@ describe('createSyncApi', () => {
     const err = await caught(createSyncApi({ fetch }).pull('caf\u00e9\u2019'))
     expect(err.reason).toBe('invalid-passphrase')
     expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('treats a PUT 200 without a version as a server error', async () => {
+    const api = createSyncApi({
+      fetch: async () => new Response(JSON.stringify({}), { status: 200 }),
+    })
+    const err = await caught(api.push(PASS, '{}', null))
+    expect(err.reason).toBe('server')
+    expect(err.status).toBe(200)
   })
 
   it('rejects a GET body that is not JSON', async () => {

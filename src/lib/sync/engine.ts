@@ -28,7 +28,8 @@ export interface SyncEngine {
   /**
    * Asks for a sync soon (debounced). Call it after a study session, on focus
    * or reconnect. Does nothing without a passphrase, and doesn't retry a
-   * passphrase the server already rejected (use `syncNow`).
+   * passphrase the server already rejected, in any tab or before a reload
+   * (use `syncNow`).
    */
   requestSync(): void
   /** Syncs right away (after any sync in progress) and resolves with the resulting status. */
@@ -79,8 +80,6 @@ export function createSyncEngine(options: SyncEngineOptions): SyncEngine {
   let running: Promise<void> | undefined
   /** A sync asked for while one runs (at most one is queued); `manual` if any asker was. */
   let pending: { manual: boolean } | undefined
-  /** A passphrase the server rejected; automatic syncs skip it until it changes. */
-  let rejected: string | undefined
   let disposed = false
 
   const setStatus = (next: SyncStatus) => {
@@ -95,10 +94,12 @@ export function createSyncEngine(options: SyncEngineOptions): SyncEngine {
     let store: ProgressStore
     let passphrase: string | null
     let lastSyncAt: number | null
+    let rejected = false
     try {
       store = await options.getStore()
       passphrase = await store.getSyncPassphrase()
       lastSyncAt = (await store.getMeta()).lastSyncAt
+      if (passphrase !== null) rejected = await store.isSyncPassphraseRejected(passphrase)
     } catch (err) {
       setStatus(errorStatus(toSyncError(err), lastSuccess()))
       return
@@ -107,7 +108,11 @@ export function createSyncEngine(options: SyncEngineOptions): SyncEngine {
       setStatus({ state: 'not-configured' })
       return
     }
-    if (!manual && passphrase === rejected) return // keep showing the auth error
+    if (!manual && rejected) {
+      // Rejected before (maybe in another tab or before a reload): show it, don't retry.
+      setStatus(errorStatus(new SyncError('auth', { status: 401 }), lastSyncAt))
+      return
+    }
     if (!isOnline()) {
       setStatus(errorStatus(new SyncError('offline'), lastSyncAt))
       return
@@ -125,11 +130,13 @@ export function createSyncEngine(options: SyncEngineOptions): SyncEngine {
       })
     } catch (err) {
       const e = toSyncError(err)
-      if (e.reason === 'auth') rejected = passphrase
+      if (e.reason === 'auth') {
+        await store.markSyncPassphraseRejected(passphrase).catch(() => {})
+      }
       setStatus(errorStatus(e, lastSyncAt))
       return
     }
-    rejected = undefined
+    if (rejected) await store.markSyncPassphraseRejected(null).catch(() => {})
     setStatus({ state: 'ok', at: result.at })
   }
 
@@ -211,7 +218,6 @@ export function createSyncEngine(options: SyncEngineOptions): SyncEngine {
         setStatus(errorStatus(toSyncError(err), lastSuccess()))
         return status
       }
-      rejected = undefined
       if (passphrase === null) {
         cancelTimer()
         setStatus({ state: 'not-configured' })
