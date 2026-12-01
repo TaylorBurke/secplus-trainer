@@ -9,11 +9,13 @@ import {
   useProgressStore,
   useQuestionProgress,
   useQuizStats,
+  useReadiness,
   useSettings,
   recordAnswer,
   type ProgressStore,
 } from '.'
 import { makeBank } from '../lib/quiz/testing'
+import { review } from '../lib/cards/scheduler'
 
 let store: ProgressStore
 
@@ -236,6 +238,60 @@ describe('useQuizStats', () => {
 
   it('keeps the same stats object across renders when nothing changed', async () => {
     const { result, rerender } = renderHook(() => useQuizStats(questions, domains), { wrapper })
+    await waitFor(() => expect(result.current.data).toBeDefined())
+    const first = result.current.data
+    rerender()
+    expect(result.current.data).toBe(first)
+  })
+})
+
+describe('useReadiness', () => {
+  const NOW = Date.UTC(2026, 11, 1, 12)
+  const content = {
+    questions: makeBank({ '1.1': 1, '2.1': 1 }),
+    pbqs: [{ id: 'pbq-match-001', objective: '2.1' }],
+    cards: [{ id: 'c-ports-001', objective: '1.1' }],
+    domains: [
+      { id: '1', weight: 40, objectives: [{ id: '1.1' }] },
+      { id: '2', weight: 60, objectives: [{ id: '2.1' }] },
+    ],
+  }
+  const options = { now: NOW }
+
+  it('starts at zero and follows question, PBQ and card progress', async () => {
+    const { result } = renderHook(() => useReadiness(content, options), { wrapper })
+    expect(result.current.loading).toBe(true)
+    expect(result.current.data).toBeUndefined()
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(result.current.data!.overall).toMatchObject({ mastery: 0, confidence: 'low' })
+
+    await act(() => store.answerQuestion('q-1.1-001', { correct: true, at: NOW }))
+    await waitFor(() =>
+      expect(result.current.data!.byObjective.get('1.1')!.practice.accuracy).toBe(1),
+    )
+    expect(result.current.data!.byDomain.get('1')!.mastery).toBeCloseTo(0.8)
+
+    await act(() => store.saveCardProgress('c-ports-001', review(undefined, 'good', NOW)))
+    await waitFor(() => expect(result.current.data!.byDomain.get('1')!.mastery).toBeCloseTo(1))
+
+    await act(() => store.submitPbqAttempt('pbq-match-001', { earned: 2, possible: 2, at: NOW }))
+    await waitFor(() =>
+      expect(result.current.data!.byObjective.get('2.1')!.pbqs).toEqual({ total: 1, attempted: 1 }),
+    )
+    // Domain 2: PBQ right, its question unseen.
+    expect(result.current.data!.overall.mastery).toBeCloseTo(0.4 + 0.6 * 1)
+  })
+
+  it('passes on an error from reading progress', async () => {
+    vi.spyOn(store, 'list').mockRejectedValue(new Error('read failed'))
+    const { result } = renderHook(() => useReadiness(content, options), { wrapper })
+    await waitFor(() => expect(result.current.error?.message).toBe('read failed'))
+    expect(result.current.loading).toBe(false)
+    expect(result.current.data).toBeUndefined()
+  })
+
+  it('keeps the same result across renders when nothing changed', async () => {
+    const { result, rerender } = renderHook(() => useReadiness(content, options), { wrapper })
     await waitFor(() => expect(result.current.data).toBeDefined())
     const first = result.current.data
     rerender()

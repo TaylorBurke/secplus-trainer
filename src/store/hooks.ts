@@ -19,6 +19,13 @@ import {
   type QuestionRef,
   type QuizStats,
 } from '../lib/stats'
+import {
+  buildReadiness,
+  type ObjectiveItemRef,
+  type Readiness,
+  type ReadinessParams,
+  type WeightedDomainRef,
+} from '../lib/readiness'
 import { ProgressStoreContext } from './context'
 
 export interface StoreQuery<T> {
@@ -211,4 +218,75 @@ export function usePbqStats(
     [pbqs, domains, progress.data],
   )
   return { ...progress, data }
+}
+
+/** Content for `useReadiness`; pass the bundled `content` fields (stable references). */
+export interface ReadinessContent {
+  questions: readonly ObjectiveItemRef[]
+  pbqs: readonly ObjectiveItemRef[]
+  cards: readonly ObjectiveItemRef[]
+  /** `content.objectives?.domains`; null derives equally weighted domains from the content. */
+  domains: readonly WeightedDomainRef[] | null | undefined
+}
+
+export interface ReadinessOptions {
+  /** Epoch ms to measure from; defaults to the time the progress last changed. Tests pin it. */
+  now?: number
+  /** Overrides for `READINESS_PARAMS`; keep the reference stable. */
+  params?: Partial<ReadinessParams>
+}
+
+const nowMs = () => Date.now()
+
+/**
+ * The readiness estimate (see `buildReadiness` and `docs/readiness.md`),
+ * recomputed whenever question, PBQ or card progress changes. Loading until
+ * all three lists are read; the first error from any of them is reported.
+ * The content arrays are dependencies: keep them stable (the bundled content
+ * is), or the model is rebuilt on every render.
+ */
+export function useReadiness(
+  content: ReadinessContent,
+  options: ReadinessOptions = {},
+): StoreQuery<Readiness> {
+  const questionProgress = useProgressList('questionProgress')
+  const pbqProgress = useProgressList('pbqProgress')
+  const cardProgress = useProgressList('cardProgress')
+  const { questions, pbqs, cards, domains } = content
+  const { now, params } = options
+  const data = useMemo(
+    () =>
+      questionProgress.data && pbqProgress.data && cardProgress.data
+        ? buildReadiness({
+            domains,
+            questions,
+            questionProgress: questionProgress.data,
+            pbqs,
+            pbqProgress: pbqProgress.data,
+            cards,
+            cardProgress: cardProgress.data,
+            // Ages are in days, so the time the data last changed is close enough.
+            now: now ?? nowMs(),
+            params,
+          })
+        : undefined,
+    [
+      domains,
+      questions,
+      pbqs,
+      cards,
+      questionProgress.data,
+      pbqProgress.data,
+      cardProgress.data,
+      now,
+      params,
+    ],
+  )
+  const parts = [questionProgress, pbqProgress, cardProgress]
+  return {
+    data,
+    loading: parts.some((p) => p.loading),
+    error: parts.find((p) => p.error)?.error,
+    waitingForOtherTabs: parts.some((p) => p.waitingForOtherTabs),
+  }
 }
