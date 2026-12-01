@@ -8,6 +8,7 @@
  */
 import type { Pbq, PbqType } from '../lib/content/schema'
 import { initialResponses, scorers } from '../lib/pbq'
+import { ConfigFillRenderer } from './ConfigFillRenderer'
 import { LogAnalysisRenderer } from './LogAnalysisRenderer'
 import { PlaceholderRenderer } from './PlaceholderRenderer'
 import type { PbqRegistry, PbqTypeDef } from './types'
@@ -37,10 +38,9 @@ export const pbqRegistry: PbqRegistry = {
   },
   'config-fill': {
     label: 'Config fill-in',
-    Renderer: PlaceholderRenderer,
+    Renderer: ConfigFillRenderer,
     score: scorers['config-fill'],
     initialResponse: initialResponses['config-fill'],
-    placeholder: true,
   },
 }
 

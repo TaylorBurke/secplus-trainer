@@ -1,0 +1,74 @@
+{
+  "id": "pbq-log-analysis-002",
+  "objective": "2.4",
+  "type": "log-analysis",
+  "topics": ["Application attacks", "Indicators of malicious activity"],
+  "prompt": "A web application sits behind a reverse proxy that records the log below. The shop’s /products page builds its database query from the id parameter. Study the exhibit and answer the questions.",
+  "payload": {
+    "exhibits": [
+      {
+        "id": "access",
+        "title": "nginx access.log",
+        "lines": [
+          "198.51.100.14 - - [14/Nov/2026:09:14:02 +0000] \"GET /search?q=running+shoes HTTP/1.1\" 200 8120 \"-\" \"Mozilla/5.0 (X11; Linux x86_64)\"",
+          "203.0.113.99 - - [14/Nov/2026:09:15:10 +0000] \"GET /products?id=5 HTTP/1.1\" 200 2043 \"-\" \"curl/8.4.0\"",
+          "203.0.113.99 - - [14/Nov/2026:09:15:14 +0000] \"GET /products?id=5' HTTP/1.1\" 500 612 \"-\" \"curl/8.4.0\"",
+          "203.0.113.99 - - [14/Nov/2026:09:15:19 +0000] \"GET /products?id=5%20OR%201=1-- HTTP/1.1\" 200 48211 \"-\" \"curl/8.4.0\"",
+          "192.0.2.77 - - [14/Nov/2026:09:15:31 +0000] \"GET /index.html HTTP/1.1\" 200 5120 \"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64)\"",
+          "203.0.113.99 - - [14/Nov/2026:09:15:42 +0000] \"GET /products?id=5%20UNION%20SELECT%20username,password%20FROM%20users-- HTTP/1.1\" 200 3310 \"-\" \"curl/8.4.0\"",
+          "203.0.113.99 - - [14/Nov/2026:09:16:05 +0000] \"GET /download?file=../../../../etc/passwd HTTP/1.1\" 200 1843 \"-\" \"curl/8.4.0\"",
+          "198.51.100.14 - - [14/Nov/2026:09:16:20 +0000] \"GET /products?id=12 HTTP/1.1\" 200 2290 \"-\" \"Mozilla/5.0 (X11; Linux x86_64)\""
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "quote",
+        "kind": "single",
+        "prompt": "What does the HTTP 500 response to the request with the single quote tell the attacker?",
+        "options": [
+          "The injected quote broke the SQL statement, showing that input reaches the query unsanitised",
+          "The web server ran out of memory",
+          "The client sent a request that the server could not parse (client error)",
+          "The page was moved permanently"
+        ],
+        "explanation": "A server error caused by a lone quote means the quote was interpreted as SQL syntax. The attacker learns the parameter is injectable."
+      },
+      {
+        "id": "sqli",
+        "kind": "lines",
+        "exhibit": "access",
+        "prompt": "Select every line that is a SQL injection attempt.",
+        "explanation": "The single-quote probe, the OR 1=1 tautology and the UNION SELECT that requests usernames and passwords are all SQL injection. The plain id=5 request is the baseline and the traversal is a different attack."
+      },
+      {
+        "id": "traversal",
+        "kind": "lines",
+        "exhibit": "access",
+        "prompt": "Select the line that shows a directory traversal attempt.",
+        "explanation": "The ../../../../etc/passwd sequence tries to climb out of the intended download directory to read a system file, and the 200 response suggests it worked."
+      },
+      {
+        "id": "fix",
+        "kind": "dropdown",
+        "prompt": "Which control best fixes the root cause of the SQL injection?",
+        "options": [
+          "Parameterized queries (prepared statements)",
+          "Egress filtering on the web server",
+          "Full-disk encryption on the web server",
+          "Blocking ICMP at the perimeter"
+        ],
+        "explanation": "Parameterized queries keep user input as data and never as SQL code. The other options do nothing about how the query is built."
+      }
+    ]
+  },
+  "solution": {
+    "answers": {
+      "quote": 0,
+      "sqli": [3, 4, 6],
+      "traversal": [7],
+      "fix": 0
+    }
+  },
+  "explanation": "All suspicious requests come from 203.0.113.99 using curl. The normal request (id=5) works, the quote causes a 500, OR 1=1 returns a response about 20 times larger than normal (the whole table), and UNION SELECT pulls credentials from the users table. A final request uses ../ sequences to read /etc/passwd. The two requests from 198.51.100.14 and the one from 192.0.2.77 are ordinary browsing. The root-cause fix for the injection is parameterized queries, with input validation and a WAF as extra layers."
+}
