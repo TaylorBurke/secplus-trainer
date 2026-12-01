@@ -8,11 +8,12 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run validate:content && tsc -b && vite build",
+    "build": "npm run validate:content && tsc -b && vite build && tsx scripts/check-sw.ts",
     "preview": "vite preview",
     "lint": "eslint . && prettier --check .",
     "test": "vitest run",
     "typecheck": "tsc -b",
+    "check:sw": "tsx scripts/check-sw.ts",
     "validate:content": "tsx scripts/validate-content.ts",
     "content:report": "tsx scripts/content-report.ts",
     "pages:dev": "npm run build && wrangler pages dev dist --port 8788",

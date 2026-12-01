@@ -27,6 +27,7 @@ describe('UpdateBanner', () => {
 
 describe('UpdatePrompt', () => {
   beforeEach(() => {
+    sw.needRefresh = false
     sw.update.mockReset()
     sw.setNeed.mockReset()
   })
@@ -49,7 +50,7 @@ describe('UpdatePrompt', () => {
     sw.needRefresh = true
     render(<UpdatePrompt />)
     await userEvent.click(screen.getByRole('button', { name: 'Later' }))
-    expect(screen.queryByRole('status')).toBeNull()
+    expect(sw.setNeed).toHaveBeenCalledWith(false)
     expect(sw.update).not.toHaveBeenCalled()
   })
 })

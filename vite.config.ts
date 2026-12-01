@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { configDefaults, defineConfig } from 'vitest/config'
+import { workboxOptions } from './scripts/pwa-options'
 
 export default defineConfig({
   plugins: [
@@ -32,21 +33,7 @@ export default defineConfig({
           },
         ],
       },
-      workbox: {
-        // Content JSON is bundled into the JS chunks by import.meta.glob, so js is the content.
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
-        navigateFallback: '/index.html',
-        // Never serve the app shell for API paths.
-        navigateFallbackDenylist: [/^\/api\//],
-        cleanupOutdatedCaches: true,
-        // Sync must always hit the network: explicit NetworkOnly, no cache, no fallback.
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => url.pathname.startsWith('/api/'),
-            handler: 'NetworkOnly',
-          },
-        ],
-      },
+      workbox: workboxOptions,
     }),
   ],
   test: {

@@ -1,5 +1,4 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
-import { useState } from 'react'
 
 interface UpdateBannerProps {
   onReload: () => void
@@ -43,15 +42,14 @@ export function UpdatePrompt() {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
   } = useRegisterSW()
-  const [dismissed, setDismissed] = useState(false)
-  if (!needRefresh || dismissed) return null
+  // "Later" clears needRefresh; a newer waiting worker sets it true again, so it re-prompts.
+  if (!needRefresh) return null
   return (
     <UpdateBanner
       onReload={() => {
         void updateServiceWorker(true)
       }}
       onDismiss={() => {
-        setDismissed(true)
         setNeedRefresh(false)
       }}
     />
