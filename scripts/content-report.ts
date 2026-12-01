@@ -9,7 +9,8 @@
  * `--strict` also exits 1 when anything is flagged (thin objective, biased
  * file, near-duplicate pair). Without it flags never change the exit code.
  */
-import { resolve } from 'node:path'
+import { existsSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { assembleContent } from '../src/lib/content/assemble'
@@ -224,7 +225,12 @@ export function run(
     return 2
   }
 
-  const files = readContentDir(resolve(args.positionals[0] ?? defaultRoot))
+  const root = resolve(args.positionals[0] ?? defaultRoot)
+  if (!existsSync(join(root, 'objectives.json'))) {
+    err(`${root}: no objectives.json; is this a content directory?`)
+    return 2
+  }
+  const files = readContentDir(root)
   const { issues } = validateContent(files)
   if (issues.length > 0) {
     for (const issue of issues) err(formatIssue(issue))

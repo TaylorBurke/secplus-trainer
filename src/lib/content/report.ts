@@ -28,8 +28,9 @@ export function countBy<T>(items: readonly T[], key: (item: T) => string | numbe
 
 export const domainOf = (objective: string): string => objective.split('.')[0]
 
+/** One answer is single-select; more is multi. (Validated content never has none.) */
 export function questionType(q: Pick<Question, 'answers'>): 'single' | 'multi' {
-  return q.answers.length > 1 ? 'multi' : 'single'
+  return q.answers.length === 1 ? 'single' : 'multi'
 }
 
 export interface Tallies {
@@ -139,7 +140,7 @@ export function thinObjectives(
 // Answer position and length bias
 // ---------------------------------------------------------------------------
 
-const isSingle = (q: Pick<Question, 'answers'>) => q.answers.length === 1
+const isSingle = (q: Pick<Question, 'answers'>) => questionType(q) === 'single'
 
 /**
  * How often the key sits at each option position (0-based index), over
@@ -181,14 +182,14 @@ export const isBiased = (b: LengthBias, threshold = LONGEST_KEY_THRESHOLD): bool
 // Near-duplicate stems
 // ---------------------------------------------------------------------------
 
-/** Lowercase alphanumeric tokens as a set. */
+/** Lowercase tokens of Unicode letters and digits, as a set. */
 export function tokens(text: string): Set<string> {
-  return new Set(text.toLowerCase().match(/[a-z0-9]+/g) ?? [])
+  return new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
 }
 
-/** |A intersect B| / |A union B|; two empty sets count as identical (1). */
+/** |A intersect B| / |A union B|; two empty sets have nothing in common (0). */
 export function jaccard(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
-  if (a.size === 0 && b.size === 0) return 1
+  if (a.size === 0 && b.size === 0) return 0
   let shared = 0
   for (const t of a) if (b.has(t)) shared++
   return shared / (a.size + b.size - shared)
@@ -207,24 +208,35 @@ export interface DuplicateReport {
   flagged: number
 }
 
-/** Compare every pair of stems; ties break on ID so the output is stable. */
+const mostSimilarFirst = (x: DuplicatePair, y: DuplicatePair) =>
+  y.similarity - x.similarity || x.a.localeCompare(y.a) || x.b.localeCompare(y.b)
+
+/**
+ * Compare every pair of stems, keeping only the best `top` pairs in memory;
+ * ties break on ID so the output is stable.
+ */
 export function nearDuplicates(
   questions: readonly Pick<Question, 'id' | 'stem'>[],
   top = 10,
   threshold = DUPLICATE_THRESHOLD,
 ): DuplicateReport {
+  const keep = Math.max(0, top)
   const sets = questions.map((q) => tokens(q.stem))
-  const pairs: DuplicatePair[] = []
+  /** Best pairs so far, most similar first. */
+  const best: DuplicatePair[] = []
   let flagged = 0
   for (let i = 0; i < questions.length; i++) {
     for (let j = i + 1; j < questions.length; j++) {
       const similarity = jaccard(sets[i], sets[j])
       if (similarity > threshold) flagged++
-      pairs.push({ a: questions[i].id, b: questions[j].id, similarity })
+      const pair = { a: questions[i].id, b: questions[j].id, similarity }
+      if (best.length === keep && (keep === 0 || mostSimilarFirst(pair, best[keep - 1]) >= 0))
+        continue
+      let k = best.length
+      while (k > 0 && mostSimilarFirst(pair, best[k - 1]) < 0) k--
+      best.splice(k, 0, pair)
+      if (best.length > keep) best.pop()
     }
   }
-  pairs.sort(
-    (x, y) => y.similarity - x.similarity || x.a.localeCompare(y.a) || x.b.localeCompare(y.b),
-  )
-  return { top: pairs.slice(0, Math.max(0, top)), flagged }
+  return { top: best, flagged }
 }

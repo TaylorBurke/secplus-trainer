@@ -133,9 +133,13 @@ describe('similarity', () => {
     expect([...tokens('Which TLS 1.3 port?')].sort()).toEqual(['1', '3', 'port', 'tls', 'which'])
   })
 
+  it('keeps non-ASCII letters', () => {
+    expect([...tokens('Sécurité 2FA')].sort()).toEqual(['2fa', 'sécurité'])
+  })
+
   it('computes Jaccard', () => {
     expect(jaccard(new Set(['a', 'b', 'c']), new Set(['b', 'c', 'd']))).toBe(0.5)
-    expect(jaccard(new Set(), new Set())).toBe(1)
+    expect(jaccard(new Set(), new Set())).toBe(0)
     expect(jaccard(new Set(['a']), new Set(['b']))).toBe(0)
   })
 })
