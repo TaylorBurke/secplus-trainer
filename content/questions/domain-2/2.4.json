@@ -129,17 +129,17 @@
     "objective": "2.4",
     "stem": "An attacker sends many small DNS queries with the victim's IP address spoofed as the source to several open resolvers. The resolvers return much larger responses to the victim, saturating its link. Which attack is this?",
     "options": [
-      "DNS cache poisoning",
+      "DNS cache poisoning attack",
       "A SYN flood",
       "An on-path attack",
-      "A DDoS amplification (reflection) attack"
+      "An amplification attack"
     ],
     "answers": [3],
     "explanations": [
       "Cache poisoning inserts false records into a resolver to redirect users; it is not about flooding a victim's link.",
       "A SYN flood exhausts a server's half-open connection table using TCP handshakes, not DNS responses from third parties.",
       "On-path attacks intercept traffic between two parties; here the attacker never sits in the path, just triggers large responses.",
-      "Spoofed requests to third-party servers whose responses are far larger than the queries amplify traffic and reflect it at the victim."
+      "Spoofed requests to third-party servers whose responses are far larger than the queries amplify traffic and reflect it at the victim, a form of DDoS."
     ],
     "difficulty": 3,
     "topics": ["Network attacks"]
@@ -253,13 +253,13 @@
     "id": "q-2.4-020",
     "objective": "2.4",
     "stem": "A user's browser and a web server both support TLS 1.3, but an on-path attacker interferes with the handshake so that the connection is negotiated using an old protocol version and a weak cipher suite. Which attack is this?",
-    "options": ["Birthday attack", "Key stretching", "Downgrade attack", "Salting"],
+    "options": ["Birthday attack", "Replay attack", "Downgrade attack", "Collision attack"],
     "answers": [2],
     "explanations": [
       "A birthday attack finds hash collisions using probability; it does not change the negotiated protocol.",
-      "Key stretching is a defense that slows password cracking, not an attack.",
+      "A replay resends captured valid data to repeat an action; it does not change which protocol version is negotiated.",
       "Forcing the parties to fall back to a weaker protocol or cipher so it can be broken is a downgrade attack; disabling legacy versions on the server prevents it.",
-      "Salting is a defense that adds random data to hashes before storage, not an attack on a handshake."
+      "A collision attack finds two inputs with the same hash; it does not force the handshake onto an older protocol."
     ],
     "difficulty": 3,
     "topics": ["Cryptographic attacks"]
@@ -268,11 +268,11 @@
     "id": "q-2.4-021",
     "objective": "2.4",
     "stem": "An attacker manages to produce two different files that generate the same hash value. Which type of cryptographic attack does this describe?",
-    "options": ["Downgrade", "Key escrow", "Replay", "Collision"],
+    "options": ["Downgrade", "Pass-the-hash", "Replay", "Collision"],
     "answers": [3],
     "explanations": [
       "A downgrade forces weaker protocol options rather than producing matching hashes.",
-      "Key escrow is the practice of storing a copy of keys with a trusted party and is not an attack.",
+      "Pass-the-hash reuses a captured password hash to authenticate; it does not create two inputs with an identical digest.",
       "A replay resends valid captured data; it does not create two inputs with an identical digest.",
       "A collision is two different inputs yielding the same digest, which defeats the integrity guarantee of the hash."
     ],

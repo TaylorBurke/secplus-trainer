@@ -8,9 +8,12 @@ import {
   useProgressList,
   useProgressStore,
   useQuestionProgress,
+  useQuizStats,
   useSettings,
+  recordAnswer,
   type ProgressStore,
 } from '.'
+import { makeBank } from '../lib/quiz/testing'
 
 let store: ProgressStore
 
@@ -192,5 +195,50 @@ describe('progress hooks', () => {
     })
     await waitFor(() => expect(result.current.error?.message).toBe('no IndexedDB'))
     expect(result.current.loading).toBe(false)
+  })
+})
+
+describe('useQuizStats', () => {
+  const questions = makeBank({ '1.1': 2, '2.1': 1 })
+  const domains = [
+    { id: '1', objectives: [{ id: '1.1' }, { id: '1.2' }] },
+    { id: '2', objectives: [{ id: '2.1' }] },
+  ]
+
+  it('starts at zero and updates as soon as an answer is recorded', async () => {
+    const { result } = renderHook(() => useQuizStats(questions, domains), { wrapper })
+    expect(result.current.loading).toBe(true)
+    expect(result.current.data).toBeUndefined()
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    const empty = result.current.data!
+    expect([...empty.byObjective.keys()]).toEqual(['1.1', '1.2', '2.1'])
+    expect(empty.byObjective.get('1.2')).toMatchObject({ questions: 0, attempts: 0 })
+    expect(empty.overall).toMatchObject({ attempts: 0, accuracy: null, coverage: 0 })
+
+    await act(() => recordAnswer(store, { questionId: 'q-1.1-001', result: { correct: false } }))
+    await waitFor(() => expect(result.current.data?.overall.attempts).toBe(1))
+    expect(result.current.data?.byObjective.get('1.1')).toMatchObject({
+      seen: 1,
+      coverage: 0.5,
+      accuracy: 0,
+      recentAccuracy: 0,
+    })
+    expect(result.current.data?.byDomain.get('1')).toMatchObject({ attempts: 1, accuracy: 0 })
+  })
+
+  it('passes on an error from reading question progress', async () => {
+    vi.spyOn(store, 'list').mockRejectedValue(new Error('read failed'))
+    const { result } = renderHook(() => useQuizStats(questions, domains), { wrapper })
+    await waitFor(() => expect(result.current.error?.message).toBe('read failed'))
+    expect(result.current.loading).toBe(false)
+    expect(result.current.data).toBeUndefined()
+  })
+
+  it('keeps the same stats object across renders when nothing changed', async () => {
+    const { result, rerender } = renderHook(() => useQuizStats(questions, domains), { wrapper })
+    await waitFor(() => expect(result.current.data).toBeDefined())
+    const first = result.current.data
+    rerender()
+    expect(result.current.data).toBe(first)
   })
 })
