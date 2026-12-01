@@ -1,4 +1,4 @@
-import { IDBFactory } from 'fake-indexeddb'
+import { IDBFactory, IDBObjectStore } from 'fake-indexeddb'
 import { openDB } from 'idb'
 import {
   activityTotals,
@@ -778,6 +778,92 @@ describe('activity sync', () => {
     expect(await b.mergeRecords(await a.exportAll())).toMatchObject({ applied: 1 })
     expect(activityTotals(await b.get('activity', '2026-01-05')).questions).toBe(9)
     expect(await a.mergeRecords(await b.exportAll())).toMatchObject({ applied: 0 })
+  })
+})
+
+describe('answerQuestion', () => {
+  const at = new Date(2026, 0, 15, 12).getTime()
+
+  it('appends the attempt and counts one question activity together', async () => {
+    const { store } = await makeStore('answer', at)
+    const changes: StoreChange[] = []
+    store.subscribe((c) => changes.push(c))
+    await store.answerQuestion('q-1.1-001', { correct: false, at })
+    const r = await store.answerQuestion('q-1.1-001', { correct: true, at: at + 1 })
+    expect(r.attempts).toEqual([
+      { at, correct: false },
+      { at: at + 1, correct: true },
+    ])
+    expect(await store.get('questionProgress', 'q-1.1-001')).toEqual(r)
+    expect(activityTotals(await store.get('activity', localDateKey(at)))).toEqual({
+      questions: 2,
+      cards: 0,
+      pbqs: 0,
+    })
+    expect(changes).toContainEqual({ store: 'questionProgress', id: 'q-1.1-001' })
+    expect(changes).toContainEqual({ store: 'activity', id: localDateKey(at) })
+  })
+
+  it('defaults to now and keeps the last QUESTION_ATTEMPT_CAP attempts', async () => {
+    const { store, clock } = await makeStore('answer-cap', at)
+    for (let i = 0; i < QUESTION_ATTEMPT_CAP + 3; i++) {
+      clock.set(at + i)
+      await store.answerQuestion('q-1', { correct: i % 2 === 0 })
+    }
+    const r = await store.get('questionProgress', 'q-1')
+    expect(r?.attempts).toHaveLength(QUESTION_ATTEMPT_CAP)
+    expect(r?.attempts[0].at).toBe(at + 3)
+    expect(activityTotals(await store.get('activity', localDateKey(at))).questions).toBe(
+      QUESTION_ATTEMPT_CAP + 3,
+    )
+  })
+
+  it('rejects bad input and writes nothing', async () => {
+    const { store } = await makeStore('answer-bad', at)
+    await expect(store.answerQuestion('', { correct: true })).rejects.toThrow(TypeError)
+    await expect(
+      store.answerQuestion('q-1', { correct: 'yes' as unknown as boolean }),
+    ).rejects.toThrow(TypeError)
+    await expect(store.answerQuestion('q-1', { correct: true, at: -1 })).rejects.toThrow(RangeError)
+    expect(await store.list('questionProgress')).toEqual([])
+    expect(await store.list('activity')).toEqual([])
+  })
+
+  it('writes neither record when the activity write fails', async () => {
+    const { store } = await makeStore('answer-abort', at)
+    const put = IDBObjectStore.prototype.put
+    const spy = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+      this: IDBObjectStore,
+      ...args: Parameters<typeof put>
+    ) {
+      if (this.name === 'activity') throw new Error('disk full')
+      return put.apply(this, args)
+    })
+    try {
+      await expect(store.answerQuestion('q-1', { correct: true, at })).rejects.toThrow('disk full')
+    } finally {
+      spy.mockRestore()
+    }
+    expect(await store.get('questionProgress', 'q-1')).toBeUndefined()
+    expect(await store.list('activity')).toEqual([])
+  })
+
+  it('runs concurrent answers to one question one after another', async () => {
+    const { store } = await makeStore('answer-race', at)
+    await Promise.all([
+      store.answerQuestion('q-1', { correct: true, at }),
+      store.answerQuestion('q-1', { correct: false, at: at + 1 }),
+    ])
+    expect((await store.get('questionProgress', 'q-1'))?.attempts).toHaveLength(2)
+    expect(activityTotals(await store.get('activity', localDateKey(at))).questions).toBe(2)
+  })
+
+  it('rejects once the store is closed', async () => {
+    const { store } = await makeStore('answer-closed', at)
+    store.close()
+    await expect(store.answerQuestion('q-1', { correct: true })).rejects.toThrow(
+      ProgressStoreClosedError,
+    )
   })
 })
 

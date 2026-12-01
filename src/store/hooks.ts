@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 import {
   ProgressStoreClosedError,
   SETTINGS_ID,
@@ -10,6 +10,7 @@ import {
   type SyncedRecordMap,
   type SyncedStoreName,
 } from '../lib/store'
+import { buildStats, type DomainRef, type QuestionRef, type QuizStats } from '../lib/stats'
 import { ProgressStoreContext } from './context'
 
 export interface StoreQuery<T> {
@@ -165,4 +166,23 @@ export function usePbqProgress(id: string): StoreQuery<PbqProgress> {
 /** The settings record; `data` is undefined until something has been saved. */
 export function useSettings(): StoreQuery<Settings> {
   return useProgressRecord('settings', SETTINGS_ID)
+}
+
+/**
+ * Question attempt stats per question, objective, domain and overall (see
+ * `buildStats`), recomputed whenever question progress changes, so an answer
+ * recorded with `recordAnswer` shows up at once. Pass `content.questions` and
+ * `content.objectives?.domains`; keep both references stable (the bundled
+ * content is), or the stats are rebuilt on every render.
+ */
+export function useQuizStats(
+  questions: readonly QuestionRef[],
+  domains?: readonly DomainRef[] | null,
+): StoreQuery<QuizStats> {
+  const progress = useProgressList('questionProgress')
+  const data = useMemo(
+    () => (progress.data ? buildStats({ questions, domains, progress: progress.data }) : undefined),
+    [questions, domains, progress.data],
+  )
+  return { ...progress, data }
 }

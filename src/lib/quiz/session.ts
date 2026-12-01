@@ -10,8 +10,8 @@
  * A session with no questions (empty pool) starts in `summary`; check
  * `questions.length === 0` to show an empty state.
  *
- * Recording attempts is the caller's job: after `submit`, read
- * `currentResponse(session)` for the question ID and whether it was correct.
+ * Recording attempts is the caller's job: after `submit`, pass
+ * `currentResponse(session)` to `recordAnswer` (src/lib/stats).
  */
 import type { Question } from '../content/schema'
 import type { ProgressLike } from './accuracy'
