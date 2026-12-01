@@ -320,7 +320,6 @@ export async function openProgressStore(
     return next
   }
 
-  /** Read-modify-write of the meta record; emits a `meta` change. */
   /**
    * Read-modify-write of the meta record; emits a `meta` change. `build`
    * returns undefined to leave the record as it is (nothing written or emitted).

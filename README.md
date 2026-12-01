@@ -119,7 +119,7 @@ Every pull is merged, and the push always sends everything this device has. So a
 
 When sync runs:
 
-- On app open, after a quiz or card session (`requestSync()` from `src/sync`; PBQ screens will call it too when they land), when the tab regains focus, when the device comes back online, and on demand ("Sync now").
+- On app open, after a quiz or card session or a saved PBQ result (`requestSync()` from `src/sync`), when the tab regains focus, when the device comes back online, and on demand ("Sync now").
 - Automatic triggers are debounced (2 seconds), and two syncs never run at once. A request made during a sync queues one more round.
 - Without a passphrase, sync makes no network requests at all.
 - When offline, it reports `offline` without a request. After a `401` it stops retrying automatically until the passphrase changes or the user presses "Sync now". The rejection is remembered in IndexedDB meta (as a hash of the passphrase), so other tabs and reloads, including the app-open sync, don't retry it either. Without Web Crypto (an insecure context) this marker is simply off. Changing or removing the passphrase cancels a sync in progress.
