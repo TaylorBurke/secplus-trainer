@@ -1,0 +1,407 @@
+[
+  {
+    "id": "q-2.4-006",
+    "objective": "2.4",
+    "stem": "Several file servers show every document renamed with a strange extension, and a text file on each desktop demands payment in cryptocurrency in exchange for a decryption key. Which type of malware is this?",
+    "options": ["Ransomware", "Spyware", "Rootkit", "Logic bomb"],
+    "answers": [0],
+    "explanations": [
+      "Ransomware encrypts the victim's data and demands payment for the key, matching the renamed files and the ransom note.",
+      "Spyware quietly gathers information about user activity; it does not encrypt files or announce itself with a payment demand.",
+      "A rootkit hides an attacker's presence at a low level of the OS; it is about concealment, not extortion.",
+      "A logic bomb is code that fires when a condition is met and usually destroys or alters data; it does not offer a key for payment."
+    ],
+    "difficulty": 1,
+    "topics": ["Malware attacks"]
+  },
+  {
+    "id": "q-2.4-007",
+    "objective": "2.4",
+    "stem": "Which type of malware spreads from system to system on its own by exploiting a vulnerability, without needing a user to open or run an infected file?",
+    "options": ["Virus", "Worm", "Trojan", "Adware"],
+    "answers": [1],
+    "explanations": [
+      "A virus attaches to a host file or program and generally needs a user to run it before it spreads.",
+      "A worm is self-replicating and propagates across networks by itself, often through an unpatched service.",
+      "A Trojan disguises itself as legitimate software and relies on the user installing it; it does not self-propagate.",
+      "Adware displays unwanted advertisements; it is a nuisance category, not a self-spreading threat."
+    ],
+    "difficulty": 1,
+    "topics": ["Malware attacks"]
+  },
+  {
+    "id": "q-2.4-008",
+    "objective": "2.4",
+    "stem": "A user reports that their email, banking and social media passwords were all used by someone else within days. A technician inspecting the workstation finds a small device plugged inline between the keyboard cable and the USB port that the user does not recognize. What was MOST likely installed?",
+    "options": [
+      "A USB data blocker",
+      "A rogue wireless access point",
+      "A hardware keylogger",
+      "A hardware security module"
+    ],
+    "answers": [2],
+    "explanations": [
+      "A data blocker is a defensive device that prevents data transfer on charging ports; it does not capture keystrokes.",
+      "A rogue AP is a radio device that lures wireless clients; it would not sit inline on a keyboard cable.",
+      "An inline device between the keyboard and the port records every keystroke, including passwords, which explains the multiple compromised accounts.",
+      "An HSM protects and manages cryptographic keys; it is a defensive appliance, not something that records typing."
+    ],
+    "difficulty": 2,
+    "topics": ["Malware attacks", "Indicators of malicious activity"]
+  },
+  {
+    "id": "q-2.4-009",
+    "objective": "2.4",
+    "stem": "Shortly after a systems administrator was dismissed and her account disabled, the company's payroll database was wiped on the 1st of the month. Forensics finds a scheduled script she wrote that checks whether her account still exists and deletes the data if it does not. Which malware type does this describe?",
+    "options": ["Worm", "Botnet agent", "Ransomware", "Logic bomb"],
+    "answers": [3],
+    "explanations": [
+      "A worm replicates itself across systems; this script did not spread, it simply ran a conditional destructive task.",
+      "A bot waits for commands from a remote controller to take part in coordinated attacks; this script acted on a local condition with no command channel.",
+      "Ransomware encrypts data to extort payment; here data was simply deleted and no demand was made.",
+      "Code that stays dormant until a condition (here, the account being disabled) is true and then performs a destructive action is a logic bomb."
+    ],
+    "difficulty": 2,
+    "topics": ["Malware attacks", "Indicators of malicious activity"]
+  },
+  {
+    "id": "q-2.4-010",
+    "objective": "2.4",
+    "stem": "An antivirus scan reports a workstation as clean, yet a network capture shows it beaconing to an external host every 60 seconds. Process listings and file directories show nothing unusual, even though the traffic is plainly leaving the host. Which explanation BEST fits?",
+    "options": [
+      "A rootkit is hiding the malicious process and files from the operating system's own tools",
+      "The machine is infected with adware",
+      "The machine is running bloatware preinstalled by the vendor",
+      "The antivirus signatures are simply out of date and the file is a known worm"
+    ],
+    "answers": [0],
+    "explanations": [
+      "A rootkit modifies the OS or kernel to conceal processes and files, so local tools and scans report nothing while the traffic still leaves the host.",
+      "Adware typically produces visible pop-ups and browser changes, and it would not explain processes hidden from the OS.",
+      "Bloatware is unwanted but visible software that shows up in the installed programs list; it does not conceal itself.",
+      "Stale signatures could miss malware, but they would not make a running process vanish from process listings; the concealment points to a rootkit."
+    ],
+    "difficulty": 3,
+    "topics": ["Malware attacks", "Indicators of malicious activity"]
+  },
+  {
+    "id": "q-2.4-011",
+    "objective": "2.4",
+    "stem": "A stranger stands close to employees in a crowded elevator, carrying a handheld device in a bag. Days later, an unauthorized badge opens the server room door. Which attack MOST likely occurred?",
+    "options": [
+      "Brute force on the door lock",
+      "RFID cloning",
+      "Tailgating",
+      "Environmental denial of service"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Brute force means trying many combinations against a keypad or lock; the scenario describes capturing a badge's data, not guessing.",
+      "A reader can capture the data from a proximity badge at short range and write it to a blank card, which then opens the door.",
+      "Tailgating is following someone through a door; here a cloned credential was presented, not an entrance gained by following.",
+      "An environmental attack targets power, cooling or similar facility systems, not access credentials."
+    ],
+    "difficulty": 2,
+    "topics": ["Physical attacks"]
+  },
+  {
+    "id": "q-2.4-012",
+    "objective": "2.4",
+    "stem": "A facilities audit asks which attacks work by tampering with or copying hardware and credentials in person rather than over a network. Which TWO items qualify as physical attacks? (Choose two.)",
+    "options": [
+      "Injecting SQL into a web form",
+      "Cloning a proximity access badge",
+      "Skimming a payment card with a device fitted over a reader",
+      "Poisoning the ARP cache on a switched LAN"
+    ],
+    "answers": [1, 2],
+    "explanations": [
+      "SQL injection is an application attack delivered through input, not a physical attack.",
+      "Copying a badge's data with a reader is a physical attack on an access credential.",
+      "A skimmer attached to a card reader captures card data through physical tampering.",
+      "ARP poisoning is a network attack carried out over the network, not by physical contact."
+    ],
+    "difficulty": 1,
+    "topics": ["Physical attacks"]
+  },
+  {
+    "id": "q-2.4-013",
+    "objective": "2.4",
+    "stem": "An attacker sends many small DNS queries with the victim's IP address spoofed as the source to several open resolvers. The resolvers return much larger responses to the victim, saturating its link. Which attack is this?",
+    "options": [
+      "DNS cache poisoning",
+      "A SYN flood",
+      "An on-path attack",
+      "A DDoS amplification (reflection) attack"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Cache poisoning inserts false records into a resolver to redirect users; it is not about flooding a victim's link.",
+      "A SYN flood exhausts a server's half-open connection table using TCP handshakes, not DNS responses from third parties.",
+      "On-path attacks intercept traffic between two parties; here the attacker never sits in the path, just triggers large responses.",
+      "Spoofed requests to third-party servers whose responses are far larger than the queries amplify traffic and reflect it at the victim."
+    ],
+    "difficulty": 3,
+    "topics": ["Network attacks"]
+  },
+  {
+    "id": "q-2.4-014",
+    "objective": "2.4",
+    "stem": "Customers who type their bank's correct web address are being sent to a look-alike site. The bank's own servers are unaffected, but the ISP's resolver returns an attacker-controlled IP address for the bank's hostname. Which attack is this?",
+    "options": ["DNS poisoning", "Typosquatting", "Credential replay", "Session hijacking"],
+    "answers": [0],
+    "explanations": [
+      "Corrupting a resolver's cached records so a legitimate name resolves to a malicious address redirects users without them mistyping anything.",
+      "Typosquatting relies on users mistyping a domain; here the users entered the correct address.",
+      "Replay resends captured authentication data; it does not change how names resolve.",
+      "Session hijacking takes over an existing authenticated session; the problem here is the wrong destination for the name lookup."
+    ],
+    "difficulty": 2,
+    "topics": ["Network attacks"]
+  },
+  {
+    "id": "q-2.4-015",
+    "objective": "2.4",
+    "stem": "Employees at an airport see two Wi-Fi networks with the same name as the corporate guest SSID. One has a much stronger signal and, after connecting, asks users to sign in with their corporate credentials on an unfamiliar page. What is this attack?",
+    "options": [
+      "Bluejacking",
+      "An evil twin",
+      "A wireless deauthentication flood",
+      "WPS PIN brute force"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Bluejacking sends unsolicited messages over Bluetooth; it does not involve cloning a Wi-Fi network.",
+      "A rogue access point that impersonates a legitimate SSID to harvest credentials or intercept traffic is an evil twin.",
+      "A deauth flood forces clients off a network; it does not by itself present a fake sign-in page.",
+      "This attack guesses a router's WPS PIN to get the wireless key; it does not set up a duplicate network."
+    ],
+    "difficulty": 2,
+    "topics": ["Network attacks", "Indicators of malicious activity"]
+  },
+  {
+    "id": "q-2.4-016",
+    "objective": "2.4",
+    "stem": "An attacker captured a valid session token from a network capture and resubmitted it to an API an hour later to repeat the same transaction. What type of attack is this?",
+    "options": ["Cross-site scripting", "Buffer overflow", "Replay attack", "Downgrade attack"],
+    "answers": [2],
+    "explanations": [
+      "XSS injects script into pages viewed by other users; no script was injected here.",
+      "A buffer overflow writes more data than a memory buffer holds; the attacker here just resent valid data.",
+      "Retransmitting valid captured data, such as a token or message, to repeat an action is a replay attack; nonces and short expiry limit it.",
+      "A downgrade attack forces weaker protocol versions; the attacker did not change the protocol."
+    ],
+    "difficulty": 2,
+    "topics": ["Application attacks"]
+  },
+  {
+    "id": "q-2.4-017",
+    "objective": "2.4",
+    "stem": "A login form grants an authenticated session when the username field contains: admin' --  and any password. Which attack does this demonstrate, and what is the BEST fix?",
+    "options": [
+      "Cross-site request forgery; add a CSRF token",
+      "Directory traversal; canonicalize file paths",
+      "Credential stuffing; require MFA",
+      "SQL injection; use parameterized queries"
+    ],
+    "answers": [3],
+    "explanations": [
+      "CSRF tricks a logged-in browser into sending a request; this attack manipulates the database query through input.",
+      "Traversal uses ../ sequences to reach files outside the web root; the payload here is a query fragment.",
+      "Stuffing replays breached credentials in bulk; this attacker needed no valid credentials at all.",
+      "The quote and comment markers alter the query logic to bypass the password check; parameterized queries keep input as data, not code."
+    ],
+    "difficulty": 2,
+    "topics": ["Application attacks", "Indicators of malicious activity"]
+  },
+  {
+    "id": "q-2.4-018",
+    "objective": "2.4",
+    "stem": "An application crashes whenever a tester enters a 5,000-character string into a name field. A later test shows that carefully crafted long input lets the tester run arbitrary commands on the server. Which vulnerability is this?",
+    "options": ["Buffer overflow", "Race condition", "Memory leak", "Pass-the-hash"],
+    "answers": [0],
+    "explanations": [
+      "Input larger than the allocated memory overwrites adjacent memory, which can redirect execution to attacker code.",
+      "A race condition depends on the timing of competing operations, not on the size of an input value.",
+      "A memory leak gradually exhausts memory but does not give an attacker control of execution.",
+      "Pass-the-hash reuses captured password hashes to authenticate; it does not involve malformed input to an application."
+    ],
+    "difficulty": 2,
+    "topics": ["Application attacks"]
+  },
+  {
+    "id": "q-2.4-019",
+    "objective": "2.4",
+    "stem": "A user who is logged in to an online banking site clicks a link in an email. Without the user's knowledge, the browser sends a transfer request to the bank, which processes it because the session cookie is valid. Which attack and which defense apply?",
+    "options": [
+      "Cross-site scripting; output encoding",
+      "Cross-site request forgery; anti-CSRF tokens",
+      "Session fixation; longer passwords",
+      "SQL injection; input length limits"
+    ],
+    "answers": [1],
+    "explanations": [
+      "XSS places attacker script in a page the victim loads; in this scenario no script ran and the request came from a link.",
+      "The forged request rides the user's authenticated session, and a per-session unpredictable token that the attacker cannot guess stops it.",
+      "Fixation forces a known session ID on the victim, and password length has no effect on it.",
+      "No query was manipulated; the bank processed a legitimate-looking request from a valid session."
+    ],
+    "difficulty": 3,
+    "topics": ["Application attacks"]
+  },
+  {
+    "id": "q-2.4-020",
+    "objective": "2.4",
+    "stem": "A user's browser and a web server both support TLS 1.3, but an on-path attacker interferes with the handshake so that the connection is negotiated using an old protocol version and a weak cipher suite. Which attack is this?",
+    "options": ["Birthday attack", "Key stretching", "Downgrade attack", "Salting"],
+    "answers": [2],
+    "explanations": [
+      "A birthday attack finds hash collisions using probability; it does not change the negotiated protocol.",
+      "Key stretching is a defense that slows password cracking, not an attack.",
+      "Forcing the parties to fall back to a weaker protocol or cipher so it can be broken is a downgrade attack; disabling legacy versions on the server prevents it.",
+      "Salting is a defense that adds random data to hashes before storage, not an attack on a handshake."
+    ],
+    "difficulty": 3,
+    "topics": ["Cryptographic attacks"]
+  },
+  {
+    "id": "q-2.4-021",
+    "objective": "2.4",
+    "stem": "An attacker manages to produce two different files that generate the same hash value. Which type of cryptographic attack does this describe?",
+    "options": ["Downgrade", "Key escrow", "Replay", "Collision"],
+    "answers": [3],
+    "explanations": [
+      "A downgrade forces weaker protocol options rather than producing matching hashes.",
+      "Key escrow is the practice of storing a copy of keys with a trusted party and is not an attack.",
+      "A replay resends valid captured data; it does not create two inputs with an identical digest.",
+      "A collision is two different inputs yielding the same digest, which defeats the integrity guarantee of the hash."
+    ],
+    "difficulty": 1,
+    "topics": ["Cryptographic attacks"]
+  },
+  {
+    "id": "q-2.4-022",
+    "objective": "2.4",
+    "stem": "After a breach, an attacker holds a copy of a company's password hash table and is cracking it offline. Which TWO measures would MOST improve resistance to this offline attack for future password storage? (Choose two.)",
+    "options": [
+      "Use a deliberately slow hashing algorithm such as bcrypt or PBKDF2",
+      "Lock accounts after five failed sign-in attempts",
+      "Require MFA at sign-in",
+      "Add a unique random salt to each password before hashing"
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "Key stretching raises the cost of every guess, drastically cutting the attacker's guesses per second.",
+      "Lockout is enforced by the login service, so it has no effect on an attacker working offline with the hashes.",
+      "MFA protects online sign-in but does not stop someone from cracking stolen hashes offline.",
+      "Per-user salts make precomputed rainbow tables useless and force the attacker to crack each hash separately."
+    ],
+    "difficulty": 3,
+    "topics": ["Password attacks", "Cryptographic attacks"]
+  },
+  {
+    "id": "q-2.4-023",
+    "objective": "2.4",
+    "stem": "A cloud sign-in log shows a user authenticated from Chicago at 09:02 and successfully authenticated again from Singapore at 09:20 the same morning. The user says they have not travelled. Which indicator does this MOST directly represent?",
+    "options": ["Resource inaccessibility", "Impossible travel", "Missing logs", "Blocked content"],
+    "answers": [1],
+    "explanations": [
+      "This indicator refers to systems or data that can no longer be reached, not to sign-in geography.",
+      "Authentications from locations too far apart to reach in the elapsed time suggest the credentials are being used by someone else.",
+      "The logs here are present and show the activity; the problem is the content, not an absence.",
+      "Blocked content describes security tools or sites being unreachable, not geographic anomalies."
+    ],
+    "difficulty": 2,
+    "topics": ["Indicators of malicious activity", "Password attacks"]
+  },
+  {
+    "id": "q-2.4-024",
+    "objective": "2.4",
+    "stem": "While investigating a suspected compromise, an analyst finds that the audit log for a busy database server contains no entries for a six-hour window, although the server was online throughout. What is the BEST interpretation?",
+    "options": [
+      "Normal log rotation behavior",
+      "A sign that the database is under-used",
+      "Possible log tampering or deletion by an attacker covering their tracks",
+      "A false positive that should be ignored"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Rotation archives older logs on a schedule and does not leave an unexplained window with no events.",
+      "The server was busy, so empty logs cannot be explained by low activity.",
+      "A gap in logging on an active system is a classic indicator that an attacker disabled or cleared logs to hide activity.",
+      "A silent gap on a busy server is an anomaly that deserves investigation, not dismissal."
+    ],
+    "difficulty": 2,
+    "topics": ["Indicators of malicious activity"]
+  },
+  {
+    "id": "q-2.4-025",
+    "objective": "2.4",
+    "stem": "A server that normally runs at 10% CPU is now at 95% around the clock. It makes steady outbound connections to an unfamiliar address, and the process using the CPU has a random name. Which TWO indicators are present? (Choose two.)",
+    "options": [
+      "Anomalous outbound network activity",
+      "Resource consumption",
+      "Concurrent session usage",
+      "Account lockout"
+    ],
+    "answers": [0, 1],
+    "explanations": [
+      "Constant connections to an unknown destination suggest command-and-control or data movement, which is out of character for this server.",
+      "Sustained, unexplained CPU use is a resource consumption indicator, here consistent with something like cryptomining malware.",
+      "Nothing in the scenario suggests one account being used from several places at once.",
+      "No failed sign-ins are described, so lockouts are not part of this picture."
+    ],
+    "difficulty": 2,
+    "topics": ["Indicators of malicious activity", "Malware attacks"]
+  },
+  {
+    "id": "q-2.4-026",
+    "objective": "2.4",
+    "stem": "A new laptop arrives from the manufacturer with several trial applications and utilities that the company never requested, which slow the machine and are not needed for business use. What is this software called?",
+    "options": ["Bloatware", "A worm", "A rootkit", "A keylogger"],
+    "answers": [0],
+    "explanations": [
+      "Bloatware is unwanted preinstalled software that consumes resources; it is usually removed as part of hardening.",
+      "A worm spreads itself over a network; preinstalled trial software does not propagate.",
+      "A rootkit hides malicious presence in the OS, which is not what these visible applications are.",
+      "A keylogger records typed input; the software here is just unwanted and resource-hungry."
+    ],
+    "difficulty": 1,
+    "topics": ["Malware attacks"]
+  },
+  {
+    "id": "q-2.4-027",
+    "objective": "2.4",
+    "stem": "An employee downloads what appears to be a free PDF-conversion utility. It converts files as advertised, but the security team later finds it also gave an attacker remote access to the laptop. Which malware type is this?",
+    "options": ["Worm", "Trojan", "Fileless malware", "Adware"],
+    "answers": [1],
+    "explanations": [
+      "A worm spreads on its own without disguise; this was delivered by a user who chose to run it.",
+      "A Trojan appears to be legitimate, useful software while carrying out a hidden malicious function such as a remote access backdoor.",
+      "Fileless malware runs in memory using built-in tools and does not rely on a downloaded program that looks useful.",
+      "Adware shows advertising and tracks browsing; it does not grant an attacker remote control."
+    ],
+    "difficulty": 2,
+    "topics": ["Malware attacks"]
+  },
+  {
+    "id": "q-2.4-028",
+    "objective": "2.4",
+    "stem": "A security analyst notices that several workstations can no longer reach the antivirus vendor's update site or well-known security news sites, while other websites load normally. Which TWO conclusions are the MOST reasonable? (Choose two.)",
+    "options": [
+      "The antivirus vendor has permanently shut down",
+      "The internet connection is down",
+      "This is the blocked content indicator, and malware may be interfering with security tools",
+      "The hosts should be isolated and investigated for compromise"
+    ],
+    "answers": [2, 3],
+    "explanations": [
+      "Unreachable security sites on a few hosts only is not evidence of a vendor outage, and the explanation ignores the pattern.",
+      "Other sites load normally, so general connectivity is fine.",
+      "Malware often blocks access to security vendors so it can avoid detection and removal.",
+      "Selective blocking of security resources is suspicious, so containing the hosts and examining them is the right response."
+    ],
+    "difficulty": 2,
+    "topics": ["Indicators of malicious activity", "Malware attacks"]
+  }
+]
