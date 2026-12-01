@@ -1,0 +1,82 @@
+{
+  "id": "pbq-log-analysis-004",
+  "objective": "4.4",
+  "type": "log-analysis",
+  "topics": [
+    "Alerting and monitoring activities",
+    "Alerting and monitoring tools",
+    "Monitoring computing resources"
+  ],
+  "prompt": "A SIEM raised four alerts overnight. Triage them using the exhibit and answer the questions.",
+  "payload": {
+    "exhibits": [
+      {
+        "id": "siem",
+        "title": "SIEM alert queue",
+        "lines": [
+          "ALERT-2001 | HIGH | Impossible travel | user=jdoe | 09:12 login from 198.51.100.40 (office, Berlin) | 09:31 login from 203.0.113.9 (Singapore) | MFA push approved from an unregistered device",
+          "ALERT-2002 | MEDIUM | Port scan detected | src=192.0.2.200 scanner01.example.com | 02:14, 1,024 ports on 192.0.2.0/24 | asset tag: approved vulnerability scanner | change window CHG-5521: 02:00-04:00 nightly",
+          "ALERT-2003 | HIGH | Privileged account created | user=svc-tmp added to Domain Admins by jdoe at 09:44 from 203.0.113.9 | no change ticket on record",
+          "ALERT-2004 | MEDIUM | Large outbound transfer | src=192.0.2.55 hr-db01.example.com | dst=203.0.113.150 | 3.1 GB over TCP 443 at 03:41 | destination not on the approved list | no scheduled job matches"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "fp",
+        "kind": "dropdown",
+        "prompt": "Which alert is most likely a false positive?",
+        "options": ["ALERT-2001", "ALERT-2002", "ALERT-2003", "ALERT-2004"],
+        "explanation": "ALERT-2002 comes from the approved scanner, inside its documented change window, and matches its normal behaviour."
+      },
+      {
+        "id": "same",
+        "kind": "multi",
+        "prompt": "Which TWO alerts share the same user and source address, and so are most likely part of one incident?",
+        "options": ["ALERT-2001", "ALERT-2002", "ALERT-2003", "ALERT-2004"],
+        "explanation": "Both ALERT-2001 and ALERT-2003 involve jdoe and 203.0.113.9: a suspicious login followed by creation of a privileged account. Correlating these is the main value of a SIEM."
+      },
+      {
+        "id": "persist",
+        "kind": "lines",
+        "exhibit": "siem",
+        "prompt": "Select the alert that shows the attacker creating a way back in.",
+        "explanation": "A new Domain Admins account with no change ticket, created from the suspicious address, is persistence plus privilege escalation."
+      },
+      {
+        "id": "exfil",
+        "kind": "single",
+        "prompt": "What does ALERT-2004 most likely indicate?",
+        "options": [
+          "The nightly backup job running as scheduled",
+          "A denial-of-service attack on hr-db01",
+          "A normal software update download",
+          "Possible data exfiltration that needs prompt investigation"
+        ],
+        "explanation": "A database host sending 3 GB to a destination that is not on the approved list, outside any scheduled job, is a classic exfiltration pattern. A backup or update would match a known job or destination."
+      },
+      {
+        "id": "tune",
+        "kind": "single",
+        "prompt": "What is the best way to stop ALERT-2002 recurring without losing visibility?",
+        "options": [
+          "Disable the port scan detection rule",
+          "Ignore all alerts from the 192.0.2.0/24 network",
+          "Raise the severity of the rule to HIGH",
+          "Add an exception for scanner01 limited to the approved 02:00-04:00 window"
+        ],
+        "explanation": "Tuning should narrow the rule to the known-good case. Disabling the rule or ignoring a whole subnet blinds the SIEM, and raising severity adds noise."
+      }
+    ]
+  },
+  "solution": {
+    "answers": {
+      "fp": 1,
+      "same": [0, 2],
+      "persist": [3],
+      "exfil": 3,
+      "tune": 3
+    }
+  },
+  "explanation": "Triage separates true positives from false positives using context. ALERT-2002 is the false positive: authorised scanner, known window. ALERT-2001 and ALERT-2003 correlate on user and address, and together suggest an account takeover followed by persistence. ALERT-2004 is an independent true positive: unapproved destination, no job, sensitive source. Fix a false positive by tuning the rule narrowly, never by turning detection off."
+}
