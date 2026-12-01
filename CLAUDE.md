@@ -1,6 +1,6 @@
 # secplus-trainer
 
-Security+ study app (React, Vite, TypeScript, Tailwind). See README.md for the design.
+Security+ study app (React, Vite, TypeScript, Tailwind). See README.md for what the app does, setup, deploy and sync.
 
 ## Scripts
 
@@ -11,6 +11,9 @@ Security+ study app (React, Vite, TypeScript, Tailwind). See README.md for the d
 - `npm run typecheck` TypeScript project build check
 - `npm test` run Vitest once (non-watch)
 - `npm run -s hash-passphrase` generate a sync passphrase and print its `SYNC_SECRET_HASH` value (`-- --custom` to bring your own, `-- --dev-vars` to write `.dev.vars`) (README "Sync API")
+- `npm run content:report` content coverage and quality report (`-- --strict` fails on flags, `-- --json`)
+- `npm run check:sw` check the built service worker (runs at the end of `build`)
+- `npm run pages:dev` build and serve `dist/` plus `functions/` with wrangler at localhost:8788
 - `npm run validate:content` check everything under `content/` (see content/README.md for the rules and ID conventions)
 
 ## Folders
