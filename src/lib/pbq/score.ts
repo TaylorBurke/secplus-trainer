@@ -84,7 +84,8 @@ export function scoreMatch(
         id: item.id,
         label: item.label,
         correct: anyPlaced && got === want,
-        response: got === null ? NOT_PLACED : targetLabel.get(got)!,
+        // With nothing placed, "Not placed" would read as the right answer for a distractor.
+        response: !anyPlaced ? NO_ANSWER : got === null ? NOT_PLACED : targetLabel.get(got)!,
         expected: want === null ? DISTRACTOR : (targetLabel.get(want) ?? want),
       }
     }),

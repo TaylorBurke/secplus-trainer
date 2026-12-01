@@ -62,7 +62,9 @@ describe('scoreMatch', () => {
   })
 
   it('scores 0 when nothing is placed, so distractors are not free points', () => {
-    expect(score({})).toMatchObject({ earned: 0, possible: 4 })
+    const empty = score({})
+    expect(empty).toMatchObject({ earned: 0, possible: 4 })
+    expect(empty.items.map((i) => i.response)).toEqual(Array(4).fill(NO_ANSWER))
     expect(score({ lock: null, coffee: null }).earned).toBe(0)
   })
 
