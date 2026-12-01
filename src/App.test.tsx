@@ -24,6 +24,57 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: 'Go home' })).toHaveAttribute('href', '/')
   })
 
+  it('Home "Start a quiz" links to /quiz', () => {
+    renderAt('/')
+    expect(screen.getByRole('link', { name: 'Start a quiz' })).toHaveAttribute('href', '/quiz')
+  })
+
+  describe('More menu', () => {
+    const tabBar = () => screen.getByRole('navigation', { name: 'Tab bar' })
+    const moreBtn = () => within(tabBar()).getByRole('button', { name: 'More' })
+
+    it.each(['/objectives', '/settings', '/settings/'])('highlights More on %s', (p) => {
+      renderAt(p)
+      expect(moreBtn()).toHaveClass('text-accent')
+    })
+
+    it('does not highlight More on other routes', () => {
+      renderAt('/quiz')
+      expect(moreBtn()).not.toHaveClass('text-accent')
+    })
+
+    it('toggles closed on a second click and keeps aria-expanded in sync', async () => {
+      renderAt('/')
+      await userEvent.click(moreBtn())
+      expect(moreBtn()).toHaveAttribute('aria-expanded', 'true')
+      expect(within(tabBar()).getByRole('link', { name: 'Objectives' })).toBeInTheDocument()
+      await userEvent.click(moreBtn())
+      expect(moreBtn()).toHaveAttribute('aria-expanded', 'false')
+      expect(within(tabBar()).queryByRole('link', { name: 'Objectives' })).toBeNull()
+    })
+
+    it('closes on Escape', async () => {
+      renderAt('/')
+      await userEvent.click(moreBtn())
+      await userEvent.keyboard('{Escape}')
+      expect(moreBtn()).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    it('closes on an outside click', async () => {
+      renderAt('/')
+      await userEvent.click(moreBtn())
+      await userEvent.click(screen.getByRole('heading', { level: 1, name: 'Home' }))
+      expect(moreBtn()).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    it('closes on route change from a tab link', async () => {
+      renderAt('/')
+      await userEvent.click(moreBtn())
+      await userEvent.click(within(tabBar()).getByRole('link', { name: 'Quiz' }))
+      expect(moreBtn()).toHaveAttribute('aria-expanded', 'false')
+    })
+  })
+
   describe('navigation', () => {
     it('has a sidebar with all six destinations', () => {
       renderAt('/')

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { matchPath, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { routes } from '../routes'
 
 const tabPaths = ['/', '/quiz', '/cards', '/pbq']
@@ -20,9 +20,28 @@ const tabClass = ({ isActive }: { isActive: boolean }) =>
   }`
 
 export function Layout() {
-  const [moreOpen, setMoreOpen] = useState(false)
   const { pathname } = useLocation()
-  const moreActive = more.some((r) => r.path === pathname)
+  // The menu is open only for the route it was opened on, so any route change closes it.
+  const [openAt, setOpenAt] = useState<string | null>(null)
+  const moreOpen = openAt === pathname
+  const moreRef = useRef<HTMLDivElement>(null)
+  const moreActive = more.some((r) => matchPath({ path: r.path, end: true }, pathname) !== null)
+
+  useEffect(() => {
+    if (!moreOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenAt(null)
+    }
+    const onPointer = (e: Event) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) setOpenAt(null)
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onPointer)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onPointer)
+    }
+  }, [moreOpen])
 
   return (
     <div className="min-h-screen bg-background text-text md:flex">
@@ -45,47 +64,37 @@ export function Layout() {
         aria-label="Tab bar"
         className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        {moreOpen && (
-          <div
-            id="more-menu"
-            className="absolute right-2 bottom-full mb-2 flex min-w-44 flex-col gap-1 rounded-lg border border-border bg-surface-raised p-2"
-          >
-            {more.map((r) => (
-              <NavLink
-                key={r.path}
-                to={r.path}
-                end
-                className={sideClass}
-                onClick={() => setMoreOpen(false)}
-              >
-                {r.label}
-              </NavLink>
-            ))}
-          </div>
-        )}
         <div className="flex">
           {tabs.map((r) => (
-            <NavLink
-              key={r.path}
-              to={r.path}
-              end
-              className={tabClass}
-              onClick={() => setMoreOpen(false)}
-            >
+            <NavLink key={r.path} to={r.path} end className={tabClass}>
               {r.label}
             </NavLink>
           ))}
-          <button
-            type="button"
-            aria-expanded={moreOpen}
-            aria-controls={moreOpen ? 'more-menu' : undefined}
-            onClick={() => setMoreOpen((o) => !o)}
-            className={`${linkBase} min-h-14 flex-1 justify-center ${
-              moreActive || moreOpen ? 'font-semibold text-accent' : 'text-text-muted'
-            }`}
-          >
-            More
-          </button>
+          <div ref={moreRef} className="relative flex flex-1">
+            {moreOpen && (
+              <div
+                id="more-menu"
+                className="absolute right-2 bottom-full mb-2 flex min-w-44 flex-col gap-1 rounded-lg border border-border bg-surface-raised p-2"
+              >
+                {more.map((r) => (
+                  <NavLink key={r.path} to={r.path} end className={sideClass}>
+                    {r.label}
+                  </NavLink>
+                ))}
+              </div>
+            )}
+            <button
+              type="button"
+              aria-expanded={moreOpen}
+              aria-controls={moreOpen ? 'more-menu' : undefined}
+              onClick={() => setOpenAt(moreOpen ? null : pathname)}
+              className={`${linkBase} min-h-14 flex-1 justify-center ${
+                moreActive || moreOpen ? 'font-semibold text-accent' : 'text-text-muted'
+              }`}
+            >
+              More
+            </button>
+          </div>
         </div>
       </nav>
     </div>

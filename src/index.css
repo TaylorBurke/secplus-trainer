@@ -40,6 +40,10 @@
   --radius-lg: 0.75rem;
 }
 
+:root {
+  color-scheme: dark;
+}
+
 body {
   background-color: var(--color-background);
   color: var(--color-text);

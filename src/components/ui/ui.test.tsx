@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { Badge, Button, Card, EmptyState, ProgressBar } from '.'
 
 describe('ui primitives', () => {
@@ -30,6 +30,30 @@ describe('ui primitives', () => {
     )
     rerender(<ProgressBar value={500} max={100} label="Coverage" />)
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100')
+  })
+
+  it('ProgressBar clamps below zero and sets the fill width', () => {
+    render(<ProgressBar value={-5} label="P" />)
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0')
+    cleanup()
+    const { container } = render(<ProgressBar value={25} max={50} label="P" />)
+    expect(container.querySelector<HTMLElement>('[role=progressbar] > div')!.style.width).toBe(
+      '50%',
+    )
+  })
+
+  it.each([
+    ['max=0', 5, 0],
+    ['NaN value', NaN, 100],
+    ['NaN max', 5, NaN],
+    ['Infinity max', 5, Infinity],
+  ])('ProgressBar treats %s as 0% with valid aria values', (_n, value, max) => {
+    const { container } = render(<ProgressBar value={value} max={max} label="P" />)
+    const bar = screen.getByRole('progressbar')
+    expect(bar).toHaveAttribute('aria-valuenow', '0')
+    expect(Number(bar.getAttribute('aria-valuemax'))).toBeGreaterThanOrEqual(0)
+    expect(Number.isFinite(Number(bar.getAttribute('aria-valuemax')))).toBe(true)
+    expect(container.querySelector<HTMLElement>('[role=progressbar] > div')!.style.width).toBe('0%')
   })
 
   it('EmptyState shows title, description and action', () => {
