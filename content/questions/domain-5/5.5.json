@@ -2,7 +2,7 @@
   {
     "id": "q-5.5-004",
     "objective": "5.5",
-    "stem": "During the early phase of a penetration test, the tester studies the target's public website, job postings and DNS records without sending any traffic to the target's systems. Which activity is this?",
+    "stem": "During the early phase of a penetration test, the tester studies the target's public website, job postings, and third-party WHOIS and passive DNS data without sending any traffic to the target's systems. Which activity is this?",
     "options": ["Active reconnaissance", "Exploitation", "Pivoting", "Passive reconnaissance"],
     "answers": [3],
     "explanations": [
