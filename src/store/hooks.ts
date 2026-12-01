@@ -10,7 +10,15 @@ import {
   type SyncedRecordMap,
   type SyncedStoreName,
 } from '../lib/store'
-import { buildStats, type DomainRef, type QuestionRef, type QuizStats } from '../lib/stats'
+import {
+  buildPbqStats,
+  buildStats,
+  type DomainRef,
+  type PbqRef,
+  type PbqStats,
+  type QuestionRef,
+  type QuizStats,
+} from '../lib/stats'
 import { ProgressStoreContext } from './context'
 
 export interface StoreQuery<T> {
@@ -183,6 +191,24 @@ export function useQuizStats(
   const data = useMemo(
     () => (progress.data ? buildStats({ questions, domains, progress: progress.data }) : undefined),
     [questions, domains, progress.data],
+  )
+  return { ...progress, data }
+}
+
+/**
+ * PBQ result stats per PBQ and objective (see `buildPbqStats`), recomputed
+ * whenever PBQ progress changes, so a result recorded with `recordPbqResult`
+ * shows up at once. Pass `content.pbqs` and `content.objectives?.domains`;
+ * keep both references stable.
+ */
+export function usePbqStats(
+  pbqs: readonly PbqRef[],
+  domains?: readonly DomainRef[] | null,
+): StoreQuery<PbqStats> {
+  const progress = useProgressList('pbqProgress')
+  const data = useMemo(
+    () => (progress.data ? buildPbqStats({ pbqs, domains, progress: progress.data }) : undefined),
+    [pbqs, domains, progress.data],
   )
   return { ...progress, data }
 }
