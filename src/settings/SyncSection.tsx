@@ -29,11 +29,14 @@ function useHasPassphrase(): boolean | undefined {
   useEffect(() => {
     if (!store) return
     let active = true
-    const read = () =>
-      store.getSyncPassphrase().then(
-        (p) => active && setHas(p !== null),
+    let latest = 0
+    const read = () => {
+      const mine = ++latest
+      return store.getSyncPassphrase().then(
+        (p) => active && mine === latest && setHas(p !== null),
         () => {},
       )
+    }
     void read()
     const off = store.subscribe((c) => {
       if (c.store === 'meta' && !store.closed) void read()

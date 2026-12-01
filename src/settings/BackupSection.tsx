@@ -80,7 +80,16 @@ export function BackupSection() {
       if (file.size > MAX_EXPORT_BYTES) {
         throw new ProgressImportError('File is larger than 5 MB')
       }
-      const blob: unknown = JSON.parse(await readText(file))
+      let text: string
+      try {
+        text = await readText(file)
+      } catch {
+        if (mine === pick.current) {
+          setMessage({ kind: 'error', text: "Couldn't read that file. Try choosing it again." })
+        }
+        return
+      }
+      const blob: unknown = JSON.parse(text)
       const parsed = parseProgressExport(blob)
       if (mine !== pick.current) return // a newer pick replaced this one
       setPending({ fileName: file.name, parsed, counts: exportCounts(parsed) })
@@ -135,7 +144,7 @@ export function BackupSection() {
           id="import-file"
           type="file"
           accept="application/json,.json"
-          disabled={!store}
+          disabled={!store || busy}
           onChange={(e) => void choose(e.target.files?.[0])}
           className="min-h-11 text-sm text-text file:mr-3 file:min-h-11 file:rounded-md file:border file:border-border file:bg-surface-raised file:px-4 file:text-sm file:font-semibold file:text-text"
         />

@@ -143,6 +143,44 @@ describe('import re-stamps records', () => {
   })
 })
 
+describe('own save and file handling', () => {
+  it('does not report its own save as changed elsewhere when the text was not canonical', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await user.type(await screen.findByLabelText('Questions per day'), '007')
+    await user.click(screen.getByRole('button', { name: 'Save study settings' }))
+    await screen.findByText('Saved.')
+    await waitFor(() => expect(screen.getByLabelText('Questions per day')).toHaveValue(7))
+    expect(screen.queryByText(/changed elsewhere/)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Save study settings' })).toBeEnabled()
+  })
+
+  it('shows a distinct message when the file cannot be read', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    const bad = jsonFile('{}')
+    Object.defineProperty(bad, 'text', { value: () => Promise.reject(new Error('io')) })
+    await user.upload(await fileInput(), bad)
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't read that file")
+  })
+
+  it('disables the file input and Cancel while an import runs', async () => {
+    const user = userEvent.setup()
+    const backup = JSON.stringify(await store.exportAll())
+    let release: () => void = () => {}
+    vi.spyOn(store, 'importAll').mockImplementation(() => new Promise<void>((r) => (release = r)))
+    renderPage()
+    const input = await fileInput()
+    await user.upload(input, jsonFile(backup))
+    await user.click(await screen.findByRole('button', { name: /Replace my progress/ }))
+    expect(input).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    release()
+    await screen.findByText(/Your progress was replaced/)
+    expect(input).toBeEnabled()
+  })
+})
+
 describe('failure paths', () => {
   it('shows an error when the passphrase check throws and stores nothing', async () => {
     const user = userEvent.setup()

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button } from '../components/ui'
 import { DEFAULT_NEW_CARD_LIMIT } from '../lib/cards'
 import { isValidDateKey } from '../lib/localDate'
@@ -34,6 +34,21 @@ const seed = (s: Settings | undefined): Values => ({
   pbqs: String(s?.dailyGoals?.pbqs ?? ''),
 })
 
+/** Canonical form of the values, as save() reads them ('007' and '7' are the same). */
+const canon = (v: Values): Values => {
+  const out = { ...v }
+  for (const k of Object.keys(out) as Key[]) {
+    const t = out[k].trim()
+    out[k] = k !== 'date' && /^\d+$/.test(t) ? String(Number(t)) : t
+  }
+  return out
+}
+const sameValues = (a: Values, b: Values) => {
+  const x = canon(a)
+  const y = canon(b)
+  return (Object.keys(x) as Key[]).every((k) => x[k] === y[k])
+}
+
 function StudyForm({ settings }: { settings: Settings | undefined }) {
   const { store } = useProgressStore()
   const [values, setValues] = useState<Values>(() => seed(settings))
@@ -45,6 +60,12 @@ function StudyForm({ settings }: { settings: Settings | undefined }) {
   const [stale, setStale] = useState(false)
   const version = settings?.updatedAt
   const [seenVersion, setSeenVersion] = useState(version)
+  // What our latest save wrote; its arrival from the store is not a conflict.
+  const [lastSaved, setLastSaved] = useState<Values>()
+  const valuesRef = useRef(values)
+  useEffect(() => {
+    valuesRef.current = values
+  })
 
   // Stored settings changed (import, reset, sync pull, another tab): follow them
   // if the form is untouched; otherwise block saving until the user reloads, so
@@ -53,13 +74,13 @@ function StudyForm({ settings }: { settings: Settings | undefined }) {
   if (seenVersion !== version) {
     setSeenVersion(version)
     const stored = seed(settings)
-    const same = (Object.keys(stored) as Key[]).every((k) => stored[k] === values[k])
-    if (!dirty || same) {
+    if (!dirty || sameValues(stored, values)) {
       setValues(stored)
       setBadInput({})
       setErrors({})
       setDirty(false)
-    } else {
+    } else if (!(lastSaved && sameValues(stored, lastSaved))) {
+      // Not our own save arriving (that one keeps edits typed while it ran).
       setStale(true)
     }
   }
@@ -109,14 +130,19 @@ function StudyForm({ settings }: { settings: Settings | undefined }) {
       pbqs: num(fields.pbqs),
     }
     const anyGoal = Object.values(goals).some((g) => g !== undefined)
+    const snapshot = values
+    setLastSaved(snapshot)
     try {
       await store.updateSettings({
         newCardLimit: num(fields.limit),
         examDate: values.date === '' ? undefined : values.date,
         dailyGoals: anyGoal ? goals : undefined,
       })
-      setDirty(false)
-      setSaved(true)
+      // Edits typed while saving stay unsaved.
+      if (valuesRef.current === snapshot) {
+        setDirty(false)
+        setSaved(true)
+      }
     } catch {
       setFailed(true)
     }
