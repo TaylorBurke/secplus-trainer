@@ -319,7 +319,7 @@
       "id": "c-terms-domain-1-045",
       "objective": "1.4",
       "front": "What is a blockchain, and why is it tamper-evident?",
-      "back": "A distributed ledger of records grouped into blocks, each containing the hash of the previous block. Altering one block changes its hash and breaks every later link, and the network's copies would not agree.",
+      "back": "A distributed ledger of records grouped into blocks, each containing the hash of the previous block. Altering one block changes its hash and breaks every later link, and the network's copies would not agree. A public blockchain is an open public ledger: anyone can read and verify it.",
       "topics": ["Blockchain", "Open public ledger"]
     }
   ]
