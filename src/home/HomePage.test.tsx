@@ -147,6 +147,17 @@ describe('HomePage', () => {
     expect(bar).toHaveAttribute('aria-valuemax', '11')
   })
 
+  it('shows exam day and a passed exam date', async () => {
+    await store.updateSettings({ examDate: '2026-06-15' })
+    await answer('q-1.1-001', true, NOW)
+    const first = renderHome()
+    expect(await screen.findByText('Exam day')).toBeInTheDocument()
+    first.unmount()
+    await store.updateSettings({ examDate: '2026-06-10' })
+    renderHome()
+    expect(await screen.findByText('Exam date has passed')).toBeInTheDocument()
+  })
+
   it('notes a streak that is waiting for today', async () => {
     await answer('q-1.1-001', true, NOW - DAY)
     renderHome()

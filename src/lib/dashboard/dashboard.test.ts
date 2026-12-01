@@ -77,6 +77,18 @@ describe('questionPool / questionTarget', () => {
     ]
     expect(questionPool(['a', 'b', 'c', 'd'], progress)).toBe(3)
   })
+  it('uses the latest attempt by time, whatever the order stored', () => {
+    const progress = [
+      {
+        id: 'a',
+        attempts: [
+          { at: 5, correct: true },
+          { at: 1, correct: false },
+        ],
+      },
+    ]
+    expect(questionPool(['a'], progress)).toBe(0)
+  })
   it('spreads the pool over the days left, within floor and cap', () => {
     expect(questionTarget(300, 10)).toBe(30)
     expect(questionTarget(301, 10)).toBe(31)

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { buildCardCounts, indexCardStates, normaliseNewCardLimit } from '../lib/cards'
 import type { Deck } from '../lib/content'
@@ -72,7 +72,7 @@ export function HomePage({
   domains = content.objectives?.domains ?? [],
   now: nowProp,
 }: HomePageProps) {
-  const [clock] = useState(() => Date.now())
+  const clock = useClock(nowProp === undefined)
   const now = nowProp ?? clock
   const cards = useMemo(() => decks.flatMap((d) => d.cards), [decks])
   const readiness = useReadiness({ questions, pbqs, cards, domains }, { now: nowProp })
@@ -95,7 +95,12 @@ export function HomePage({
   )
 
   const error =
-    readiness.error ?? questionProgress.error ?? activity.error ?? settings.error ?? pbqStats.error
+    readiness.error ??
+    questionProgress.error ??
+    cardProgress.error ??
+    activity.error ??
+    settings.error ??
+    pbqStats.error
   if (error) {
     return (
       <Shell>
@@ -108,6 +113,7 @@ export function HomePage({
   if (
     !readiness.data ||
     !questionProgress.data ||
+    !cardProgress.data ||
     !activity.data ||
     settings.loading ||
     !pbqStats.data
@@ -330,6 +336,25 @@ export function HomePage({
       )}
     </Shell>
   )
+}
+
+/** The current time, refreshed every minute and when the tab is shown again, so midnight rolls over. */
+function useClock(enabled: boolean): number {
+  const [clock, setClock] = useState(() => Date.now())
+  useEffect(() => {
+    if (!enabled) return
+    const tick = () => setClock(Date.now())
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') tick()
+    }
+    const id = setInterval(tick, 60_000)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [enabled])
+  return clock
 }
 
 function Shell({ badge, children }: { badge?: React.ReactNode; children: React.ReactNode }) {

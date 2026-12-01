@@ -28,7 +28,7 @@ export const Quiz = () => {
   const [params] = useSearchParams()
   return (
     <Page title="Quiz">
-      <QuizPage prefill={parseQuizPrefill(params)} />
+      <QuizPage key={params.toString()} prefill={parseQuizPrefill(params)} />
     </Page>
   )
 }

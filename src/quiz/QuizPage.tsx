@@ -124,15 +124,21 @@ export function QuizPage({
     )
   }
 
-  // A link that asks to start (the Home quick actions) starts once progress has loaded.
+  // A link that asks to start (the Home quick actions) starts once progress has loaded. Weak and
+  // unseen depend on history, so with a store error they wait on the setup screen instead of
+  // running against an empty history. Navigating to a new link remounts this page (see `Quiz`).
   const autoStarted = useRef(false)
+  const [autoDone, setAutoDone] = useState(false)
   const progressReady = !progress.loading || storeError !== undefined
+  const needsHistory = prefill?.filter.kind === 'weak' || prefill?.filter.kind === 'unseen'
+  const autoBlocked = storeError !== undefined && needsHistory
   useEffect(() => {
-    if (autoStarted.current || !prefill?.start || !progressReady) return
+    if (autoStarted.current || !prefill?.start || !progressReady || autoBlocked) return
     autoStarted.current = true
+    setAutoDone(true)
     start(prefill.filter, prefill.length)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prefill, progressReady])
+  }, [prefill, progressReady, autoBlocked])
 
   const onSubmit = (selected: number[]) => {
     const current = live.current
@@ -147,6 +153,10 @@ export function QuizPage({
     }
     const no = sessionNo.current
     recordAnswer(store, response).catch(() => noteFailure(no))
+  }
+
+  if (!session && prefill?.start && !autoDone && !autoBlocked) {
+    return <p className="text-text-muted">Starting...</p>
   }
 
   if (!session) {

@@ -544,6 +544,58 @@ describe('save failures across sessions', () => {
       expect(screen.getByRole('radio', { name: /Mixed/ })).toBeChecked()
     })
 
+    it('pre-selects a domain from a link', async () => {
+      renderWith({ filter: { kind: 'domain', domain: '2' }, length: 25, start: false })
+      expect(await screen.findByRole('radio', { name: /By domain/ })).toBeChecked()
+      expect(screen.getByLabelText('Domain')).toHaveValue('2')
+    })
+
+    it('waits for progress before auto-starting', async () => {
+      let resolve!: (s: ProgressStore) => void
+      const later = new Promise<ProgressStore>((r) => (resolve = r))
+      render(
+        <MemoryRouter>
+          <ProgressStoreProvider store={later}>
+            <QuizPage
+              questions={makeBank({ '1.1': 3 })}
+              domains={domains}
+              rng={1}
+              prefill={{ filter: { kind: 'weak' }, length: 10, start: true }}
+            />
+          </ProgressStoreProvider>
+        </MemoryRouter>,
+      )
+      expect(screen.getByText('Starting...')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Start quiz' })).not.toBeInTheDocument()
+      resolve(store)
+      // No weak history yet: the session starts (and reports an empty pool) only after loading.
+      expect(await screen.findByText('No questions match')).toBeInTheDocument()
+    })
+
+    it('does not auto-start weak or unseen on a store error, but does start the others', async () => {
+      const broken = Promise.reject(new Error('disk full'))
+      broken.catch(() => {})
+      const renderBroken = (filter: QuizPrefill['filter']) =>
+        render(
+          <MemoryRouter>
+            <ProgressStoreProvider store={broken}>
+              <QuizPage
+                questions={makeBank({ '1.1': 3 })}
+                domains={domains}
+                rng={1}
+                prefill={{ filter, length: 10, start: true }}
+              />
+            </ProgressStoreProvider>
+          </MemoryRouter>,
+        )
+      const weak = renderBroken({ kind: 'weak' })
+      expect(await screen.findByRole('alert')).toHaveTextContent('disk full')
+      expect(screen.getByRole('button', { name: 'Start quiz' })).toBeInTheDocument()
+      weak.unmount()
+      renderBroken({ kind: 'objective', objective: '1.1' })
+      expect(await screen.findByText(/Stem 1\.1 #/)).toBeInTheDocument()
+    })
+
     it('pre-fills the setup screen without starting', async () => {
       renderWith({ filter: { kind: 'weak' }, length: 25, start: false })
       expect(await screen.findByRole('radio', { name: /Weak areas/ })).toBeChecked()
