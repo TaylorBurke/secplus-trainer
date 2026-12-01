@@ -42,7 +42,18 @@ export function QuizPage({
   const progress = useProgressList('questionProgress')
   const [session, setSession] = useState<QuizSession | null>(null)
   const [confirmFinish, setConfirmFinish] = useState(false)
-  const [recordFailed, setRecordFailed] = useState(false)
+  // Answers that failed to save in the current session; stale failures from an earlier
+  // session are ignored via the session counter.
+  const [failedSaves, setFailedSaves] = useState(0)
+  const sessionNo = useRef(0)
+  const newSession = (next: QuizSession) => {
+    sessionNo.current++
+    setFailedSaves(0)
+    commit(next)
+  }
+  const noteFailure = (no: number) => {
+    if (no === sessionNo.current) setFailedSaves((n) => n + 1)
+  }
 
   // The session as of the latest transition, so a repeated key press can't act on a stale render.
   const live = useRef<QuizSession | null>(null)
@@ -54,7 +65,9 @@ export function QuizPage({
   // A guard only matters once a question is on screen.
   const active = session !== null && session.questions.length > 0 && session.phase !== 'summary'
 
-  // Leaving mid-session (reload, close, or following an app link) asks first.
+  // Leaving mid-session (reload, close, or following an app link) asks first. Browser Back is
+  // not intercepted: BrowserRouter has no blocker, and a popstate/pushState sentinel would
+  // fight the router's history. Answered questions are saved either way.
   useEffect(() => {
     if (!active) return
     const beforeUnload = (e: BeforeUnloadEvent) => e.preventDefault()
@@ -85,7 +98,7 @@ export function QuizPage({
 
   const start = (filter: QuizFilter, length: number) => {
     setConfirmFinish(false)
-    commit(
+    newSession(
       buildSession({
         questions,
         filter,
@@ -105,10 +118,11 @@ export function QuizPage({
     const response = currentResponse(revealed)
     if (!response) return
     if (!store) {
-      setRecordFailed(true)
+      noteFailure(sessionNo.current)
       return
     }
-    recordAnswer(store, response).catch(() => setRecordFailed(true))
+    const no = sessionNo.current
+    recordAnswer(store, response).catch(() => noteFailure(no))
   }
 
   if (!session) {
@@ -145,10 +159,11 @@ export function QuizPage({
       <Summary
         session={session}
         summary={summary}
+        failedSaves={failedSaves}
         domains={domains}
         onNewQuiz={() => commit(null)}
         onRetryMissed={() =>
-          commit(
+          newSession(
             buildSession({
               questions,
               filter: { kind: 'questions', ids: summary.missed },
@@ -165,7 +180,7 @@ export function QuizPage({
   const question = currentQuestion(session)!
   return (
     <div className="flex flex-col gap-4">
-      {recordFailed && (
+      {failedSaves > 0 && (
         <p role="alert" className="text-sm text-warning">
           Some answers could not be saved to your progress.
         </p>

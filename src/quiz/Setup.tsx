@@ -69,10 +69,18 @@ export function Setup({
 
   const withQuestions = useMemo(() => new Set(questions.map((q) => q.objective)), [questions])
   const domainOptions = domains.filter((d) => d.objectives.some((o) => withQuestions.has(o.id)))
-  const [domain, setDomain] = useState(domainOptions[0]?.id ?? '')
-  const [objective, setObjective] = useState(
-    domainOptions[0]?.objectives.find((o) => withQuestions.has(o.id))?.id ?? '',
+  const objectiveOptions = domainOptions.flatMap((d) =>
+    d.objectives.filter((o) => withQuestions.has(o.id)),
   )
+  // Keep the picks valid when the lists change: fall back to the first option.
+  const [domainPick, setDomain] = useState('')
+  const [objectivePick, setObjective] = useState('')
+  const domain = domainOptions.some((d) => d.id === domainPick)
+    ? domainPick
+    : (domainOptions[0]?.id ?? '')
+  const objective = objectiveOptions.some((o) => o.id === objectivePick)
+    ? objectivePick
+    : (objectiveOptions[0]?.id ?? '')
 
   const filter: QuizFilter | null =
     mode === 'domain'

@@ -6,12 +6,15 @@ export function Summary({
   session,
   summary,
   domains,
+  failedSaves = 0,
   onRetryMissed,
   onNewQuiz,
 }: {
   session: QuizSession
   summary: QuizSummary
   domains: readonly DomainInfo[]
+  /** Answers in this session that could not be saved to progress. */
+  failedSaves?: number
   onRetryMissed: () => void
   onNewQuiz: () => void
 }) {
@@ -32,6 +35,12 @@ export function Summary({
 
   return (
     <div className="flex flex-col gap-4">
+      {failedSaves > 0 && (
+        <p role="alert" className="text-sm text-warning">
+          {failedSaves} {failedSaves === 1 ? 'answer' : 'answers'} couldn&apos;t be saved to your
+          progress.
+        </p>
+      )}
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Score</h2>
         <p className="text-2xl font-bold">

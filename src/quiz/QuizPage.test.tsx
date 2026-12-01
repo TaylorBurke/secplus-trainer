@@ -376,3 +376,23 @@ describe('finish dialog', () => {
     expect(screen.getByRole('button', { name: 'Start quiz' })).toBeInTheDocument()
   })
 })
+
+describe('save failures across sessions', () => {
+  it('counts them on the summary and clears them for the next session', async () => {
+    vi.spyOn(store, 'answerQuestion').mockRejectedValue(new Error('disk full'))
+    const user = setup(makeBank({ '1.1': 1 }))
+    await start(user)
+    await answerWrong(user)
+    await user.click(screen.getByRole('button', { name: 'Submit answer' }))
+    await screen.findByRole('alert')
+    await user.click(screen.getByRole('button', { name: 'See summary' }))
+    expect(screen.getByRole('alert')).toHaveTextContent("1 answer couldn't be saved")
+    vi.restoreAllMocks()
+    await user.click(screen.getByRole('button', { name: 'Retry missed (1)' }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    await answerCorrect(user)
+    await user.click(screen.getByRole('button', { name: 'Submit answer' }))
+    await user.click(screen.getByRole('button', { name: 'See summary' }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+})
