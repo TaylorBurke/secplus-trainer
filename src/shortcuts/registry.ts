@@ -34,7 +34,9 @@ const listeners = new Set<() => void>()
 let installed = false
 
 const norm = (k: string) => (k.length === 1 ? k.toLowerCase() : k)
-const matches = (s: Shortcut, key: string) => s.keys.some((k) => norm(k) === norm(key))
+// Sequences match the exact key (lowercase, as the help text shows); other shortcuts ignore case.
+const matches = (s: Shortcut, key: string) =>
+  s.keys.some((k) => (s.after ? k === key : norm(k) === norm(key)))
 
 function emit() {
   version++
@@ -53,7 +55,8 @@ function onKeyDown(e: KeyboardEvent) {
   if (MODIFIER_KEYS.includes(e.key)) return
   if (modals.length > 0) {
     // Only the topmost modal sees keys; everything behind it is off.
-    if (!e.ctrlKey && !e.metaKey && !e.altKey) modals[modals.length - 1](e)
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.defaultPrevented && !e.isComposing)
+      modals[modals.length - 1](e)
     return
   }
   if (shouldIgnore(e)) return
@@ -67,7 +70,9 @@ function onKeyDown(e: KeyboardEvent) {
   if (pending) {
     const prefix = pending.key
     clearPending()
-    const hit = all.find((s) => s.after && norm(s.after) === prefix && usable(s))
+    // A page binding for this key wins over completing the sequence.
+    const claimed = all.some((s) => !s.after && usable(s))
+    const hit = claimed ? undefined : all.find((s) => s.after === prefix && usable(s))
     if (hit) {
       e.preventDefault()
       hit.run(key, e)
@@ -75,8 +80,8 @@ function onKeyDown(e: KeyboardEvent) {
     }
   }
   // The first key of a sequence is not claimed, so it still works on its own.
-  if (!e.repeat && all.some((s) => s.after && norm(s.after) === norm(key))) {
-    pending = { key: norm(key), timer: setTimeout(clearPending, SEQUENCE_MS) }
+  if (!e.repeat && all.some((s) => s.after === key)) {
+    pending = { key, timer: setTimeout(clearPending, SEQUENCE_MS) }
   }
   // Later registrations (the page) are asked before earlier ones.
   for (let i = all.length - 1; i >= 0; i--) {
@@ -109,7 +114,7 @@ export function registerShortcuts(title: string, ref: { current: Shortcut[] }): 
   emit()
   return () => {
     entries = entries.filter((x) => x !== entry)
-    if (entries.length === 0) uninstall()
+    if (entries.length === 0 && modals.length === 0) uninstall()
     emit()
   }
 }
@@ -122,9 +127,11 @@ export function registerShortcuts(title: string, ref: { current: Shortcut[] }): 
 export function holdShortcuts(onKey: (e: KeyboardEvent) => void = () => {}): () => void {
   modals.push(onKey)
   clearPending()
+  install()
   return () => {
     const i = modals.lastIndexOf(onKey)
     if (i >= 0) modals.splice(i, 1)
+    if (entries.length === 0 && modals.length === 0) uninstall()
   }
 }
 

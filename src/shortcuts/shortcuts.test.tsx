@@ -320,6 +320,45 @@ describe('precedence and modifiers', () => {
   })
 })
 
+describe('sequence edge cases', () => {
+  it('only lowercase arms and completes a sequence', () => {
+    renderApp('/start')
+    fireEvent.keyDown(document.body, { key: 'G', shiftKey: true })
+    fireEvent.keyDown(document.body, { key: 'q' })
+    fireEvent.keyDown(document.body, { key: 'g' })
+    fireEvent.keyDown(document.body, { key: 'Q', shiftKey: true })
+    expect(screen.getByTestId('where')).toHaveTextContent('/start')
+  })
+
+  it('a page binding for the second key wins over the sequence', () => {
+    const run = vi.fn()
+    render(
+      <MemoryRouter initialEntries={['/start']}>
+        <GlobalShortcuts />
+        <Page shortcuts={[sc({ keys: ['c'], label: 'C', description: 'Pick C', run })]} />
+        <Where />
+      </MemoryRouter>,
+    )
+    fireEvent.keyDown(document.body, { key: 'g' })
+    fireEvent.keyDown(document.body, { key: 'c' })
+    expect(run).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('where')).toHaveTextContent('/start')
+  })
+
+  it('modal keys honour composition and defaultPrevented', () => {
+    const onKey = vi.fn()
+    const release = holdShortcuts(onKey)
+    fireEvent.keyDown(document.body, { key: 'Escape', isComposing: true })
+    const e = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })
+    e.preventDefault()
+    document.body.dispatchEvent(e)
+    expect(onKey).not.toHaveBeenCalled()
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(onKey).toHaveBeenCalledTimes(1)
+    release()
+  })
+})
+
 describe('overlay focus', () => {
   it('closes with Escape or ? even when focus is outside the dialog', async () => {
     const user = userEvent.setup()

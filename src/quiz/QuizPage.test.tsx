@@ -365,6 +365,29 @@ describe('letter keys', () => {
     expect((screen.getAllByRole('radio')[3] as HTMLInputElement).checked).toBe(true)
   })
 
+  it('g then c on a question selects C instead of navigating', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/quiz']}>
+        <GlobalShortcuts />
+        <ProgressStoreProvider store={store}>
+          <Routes>
+            <Route
+              path="/quiz"
+              element={<QuizPage questions={makeBank({ '1.1': 3 })} domains={domains} rng={1} />}
+            />
+            <Route path="/cards" element={<p>Cards route</p>} />
+            <Route path="/settings" element={<p>Settings route</p>} />
+          </Routes>
+        </ProgressStoreProvider>
+      </MemoryRouter>,
+    )
+    await start(user)
+    await user.keyboard('gc')
+    expect(screen.queryByText('Cards route')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('radio')[2]).toBeChecked()
+  })
+
   it('letters past the option count are not claimed', async () => {
     const user = setup() // four options
     await start(user)
@@ -388,18 +411,19 @@ describe('finish dialog', () => {
               element={<QuizPage questions={makeBank({ '1.1': 3 })} domains={domains} rng={1} />}
             />
             <Route path="/cards" element={<p>Cards route</p>} />
+            <Route path="/settings" element={<p>Settings route</p>} />
           </Routes>
         </ProgressStoreProvider>
       </MemoryRouter>,
     )
     await start(user)
     await user.click(screen.getByRole('button', { name: 'Finish early' }))
-    await user.keyboard('gc?')
-    expect(screen.queryByText('Cards route')).not.toBeInTheDocument()
+    await user.keyboard('gs?')
+    expect(screen.queryByText('Settings route')).not.toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Keep going' }))
-    await user.keyboard('gc')
-    expect(screen.getByText('Cards route')).toBeInTheDocument()
+    await user.keyboard('gs')
+    expect(screen.getByText('Settings route')).toBeInTheDocument()
   })
 
   it('ignores number keys and Enter while open', async () => {
