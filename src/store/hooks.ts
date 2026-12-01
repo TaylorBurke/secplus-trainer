@@ -230,7 +230,10 @@ export interface ReadinessContent {
 }
 
 export interface ReadinessOptions {
-  /** Epoch ms to measure from; defaults to the time the progress last changed. Tests pin it. */
+  /**
+   * Epoch ms to measure from. Defaults to the current time, refreshed every
+   * `READINESS_REFRESH_MS` and when the tab becomes visible again.
+   */
   now?: number
   /** Overrides for `READINESS_PARAMS`; keep the reference stable. */
   params?: Partial<ReadinessParams>
@@ -238,9 +241,35 @@ export interface ReadinessOptions {
 
 const nowMs = () => Date.now()
 
+/** How often `useReadiness`'s default clock moves on, so decay advances in a tab left open. */
+export const READINESS_REFRESH_MS = 15 * 60 * 1000
+
+/**
+ * The current time, refreshed every `READINESS_REFRESH_MS` and whenever the
+ * page becomes visible again. Idle (no timer or listener) while `enabled` is false.
+ */
+function useRefreshingClock(enabled: boolean): number {
+  const [clock, setClock] = useState(nowMs)
+  useEffect(() => {
+    if (!enabled) return
+    const tick = () => setClock(nowMs())
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') tick()
+    }
+    const id = setInterval(tick, READINESS_REFRESH_MS)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [enabled])
+  return clock
+}
+
 /**
  * The readiness estimate (see `buildReadiness` and `docs/readiness.md`),
- * recomputed whenever question, PBQ or card progress changes. Loading until
+ * recomputed whenever question, PBQ or card progress changes, and when the
+ * default clock ticks. Loading until
  * all three lists are read; the first error from any of them is reported.
  * The content arrays are dependencies: keep them stable (the bundled content
  * is), or the model is rebuilt on every render.
@@ -254,6 +283,8 @@ export function useReadiness(
   const cardProgress = useProgressList('cardProgress')
   const { questions, pbqs, cards, domains } = content
   const { now, params } = options
+  const clock = useRefreshingClock(now === undefined)
+  const at = now ?? clock
   const data = useMemo(
     () =>
       questionProgress.data && pbqProgress.data && cardProgress.data
@@ -265,8 +296,8 @@ export function useReadiness(
             pbqProgress: pbqProgress.data,
             cards,
             cardProgress: cardProgress.data,
-            // Ages are in days, so the time the data last changed is close enough.
-            now: now ?? nowMs(),
+            // Attempts made since the last tick are slightly in the future; they count as age 0.
+            now: at,
             params,
           })
         : undefined,
@@ -278,7 +309,7 @@ export function useReadiness(
       questionProgress.data,
       pbqProgress.data,
       cardProgress.data,
-      now,
+      at,
       params,
     ],
   )

@@ -50,6 +50,7 @@ export {
   useQuizStats,
   useReadiness,
   useSettings,
+  READINESS_REFRESH_MS,
   type ProgressStoreHandle,
   type ReadinessContent,
   type ReadinessOptions,

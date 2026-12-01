@@ -188,6 +188,45 @@ export interface Readiness {
   params: ReadinessParams
 }
 
+type ParamRule = (v: number, p: ReadinessParams) => boolean
+
+const finite = (v: number) => Number.isFinite(v)
+const PARAM_RULES: Record<keyof ReadinessParams, [ParamRule, string]> = {
+  recentAttempts: [(v) => Number.isSafeInteger(v) && v >= 1, 'an integer >= 1'],
+  recencyRatio: [(v) => finite(v) && v > 0 && v <= 1, 'in (0, 1]'],
+  graceDays: [(v) => finite(v) && v >= 0, '>= 0'],
+  halfLifeDays: [(v) => finite(v) && v > 0, '> 0'],
+  pbqWeight: [(v) => finite(v) && v > 0, '> 0'],
+  coverageTarget: [(v) => finite(v) && v > 0 && v <= 1, 'in (0, 1]'],
+  cardWeight: [(v) => finite(v) && v >= 0 && v <= 1, 'in [0, 1]'],
+  cardTargetRetention: [(v) => finite(v) && v > 0 && v <= 1, 'in (0, 1]'],
+  bandZ: [(v) => finite(v) && v >= 0, '>= 0'],
+  mediumEvidence: [(v) => finite(v) && v >= 0, '>= 0'],
+  highEvidence: [(v, p) => finite(v) && v >= p.mediumEvidence, '>= mediumEvidence'],
+}
+
+/**
+ * `READINESS_PARAMS` with `overrides` applied. Keys that are undefined (or
+ * not parameters) are ignored; a value out of range throws a `RangeError`
+ * naming the parameter, since a bad constant is a code error.
+ */
+export function resolveReadinessParams(overrides?: Partial<ReadinessParams>): ReadinessParams {
+  const params: ReadinessParams = { ...READINESS_PARAMS }
+  const keys = Object.keys(READINESS_PARAMS) as (keyof ReadinessParams)[]
+  for (const key of keys) {
+    const v = overrides?.[key]
+    if (v !== undefined) params[key] = v
+  }
+  for (const key of keys) {
+    const [ok, range] = PARAM_RULES[key]
+    const v = params[key]
+    if (typeof v !== 'number' || !ok(v, params)) {
+      throw new RangeError(`Readiness parameter ${key} must be ${range} (got ${String(v)})`)
+    }
+  }
+  return params
+}
+
 /** Weight (0..1] of something `ageMs` old: 1 within the grace period, then halving every `halfLifeDays`. */
 export function freshness(ageMs: number, params: ReadinessParams = READINESS_PARAMS): number {
   const days = Math.max(0, ageMs) / DAY_MS
@@ -239,7 +278,14 @@ interface Scored {
   score: number
 }
 
-const pbqFraction = (a: PbqAttemptLike) => (a.possible > 0 ? clamp01(a.earned / a.possible) : 0)
+/**
+ * A PBQ attempt as a fraction, or null if it can't be scored (non-finite
+ * fields or no possible points); clamped to 0..1.
+ */
+const pbqFraction = (a: PbqAttemptLike): number | null =>
+  Number.isFinite(a.earned) && Number.isFinite(a.possible) && a.possible > 0
+    ? clamp01(a.earned / a.possible)
+    : null
 
 /** Running totals for one objective's practice (questions and PBQs pooled). */
 interface PracticeTally {
@@ -254,11 +300,11 @@ interface PracticeTally {
 /** The latest `n` attempts, oldest first; sorted by time, so input order doesn't matter. */
 function latest(history: readonly Scored[], n: number): Scored[] {
   if (n <= 0) return []
-  return history
-    .slice()
-    .sort((a, b) => a.at - b.at)
-    .slice(-n)
+  return history.slice().sort(byTime).slice(-n)
 }
+
+/** Oldest first; NaN-safe (callers drop non-finite times, but a bad comparator corrupts the whole sort). */
+const byTime = (a: Scored, b: Scored) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)
 
 function addItem(
   t: PracticeTally,
@@ -289,8 +335,9 @@ function addItem(
 
 /** Readiness per objective, per domain and overall. See the module comment and `docs/readiness.md`. */
 export function buildReadiness(input: ReadinessInput): Readiness {
-  const params: ReadinessParams = { ...READINESS_PARAMS, ...input.params }
+  const params = resolveReadinessParams(input.params)
   const { now } = input
+  if (!Number.isFinite(now)) throw new RangeError('now must be a finite epoch ms')
   const questions = input.questions
   const pbqs = input.pbqs ?? []
   const cards = input.cards ?? []
@@ -300,20 +347,25 @@ export function buildReadiness(input: ReadinessInput): Readiness {
   const objectiveDomain = new Map<string, string>()
   for (const d of domains) for (const o of d.objectives) objectiveDomain.set(o.id, d.id)
 
-  // Attempt histories by item ID.
+  // Attempt histories by item ID. Synced data is only checked to be JSON, so
+  // attempts that can't be dated or scored are skipped rather than poisoning
+  // every sum with NaN.
   const qHistory = new Map<string, Scored[]>()
   for (const r of input.questionProgress) {
-    qHistory.set(
-      r.id,
-      r.attempts.map((a) => ({ at: a.at, score: a.correct ? 1 : 0 })),
-    )
+    const scored: Scored[] = []
+    for (const a of r.attempts) {
+      if (Number.isFinite(a.at)) scored.push({ at: a.at, score: a.correct === true ? 1 : 0 })
+    }
+    qHistory.set(r.id, scored)
   }
   const pHistory = new Map<string, Scored[]>()
   for (const r of input.pbqProgress ?? []) {
-    pHistory.set(
-      r.id,
-      r.attempts.map((a) => ({ at: a.at, score: pbqFraction(a) })),
-    )
+    const scored: Scored[] = []
+    for (const a of r.attempts) {
+      const score = pbqFraction(a)
+      if (Number.isFinite(a.at) && score !== null) scored.push({ at: a.at, score })
+    }
+    pHistory.set(r.id, scored)
   }
   const cardR = new Map<string, number>()
   for (const r of input.cardProgress ?? []) {

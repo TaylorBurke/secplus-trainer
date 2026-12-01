@@ -2,17 +2,17 @@
 
 Readiness estimates how well the material is covered and retained, per objective, per domain and overall. It is **an estimate, not a predicted exam score**: it says how much of the blueprint you have recently shown you can answer, nothing about the scaled score CompTIA reports.
 
-Code: `src/lib/readiness/model.ts` (`buildReadiness`, pure); React reads it through `useReadiness()` in `src/store`. Every constant below lives in `READINESS_PARAMS` under the same name, and `buildReadiness` takes `params` overrides, so tuning means editing one object.
+Code: `src/lib/readiness/model.ts` (`buildReadiness`, pure); React reads it through `useReadiness()` in `src/store`. Every constant below lives in `READINESS_PARAMS` under the same name, and `buildReadiness` takes `params` overrides, so tuning means editing one object. Overrides that are `undefined` are ignored, and a value outside the range in the table below throws a `RangeError` naming the parameter.
 
 ## Inputs
 
 - **Question attempts**: the store keeps the latest 20 per question (`QUESTION_ATTEMPT_CAP`). A right answer scores 1, a wrong one 0.
-- **PBQ attempts**: the latest 20 per PBQ (`PBQ_ATTEMPT_CAP`), each scored `earned / possible` (0 when `possible` is 0, clamped to 0..1).
+- **PBQ attempts**: the latest 20 per PBQ (`PBQ_ATTEMPT_CAP`), each scored `earned / possible`, clamped to 0..1.
 - **Card state**: FSRS retrievability at `now` (the chance of recalling the card), from ts-fsrs. Unreviewed or malformed cards count 0.
 - **Objectives file**: which objectives belong to which domain, and each domain's exam percentage (`weight`).
-- **`now`**: the time ages are measured from.
+- **`now`**: the time ages are measured from. `useReadiness` uses the current time, refreshed every 15 minutes and whenever the tab becomes visible again, so decay advances in a tab left open.
 
-Progress for items that are not in the content, or objectives that are not in the objectives file, is ignored. Without an objectives file, domains are derived from the objective IDs (`2.4` is in domain 2) and weighted equally.
+Synced progress is only checked to be JSON, so attempts that can't be used are skipped: a question or PBQ attempt without a finite time, and a PBQ attempt whose `earned` or `possible` isn't finite or whose `possible` is 0 or less. One bad record never turns readiness into NaN. Progress for items that are not in the content, or objectives that are not in the objectives file, is ignored. Without an objectives file, domains are derived from the objective IDs (`2.4` is in domain 2) and weighted equally.
 
 ## Per objective
 
@@ -98,19 +98,19 @@ A domain's half-width is the mean of its objectives' half-widths. Overall is the
 
 ## Constants
 
-| Name                  | Default | Effect of raising it                                                                |
-| --------------------- | ------- | ----------------------------------------------------------------------------------- |
-| `recentAttempts`      | 5       | More history per item counts; older mistakes linger longer                          |
-| `recencyRatio`        | 0.7     | Older attempts within an item weigh closer to the latest (1 = no recency weighting) |
-| `graceDays`           | 7       | Longer before anything starts to fade                                               |
-| `halfLifeDays`        | 30      | Slower fading of stale practice                                                     |
-| `pbqWeight`           | 3       | PBQs count more, in accuracy, coverage and evidence                                 |
-| `coverageTarget`      | 0.6     | More of each objective must be practised for full credit                            |
-| `cardWeight`          | 0.2     | Cards matter more; also the most cards alone can reach                              |
-| `cardTargetRetention` | 0.9     | Cards need higher recall for full credit                                            |
-| `bandZ`               | 1.645   | Wider bands (1.645 matches a two-sided 90% interval)                                |
-| `mediumEvidence`      | 5       | More attempts needed before confidence is medium                                    |
-| `highEvidence`        | 15      | More attempts needed before confidence is high                                      |
+| Name                  | Default | Allowed             | Effect of raising it                                                                |
+| --------------------- | ------- | ------------------- | ----------------------------------------------------------------------------------- |
+| `recentAttempts`      | 5       | integer >= 1        | More history per item counts; older mistakes linger longer                          |
+| `recencyRatio`        | 0.7     | (0, 1]              | Older attempts within an item weigh closer to the latest (1 = no recency weighting) |
+| `graceDays`           | 7       | >= 0                | Longer before anything starts to fade                                               |
+| `halfLifeDays`        | 30      | > 0                 | Slower fading of stale practice                                                     |
+| `pbqWeight`           | 3       | > 0                 | PBQs count more, in accuracy, coverage and evidence                                 |
+| `coverageTarget`      | 0.6     | (0, 1]              | More of each objective must be practised for full credit                            |
+| `cardWeight`          | 0.2     | [0, 1]              | Cards matter more; also the most cards alone can reach                              |
+| `cardTargetRetention` | 0.9     | (0, 1]              | Cards need higher recall for full credit                                            |
+| `bandZ`               | 1.645   | >= 0                | Wider bands (1.645 matches a two-sided 90% interval)                                |
+| `mediumEvidence`      | 5       | >= 0                | More attempts needed before confidence is medium                                    |
+| `highEvidence`        | 15      | >= `mediumEvidence` | More attempts needed before confidence is high                                      |
 
 ## Worked example
 

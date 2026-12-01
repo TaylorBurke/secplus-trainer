@@ -1,3 +1,4 @@
+import readinessDoc from '../../../docs/readiness.md?raw'
 import { review } from '../cards/scheduler'
 import type { ProgressLike } from '../quiz/accuracy'
 import type { PbqProgressLike } from '../stats/pbq'
@@ -7,6 +8,7 @@ import {
   confidenceFor,
   freshness,
   READINESS_PARAMS,
+  resolveReadinessParams,
   type CardProgressLike,
   type ObjectiveItemRef,
   type ReadinessInput,
@@ -317,21 +319,83 @@ describe('buildReadiness', () => {
     expect(o.practice.coverage).toBe(1)
   })
 
-  it('scores a PBQ with no possible points as 0 and clamps over-full scores', () => {
+  it('skips PBQ attempts that cannot be scored and clamps over-full scores', () => {
     const pbqs = [
       { id: 'p1', objective: '1.1' },
       { id: 'p2', objective: '1.1' },
+      { id: 'p3', objective: '1.1' },
     ]
     const r = build({
       questions: [],
       cards: [],
       pbqs,
       pbqProgress: [
-        { id: 'p1', attempts: [{ at: NOW, earned: 0, possible: 0 }] },
+        {
+          id: 'p1',
+          attempts: [
+            { at: NOW, earned: 0, possible: 0 },
+            { at: NOW, earned: 1, possible: -2 },
+            { at: NOW, earned: NaN, possible: 2 },
+            { at: NOW, earned: 1, possible: Infinity },
+          ],
+        },
         { id: 'p2', attempts: [{ at: NOW, earned: 9, possible: 3 }] },
+        { id: 'p3', attempts: [{ at: NOW, earned: 0, possible: 3 }] },
       ],
     })
-    expect(r.byObjective.get('1.1')!.practice.accuracy).toBeCloseTo(0.5)
+    const o = r.byObjective.get('1.1')!
+    expect(o.practice.accuracy).toBeCloseTo(0.5)
+    // p1 has no usable attempt, so it counts as not attempted.
+    expect(o.pbqs).toEqual({ total: 3, attempted: 2 })
+    expect(o.evidence).toBeCloseTo(2 * READINESS_PARAMS.pbqWeight)
+  })
+
+  it('skips attempts without a finite time, so one bad record never makes readiness NaN', () => {
+    const [q1, q2] = inObjective('1.1', QUESTIONS)
+    const bad: ProgressLike = {
+      id: q1.id,
+      attempts: [
+        { at: NaN, correct: true },
+        { at: Infinity, correct: false },
+        { at: NOW - 1000, correct: true },
+        { at: -Infinity, correct: false },
+      ],
+    }
+    const allBad: ProgressLike = { id: q2.id, attempts: [{ at: NaN, correct: false }] }
+    const badPbq: PbqProgressLike = {
+      id: 'p1',
+      attempts: [
+        { at: NaN, earned: 1, possible: 1 },
+        { at: NOW, earned: 1, possible: 1 },
+      ],
+    }
+    const r = build({
+      questionProgress: [bad, allBad],
+      pbqs: [{ id: 'p1', objective: '1.1' }],
+      pbqProgress: [badPbq],
+    })
+    const o = r.byObjective.get('1.1')!
+    expect(o.practice.accuracy).toBe(1)
+    expect(o.questions).toEqual({ total: 4, seen: 1 })
+    expect(o.lastPracticeAt).toBe(NOW)
+    const figures = [r.overall, ...r.byDomain.values(), ...r.byObjective.values()]
+    for (const f of figures) {
+      for (const v of [f.mastery, f.evidence, f.band.low, f.band.high]) {
+        expect(Number.isFinite(v)).toBe(true)
+      }
+    }
+  })
+
+  it('rejects a non-finite now', () => {
+    expect(() => build({ now: NaN })).toThrow(RangeError)
+  })
+
+  it('gives a card reviewed in the future (clock skew) full retrievability', () => {
+    const cardProgress = reviewedCards(inObjective('1.1', CARDS), NOW + 2 * DAY)
+    const r = build({ cardProgress })
+    const o = r.byObjective.get('1.1')!
+    expect(o.cards).toMatchObject({ reviewed: 2, retrievability: 1, retention: 1 })
+    expect(o.mastery).toBeCloseTo(READINESS_PARAMS.cardWeight)
   })
 
   it('tops out at 1 - cardWeight from perfect quizzes when cards exist but are never reviewed', () => {
@@ -427,5 +491,72 @@ describe('buildReadiness', () => {
     expect(r.overall.mastery).toBe(0)
     expect(r.params.cardWeight).toBe(0)
     expect(r.params.halfLifeDays).toBe(READINESS_PARAMS.halfLifeDays)
+  })
+})
+
+describe('resolveReadinessParams', () => {
+  it('returns the defaults with no overrides', () => {
+    expect(resolveReadinessParams()).toEqual(READINESS_PARAMS)
+    expect(resolveReadinessParams({})).toEqual(READINESS_PARAMS)
+  })
+
+  it('ignores undefined overrides and unknown keys', () => {
+    const p = resolveReadinessParams({
+      cardWeight: undefined,
+      halfLifeDays: 45,
+      ...({ bogus: 1 } as object),
+    })
+    expect(p.cardWeight).toBe(READINESS_PARAMS.cardWeight)
+    expect(p.halfLifeDays).toBe(45)
+    expect(p).not.toHaveProperty('bogus')
+  })
+
+  it.each([
+    ['recentAttempts', 0],
+    ['recentAttempts', 2.5],
+    ['recencyRatio', 0],
+    ['recencyRatio', 1.5],
+    ['graceDays', -1],
+    ['halfLifeDays', 0],
+    ['pbqWeight', 0],
+    ['coverageTarget', 0],
+    ['coverageTarget', 1.2],
+    ['cardWeight', -0.1],
+    ['cardWeight', 1.1],
+    ['cardTargetRetention', 0],
+    ['bandZ', -1],
+    ['mediumEvidence', -1],
+    ['highEvidence', 4],
+    ['halfLifeDays', NaN],
+    ['bandZ', Infinity],
+  ] as const)('rejects %s = %s', (key, value) => {
+    expect(() => resolveReadinessParams({ [key]: value })).toThrow(new RegExp(key))
+    expect(() => build({ params: { [key]: value } })).toThrow(RangeError)
+  })
+
+  it('accepts the edges of each range', () => {
+    expect(() =>
+      resolveReadinessParams({
+        recentAttempts: 1,
+        recencyRatio: 1,
+        graceDays: 0,
+        coverageTarget: 1,
+        cardWeight: 0,
+        cardTargetRetention: 1,
+        bandZ: 0,
+        mediumEvidence: 0,
+        highEvidence: 0,
+      }),
+    ).not.toThrow()
+    expect(() => resolveReadinessParams({ cardWeight: 1 })).not.toThrow()
+  })
+})
+
+describe('docs/readiness.md', () => {
+  it('lists every constant with its current default', () => {
+    const rows = [...readinessDoc.matchAll(/^\| `(\w+)` +\| ([^|]+?) +\|/gm)].map(
+      ([, name, value]) => [name, Number(value)] as const,
+    )
+    expect(Object.fromEntries(rows)).toEqual({ ...READINESS_PARAMS })
   })
 })

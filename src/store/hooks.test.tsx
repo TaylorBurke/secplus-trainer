@@ -11,11 +11,13 @@ import {
   useQuizStats,
   useReadiness,
   useSettings,
+  READINESS_REFRESH_MS,
   recordAnswer,
   type ProgressStore,
 } from '.'
 import { makeBank } from '../lib/quiz/testing'
 import { review } from '../lib/cards/scheduler'
+import { freshness, READINESS_PARAMS } from '../lib/readiness'
 
 let store: ProgressStore
 
@@ -290,6 +292,125 @@ describe('useReadiness', () => {
     expect(Number.isFinite(result.current.data!.overall.mastery)).toBe(true)
     expect(result.current.data!.byObjective.get('1.1')!.practice.coverageFactor).toBe(1)
   })
+
+  describe('default clock', () => {
+    const DAY = 24 * 60 * 60 * 1000
+    const T0 = Date.UTC(2026, 10, 1, 12)
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(T0)
+    })
+    afterEach(() => vi.useRealTimers())
+
+    /** Coverage factor of objective 1.1 (one question) answered `ageDays` before `at`. */
+    const factorAt = (ageDays: number) =>
+      Math.min(1, freshness(ageDays * DAY) / READINESS_PARAMS.coverageTarget)
+
+    it('measures from Date.now()', async () => {
+      await store.answerQuestion('q-1.1-001', { correct: true, at: T0 - 60 * DAY })
+      const { result } = renderHook(() => useReadiness(content), { wrapper })
+      await waitFor(() => expect(result.current.data).toBeDefined())
+      expect(result.current.data!.byObjective.get('1.1')!.practice.coverageFactor).toBeCloseTo(
+        factorAt(60),
+      )
+    })
+
+    it(`moves on every ${READINESS_REFRESH_MS / 60_000} minutes, so decay advances`, async () => {
+      const setIntervalSpy = vi.spyOn(globalThis, 'setInterval')
+      await store.answerQuestion('q-1.1-001', { correct: true, at: T0 })
+      const { result, rerender } = renderHook(() => useReadiness(content), { wrapper })
+      await waitFor(() => expect(result.current.data).toBeDefined())
+      const before = result.current.data!
+      expect(before.byObjective.get('1.1')!.practice.coverageFactor).toBe(1)
+
+      const call = setIntervalSpy.mock.calls.find(([, ms]) => ms === READINESS_REFRESH_MS)
+      expect(call).toBeDefined()
+      const tick = call![0] as () => void
+
+      // Nothing changed: same object.
+      rerender()
+      expect(result.current.data).toBe(before)
+
+      vi.setSystemTime(T0 + 60 * DAY)
+      act(() => tick())
+      expect(result.current.data).not.toBe(before)
+      expect(result.current.data!.byObjective.get('1.1')!.practice.coverageFactor).toBeCloseTo(
+        factorAt(60),
+      )
+    })
+
+    it('moves on when the tab becomes visible again, not while it is hidden', async () => {
+      const visibility = vi.spyOn(document, 'visibilityState', 'get')
+      await store.answerQuestion('q-1.1-001', { correct: true, at: T0 })
+      const { result } = renderHook(() => useReadiness(content), { wrapper })
+      await waitFor(() => expect(result.current.data).toBeDefined())
+      const before = result.current.data!
+
+      vi.setSystemTime(T0 + 60 * DAY)
+      visibility.mockReturnValue('hidden')
+      act(() => void document.dispatchEvent(new Event('visibilitychange')))
+      expect(result.current.data).toBe(before)
+
+      visibility.mockReturnValue('visible')
+      act(() => void document.dispatchEvent(new Event('visibilitychange')))
+      expect(result.current.data!.byObjective.get('1.1')!.practice.coverageFactor).toBeCloseTo(
+        factorAt(60),
+      )
+    })
+
+    it('sets no timer when the clock is pinned', async () => {
+      const setIntervalSpy = vi.spyOn(globalThis, 'setInterval')
+      const { result } = renderHook(() => useReadiness(content, options), { wrapper })
+      await waitFor(() => expect(result.current.data).toBeDefined())
+      expect(setIntervalSpy.mock.calls.some(([, ms]) => ms === READINESS_REFRESH_MS)).toBe(false)
+    })
+  })
+
+  it('forwards params to the model', async () => {
+    const withParams = { now: NOW, params: { cardWeight: 0 } }
+    await store.saveCardProgress('c-ports-001', review(undefined, 'good', NOW))
+    const { result } = renderHook(() => useReadiness(content, withParams), { wrapper })
+    await waitFor(() => expect(result.current.data).toBeDefined())
+    expect(result.current.data!.params.cardWeight).toBe(0)
+    expect(result.current.data!.byObjective.get('1.1')!.mastery).toBe(0)
+  })
+
+  it.each(['pbqProgress', 'cardProgress'] as const)(
+    'passes on an error from reading %s',
+    async (failing) => {
+      const list = store.list.bind(store)
+      vi.spyOn(store, 'list').mockImplementation(((name: Parameters<typeof list>[0]) =>
+        name === failing
+          ? Promise.reject(new Error(`${failing} failed`))
+          : list(name)) as typeof list)
+      const { result } = renderHook(() => useReadiness(content, options), { wrapper })
+      await waitFor(() => expect(result.current.error?.message).toBe(`${failing} failed`))
+      expect(result.current.data).toBeUndefined()
+      expect(result.current.loading).toBe(false)
+    },
+  )
+
+  it.each(['questionProgress', 'pbqProgress', 'cardProgress'] as const)(
+    'stays loading until %s is read',
+    async (slow) => {
+      const list = store.list.bind(store)
+      let release: () => void = () => {}
+      const gate = new Promise<void>((r) => (release = r))
+      const spy = vi
+        .spyOn(store, 'list')
+        .mockImplementation(((name: Parameters<typeof list>[0]) =>
+          name === slow ? gate.then(() => list(name)) : list(name)) as typeof list)
+      const { result } = renderHook(() => useReadiness(content, options), { wrapper })
+      await waitFor(() => expect(spy).toHaveBeenCalledTimes(3))
+      // Let the other two reads settle.
+      await act(() => new Promise((r) => setTimeout(r, 20)))
+      expect(result.current).toMatchObject({ loading: true, data: undefined, error: undefined })
+      await act(async () => release())
+      await waitFor(() => expect(result.current.loading).toBe(false))
+      expect(result.current.data).toBeDefined()
+    },
+  )
 
   it('passes on an error from reading progress', async () => {
     vi.spyOn(store, 'list').mockRejectedValue(new Error('read failed'))
