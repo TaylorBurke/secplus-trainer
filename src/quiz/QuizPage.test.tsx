@@ -8,9 +8,13 @@ import { ProgressStoreProvider, type ProgressStore } from '../store'
 import { QuizPage } from './QuizPage'
 import type { DomainInfo } from './types'
 
+const { requestSync } = vi.hoisted(() => ({ requestSync: vi.fn() }))
+vi.mock('../sync', () => ({ requestSync }))
+
 let store: ProgressStore
 
 beforeEach(async () => {
+  requestSync.mockClear()
   globalThis.indexedDB = new IDBFactory()
   store = await openProgressStore({ dbName: 'quiz-ui' })
 })
@@ -108,6 +112,7 @@ describe('single-select question', () => {
   it('walks through a full session to the summary', async () => {
     const user = setup()
     await start(user)
+    expect(requestSync).not.toHaveBeenCalled()
     for (let i = 0; i < 3; i++) {
       await answerCorrect(user)
       await user.click(screen.getByRole('button', { name: 'Submit answer' }))
@@ -117,6 +122,8 @@ describe('single-select question', () => {
     }
     expect(screen.getByText('3 of 3 correct (100%)')).toBeInTheDocument()
     expect(screen.getByText('None. Every answer was correct.')).toBeInTheDocument()
+    // The finished session asks for a sync once.
+    expect(requestSync).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole('button', { name: /Retry missed/ })).not.toBeInTheDocument()
   })
 })
