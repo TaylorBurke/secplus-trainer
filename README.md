@@ -130,7 +130,7 @@ The status (`useSyncStatus()`) is one of:
 - `idle`
 - `syncing`
 - `ok`, with the time
-- `error`, with a reason: `offline`, `network`, `auth`, `too-large`, `conflict`, `unavailable`, `remote-invalid`, `store` or `server`.
+- `error`, with a reason: `offline`, `network`, `auth`, `invalid-passphrase`, `too-large`, `conflict`, `unavailable`, `remote-invalid`, `store` or `server`.
 
 The shell shows it as a small indicator.
 

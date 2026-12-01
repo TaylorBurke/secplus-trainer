@@ -3,7 +3,7 @@
  * keeps a status for the UI. No DOM here: the browser wiring (online and
  * focus events, `navigator.onLine`) is injected by `src/sync`.
  */
-import type { ProgressStore } from '../store'
+import { isSyncPassphrase, type ProgressStore } from '../store'
 import { createSyncApi, type SyncApi } from './api'
 import { SyncError, type SyncErrorReason } from './errors'
 import { runSync, type SyncResult } from './run'
@@ -188,8 +188,13 @@ export function createSyncEngine(options: SyncEngineOptions): SyncEngine {
       if (!isOnline()) {
         return { ok: false, reason: 'offline', message: new SyncError('offline').message }
       }
+      const clean = passphrase.trim()
+      if (!isSyncPassphrase(clean)) {
+        const reason = 'invalid-passphrase'
+        return { ok: false, reason, message: new SyncError(reason).message }
+      }
       try {
-        await api.pull(passphrase.trim())
+        await api.pull(clean)
         return { ok: true }
       } catch (err) {
         const e = toSyncError(err)

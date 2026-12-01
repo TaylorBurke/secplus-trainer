@@ -46,7 +46,12 @@ export function createSyncApi(options: SyncApiOptions = {}): SyncApi {
   const url = options.url ?? SYNC_URL
 
   async function request(passphrase: string, init: RequestInit & { headers: Headers }) {
-    init.headers.set('Authorization', `Bearer ${passphrase}`)
+    try {
+      init.headers.set('Authorization', `Bearer ${passphrase}`)
+    } catch (err) {
+      // Headers.set throws TypeError for characters a header can't carry.
+      throw new SyncError('invalid-passphrase', { cause: err })
+    }
     try {
       return await doFetch(url, { ...init, cache: 'no-store', credentials: 'same-origin' })
     } catch (err) {

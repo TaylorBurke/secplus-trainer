@@ -11,6 +11,7 @@ export {
 export {
   activityTotals,
   getProgressStore,
+  isSyncPassphrase,
   localDateKey,
   MAX_PASSPHRASE_LENGTH,
   onProgressStoreBlocked,

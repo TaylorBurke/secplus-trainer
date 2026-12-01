@@ -9,6 +9,8 @@ export type SyncErrorReason =
   | 'network'
   /** 401: the passphrase was rejected. */
   | 'auth'
+  /** The passphrase has characters an HTTP header can't carry (checked before sending). */
+  | 'invalid-passphrase'
   /** 413, or the local blob is over the server limit before sending. */
   | 'too-large'
   /** Still getting 412 after the bounded retries (another device kept writing). */
@@ -26,6 +28,8 @@ export const SYNC_ERROR_MESSAGES: Record<SyncErrorReason, string> = {
   offline: "You're offline. Sync will run again when you reconnect.",
   network: "Couldn't reach the sync server. It will try again later.",
   auth: 'The sync passphrase was rejected. Check it in Settings.',
+  'invalid-passphrase':
+    'A sync passphrase can only contain printable ASCII characters (no accented letters, curly quotes or line breaks).',
   'too-large': 'Your progress is too large to sync (over 2 MiB). Export a backup instead.',
   conflict: 'Another device was syncing at the same time. It will try again later.',
   unavailable: 'Sync is not set up on the server.',

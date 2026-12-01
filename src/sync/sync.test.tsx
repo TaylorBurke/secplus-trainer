@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SyncIndicator } from '../components/SyncIndicator'
 import type { SyncEngine, SyncStatus } from '../lib/sync'
-import { attachSyncTriggers, startSync, SyncEngineProvider } from '.'
+import { attachSyncTriggers, getSyncEngine, startSync, SyncEngineProvider } from '.'
 
 /** A stand-in engine whose status the test sets. */
 function fakeEngine(initial: SyncStatus) {
@@ -32,12 +32,13 @@ describe('attachSyncTriggers', () => {
     const { engine } = fakeEngine({ state: 'idle', lastSyncAt: null })
     const detach = attachSyncTriggers(engine)
     window.dispatchEvent(new Event('online'))
+    window.dispatchEvent(new Event('offline'))
     window.dispatchEvent(new Event('focus'))
     document.dispatchEvent(new Event('visibilitychange'))
-    expect(engine.requestSync).toHaveBeenCalledTimes(3)
+    expect(engine.requestSync).toHaveBeenCalledTimes(4)
     detach()
     window.dispatchEvent(new Event('online'))
-    expect(engine.requestSync).toHaveBeenCalledTimes(3)
+    expect(engine.requestSync).toHaveBeenCalledTimes(4)
   })
 
   it('ignores visibilitychange while the tab is hidden', () => {
@@ -62,6 +63,20 @@ describe('startSync', () => {
     stop()
     window.dispatchEvent(new Event('online'))
     expect(engine.requestSync).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('the app engine', () => {
+  it('makes no network request on app open or triggers without a passphrase', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch')
+    const engine = getSyncEngine()
+    const stop = startSync()
+    await vi.waitFor(() => expect(engine.getStatus()).toEqual({ state: 'not-configured' }))
+    window.dispatchEvent(new Event('online'))
+    expect(await engine.syncNow()).toEqual({ state: 'not-configured' })
+    stop()
+    expect(fetch).not.toHaveBeenCalled()
+    fetch.mockRestore()
   })
 })
 

@@ -155,6 +155,18 @@ describe('sync engine', () => {
     expect(fetch.mock.calls.every(([, init]) => (init.method ?? 'GET') === 'GET')).toBe(true)
   })
 
+  it('rejects a passphrase a header cannot carry, without a request', async () => {
+    const { engine, fetch } = makeEngine()
+    for (const bad of ['', 'curly\u2019quote', 'line\nbreak']) {
+      expect(await engine.checkPassphrase(bad)).toMatchObject({
+        ok: false,
+        reason: 'invalid-passphrase',
+        message: expect.stringMatching(/printable ASCII/),
+      })
+    }
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
   it('reports offline from checkPassphrase without a request', async () => {
     const { engine, fetch } = makeEngine({ isOnline: () => false })
     expect(await engine.checkPassphrase(PASS)).toMatchObject({ ok: false, reason: 'offline' })

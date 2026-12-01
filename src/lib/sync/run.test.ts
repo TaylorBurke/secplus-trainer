@@ -254,6 +254,13 @@ describe('createSyncApi', () => {
     }
   })
 
+  it('reports a passphrase a header cannot carry before sending', async () => {
+    const fetch = vi.fn(server.fetch)
+    const err = await caught(createSyncApi({ fetch }).pull('caf\u00e9\u2019'))
+    expect(err.reason).toBe('invalid-passphrase')
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
   it('rejects a GET body that is not JSON', async () => {
     const api = createSyncApi({ fetch: async () => new Response('<html>', { status: 200 }) })
     expect((await caught(api.pull(PASS))).reason).toBe('server')

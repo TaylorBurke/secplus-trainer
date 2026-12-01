@@ -32,7 +32,8 @@ export function syncNow(): Promise<SyncStatus> {
 
 /**
  * Requests a sync whenever the device comes back online or the tab regains
- * focus. Returns a function that removes the listeners.
+ * focus, and when it goes offline (so the status shows "offline" at once,
+ * without a request). Returns a function that removes the listeners.
  */
 export function attachSyncTriggers(engine: SyncEngine, target: Window = window): () => void {
   const request = () => engine.requestSync()
@@ -40,10 +41,12 @@ export function attachSyncTriggers(engine: SyncEngine, target: Window = window):
     if (target.document.visibilityState === 'visible') engine.requestSync()
   }
   target.addEventListener('online', request)
+  target.addEventListener('offline', request)
   target.addEventListener('focus', request)
   target.document.addEventListener('visibilitychange', onVisible)
   return () => {
     target.removeEventListener('online', request)
+    target.removeEventListener('offline', request)
     target.removeEventListener('focus', request)
     target.document.removeEventListener('visibilitychange', onVisible)
   }

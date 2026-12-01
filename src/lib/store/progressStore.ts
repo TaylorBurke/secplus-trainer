@@ -164,6 +164,19 @@ export const MAX_PASSPHRASE_LENGTH = 512
 // Printable ASCII: it goes in an `Authorization` header, which can't carry other characters.
 const PRINTABLE_ASCII = /^[\x20-\x7e]+$/
 
+/**
+ * True if `passphrase` (already trimmed) can be saved and sent: 1 to
+ * `MAX_PASSPHRASE_LENGTH` printable ASCII characters. It travels in an HTTP
+ * header, which can't carry anything else (same rule as `hash-passphrase`).
+ */
+export function isSyncPassphrase(passphrase: unknown): passphrase is string {
+  return (
+    typeof passphrase === 'string' &&
+    passphrase.length <= MAX_PASSPHRASE_LENGTH &&
+    PRINTABLE_ASCII.test(passphrase)
+  )
+}
+
 function byId<T extends { id: string }>(a: T, b: T): number {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
 }
@@ -429,7 +442,7 @@ export async function openProgressStore(
         return
       }
       const clean = typeof passphrase === 'string' ? passphrase.trim() : ''
-      if (clean.length > MAX_PASSPHRASE_LENGTH || !PRINTABLE_ASCII.test(clean)) {
+      if (!isSyncPassphrase(clean)) {
         throw new TypeError(
           `Sync passphrase must be 1 to ${MAX_PASSPHRASE_LENGTH} printable ASCII characters`,
         )
