@@ -158,11 +158,16 @@ export function ReviewSession({ store, items, summarize, onExit }: ReviewSession
       if (!done) setRevealed(true)
     },
     onGrade: (i) => void grade(CARD_GRADES[i]),
+    onUndo: () => void undo(),
+    canUndo: last !== undefined && !pending,
   })
 
   const undoButton = last && (
-    <Button variant="ghost" onClick={() => void undo()} disabled={pending}>
-      Undo last grade
+    <Button variant="ghost" onClick={() => void undo()} disabled={pending} aria-keyshortcuts="u">
+      Undo last grade{' '}
+      <span aria-hidden="true" className="ml-2 text-xs opacity-75">
+        U
+      </span>
     </Button>
   )
   const messages = (

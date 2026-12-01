@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useShortcuts } from '../shortcuts'
 import { Badge, Button, Card, ProgressBar } from '../components/ui'
 import {
   isMultiSelect,
@@ -6,8 +7,6 @@ import {
   type QuizResponse,
   type SessionQuestion,
 } from '../lib/quiz'
-
-const MAX_KEY_OPTIONS = 6
 
 const OUTCOME: Record<
   OptionOutcome,
@@ -26,12 +25,7 @@ const rowBorder: Record<OptionOutcome, string> = {
   unselected: 'border-border',
 }
 
-function isTypingTarget(t: EventTarget | null): boolean {
-  if (!(t instanceof HTMLElement)) return false
-  if (t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) return true
-  if (t instanceof HTMLInputElement) return t.type !== 'radio' && t.type !== 'checkbox'
-  return t.isContentEditable
-}
+const MAX_KEY_OPTIONS = 6
 
 export function QuestionView({
   question,
@@ -77,39 +71,28 @@ export function QuestionView({
   }
   const act = () => (revealed ? onNext() : canSubmit && onSubmit(selected))
 
-  const handlers = useRef({ toggle, act })
-  useEffect(() => {
-    handlers.current = { toggle, act }
-  })
-  useEffect(() => {
-    if (paused) return
-    const onKey = (e: KeyboardEvent) => {
-      if (
-        e.ctrlKey ||
-        e.metaKey ||
-        e.altKey ||
-        e.defaultPrevented ||
-        e.repeat ||
-        isTypingTarget(e.target)
-      ) {
-        return
-      }
-      if (e.key === 'Enter') {
-        // Buttons and links handle Enter themselves.
-        if (e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement) return
-        e.preventDefault()
-        handlers.current.act()
-      } else if (/^[1-6]$/.test(e.key)) {
-        const i = Number(e.key) - 1
-        if (i < question.options.length) {
-          e.preventDefault()
-          handlers.current.toggle(i)
-        }
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [paused, question.options.length])
+  useShortcuts(
+    'Quiz',
+    [
+      {
+        keys: ['1', '2', '3', '4', '5', '6', 'a', 'b', 'c', 'd', 'e', 'f'],
+        label: '1 to 6 or A to F',
+        description: 'Select an answer option',
+        run: (key) => {
+          const i = /^\d$/.test(key) ? Number(key) - 1 : key.toLowerCase().charCodeAt(0) - 97
+          if (i < question.options.length) toggle(i)
+        },
+      },
+      {
+        keys: ['Enter'],
+        label: 'Enter',
+        description: revealed ? (isLast ? 'See summary' : 'Next question') : 'Submit your answer',
+        yieldToFocused: true,
+        run: act,
+      },
+    ],
+    !paused,
+  )
 
   const outcomes = response?.result.outcomes
 
@@ -213,8 +196,9 @@ export function QuestionView({
           {revealed ? (isLast ? 'See summary' : 'Next question') : 'Submit answer'}
         </Button>
         <p className="hidden text-xs text-text-muted md:block">
-          Keys: 1 to {Math.min(question.options.length, MAX_KEY_OPTIONS)} choose an option, Enter{' '}
-          {revealed ? 'continues' : 'submits'}.
+          Keys: 1 to {Math.min(question.options.length, MAX_KEY_OPTIONS)} (or A to{' '}
+          {String.fromCharCode(64 + Math.min(question.options.length, MAX_KEY_OPTIONS))}) choose an
+          option, Enter {revealed ? 'continues' : 'submits'}, ? lists all shortcuts.
         </p>
       </div>
     </div>

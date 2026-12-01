@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { matchPath, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { routes } from '../routes'
+import { GlobalShortcuts } from '../shortcuts'
 
 const tabPaths = ['/', '/quiz', '/cards', '/pbq']
 const tabs = routes.filter((r) => tabPaths.includes(r.path))
@@ -60,6 +61,7 @@ export function Layout() {
         ))}
       </nav>
 
+      <GlobalShortcuts />
       <main className="mx-auto w-full max-w-3xl flex-1 p-4 pb-24 md:p-8 md:pb-8">
         <Outlet />
       </main>

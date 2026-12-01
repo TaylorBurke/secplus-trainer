@@ -354,6 +354,15 @@ describe('save failures', () => {
   })
 })
 
+describe('letter keys', () => {
+  it('A to F pick options like 1 to 6', async () => {
+    const user = setup()
+    await start(user)
+    await user.keyboard('b')
+    expect((screen.getAllByRole('radio')[1] as HTMLInputElement).checked).toBe(true)
+  })
+})
+
 describe('finish dialog', () => {
   it('ignores number keys and Enter while open', async () => {
     const user = setup()
