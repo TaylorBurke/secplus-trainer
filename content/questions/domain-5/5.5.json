@@ -157,17 +157,17 @@
   {
     "id": "q-5.5-012",
     "objective": "5.5",
-    "stem": "A bank expects a regulator's on-site examination of its full information security program next quarter. Which activity would BEST help it find and fix gaps beforehand?",
+    "stem": "A bank expects a regulator's on-site examination of its full information security program next quarter. Which activity would BEST assess the entire program against the examiner's criteria so gaps can be fixed beforehand?",
     "options": [
       "Wait for the examiner's report and then remediate whatever is found",
       "Commission a penetration test of the internet-facing network perimeter",
       "Ask the examiner to narrow the scope to areas that already passed",
-      "Run an internal readiness audit against the regulator's requirements"
+      "Run an internal readiness audit of every area the regulator examines"
     ],
     "answers": [3],
     "explanations": [
       "This leaves gaps uncorrected until the examination reveals them.",
-      "A perimeter test finds some technical weaknesses but does not check the bank against everything the regulator will examine.",
+      "A perimeter test is useful, but it covers only internet-facing technical weaknesses, not the whole program the regulator will examine.",
       "Examination scope is set by the regulator, not the bank.",
       "An internal audit lets the bank find and correct deficiencies before outside examiners arrive."
     ],

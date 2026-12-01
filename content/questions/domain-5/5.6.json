@@ -7,14 +7,14 @@
       "A follow-up from a colleague, sent from their usual address, about a meeting you attended today",
       "An urgent demand for action sent from a domain that does not match the claimed sender",
       "A shipping notice from a retailer you ordered from, sent from its usual domain",
-      "A password-expiry reminder from IT telling you to change it through the usual portal"
+      "A calendar invite from a known colleague for a meeting you asked them to set up"
     ],
     "answers": [1],
     "explanations": [
       "An expected message from a known address about a real event has no phishing indicators by itself.",
       "Urgency combined with a sender domain that does not match the claimed sender are classic phishing indicators.",
       "An expected notice from the retailer's usual domain matches an action you took.",
-      "Phishing often imitates password reminders, but this one sends you to the usual portal rather than a link, and nothing else is suspicious."
+      "An invite you requested, from a known colleague, matches something you arranged and shows no phishing indicators."
     ],
     "difficulty": 1,
     "topics": ["Phishing awareness"]

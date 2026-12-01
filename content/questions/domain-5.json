@@ -310,14 +310,14 @@
     "stem": "A simulated phishing campaign shows that 30% of staff clicked the link. What is the MOST appropriate response?",
     "options": [
       "Discipline every employee who clicked and place a formal warning on file",
-      "Tighten the email filter so that messages like the simulation are quarantined",
+      "Block the simulation sender so future test campaigns are no longer delivered",
       "Give targeted follow-up training and make reporting suspicious email easy",
       "Rerun the identical simulation next week to confirm the click rate"
     ],
     "answers": [2],
     "explanations": [
       "Punitive action discourages reporting and does not address the underlying skill gap.",
-      "Filtering helps against real attacks, but the simulation measured user behavior, and some phishing will always get past filters.",
+      "Blocking the test only hides the result; the 30% click rate is a user-behavior gap that still needs addressing.",
       "Correct. Targeted training and easy reporting improve recognition and build a positive reporting culture.",
       "Repeating the same test only re-measures the problem; nothing has been done to change behavior."
     ],
