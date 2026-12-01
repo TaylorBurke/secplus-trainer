@@ -28,17 +28,22 @@ export function PbqRunner({ pbq, onExit, registry = pbqRegistry, rng }: PbqRunne
   const { store, error: storeError } = useProgressStore()
   const fresh = () => def.initialResponse(pbq, rng ?? Math.random)
   const [response, setResponse] = useState<PbqResponse>(fresh)
-  const [score, setScore] = useState<PbqScore>()
+  const [submitted, setSubmitted] = useState<{ score: PbqScore; at: number }>()
+  const score = submitted?.score
   const [save, setSave] = useState<Save>({ state: 'idle' })
   // Guards against a second click landing before the re-render hides Submit.
   const busy = useRef(false)
 
-  const record = async (s: PbqScore) => {
+  /**
+   * Saves one result. A retry passes the same `at`, so if the failed attempt
+   * actually committed the store recognises it and writes nothing.
+   */
+  const record = async (s: PbqScore, at: number) => {
     if (!store || busy.current) return
     busy.current = true
     setSave({ state: 'saving' })
     try {
-      await recordPbqResult(store, pbq.id, s)
+      await recordPbqResult(store, pbq.id, s, { now: at })
       setSave({ state: 'saved' })
     } catch (e) {
       setSave({ state: 'error', message: e instanceof Error ? e.message : String(e) })
@@ -48,15 +53,15 @@ export function PbqRunner({ pbq, onExit, registry = pbqRegistry, rng }: PbqRunne
   }
 
   const submit = () => {
-    if (score || !store || def.placeholder || busy.current) return
-    const s = def.score(pbq, response)
-    setScore(s)
-    void record(s)
+    if (submitted || !store || def.placeholder || busy.current) return
+    const next = { score: def.score(pbq, response), at: Date.now() }
+    setSubmitted(next)
+    void record(next.score, next.at)
   }
 
   const restart = () => {
     setResponse(fresh())
-    setScore(undefined)
+    setSubmitted(undefined)
     setSave({ state: 'idle' })
   }
 
@@ -104,12 +109,12 @@ export function PbqRunner({ pbq, onExit, registry = pbqRegistry, rng }: PbqRunne
         )}
       </Card>
 
-      {score && (
+      {submitted && (
         <ScoreBreakdown
-          score={score}
+          score={submitted.score}
           explanation={pbq.explanation}
           save={save}
-          onRetrySave={() => void record(score)}
+          onRetrySave={() => void record(submitted.score, submitted.at)}
           onTryAgain={restart}
           onExit={onExit}
         />
@@ -191,7 +196,8 @@ function ScoreBreakdown({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button onClick={onTryAgain} disabled={save.state === 'saving'}>
+        {/* Until the result is saved, Retry saving is the way on; Try again would drop it. */}
+        <Button onClick={onTryAgain} disabled={save.state !== 'saved'}>
           Try again
         </Button>
         <Button variant="secondary" onClick={onExit}>

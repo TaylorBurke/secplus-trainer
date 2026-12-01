@@ -901,6 +901,24 @@ describe('submitPbqAttempt', () => {
     expect(changes).toContainEqual({ store: 'activity', id: localDateKey(at) })
   })
 
+  it('is idempotent for a retry of the same result, writing and emitting nothing', async () => {
+    const { store } = await makeStore('pbq-submit-retry', at)
+    const first = await store.submitPbqAttempt('pbq-1', { earned: 2, possible: 3, at })
+    const changes: StoreChange[] = []
+    store.subscribe((c) => changes.push(c))
+    const again = await store.submitPbqAttempt('pbq-1', { earned: 2, possible: 3, at })
+    expect(again).toEqual(first)
+    expect(await store.get('pbqProgress', 'pbq-1')).toEqual(first)
+    expect(activityTotals(await store.get('activity', localDateKey(at))).pbqs).toBe(1)
+    expect(changes).toEqual([])
+
+    // A different score or time is a new attempt.
+    await store.submitPbqAttempt('pbq-1', { earned: 3, possible: 3, at })
+    await store.submitPbqAttempt('pbq-1', { earned: 2, possible: 3, at: at + 1 })
+    expect((await store.get('pbqProgress', 'pbq-1'))?.attempts).toHaveLength(3)
+    expect(activityTotals(await store.get('activity', localDateKey(at))).pbqs).toBe(3)
+  })
+
   it('accepts a zero score', async () => {
     const { store } = await makeStore('pbq-submit-zero', at)
     const r = await store.submitPbqAttempt('pbq-1', { earned: 0, possible: 3, at })

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { IDBFactory } from 'fake-indexeddb'
 import type { Domain } from '../../lib/content'
@@ -13,6 +13,7 @@ import {
   type ProgressStore,
 } from '../../store'
 import { PbqPage } from './PbqPage'
+import { PbqRunner } from './PbqRunner'
 
 const domains: Domain[] = [
   {
@@ -50,6 +51,10 @@ function StubMatch({ pbq, response, onChange, disabled, score }: PbqRendererProp
           .map(([k, v]) => `${k}:${v}`)
           .join(',') || 'empty'}
       </p>
+      {/* Ignores `disabled`, to prove the shell drops changes after scoring. */}
+      <button type="button" onClick={() => onChange({ placements: { acl: 'technical' } })}>
+        Force change
+      </button>
       {score && <p data-testid="stub-graded">graded {score.earned}</p>}
     </div>
   )
@@ -115,6 +120,16 @@ describe('PBQ list', () => {
     renderPage()
     expect(await screen.findByTestId(`${matchFixture.id}-best`)).toHaveTextContent('Best 75%')
     expect(screen.getByTestId(`${matchFixture.id}-last`)).toHaveTextContent(/^Last 25% on .*2026/)
+  })
+
+  it('shows an alert when the progress store fails to open', async () => {
+    render(
+      <ProgressStoreProvider store={Promise.reject(new Error('storage blocked'))}>
+        <PbqPage pbqs={fixturePbqs} domains={domains} registry={stubRegistry} />
+      </ProgressStoreProvider>,
+    )
+    expect(await screen.findByRole('alert')).toHaveTextContent('storage blocked')
+    expect(screen.queryByRole('button', { name: /^Start/ })).toBeNull()
   })
 
   it('filters by type and by domain', async () => {
@@ -197,7 +212,7 @@ describe('PBQ runner', () => {
     expect(attempts?.map((a) => a.earned)).toEqual([0, 2])
   })
 
-  it('shows a save failure with a retry that records exactly once', async () => {
+  it('shows a save failure; Retry saving reuses the submit time and records exactly once', async () => {
     const real = store.submitPbqAttempt.bind(store)
     const spy = vi
       .spyOn(store, 'submitPbqAttempt')
@@ -207,15 +222,77 @@ describe('PBQ runner', () => {
     await user.click(screen.getByRole('button', { name: 'Put Door lock in Physical' }))
     await user.click(screen.getByRole('button', { name: 'Submit' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('disk full')
-    // The score is still shown.
+    // The score is still shown, and Try again can't drop the unsaved result.
     expect(screen.getByTestId('pbq-score')).toHaveTextContent('2 of 4')
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeDisabled()
     expect(await store.list('pbqProgress')).toEqual([])
 
     await user.click(screen.getByRole('button', { name: 'Retry saving' }))
     await screen.findByText('Saved to your progress.')
     expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled()
     expect(spy).toHaveBeenCalledTimes(2)
+    const firstAt = spy.mock.calls[0][1].at
+    expect(firstAt).toEqual(expect.any(Number))
+    expect(spy.mock.calls[1][1].at).toBe(firstAt)
+    const attempts = (await store.get('pbqProgress', matchFixture.id))?.attempts
+    expect(attempts).toEqual([{ at: firstAt, earned: 2, possible: 4 }])
+  })
+
+  it('does not record twice when a failed save had in fact committed', async () => {
+    const real = store.submitPbqAttempt.bind(store)
+    vi.spyOn(store, 'submitPbqAttempt')
+      .mockImplementationOnce(async (...args) => {
+        await real(...args)
+        throw new Error('connection lost')
+      })
+      .mockImplementation(real)
+    const user = await startMatch()
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('connection lost')
+    await user.click(screen.getByRole('button', { name: 'Retry saving' }))
+    await screen.findByText('Saved to your progress.')
+    const attempts = (await store.get('pbqProgress', matchFixture.id))?.attempts
+    expect(attempts).toHaveLength(1)
+    const day = await store.get('activity', localDateKey(attempts![0].at))
+    expect(activityTotals(day).pbqs).toBe(1)
+  })
+
+  it('records once when Submit is clicked twice before a re-render', async () => {
+    const spy = vi.spyOn(store, 'submitPbqAttempt')
+    await startMatch()
+    const submit = screen.getByRole('button', { name: 'Submit' })
+    // Inside one act() React defers the re-render, so both clicks reach the same Submit.
+    act(() => {
+      fireEvent.click(submit)
+      fireEvent.click(submit)
+    })
+    await screen.findByText('Saved to your progress.')
+    expect(spy).toHaveBeenCalledTimes(1)
     expect((await store.get('pbqProgress', matchFixture.id))?.attempts).toHaveLength(1)
+  })
+
+  it('ignores renderer changes after scoring', async () => {
+    const user = await startMatch()
+    await user.click(screen.getByRole('button', { name: 'Put Door lock in Physical' }))
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    await screen.findByText('Saved to your progress.')
+    await user.click(screen.getByRole('button', { name: 'Force change' }))
+    expect(screen.getByTestId('stub-state')).toHaveTextContent('lock:physical')
+    expect(screen.getByTestId('pbq-score')).toHaveTextContent('2 of 4')
+  })
+
+  it('disables Submit and says why when the store is unavailable', async () => {
+    const broken = Promise.reject(new Error('storage blocked'))
+    render(
+      <ProgressStoreProvider store={broken}>
+        <PbqRunner pbq={matchFixture} registry={stubRegistry} onExit={() => {}} />
+      </ProgressStoreProvider>,
+    )
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Results can't be saved: storage blocked",
+    )
+    expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
   })
 
   it('does not let a placeholder renderer submit', async () => {

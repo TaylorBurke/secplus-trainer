@@ -109,7 +109,10 @@ export interface ProgressStore {
    * Records one submitted PBQ result atomically: in a single transaction,
    * appends the attempt to the PBQ's history (keeping the last
    * `PBQ_ATTEMPT_CAP`) and adds one `pbqs` activity for the local date of
-   * `at` (default now). A failure writes neither, so a retry is safe.
+   * `at` (default now). A failure writes neither. Idempotent per result: if
+   * the history already holds an attempt with the same `at`, `earned` and
+   * `possible` (a retry of a write that did commit), nothing is written and
+   * the stored record is returned, so retry with the original `at`.
    */
   submitPbqAttempt(
     id: string,
@@ -275,7 +278,8 @@ export async function openProgressStore(
    * Read-modify-write of one progress record plus one `kind` activity for the
    * local date of `at`, in a single transaction: a failure (including `build`
    * throwing) writes neither. `build` must be synchronous, so the transaction
-   * stays open from the read to the writes.
+   * stays open from the read to the writes. If `build` returns `prev` itself,
+   * nothing is written (no activity either) and `prev` is returned.
    */
   async function updateWithActivity<K extends 'questionProgress' | 'cardProgress' | 'pbqProgress'>(
     store: K,
@@ -290,13 +294,17 @@ export async function openProgressStore(
     const records = tx.objectStore(store)
     const days = tx.objectStore('activity')
     let record: SyncedRecordMap[K]
+    let unchanged: boolean
     try {
       // Only IndexedDB requests are awaited, so the transaction stays open.
       const prev = (await records.get(id)) as SyncedRecordMap[K] | undefined
       record = build(prev)
-      const day = addActivity(await days.get(date), date, kind, 1)
-      await records.put(record as never)
-      await days.put(day)
+      unchanged = prev !== undefined && record === prev
+      if (!unchanged) {
+        const day = addActivity(await days.get(date), date, kind, 1)
+        await records.put(record as never)
+        await days.put(day)
+      }
     } catch (err) {
       tx.done.catch(() => {}) // the error below is what the caller sees
       try {
@@ -307,6 +315,7 @@ export async function openProgressStore(
       throw err
     }
     await tx.done
+    if (unchanged) return record
     emit({ store, id })
     emit({ store: 'activity', id: date })
     return record
@@ -390,11 +399,18 @@ export async function openProgressStore(
       if (!isScore(earned, possible)) {
         throw new RangeError('PBQ score needs possible > 0 and 0 <= earned <= possible')
       }
-      return updateWithActivity('pbqProgress', id, 'pbqs', at, (prev) => ({
-        id,
-        attempts: appendCapped(prev?.attempts ?? [], { at, earned, possible }, PBQ_ATTEMPT_CAP),
-        ...stamp(prev),
-      }))
+      return updateWithActivity('pbqProgress', id, 'pbqs', at, (prev) => {
+        // A retry of a write that did commit: the same result is already stored.
+        const done = prev?.attempts.some(
+          (a) => a.at === at && a.earned === earned && a.possible === possible,
+        )
+        if (prev && done) return prev
+        return {
+          id,
+          attempts: appendCapped(prev?.attempts ?? [], { at, earned, possible }, PBQ_ATTEMPT_CAP),
+          ...stamp(prev),
+        }
+      })
     },
 
     async getSettings() {
