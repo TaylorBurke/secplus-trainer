@@ -1,0 +1,445 @@
+import { IDBFactory } from 'fake-indexeddb'
+import {
+  getProgressStore,
+  localDateKey,
+  openProgressStore,
+  type ProgressStore,
+} from './progressStore'
+import { migrations, SCHEMA_VERSION, type Migration } from './schema'
+import {
+  EXPORT_FORMAT,
+  PBQ_ATTEMPT_CAP,
+  QUESTION_ATTEMPT_CAP,
+  type ProgressExport,
+  type StoreChange,
+} from './types'
+import { ProgressImportError, parseProgressExport } from './validate'
+
+let open: ProgressStore[] = []
+
+/** Opens a store with a controllable clock. */
+async function makeStore(dbName = 'test', start = 1_000) {
+  let t = start
+  const clock = {
+    now: () => t,
+    set: (v: number) => {
+      t = v
+    },
+  }
+  const store = await openProgressStore({ dbName, now: clock.now })
+  open.push(store)
+  return { store, clock }
+}
+
+beforeEach(() => {
+  globalThis.indexedDB = new IDBFactory()
+})
+
+afterEach(() => {
+  for (const s of open) s.close()
+  open = []
+})
+
+describe('persistence', () => {
+  it('keeps records and the device ID across a reopen', async () => {
+    const { store } = await makeStore('persist')
+    await store.recordQuestionAttempt('q-1', { correct: true })
+    await store.updateSettings({ examDate: '2027-03-01' })
+    const { deviceId } = store
+    store.close()
+
+    const { store: reopened } = await makeStore('persist')
+    expect(reopened.deviceId).toBe(deviceId)
+    expect((await reopened.get('questionProgress', 'q-1'))?.attempts).toHaveLength(1)
+    expect((await reopened.getSettings())?.examDate).toBe('2027-03-01')
+    expect(await reopened.getMeta()).toEqual({
+      deviceId,
+      lastSyncAt: null,
+      schemaVersion: SCHEMA_VERSION,
+    })
+  })
+
+  it('gives each database its own device ID', async () => {
+    const { store: a } = await makeStore('a')
+    const { store: b } = await makeStore('b')
+    expect(a.deviceId).not.toBe(b.deviceId)
+  })
+
+  it('stores lastSyncAt in meta', async () => {
+    const { store } = await makeStore()
+    await store.setLastSyncAt(42)
+    expect((await store.getMeta()).lastSyncAt).toBe(42)
+  })
+})
+
+describe('writes and reads', () => {
+  it('records question attempts with updatedAt and deviceId', async () => {
+    const { store, clock } = await makeStore()
+    clock.set(5_000)
+    const rec = await store.recordQuestionAttempt('q-1', { correct: false })
+    expect(rec).toEqual({
+      id: 'q-1',
+      attempts: [{ at: 5_000, correct: false }],
+      updatedAt: 5_000,
+      deviceId: store.deviceId,
+    })
+    expect(await store.get('questionProgress', 'q-1')).toEqual(rec)
+    expect(await store.get('questionProgress', 'missing')).toBeUndefined()
+  })
+
+  it('caps question attempts at the most recent QUESTION_ATTEMPT_CAP', async () => {
+    const { store } = await makeStore()
+    const total = QUESTION_ATTEMPT_CAP + 5
+    for (let i = 0; i < total; i++) {
+      await store.recordQuestionAttempt('q-1', { correct: i % 2 === 0, at: 10_000 + i })
+    }
+    const { attempts } = (await store.get('questionProgress', 'q-1'))!
+    expect(attempts).toHaveLength(QUESTION_ATTEMPT_CAP)
+    expect(attempts[0].at).toBe(10_000 + 5)
+    expect(attempts.at(-1)!.at).toBe(10_000 + total - 1)
+  })
+
+  it('keeps attempts in time order even if one arrives late', async () => {
+    const { store } = await makeStore()
+    await store.recordQuestionAttempt('q-1', { correct: true, at: 300 })
+    await store.recordQuestionAttempt('q-1', { correct: false, at: 100 })
+    const { attempts } = (await store.get('questionProgress', 'q-1'))!
+    expect(attempts.map((a) => a.at)).toEqual([100, 300])
+  })
+
+  it('records and caps PBQ attempts and rejects impossible scores', async () => {
+    const { store } = await makeStore()
+    for (let i = 0; i < PBQ_ATTEMPT_CAP + 3; i++) {
+      await store.recordPbqAttempt('pbq-1', { earned: i % 5, possible: 4, at: i })
+    }
+    const { attempts } = (await store.get('pbqProgress', 'pbq-1'))!
+    expect(attempts).toHaveLength(PBQ_ATTEMPT_CAP)
+    expect(attempts[0].at).toBe(3)
+    await expect(store.recordPbqAttempt('pbq-1', { earned: 5, possible: 4 })).rejects.toThrow(
+      RangeError,
+    )
+    await expect(store.recordPbqAttempt('pbq-1', { earned: 0, possible: 0 })).rejects.toThrow(
+      RangeError,
+    )
+  })
+
+  it('rejects an empty ID', async () => {
+    const { store } = await makeStore()
+    await expect(store.recordQuestionAttempt('', { correct: true })).rejects.toThrow(TypeError)
+  })
+
+  it('saves card scheduler state as an opaque JSON value', async () => {
+    const { store } = await makeStore()
+    const fsrs = { due: 1_700_000_000_000, stability: 2.5, state: 'Review', log: [{ g: 3 }] }
+    await store.saveCardProgress('c-1', fsrs)
+    expect((await store.get('cardProgress', 'c-1'))?.fsrs).toEqual(fsrs)
+  })
+
+  it('merges settings patches and drops keys set to undefined', async () => {
+    const { store } = await makeStore()
+    expect(await store.getSettings()).toBeUndefined()
+    await store.updateSettings({ examDate: '2027-03-01', dailyGoals: { questions: 30 } })
+    await store.updateSettings({ newCardLimit: 15 })
+    let s = await store.getSettings()
+    expect(s).toMatchObject({
+      examDate: '2027-03-01',
+      dailyGoals: { questions: 30 },
+      newCardLimit: 15,
+    })
+    await store.updateSettings({ examDate: undefined })
+    s = await store.getSettings()
+    expect(s).not.toHaveProperty('examDate')
+    expect(s?.newCardLimit).toBe(15)
+  })
+
+  it('tallies activity per local date', async () => {
+    const { store } = await makeStore()
+    const evening = new Date(2026, 0, 5, 23, 30).getTime()
+    const nextMorning = new Date(2026, 0, 6, 0, 15).getTime()
+    await store.recordActivity('questions', 1, evening)
+    await store.recordActivity('questions', 2, evening)
+    await store.recordActivity('cards', 10, evening)
+    await store.recordActivity('pbqs', 1, nextMorning)
+    expect(await store.get('activity', '2026-01-05')).toMatchObject({
+      questions: 3,
+      cards: 10,
+      pbqs: 0,
+    })
+    expect((await store.list('activity')).map((r) => r.id)).toEqual(['2026-01-05', '2026-01-06'])
+  })
+
+  it('always moves updatedAt forward, even if the clock goes back', async () => {
+    const { store, clock } = await makeStore()
+    clock.set(9_000)
+    await store.recordQuestionAttempt('q-1', { correct: true })
+    clock.set(1_000)
+    const rec = await store.recordQuestionAttempt('q-1', { correct: true })
+    expect(rec.updatedAt).toBe(9_001)
+  })
+
+  it('lists records ordered by ID', async () => {
+    const { store } = await makeStore()
+    for (const id of ['q-3', 'q-1', 'q-2']) await store.recordQuestionAttempt(id, { correct: true })
+    expect((await store.list('questionProgress')).map((r) => r.id)).toEqual(['q-1', 'q-2', 'q-3'])
+  })
+})
+
+describe('localDateKey', () => {
+  it('formats the local calendar date', () => {
+    expect(localDateKey(new Date(2026, 11, 1, 8).getTime())).toBe('2026-12-01')
+  })
+})
+
+/** Writes one record of every kind. */
+async function seed(store: ProgressStore) {
+  await store.recordQuestionAttempt('q-1', { correct: true, at: 100 })
+  await store.saveCardProgress('c-1', { due: 123, nested: { reps: [1, 2] }, flag: null })
+  await store.recordPbqAttempt('pbq-1', { earned: 3, possible: 4, at: 200 })
+  await store.updateSettings({ examDate: '2027-03-01', dailyGoals: { cards: 50 } })
+  await store.recordActivity('questions', 1, 100)
+}
+
+describe('export and import', () => {
+  it('round-trips every store through JSON into another device', async () => {
+    const { store: a, clock } = await makeStore('a')
+    await seed(a)
+    clock.set(7_777)
+    const blob = await a.exportAll()
+    expect(blob).toMatchObject({
+      format: EXPORT_FORMAT,
+      schemaVersion: SCHEMA_VERSION,
+      exportedAt: 7_777,
+      deviceId: a.deviceId,
+    })
+
+    const { store: b } = await makeStore('b')
+    await b.importAll(JSON.parse(JSON.stringify(blob)))
+    const back = await b.exportAll()
+    expect(back.records).toEqual(blob.records)
+    // The importing device keeps its own identity.
+    expect(b.deviceId).not.toBe(a.deviceId)
+    expect((await b.getMeta()).deviceId).toBe(b.deviceId)
+  })
+
+  it('replaces existing records on import', async () => {
+    const { store: a } = await makeStore('a')
+    await a.recordQuestionAttempt('only-in-a', { correct: true })
+    const blob = await a.exportAll()
+
+    const { store: b } = await makeStore('b')
+    await b.recordQuestionAttempt('only-in-b', { correct: true })
+    await b.importAll(blob)
+    expect((await b.list('questionProgress')).map((r) => r.id)).toEqual(['only-in-a'])
+  })
+
+  it('rejects malformed blobs and leaves the store untouched', async () => {
+    const { store } = await makeStore()
+    await seed(store)
+    const before = await store.exportAll()
+    const bad: unknown[] = [
+      null,
+      { format: 'other' },
+      { ...before, schemaVersion: SCHEMA_VERSION + 1 },
+      { ...before, schemaVersion: 0 },
+      { ...before, records: { ...before.records, questionProgress: 'nope' } },
+      {
+        ...before,
+        records: {
+          ...before.records,
+          questionProgress: [{ id: 'q', updatedAt: 1, deviceId: 'd' }],
+        },
+      },
+      { ...before, records: { ...before.records, activity: [{ id: 'x', updatedAt: 'now' }] } },
+    ]
+    for (const blob of bad) {
+      await expect(store.importAll(blob)).rejects.toThrow(ProgressImportError)
+      await expect(store.mergeRecords(blob)).rejects.toThrow(ProgressImportError)
+    }
+    expect((await store.exportAll()).records).toEqual(before.records)
+  })
+
+  it('treats stores missing from the blob as empty', () => {
+    const parsed = parseProgressExport({
+      format: EXPORT_FORMAT,
+      schemaVersion: SCHEMA_VERSION,
+      exportedAt: 1,
+      deviceId: 'd',
+      records: {},
+    })
+    expect(parsed.records.cardProgress).toEqual([])
+  })
+})
+
+describe('mergeRecords', () => {
+  it('applies only remote records newer than the local copy', async () => {
+    const { store } = await makeStore()
+    await store.recordQuestionAttempt('q-1', { correct: true, at: 1 }) // updatedAt 1000
+    const blob: ProgressExport = {
+      format: EXPORT_FORMAT,
+      schemaVersion: SCHEMA_VERSION,
+      exportedAt: 0,
+      deviceId: 'remote',
+      records: {
+        questionProgress: [
+          { id: 'q-1', attempts: [{ at: 2, correct: false }], updatedAt: 999, deviceId: 'remote' },
+          { id: 'q-2', attempts: [{ at: 3, correct: true }], updatedAt: 5, deviceId: 'remote' },
+        ],
+        cardProgress: [],
+        pbqProgress: [],
+        settings: [],
+        activity: [],
+      },
+    }
+    expect(await store.mergeRecords(blob)).toEqual({ applied: 1, skipped: 1 })
+    expect((await store.get('questionProgress', 'q-1'))?.attempts[0].correct).toBe(true)
+    expect((await store.get('questionProgress', 'q-2'))?.deviceId).toBe('remote')
+  })
+
+  it('breaks updatedAt ties by deviceId', async () => {
+    const { store } = await makeStore()
+    await store.saveCardProgress('c-1', 'local') // updatedAt 1000
+    const tie = (deviceId: string): ProgressExport => ({
+      format: EXPORT_FORMAT,
+      schemaVersion: SCHEMA_VERSION,
+      exportedAt: 0,
+      deviceId,
+      records: {
+        questionProgress: [],
+        cardProgress: [{ id: 'c-1', fsrs: deviceId, updatedAt: 1_000, deviceId }],
+        pbqProgress: [],
+        settings: [],
+        activity: [],
+      },
+    })
+    // Device IDs are UUIDs (hex), so '0…' sorts below and '~' above any of them.
+    expect(await store.mergeRecords(tie('0'))).toEqual({ applied: 0, skipped: 1 })
+    expect((await store.get('cardProgress', 'c-1'))?.fsrs).toBe('local')
+    expect(await store.mergeRecords(tie('~'))).toEqual({ applied: 1, skipped: 0 })
+    expect((await store.get('cardProgress', 'c-1'))?.fsrs).toBe('~')
+  })
+
+  it('converges two devices that studied independently', async () => {
+    const { store: a, clock: clockA } = await makeStore('a', 1_000)
+    const { store: b, clock: clockB } = await makeStore('b', 1_000)
+    await seed(a)
+    await b.recordQuestionAttempt('q-2', { correct: false })
+    // Same card reviewed on both; B's review is later.
+    clockA.set(2_000)
+    await a.saveCardProgress('c-1', { reviewedOn: 'a' })
+    clockB.set(3_000)
+    await b.saveCardProgress('c-1', { reviewedOn: 'b' })
+    // Same settings record edited at the same ms on both.
+    clockA.set(4_000)
+    clockB.set(4_000)
+    await a.updateSettings({ newCardLimit: 10 })
+    await b.updateSettings({ newCardLimit: 30 })
+
+    await a.mergeRecords(await b.exportAll())
+    await b.mergeRecords(await a.exportAll())
+
+    const recordsA = (await a.exportAll()).records
+    const recordsB = (await b.exportAll()).records
+    expect(recordsA).toEqual(recordsB)
+    expect(recordsA.questionProgress.map((r) => r.id)).toEqual(['q-1', 'q-2'])
+    expect(recordsA.cardProgress[0].fsrs).toEqual({ reviewedOn: 'b' })
+    const tieWinner = a.deviceId > b.deviceId ? 10 : 30
+    expect(recordsA.settings[0].newCardLimit).toBe(tieWinner)
+
+    // A second round changes nothing.
+    expect(await a.mergeRecords(await b.exportAll())).toMatchObject({ applied: 0 })
+  })
+
+  it('never touches device-local meta', async () => {
+    const { store: a } = await makeStore('a')
+    const { store: b } = await makeStore('b')
+    await seed(b)
+    await a.setLastSyncAt(5)
+    const metaBefore = await a.getMeta()
+    await a.mergeRecords(await b.exportAll())
+    await a.importAll(await b.exportAll())
+    expect(await a.getMeta()).toEqual(metaBefore)
+  })
+})
+
+describe('subscribe', () => {
+  it('notifies after writes, merges and imports until unsubscribed', async () => {
+    const { store } = await makeStore('a')
+    const { store: other } = await makeStore('b')
+    await other.recordQuestionAttempt('q-9', { correct: true })
+    const changes: StoreChange[] = []
+    const unsubscribe = store.subscribe((c) => changes.push(c))
+
+    await store.recordQuestionAttempt('q-1', { correct: true })
+    await store.mergeRecords(await other.exportAll())
+    await store.importAll(await other.exportAll())
+    expect(changes[0]).toEqual({ store: 'questionProgress', id: 'q-1' })
+    expect(changes[1]).toEqual({ store: 'questionProgress' })
+    expect(changes.slice(2).map((c) => c.store)).toEqual([
+      'questionProgress',
+      'cardProgress',
+      'pbqProgress',
+      'settings',
+      'activity',
+    ])
+
+    unsubscribe()
+    await store.recordQuestionAttempt('q-1', { correct: true })
+    expect(changes).toHaveLength(7)
+  })
+})
+
+describe('schema upgrades', () => {
+  // A hypothetical v2 that adds a `tags` field to question progress.
+  const v2: Migration = {
+    version: 2,
+    async upgrade(_db, tx) {
+      let cursor = await tx.objectStore('questionProgress').openCursor()
+      while (cursor) {
+        await cursor.update({ ...cursor.value, tags: ['migrated'] } as never)
+        cursor = await cursor.continue()
+      }
+    },
+    upgradeExport(records) {
+      return {
+        ...records,
+        questionProgress: (records.questionProgress ?? []).map((r) => ({
+          ...(r as object),
+          tags: ['migrated'],
+        })),
+      }
+    },
+  }
+
+  it('runs new migrations on open, keeping data and device ID', async () => {
+    const { store } = await makeStore('up')
+    await store.recordQuestionAttempt('q-1', { correct: true })
+    const { deviceId } = store
+    const v1Blob = await store.exportAll()
+    store.close()
+
+    const upgraded = await openProgressStore({ dbName: 'up', migrations: [...migrations, v2] })
+    open.push(upgraded)
+    expect(await upgraded.getMeta()).toMatchObject({ deviceId, schemaVersion: 2 })
+    expect(await upgraded.get('questionProgress', 'q-1')).toMatchObject({ tags: ['migrated'] })
+
+    // A v1 backup is upgraded on the way in.
+    await upgraded.importAll(v1Blob)
+    expect(await upgraded.get('questionProgress', 'q-1')).toMatchObject({ tags: ['migrated'] })
+    expect((await upgraded.exportAll()).schemaVersion).toBe(2)
+  })
+
+  it('runs every migration on a fresh database', async () => {
+    const fresh = await openProgressStore({ dbName: 'fresh', migrations: [...migrations, v2] })
+    open.push(fresh)
+    expect((await fresh.getMeta()).schemaVersion).toBe(2)
+    expect(await fresh.list('questionProgress')).toEqual([])
+  })
+})
+
+describe('getProgressStore', () => {
+  it('opens the shared store once', async () => {
+    const first = getProgressStore()
+    expect(getProgressStore()).toBe(first)
+    open.push(await first)
+  })
+})
