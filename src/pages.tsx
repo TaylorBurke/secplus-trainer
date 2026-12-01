@@ -1,15 +1,51 @@
-function Placeholder({ title }: { title: string }) {
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { Badge, Card, EmptyState, ProgressBar } from './components/ui'
+
+const linkButton =
+  'inline-flex min-h-11 items-center justify-center rounded-md bg-accent px-4 text-sm font-semibold text-accent-contrast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+
+function Page({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <section>
+    <section className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold">{title}</h1>
-      <p className="mt-2 text-slate-600">Placeholder page.</p>
+      {children ?? (
+        <EmptyState title="Coming soon" description="This screen is a placeholder for now." />
+      )}
     </section>
   )
 }
 
-export const Home = () => <Placeholder title="Home" />
-export const Quiz = () => <Placeholder title="Quiz" />
-export const Cards = () => <Placeholder title="Cards" />
-export const Pbq = () => <Placeholder title="PBQ" />
-export const Objectives = () => <Placeholder title="Objectives" />
-export const Settings = () => <Placeholder title="Settings" />
+export const Home = () => (
+  <Page title="Home">
+    <Card className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-semibold">Exam readiness</h2>
+        <Badge tone="accent">Placeholder</Badge>
+      </div>
+      <ProgressBar value={0} label="Exam readiness" />
+      <Link to="/quiz" className={`${linkButton} sm:self-start`}>
+        Start a quiz
+      </Link>
+    </Card>
+  </Page>
+)
+export const Quiz = () => <Page title="Quiz" />
+export const Cards = () => <Page title="Cards" />
+export const Pbq = () => <Page title="PBQs" />
+export const Objectives = () => <Page title="Objectives" />
+export const Settings = () => <Page title="Settings" />
+
+export const NotFound = () => (
+  <Page title="Page not found">
+    <EmptyState
+      title="Nothing here"
+      description="That page does not exist."
+      action={
+        <Link to="/" className={linkButton}>
+          Go home
+        </Link>
+      }
+    />
+  </Page>
+)
