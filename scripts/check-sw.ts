@@ -19,7 +19,12 @@ export function checkServiceWorker(
   // Minified output keeps regex literals verbatim, so the source of API_PATH appears as-is.
   const apiRegex = `/${API_PATH.source}/`
   if (!sw.includes('NetworkOnly')) problems.push('no NetworkOnly route in sw.js')
-  if (!sw.includes(apiRegex)) problems.push(`API matcher ${apiRegex} missing from sw.js`)
+  // The route matcher must carry the regex inline: a function copied into sw.js can't see
+  // module-level names, so a reference like API_PATH would throw at runtime.
+  if (!sw.includes(`${apiRegex}.test(`))
+    problems.push(`API route matcher ${apiRegex}.test( missing from sw.js`)
+  if (/\bAPI_PATH\b/.test(sw))
+    problems.push('sw.js references API_PATH, which is undefined in the worker')
   const denylist = /denylist:\[([^\]]*)\]/.exec(sw)
   if (!denylist || !denylist[1].includes(apiRegex)) {
     problems.push('navigation fallback denylist does not contain the /api matcher')

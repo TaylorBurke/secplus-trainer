@@ -17,7 +17,9 @@ export const workboxOptions: NonNullable<VitePWAOptions['workbox']> = {
   // Sync must always hit the network: explicit NetworkOnly, no cache, no fallback.
   runtimeCaching: [
     {
-      urlPattern: ({ url }) => API_PATH.test(url.pathname),
+      // Workbox copies this function into sw.js as source text, so it must be
+      // self-contained: no references to module-level names such as API_PATH.
+      urlPattern: ({ url }) => /^\/api(?:\/|$)/.test(url.pathname),
       handler: 'NetworkOnly',
     },
   ],
