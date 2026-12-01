@@ -81,6 +81,8 @@ describe('App', () => {
       await userEvent.click(within(tabBar()).getByRole('link', { name: 'Home' }))
       expect(moreBtn()).toHaveAttribute('aria-expanded', 'false')
       expect(within(tabBar()).queryByRole('link', { name: 'Objectives' })).toBeNull()
+      await userEvent.click(moreBtn())
+      expect(moreBtn()).toHaveAttribute('aria-expanded', 'true')
     })
 
     it('closes when the menu link for the current route is chosen', async () => {
