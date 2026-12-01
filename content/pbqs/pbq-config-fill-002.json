@@ -1,0 +1,122 @@
+{
+  "id": "pbq-config-fill-002",
+  "objective": "3.3",
+  "type": "config-fill",
+  "topics": ["Data classifications", "Data types", "Methods to secure data"],
+  "prompt": "Classify each data asset using the company’s classification scheme, then choose the minimum handling requirement that the policy sets for that class.",
+  "payload": {
+    "scenario": "Scheme: Public is approved for release to anyone. Internal is for employees only and would cause little harm if leaked. Confidential is non-regulated information whose leak would seriously harm the company’s competitive or financial position. Restricted is regulated data (for example payment card or government ID numbers) whose leak triggers legal or regulatory penalties. Minimum handling: Public needs no special handling; Internal is employee-only access; Confidential must be encrypted at rest with role-based access; Restricted must be encrypted at rest and in transit, with MFA and access logging.",
+    "columns": [
+      {
+        "id": "asset",
+        "label": "Data asset"
+      },
+      {
+        "id": "class",
+        "label": "Classification",
+        "options": ["Public", "Internal", "Confidential", "Restricted"]
+      },
+      {
+        "id": "handling",
+        "label": "Minimum handling",
+        "options": [
+          "No special handling",
+          "Employee-only access",
+          "Encrypt at rest, role-based access",
+          "Encrypt at rest and in transit, MFA, access logging"
+        ]
+      }
+    ],
+    "rows": [
+      {
+        "id": "press",
+        "cells": [
+          "A press release already published on the company website",
+          {
+            "blank": "press-class"
+          },
+          {
+            "blank": "press-handling"
+          }
+        ]
+      },
+      {
+        "id": "parking",
+        "cells": [
+          "The internal wiki page with office parking rules",
+          {
+            "blank": "parking-class"
+          },
+          {
+            "blank": "parking-handling"
+          }
+        ]
+      },
+      {
+        "id": "roadmap",
+        "cells": [
+          "An unreleased product roadmap and pricing plan",
+          {
+            "blank": "roadmap-class"
+          },
+          {
+            "blank": "roadmap-handling"
+          }
+        ]
+      },
+      {
+        "id": "cards",
+        "cells": [
+          "Customer payment card numbers stored by the billing system",
+          {
+            "blank": "cards-class"
+          },
+          {
+            "blank": "cards-handling"
+          }
+        ]
+      },
+      {
+        "id": "ssn",
+        "cells": [
+          "Employee government ID numbers held in the HR system",
+          {
+            "blank": "ssn-class"
+          },
+          {
+            "blank": "ssn-handling"
+          }
+        ]
+      },
+      {
+        "id": "contract",
+        "cells": [
+          "A signed supplier pricing contract covered by an NDA",
+          {
+            "blank": "contract-class"
+          },
+          {
+            "blank": "contract-handling"
+          }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "blanks": {
+      "press-class": ["Public"],
+      "press-handling": ["No special handling"],
+      "parking-class": ["Internal"],
+      "parking-handling": ["Employee-only access"],
+      "roadmap-class": ["Confidential"],
+      "roadmap-handling": ["Encrypt at rest, role-based access"],
+      "cards-class": ["Restricted"],
+      "cards-handling": ["Encrypt at rest and in transit, MFA, access logging"],
+      "ssn-class": ["Restricted"],
+      "ssn-handling": ["Encrypt at rest and in transit, MFA, access logging"],
+      "contract-class": ["Confidential"],
+      "contract-handling": ["Encrypt at rest, role-based access"]
+    }
+  },
+  "explanation": "A published press release is already public. The parking-rules wiki page is for staff but harmless if leaked, so Internal. The roadmap and the NDA supplier contract are not regulated but would hurt the company competitively or financially, so Confidential. Payment card numbers and government ID numbers are regulated, so Restricted, with the strongest handling. The handling follows from the class the policy assigns, not from the data type."
+}

@@ -1,0 +1,44 @@
+{
+  "id": "pbq-ordering-002",
+  "objective": "1.4",
+  "type": "ordering",
+  "topics": ["Public key infrastructure (PKI)", "Certificates"],
+  "prompt": "An administrator needs a TLS certificate for www.example.com from a public certificate authority (CA). Order the six steps of the issuance process. One listed step must never happen and should be left out.",
+  "payload": {
+    "pick": 6,
+    "items": [
+      {
+        "id": "gen-keys",
+        "label": "Generate a key pair on the web server"
+      },
+      {
+        "id": "make-csr",
+        "label": "Create a certificate signing request (CSR) containing the public key and the domain name"
+      },
+      {
+        "id": "submit-csr",
+        "label": "Submit the CSR to the CA"
+      },
+      {
+        "id": "validate",
+        "label": "The CA verifies that the requester controls www.example.com"
+      },
+      {
+        "id": "sign",
+        "label": "The CA signs the certificate with the CA’s own private key and returns it"
+      },
+      {
+        "id": "install",
+        "label": "Install the certificate and the intermediate CA certificate on the web server"
+      },
+      {
+        "id": "send-private",
+        "label": "Email the server’s private key to the CA so it can embed it in the certificate"
+      }
+    ]
+  },
+  "solution": {
+    "order": ["gen-keys", "make-csr", "submit-csr", "validate", "sign", "install"]
+  },
+  "explanation": "The key pair comes first because the CSR carries the public key (and is signed with the private key, which proves possession). The CSR is then submitted, the CA validates control of the domain, and only then signs the certificate with its own private key, which is what lets clients trust it through the chain. The administrator finally installs the certificate plus the intermediate certificate so clients can build the chain to a trusted root. The server’s private key never leaves the server: sending it to anyone, the CA included, would destroy the confidentiality that TLS relies on."
+}
