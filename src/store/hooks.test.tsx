@@ -226,6 +226,14 @@ describe('useQuizStats', () => {
     expect(result.current.data?.byDomain.get('1')).toMatchObject({ attempts: 1, accuracy: 0 })
   })
 
+  it('passes on an error from reading question progress', async () => {
+    vi.spyOn(store, 'list').mockRejectedValue(new Error('read failed'))
+    const { result } = renderHook(() => useQuizStats(questions, domains), { wrapper })
+    await waitFor(() => expect(result.current.error?.message).toBe('read failed'))
+    expect(result.current.loading).toBe(false)
+    expect(result.current.data).toBeUndefined()
+  })
+
   it('keeps the same stats object across renders when nothing changed', async () => {
     const { result, rerender } = renderHook(() => useQuizStats(questions, domains), { wrapper })
     await waitFor(() => expect(result.current.data).toBeDefined())

@@ -263,14 +263,14 @@
     "objective": "1.4",
     "stem": "A leaked database contains user passwords stored as plain, unsalted fast hashes. Which two measures together would BEST protect against precomputed lookup tables and make large-scale guessing slower? (Choose two.)",
     "options": [
-      "Hash passwords once with SHA-256 and no salt",
+      "Switch from MD5 to SHA-512, a longer fast hash",
       "Add a unique random salt to each password before hashing",
       "Encrypt the passwords with AES and keep the key on the same server",
       "Use a key-stretching algorithm such as bcrypt or PBKDF2"
     ],
     "answers": [1, 3],
     "explanations": [
-      "Fast unsalted hashes are exactly what the leak exposed. Both lookup tables and rapid guessing remain easy.",
+      "A longer digest does not help here. SHA-512 is still fast and unsalted, so lookup tables can be built for it and guesses stay cheap.",
       "Correct. A unique salt makes precomputed rainbow tables useless because every hash differs even for identical passwords.",
       "Reversible encryption with a co-located key means an attacker who takes the server gets the passwords. Hashing is the right approach for stored passwords.",
       "Correct. Key stretching makes each guess deliberately expensive, which slows brute-force attempts."
@@ -306,14 +306,14 @@
       "It was encrypted with the recipient's public key, so only the recipient can read it",
       "It was hashed with a salt, so the content cannot be reversed",
       "It is encoded in Base64, which only the sender's mail client can produce",
-      "It was created with her private key and verifies with her public key, which provides non-repudiation and integrity"
+      "It was signed with her private key and verifies with her public key"
     ],
     "answers": [3],
     "explanations": [
       "That describes confidentiality, not a signature, and would not link the message to the sender.",
       "Salted hashing is for password storage and does not tie a message to a person.",
       "Base64 is a reversible encoding that anyone can produce, so it proves nothing about the sender.",
-      "Correct. Only the holder of the private key could create a valid signature, and any change to the message would invalidate it."
+      "Correct. Only the holder of the private key could create a signature that her public key verifies, which provides non-repudiation, and any change to the message would invalidate it."
     ],
     "difficulty": 2,
     "topics": ["Digital signatures"]

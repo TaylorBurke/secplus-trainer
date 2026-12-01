@@ -44,7 +44,7 @@
     "objective": "3.1",
     "stem": "A team keeps finding that servers built by hand differ slightly from one another, and nobody can say who changed what. Which practice BEST gives repeatable, reviewable and auditable builds?",
     "options": [
-      "Define the infrastructure in IaC templates kept in version control and deploy from them",
+      "Deploy from IaC templates kept in version control",
       "Write a detailed manual build checklist for administrators",
       "Take a snapshot of one correctly built server and copy it to others",
       "Lengthen the change window for server builds"
@@ -104,8 +104,8 @@
     "objective": "3.1",
     "stem": "A development team moves an application to a serverless function platform. Which security task remains the customer's responsibility?",
     "options": [
-      "Securing the function code and limiting the permissions of the role the function runs as",
-      "Patching the operating system that runs the functions",
+      "Securing the function code and limiting its execution role's permissions",
+      "Patching the operating system on the servers that run the functions",
       "Maintaining the physical servers in the data center",
       "Updating the hypervisor on the provider's hosts"
     ],
@@ -122,18 +122,18 @@
   {
     "id": "q-3.2-001",
     "objective": "3.2",
-    "stem": "A company must host a public web server reachable from the Internet. If it is compromised, the attacker must not gain direct access to the internal user network. Where should it be placed?",
+    "stem": "A company must host a public web server reachable from the Internet. If it is compromised, the attacker must not gain direct access to any internal network segment, including internal server VLANs. Where should it be placed?",
     "options": [
-      "On the same VLAN as the internal database servers",
+      "On the same VLAN as the internal database servers, behind the edge firewall",
       "Outside the firewall directly on the Internet with no filtering",
-      "In a screened subnet (DMZ) with firewall rules limiting traffic between it and the internal network",
+      "In a screened subnet (DMZ), firewalled from the internal network",
       "On the management VLAN so administrators can reach it easily"
     ],
     "answers": [2],
     "explanations": [
-      "Sharing a segment with internal systems gives a compromised web server direct reach to them.",
+      "The database VLAN is an internal segment, so a compromised web server there has direct reach to internal systems; the edge firewall only filters traffic from the Internet.",
       "Removing all filtering exposes the server to unnecessary attack and gives no containment for the rest of the design.",
-      "A screened subnet separates exposed services from internal systems, so a compromised web server still has to pass a firewall to reach the LAN.",
+      "A screened subnet separates exposed services from every internal segment, so a compromised web server still has to pass a firewall to reach any internal system.",
       "The management network should be tightly restricted; placing an Internet-facing server there puts critical administrative access at risk."
     ],
     "difficulty": 2,
@@ -158,18 +158,13 @@
     "id": "q-3.2-003",
     "objective": "3.2",
     "stem": "An organization wants a switch port to allow traffic only after the connecting device has authenticated against a central server. Which control provides this?",
-    "options": [
-      "DHCP snooping",
-      "BPDU guard",
-      "Jumbo frames",
-      "IEEE 802.1X port-based network access control"
-    ],
+    "options": ["DHCP snooping", "BPDU guard", "Jumbo frames", "IEEE 802.1X"],
     "answers": [3],
     "explanations": [
       "This validates DHCP messages to stop rogue DHCP servers. It does not authenticate a connecting device.",
       "This protects spanning tree by disabling ports that receive unexpected bridge protocol messages. It does not authenticate users or devices.",
       "This is a setting that allows larger Ethernet frames for performance and has no authentication function.",
-      "802.1X blocks a port until the supplicant authenticates through an authentication server, commonly using RADIUS, before normal traffic is allowed."
+      "802.1X is port-based network access control: it blocks a port until the supplicant authenticates through an authentication server, commonly RADIUS, before normal traffic is allowed."
     ],
     "difficulty": 2,
     "topics": ["Port security"]
@@ -199,19 +194,19 @@
     "objective": "3.2",
     "stem": "Which description BEST matches Secure Access Service Edge (SASE)?",
     "options": [
-      "A hardware-only firewall cluster placed at the data center edge",
-      "A cloud-delivered service that combines wide area networking such as SD-WAN with security functions like secure web gateway and zero trust access",
-      "A tape-based backup rotation scheme",
-      "A wireless authentication standard for access points"
+      "A hardware firewall cluster at the data center edge that inspects all backhauled branch traffic",
+      "A cloud-delivered service that combines SD-WAN networking with security such as SWG and ZTNA",
+      "A standalone overlay that steers branch traffic across broadband and LTE links by performance",
+      "A standalone cloud broker that enforces policy on users' access to sanctioned SaaS apps"
     ],
     "answers": [1],
     "explanations": [
-      "SASE is delivered primarily as a cloud service, not as on-premises edge hardware.",
+      "This is the traditional backhaul model SASE replaces; SASE delivers security as a cloud service close to users, not from on-premises edge hardware.",
       "SASE converges network connectivity and security services into one cloud-based offering, applied to users wherever they connect from.",
-      "This is unrelated to networking or security architecture.",
-      "This describes something like WPA3-Enterprise or 802.1X, not SASE."
+      "This describes SD-WAN, a networking component that SASE can include, but on its own it lacks the converged cloud security services.",
+      "This describes a cloud access security broker (CASB), which is one security function within SASE rather than the whole converged service."
     ],
-    "difficulty": 1,
+    "difficulty": 2,
     "topics": ["Secure Access Service Edge (SASE)", "Software-defined wide area network (SD-WAN)"]
   },
   {

@@ -829,24 +829,35 @@ describe('answerQuestion', () => {
     expect(await store.list('activity')).toEqual([])
   })
 
-  it('writes neither record when the activity write fails', async () => {
-    const { store } = await makeStore('answer-abort', at)
-    const put = IDBObjectStore.prototype.put
-    const spy = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
-      this: IDBObjectStore,
-      ...args: Parameters<typeof put>
-    ) {
-      if (this.name === 'activity') throw new Error('disk full')
-      return put.apply(this, args)
-    })
-    try {
-      await expect(store.answerQuestion('q-1', { correct: true, at })).rejects.toThrow('disk full')
-    } finally {
-      spy.mockRestore()
-    }
-    expect(await store.get('questionProgress', 'q-1')).toBeUndefined()
-    expect(await store.list('activity')).toEqual([])
-  })
+  it.each(['activity', 'questionProgress'])(
+    'writes neither record when the %s write fails',
+    async (failing) => {
+      const { store } = await makeStore(`answer-abort-${failing}`, at)
+      await store.answerQuestion('q-1', { correct: false, at })
+      const before = {
+        question: await store.get('questionProgress', 'q-1'),
+        activity: await store.list('activity'),
+      }
+      const put = IDBObjectStore.prototype.put
+      const spy = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+        this: IDBObjectStore,
+        ...args: Parameters<typeof put>
+      ) {
+        if (this.name === failing) throw new Error('disk full')
+        return put.apply(this, args)
+      })
+      try {
+        await expect(store.answerQuestion('q-1', { correct: true, at: at + 1 })).rejects.toThrow(
+          'disk full',
+        )
+      } finally {
+        spy.mockRestore()
+      }
+      expect(await store.get('questionProgress', 'q-1')).toEqual(before.question)
+      expect(await store.list('activity')).toEqual(before.activity)
+      expect(activityTotals(before.activity[0]).questions).toBe(1)
+    },
+  )
 
   it('runs concurrent answers to one question one after another', async () => {
     const { store } = await makeStore('answer-race', at)
