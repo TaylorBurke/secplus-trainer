@@ -46,6 +46,7 @@ export {
   useProgressRecord,
   useProgressStore,
   useQuestionProgress,
+  usePbqStats,
   useQuizStats,
   useSettings,
   type ProgressStoreHandle,
@@ -53,11 +54,17 @@ export {
 } from './hooks'
 export { ProgressStoreProvider } from './ProgressStoreProvider'
 export {
+  buildPbqStats,
   buildStats,
   recordAnswer,
   type DomainStats,
+  type PbqItemStats,
+  type PbqObjectiveStats,
+  type PbqResult,
+  type PbqStats,
   type GroupStats,
   type ObjectiveStats,
   type QuestionStats,
   type QuizStats,
 } from '../lib/stats'
+export { recordPbqResult } from '../lib/pbq'

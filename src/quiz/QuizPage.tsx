@@ -16,6 +16,7 @@ import {
 import { recordAnswer, useProgressList, useProgressStore } from '../store'
 import { requestSync } from '../sync'
 import { Button, Card, EmptyState } from '../components/ui'
+import { holdShortcuts } from '../shortcuts'
 import { QuestionView } from './QuestionView'
 import { Setup } from './Setup'
 import { Summary } from './Summary'
@@ -43,6 +44,7 @@ export function QuizPage({
   const progress = useProgressList('questionProgress')
   const [session, setSession] = useState<QuizSession | null>(null)
   const [confirmFinish, setConfirmFinish] = useState(false)
+  useEffect(() => (confirmFinish ? holdShortcuts() : undefined), [confirmFinish])
   // Answers that failed to save in the current session; stale failures from an earlier
   // session are ignored via the session counter.
   const [failedSaves, setFailedSaves] = useState(0)

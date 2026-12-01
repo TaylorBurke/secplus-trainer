@@ -1071,6 +1071,148 @@ describe('answerQuestion', () => {
   })
 })
 
+describe('submitPbqAttempt', () => {
+  const at = new Date(2026, 0, 15, 12).getTime()
+
+  it('appends the result and counts one PBQ activity together', async () => {
+    const { store } = await makeStore('pbq-submit', at)
+    const changes: StoreChange[] = []
+    store.subscribe((c) => changes.push(c))
+    await store.submitPbqAttempt('pbq-match-001', { earned: 1, possible: 4, at })
+    const r = await store.submitPbqAttempt('pbq-match-001', { earned: 3, possible: 4, at: at + 1 })
+    expect(r.attempts).toEqual([
+      { at, earned: 1, possible: 4 },
+      { at: at + 1, earned: 3, possible: 4 },
+    ])
+    expect(await store.get('pbqProgress', 'pbq-match-001')).toEqual(r)
+    expect(activityTotals(await store.get('activity', localDateKey(at)))).toEqual({
+      questions: 0,
+      cards: 0,
+      pbqs: 2,
+    })
+    expect(changes).toContainEqual({ store: 'pbqProgress', id: 'pbq-match-001' })
+    expect(changes).toContainEqual({ store: 'activity', id: localDateKey(at) })
+  })
+
+  it('is idempotent for a retry of the same result, writing and emitting nothing', async () => {
+    const { store } = await makeStore('pbq-submit-retry', at)
+    const first = await store.submitPbqAttempt('pbq-1', { earned: 2, possible: 3, at })
+    const changes: StoreChange[] = []
+    store.subscribe((c) => changes.push(c))
+    const again = await store.submitPbqAttempt('pbq-1', { earned: 2, possible: 3, at })
+    expect(again).toEqual(first)
+    expect(await store.get('pbqProgress', 'pbq-1')).toEqual(first)
+    expect(activityTotals(await store.get('activity', localDateKey(at))).pbqs).toBe(1)
+    expect(changes).toEqual([])
+
+    // A different score or time is a new attempt.
+    await store.submitPbqAttempt('pbq-1', { earned: 3, possible: 3, at })
+    await store.submitPbqAttempt('pbq-1', { earned: 2, possible: 3, at: at + 1 })
+    expect((await store.get('pbqProgress', 'pbq-1'))?.attempts).toHaveLength(3)
+    expect(activityTotals(await store.get('activity', localDateKey(at))).pbqs).toBe(3)
+  })
+
+  it('accepts a zero score', async () => {
+    const { store } = await makeStore('pbq-submit-zero', at)
+    const r = await store.submitPbqAttempt('pbq-1', { earned: 0, possible: 3, at })
+    expect(r.attempts).toEqual([{ at, earned: 0, possible: 3 }])
+    expect(activityTotals(await store.get('activity', localDateKey(at))).pbqs).toBe(1)
+  })
+
+  it('defaults to now and keeps the last PBQ_ATTEMPT_CAP attempts', async () => {
+    const { store, clock } = await makeStore('pbq-submit-cap', at)
+    for (let i = 0; i < PBQ_ATTEMPT_CAP + 3; i++) {
+      clock.set(at + i)
+      await store.submitPbqAttempt('pbq-1', { earned: i % 5, possible: 4 })
+    }
+    const r = await store.get('pbqProgress', 'pbq-1')
+    expect(r?.attempts).toHaveLength(PBQ_ATTEMPT_CAP)
+    expect(r?.attempts[0].at).toBe(at + 3)
+    expect(activityTotals(await store.get('activity', localDateKey(at))).pbqs).toBe(
+      PBQ_ATTEMPT_CAP + 3,
+    )
+  })
+
+  it('rejects bad input and writes nothing', async () => {
+    const { store } = await makeStore('pbq-submit-bad', at)
+    await expect(store.submitPbqAttempt('', { earned: 1, possible: 2 })).rejects.toThrow(TypeError)
+    for (const [earned, possible] of [
+      [3, 2],
+      [-1, 2],
+      [0, 0],
+      [Number.NaN, 2],
+      [1, Number.POSITIVE_INFINITY],
+    ]) {
+      await expect(store.submitPbqAttempt('pbq-1', { earned, possible })).rejects.toThrow(
+        RangeError,
+      )
+    }
+    await expect(
+      store.submitPbqAttempt('pbq-1', { earned: 1, possible: 2, at: -1 }),
+    ).rejects.toThrow(RangeError)
+    expect(await store.list('pbqProgress')).toEqual([])
+    expect(await store.list('activity')).toEqual([])
+  })
+
+  it.each(['activity', 'pbqProgress'])(
+    'writes neither record when the %s write fails',
+    async (failing) => {
+      const { store } = await makeStore(`pbq-submit-abort-${failing}`, at)
+      await store.submitPbqAttempt('pbq-1', { earned: 1, possible: 2, at })
+      const before = {
+        pbq: await store.get('pbqProgress', 'pbq-1'),
+        activity: await store.list('activity'),
+      }
+      const put = IDBObjectStore.prototype.put
+      const spy = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+        this: IDBObjectStore,
+        ...args: Parameters<typeof put>
+      ) {
+        if (this.name === failing) throw new Error('disk full')
+        return put.apply(this, args)
+      })
+      try {
+        await expect(
+          store.submitPbqAttempt('pbq-1', { earned: 2, possible: 2, at: at + 1 }),
+        ).rejects.toThrow('disk full')
+      } finally {
+        spy.mockRestore()
+      }
+      expect(await store.get('pbqProgress', 'pbq-1')).toEqual(before.pbq)
+      expect(await store.list('activity')).toEqual(before.activity)
+      expect(activityTotals(before.activity[0]).pbqs).toBe(1)
+    },
+  )
+
+  it('runs concurrent submissions of one PBQ one after another', async () => {
+    const { store } = await makeStore('pbq-submit-race', at)
+    await Promise.all([
+      store.submitPbqAttempt('pbq-1', { earned: 1, possible: 2, at }),
+      store.submitPbqAttempt('pbq-1', { earned: 2, possible: 2, at: at + 1 }),
+    ])
+    expect((await store.get('pbqProgress', 'pbq-1'))?.attempts).toHaveLength(2)
+    expect(activityTotals(await store.get('activity', localDateKey(at))).pbqs).toBe(2)
+  })
+
+  it('round-trips through export and import', async () => {
+    const { store } = await makeStore('pbq-submit-export', at)
+    await store.submitPbqAttempt('pbq-1', { earned: 1, possible: 3, at })
+    const blob = await store.exportAll()
+    const { store: other } = await makeStore('pbq-submit-import', at)
+    await other.importAll(blob)
+    expect(await other.list('pbqProgress')).toEqual(await store.list('pbqProgress'))
+    expect(await other.list('activity')).toEqual(await store.list('activity'))
+  })
+
+  it('rejects once the store is closed', async () => {
+    const { store } = await makeStore('pbq-submit-closed', at)
+    store.close()
+    await expect(store.submitPbqAttempt('pbq-1', { earned: 1, possible: 2 })).rejects.toThrow(
+      ProgressStoreClosedError,
+    )
+  })
+})
+
 describe('reviewCardProgress', () => {
   const at = new Date(2026, 0, 15, 12).getTime()
   const bump = (prev: JsonValue | undefined): JsonValue => ({
