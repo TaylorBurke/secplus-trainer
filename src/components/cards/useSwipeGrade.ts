@@ -21,7 +21,8 @@ const prefersReducedMotion = () =>
  * Touch swipe on the card: left grades "again", right grades "good". Only
  * active while `enabled` (answer shown). Vertical drags are left to the browser
  * (`touch-action: pan-y`) so the page still scrolls. With reduced motion the
- * card does not move; the hint still shows.
+ * card does not move; the hint still shows. Only touch pointers swipe: a pen
+ * or mouse never grades (they have the buttons and keys).
  */
 export function useSwipeGrade(enabled: boolean, onGrade: (g: CardGrade) => void) {
   const start = useRef<{ x: number; y: number; id: number }>(undefined)
@@ -36,6 +37,15 @@ export function useSwipeGrade(enabled: boolean, onGrade: (g: CardGrade) => void)
     onPointerDown: (e: PointerEvent) => {
       if (!enabled || e.pointerType !== 'touch') return
       start.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
+      // Own the gesture so it keeps reporting if the finger leaves the card.
+      const target = e.currentTarget as Element
+      if (typeof target.setPointerCapture === 'function') {
+        try {
+          target.setPointerCapture(e.pointerId)
+        } catch {
+          // The pointer may already be gone; the swipe then simply does not start.
+        }
+      }
     },
     onPointerMove: (e: PointerEvent) => {
       const s = start.current
@@ -47,7 +57,8 @@ export function useSwipeGrade(enabled: boolean, onGrade: (g: CardGrade) => void)
       if (!s || s.id !== e.pointerId) return
       const grade = resolveSwipe(e.clientX - s.x, e.clientY - s.y)
       reset()
-      if (grade) onGrade(grade)
+      // Re-check: the card may have been graded, undone or locked mid-drag.
+      if (grade && enabled) onGrade(grade)
     },
     onPointerCancel: reset,
   }
@@ -57,7 +68,7 @@ export function useSwipeGrade(enabled: boolean, onGrade: (g: CardGrade) => void)
     : { progress: 0 }
 
   const style: CSSProperties = {
-    touchAction: enabled ? 'pan-y' : undefined,
+    touchAction: 'pan-y',
     transform:
       drag && state.direction && !prefersReducedMotion()
         ? `translateX(${Math.round(drag.dx * 0.4)}px)`

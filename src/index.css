@@ -44,7 +44,7 @@
   color-scheme: dark;
 }
 
-/* No pull-to-refresh or rubber-banding mid-session: it would drop a card or quiz in progress. */
+/* Prevents pull-to-refresh and rubber-banding (scroll chaining) at the page edges. */
 html,
 body {
   overscroll-behavior-y: contain;

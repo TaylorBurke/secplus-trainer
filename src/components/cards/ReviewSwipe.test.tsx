@@ -90,4 +90,64 @@ describe('swipe to grade', () => {
     expect(screen.getByText('Card 1 of 2')).toBeInTheDocument()
     expect(await store.get('cardProgress', 'c-alpha-001')).toBeUndefined()
   })
+
+  it('does nothing when released after the card was already graded', async () => {
+    const user = await start()
+    await user.keyboard(' ')
+    const el = screen.getByTestId('flashcard')
+    fireEvent.pointerDown(el, { pointerId: 1, pointerType: 'touch', clientX: 200, clientY: 200 })
+    fireEvent.pointerMove(el, { pointerId: 1, pointerType: 'touch', clientX: 100, clientY: 200 })
+    await user.keyboard('3')
+    await screen.findByText('Card 2 of 2')
+    fireEvent.pointerUp(el, { pointerId: 1, pointerType: 'touch', clientX: 100, clientY: 200 })
+    expect(screen.getByText('Card 2 of 2')).toBeInTheDocument()
+    expect(await store.get('cardProgress', 'c-alpha-002')).toBeUndefined()
+  })
+
+  it('ignores pen pointers: only touch swipes grade', async () => {
+    const user = await start()
+    await user.keyboard(' ')
+    swipe(screen.getByTestId('flashcard'), 150, 0, 'pen')
+    expect(screen.getByText('Card 1 of 2')).toBeInTheDocument()
+  })
+
+  it('always allows vertical panning on the card', async () => {
+    await start()
+    expect(screen.getByTestId('flashcard')).toHaveStyle({ touchAction: 'pan-y' })
+  })
+
+  describe('motion', () => {
+    const original = window.matchMedia
+    afterEach(() => {
+      window.matchMedia = original
+    })
+    const setReduced = (reduced: boolean) => {
+      window.matchMedia = ((q: string) => ({
+        matches: reduced && q.includes('reduce'),
+        media: q,
+        addEventListener() {},
+        removeEventListener() {},
+      })) as unknown as typeof window.matchMedia
+    }
+    const drag = async () => {
+      const user = await start()
+      await user.keyboard(' ')
+      const el = screen.getByTestId('flashcard')
+      fireEvent.pointerDown(el, { pointerId: 1, pointerType: 'touch', clientX: 200, clientY: 200 })
+      fireEvent.pointerMove(el, { pointerId: 1, pointerType: 'touch', clientX: 100, clientY: 200 })
+      return el
+    }
+
+    it('moves the card with the finger by default', async () => {
+      setReduced(false)
+      expect((await drag()).style.transform).toBe('translateX(-40px)')
+    })
+
+    it('does not move the card under prefers-reduced-motion, but still hints', async () => {
+      setReduced(true)
+      const el = await drag()
+      expect(el.style.transform).toBe('')
+      expect(screen.getByTestId('swipe-hint')).toBeInTheDocument()
+    })
+  })
 })

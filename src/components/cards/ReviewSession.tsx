@@ -30,10 +30,10 @@ const GRADE_LABEL: Record<CardGrade, string> = {
 }
 
 const GRADE_STYLE: Record<CardGrade, string> = {
-  again: 'border-danger',
-  hard: 'border-warning',
-  good: 'border-accent',
-  easy: 'border-success',
+  again: 'border-danger!',
+  hard: 'border-warning!',
+  good: 'border-accent!',
+  easy: 'border-success!',
 }
 
 type Tally = Record<CardGrade, number>
