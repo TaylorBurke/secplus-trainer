@@ -1,0 +1,39 @@
+{
+  "id": "pbq-ordering-003",
+  "objective": "4.8",
+  "type": "ordering",
+  "topics": ["Digital forensics"],
+  "prompt": "An analyst must collect evidence from a running, compromised server before it is powered down. Place the six evidence sources in the order they should be collected, from the most volatile (collect first) to the least volatile (collect last).",
+  "payload": {
+    "items": [
+      {
+        "id": "cpu-cache",
+        "label": "CPU registers and cache"
+      },
+      {
+        "id": "ram",
+        "label": "Contents of RAM, including running processes, ARP cache and routing table"
+      },
+      {
+        "id": "swap",
+        "label": "Temporary file systems and swap space"
+      },
+      {
+        "id": "disk",
+        "label": "Data on the local hard drive"
+      },
+      {
+        "id": "remote-logs",
+        "label": "Logs stored on a remote logging server"
+      },
+      {
+        "id": "tapes",
+        "label": "Archival backup media kept in a vault"
+      }
+    ]
+  },
+  "solution": {
+    "order": ["cpu-cache", "ram", "swap", "disk", "remote-logs", "tapes"]
+  },
+  "explanation": "The order of volatility collects first whatever disappears fastest. CPU registers and cache change in nanoseconds and vanish immediately. RAM, with its process table, ARP cache and routing table, is lost at power-off or reboot. Temporary file systems and swap are less volatile than RAM because they sit on storage, though they are often cleared at shutdown. The local disk persists until it is overwritten. Remote logs survive a compromise of the server (they live elsewhere) but can still rotate out, so they come after the disk. Archival media is the most stable and is collected last. Collecting in this order also preserves evidence that routine actions, such as powering off, would destroy."
+}

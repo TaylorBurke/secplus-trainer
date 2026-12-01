@@ -1,0 +1,83 @@
+{
+  "id": "pbq-match-004",
+  "objective": "3.2",
+  "type": "match",
+  "topics": [
+    "Network appliances",
+    "Device placement",
+    "Firewall types",
+    "Secure communication and access"
+  ],
+  "prompt": "Match each requirement to the network appliance that provides it. Each appliance is used once. One requirement is not met by any of these appliances and belongs nowhere.",
+  "payload": {
+    "items": [
+      {
+        "id": "filter-outbound",
+        "label": "Employees' outbound web requests must be filtered and logged by an intermediary that makes the requests on the employees' behalf"
+      },
+      {
+        "id": "hide-backends",
+        "label": "Internet clients should connect to one public address that terminates TLS and forwards to web servers whose real addresses stay hidden"
+      },
+      {
+        "id": "spread-load",
+        "label": "Incoming requests must be spread across three identical web servers, and a server that stops answering health checks is taken out of rotation"
+      },
+      {
+        "id": "block-sqli",
+        "label": "HTTP requests are inspected at the application layer and those containing SQL injection patterns are blocked"
+      },
+      {
+        "id": "admin-hop",
+        "label": "Administrators must first connect to one hardened, heavily logged host before they can manage servers in the DMZ"
+      },
+      {
+        "id": "drop-inline",
+        "label": "A device sits in the traffic path and automatically drops packets matching known exploit signatures"
+      },
+      {
+        "id": "mac-limit",
+        "label": "Each access-switch port should accept frames from only two known MAC addresses"
+      }
+    ],
+    "targets": [
+      {
+        "id": "forward-proxy",
+        "label": "Forward proxy"
+      },
+      {
+        "id": "reverse-proxy",
+        "label": "Reverse proxy"
+      },
+      {
+        "id": "load-balancer",
+        "label": "Load balancer"
+      },
+      {
+        "id": "waf",
+        "label": "Web application firewall (WAF)"
+      },
+      {
+        "id": "jump-server",
+        "label": "Jump server"
+      },
+      {
+        "id": "ips",
+        "label": "Inline IPS"
+      }
+    ],
+    "allowMultiplePerTarget": false
+  },
+  "solution": {
+    "placements": {
+      "filter-outbound": "forward-proxy",
+      "hide-backends": "reverse-proxy",
+      "spread-load": "load-balancer",
+      "block-sqli": "waf",
+      "admin-hop": "jump-server",
+      "drop-inline": "ips",
+      "mac-limit": null
+    }
+  },
+  "explanation": "A forward proxy acts for internal clients going out, which is why it can filter and log their web use. A reverse proxy acts for servers coming in: it presents a single public face, terminates TLS and conceals the backends. A load balancer distributes requests and uses health checks to remove failed nodes; hiding addresses is not its defining job. A WAF understands HTTP and blocks application-layer attacks such as SQL injection, which a network firewall does not see. A jump server is the single controlled hop to reach a protected segment. An inline IPS can drop traffic because it is in the path (a passive IDS could only alert). Limiting the MAC addresses on a switch port is port security, a switch feature rather than any of these six appliances."
+}
