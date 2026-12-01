@@ -15,8 +15,12 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { useEffect, useRef } from 'react'
 import { Badge, Button } from '../components/ui'
+import { reorderOnDrop } from './reorder'
 import type { PbqRendererProps } from './types'
+
+const CSS_ESCAPE = (v: string) => v.replace(/["\\]/g, '\\$&')
 
 /**
  * Ordering renderer (#16). Full variant: every item is in one sortable list.
@@ -45,25 +49,57 @@ export function OrderingRenderer({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
+  const root = useRef<HTMLDivElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  // Where focus should land after the next render of an Add/Remove.
+  const focusNext = useRef<{ kind: 'add' | 'remove'; index: number }>(null)
+  useEffect(() => {
+    const want = focusNext.current
+    if (!want) return
+    focusNext.current = null
+    const buttons = root.current?.querySelectorAll<HTMLButtonElement>(
+      `[data-ordering="${want.kind}"]:not(:disabled)`,
+    )
+    const target =
+      buttons && buttons.length > 0 ? buttons[Math.min(want.index, buttons.length - 1)] : null
+    ;(target ?? heading.current)?.focus()
+  }, [order])
+
+  // After a move button is used, keep focus on that row's buttons even if the
+  // one pressed is now disabled at the edge of the list.
+  const focusMoved = useRef<{ id: string; dir: 'up' | 'down' }>(null)
+  useEffect(() => {
+    const want = focusMoved.current
+    if (!want) return
+    focusMoved.current = null
+    const row = root.current?.querySelector(`[data-row-id="${CSS_ESCAPE(want.id)}"]`)
+    const pick = (d: string) =>
+      row?.querySelector<HTMLButtonElement>(`[data-dir="${d}"]:not(:disabled)`)
+    ;(pick(want.dir) ?? pick(want.dir === 'up' ? 'down' : 'up'))?.focus()
+  }, [order])
+
   const move = (from: number, to: number) => {
     if (disabled || from < 0 || to < 0 || to >= order.length) return
+    focusMoved.current = { id: order[from], dir: to < from ? 'up' : 'down' }
     onChange({ order: arrayMove(order, from, to) })
   }
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!over || active.id === over.id) return
-    move(order.indexOf(String(active.id)), order.indexOf(String(over.id)))
+    const next = reorderOnDrop(order, String(active.id), over ? String(over.id) : null)
+    if (next && !disabled) onChange({ order: next })
   }
 
-  const add = (id: string) => {
+  const add = (id: string, poolIndex: number) => {
+    focusNext.current = { kind: 'add', index: poolIndex }
     if (!disabled && order.length < limit) onChange({ order: [...order, id] })
   }
   const remove = (id: string) => {
+    focusNext.current = { kind: 'remove', index: order.indexOf(id) }
     if (!disabled) onChange({ order: order.filter((x) => x !== id) })
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={root} className="flex flex-col gap-4">
       {pick !== undefined && !disabled && (
         <section aria-labelledby="ordering-pool" className="flex flex-col gap-2">
           <h3 id="ordering-pool" className="text-sm font-semibold">
@@ -76,7 +112,7 @@ export function OrderingRenderer({
             <p className="text-sm text-text-muted">No steps left to choose from.</p>
           ) : (
             <ul className="flex flex-col gap-2">
-              {pool.map((item) => (
+              {pool.map((item, poolIndex) => (
                 <li
                   key={item.id}
                   className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface px-3 py-1"
@@ -86,7 +122,8 @@ export function OrderingRenderer({
                     variant="secondary"
                     disabled={order.length >= limit}
                     aria-label={`Add ${item.label}`}
-                    onClick={() => add(item.id)}
+                    data-ordering="add"
+                    onClick={() => add(item.id, poolIndex)}
                   >
                     Add
                   </Button>
@@ -98,7 +135,12 @@ export function OrderingRenderer({
       )}
 
       <section aria-labelledby="ordering-list" className="flex flex-col gap-2">
-        <h3 id="ordering-list" className="text-sm font-semibold">
+        <h3
+          id="ordering-list"
+          ref={heading}
+          tabIndex={-1}
+          className="text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent"
+        >
           Your order
         </h3>
         {order.length === 0 ? (
@@ -118,6 +160,7 @@ export function OrderingRenderer({
                     text={label(id)}
                     disabled={disabled}
                     removable={pick !== undefined}
+                    // Scored items are one per solution position, in order, so index i is position i.
                     correct={score?.items[i]?.correct}
                     onMove={(to) => move(i, to)}
                     onRemove={() => remove(id)}
@@ -178,6 +221,7 @@ function Row({ id, index, count, text, disabled, removable, correct, onMove, onR
   return (
     <li
       ref={setNodeRef}
+      data-row-id={id}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={`flex flex-wrap items-center gap-x-2 gap-y-0 rounded-md border bg-surface-raised px-2 py-1 ${tone} ${
         isDragging ? 'relative z-10 opacity-80' : ''
@@ -206,7 +250,8 @@ function Row({ id, index, count, text, disabled, removable, correct, onMove, onR
             variant="ghost"
             className="min-w-11 px-2"
             aria-label={`Move ${text} up`}
-            aria-disabled={index === 0}
+            disabled={index === 0}
+            data-dir="up"
             onClick={() => onMove(index - 1)}
           >
             <span aria-hidden="true">↑</span>
@@ -215,7 +260,8 @@ function Row({ id, index, count, text, disabled, removable, correct, onMove, onR
             variant="ghost"
             className="min-w-11 px-2"
             aria-label={`Move ${text} down`}
-            aria-disabled={index === count - 1}
+            disabled={index === count - 1}
+            data-dir="down"
             onClick={() => onMove(index + 1)}
           >
             <span aria-hidden="true">↓</span>
@@ -225,6 +271,7 @@ function Row({ id, index, count, text, disabled, removable, correct, onMove, onR
               variant="ghost"
               className="min-w-11 px-2"
               aria-label={`Remove ${text}`}
+              data-ordering="remove"
               onClick={onRemove}
             >
               <span aria-hidden="true">×</span>

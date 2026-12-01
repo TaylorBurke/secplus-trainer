@@ -5,6 +5,11 @@ import type { OrderingPbq } from '../lib/content/schema'
 import { scorers, type PbqResponse, type PbqScore } from '../lib/pbq'
 import { orderingFixture } from '../lib/pbq/testing'
 import { OrderingRenderer } from './OrderingRenderer'
+import { reorderOnDrop } from './reorder'
+import { pbqRegistry } from './registry'
+import { PbqSchema } from '../lib/content/schema'
+import ordering1 from '../../content/pbqs/pbq-ordering-001.json'
+import ordering2 from '../../content/pbqs/pbq-ordering-002.json'
 
 const fullPbq: OrderingPbq = {
   ...orderingFixture,
@@ -67,24 +72,17 @@ describe('OrderingRenderer, full variant', () => {
     expect(listLabels()).toEqual(['Charlie', 'Alpha', 'Bravo'])
   })
 
-  it('ignores moving the first item up and the last item down', async () => {
-    const user = userEvent.setup()
-    const seen: string[][] = []
-    render(<Harness pbq={fullPbq} start={['a', 'b', 'c']} onResponse={(r) => seen.push(r.order)} />)
-    await user.click(screen.getByRole('button', { name: 'Move Alpha up' }))
-    await user.click(screen.getByRole('button', { name: 'Move Charlie down' }))
-    expect(seen).toEqual([])
-    expect(screen.getByRole('button', { name: 'Move Alpha up' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    )
+  it('disables moving the first item up and the last item down', () => {
+    render(<Harness pbq={fullPbq} start={['a', 'b', 'c']} />)
+    expect(screen.getByRole('button', { name: 'Move Alpha up' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Move Charlie down' })).toBeDisabled()
   })
 
   it('reorders from the keyboard: Tab to a move button, Enter or Space to press it', async () => {
     const user = userEvent.setup()
     render(<Harness pbq={fullPbq} start={['a', 'b', 'c']} />)
     screen.getByRole('button', { name: 'Drag Alpha' }).focus()
-    await user.tab() // number and label are not focusable: next stop is Move Alpha up
+    // Alpha is first, so its Move up is disabled and skipped in the tab order.
     await user.tab()
     expect(screen.getByRole('button', { name: 'Move Alpha down' })).toHaveFocus()
     await user.keyboard('{Enter}')
@@ -106,9 +104,8 @@ describe('OrderingRenderer, full variant', () => {
   it('keeps focus on a move button after it is used', async () => {
     const user = userEvent.setup()
     render(<Harness pbq={fullPbq} start={['a', 'b', 'c']} />)
-    const btn = screen.getByRole('button', { name: 'Move Bravo down' })
-    await user.click(btn)
-    expect(screen.getByRole('button', { name: 'Move Bravo down' })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Move Alpha down' }))
+    expect(screen.getByRole('button', { name: 'Move Alpha down' })).toHaveFocus()
   })
 
   it('is read-only after submit and marks each position', () => {
@@ -170,5 +167,91 @@ describe('OrderingRenderer, pick variant', () => {
     expect(
       within(screen.getByRole('list', { name: 'Correct order' })).getAllByRole('listitem'),
     ).toHaveLength(3)
+  })
+})
+
+describe('focus and edges', () => {
+  it('moves focus to the next Add button after adding, and to the heading when the list is full', async () => {
+    const user = userEvent.setup()
+    render(<Harness pbq={orderingFixture} start={[]} />)
+    await user.click(screen.getByRole('button', { name: 'Add Collect the logs' }))
+    expect(screen.getByRole('button', { name: 'Add Establish a baseline' })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Add Establish a baseline' }))
+    await user.click(screen.getByRole('button', { name: 'Add Alert on deviations' }))
+    expect(screen.getByRole('heading', { name: 'Your order' })).toHaveFocus()
+  })
+
+  it('moves focus to the same-position Remove button after removing', async () => {
+    const user = userEvent.setup()
+    render(<Harness pbq={orderingFixture} start={['collect', 'baseline', 'alert']} />)
+    await user.click(screen.getByRole('button', { name: 'Remove Collect the logs' }))
+    expect(screen.getByRole('button', { name: 'Remove Establish a baseline' })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Remove Alert on deviations' }))
+    expect(screen.getByRole('button', { name: 'Remove Establish a baseline' })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Remove Establish a baseline' }))
+    expect(screen.getByRole('heading', { name: 'Your order' })).toHaveFocus()
+  })
+
+  it('keeps focus in the row when the pressed move button becomes disabled', async () => {
+    const user = userEvent.setup()
+    render(<Harness pbq={fullPbq} start={['a', 'b', 'c']} />)
+    await user.click(screen.getByRole('button', { name: 'Move Bravo up' }))
+    expect(screen.getByRole('button', { name: 'Move Bravo up' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Move Bravo down' })).toHaveFocus()
+  })
+})
+
+describe('reorderOnDrop', () => {
+  const order = ['a', 'b', 'c']
+  it('moves the dragged item to the target position', () => {
+    expect(reorderOnDrop(order, 'a', 'c')).toEqual(['b', 'c', 'a'])
+    expect(reorderOnDrop(order, 'c', 'a')).toEqual(['c', 'a', 'b'])
+  })
+  it('does nothing without a target, on itself, or for unknown IDs', () => {
+    expect(reorderOnDrop(order, 'a', null)).toBeUndefined()
+    expect(reorderOnDrop(order, 'a', undefined)).toBeUndefined()
+    expect(reorderOnDrop(order, 'a', 'a')).toBeUndefined()
+    expect(reorderOnDrop(order, 'a', 'x')).toBeUndefined()
+    expect(reorderOnDrop(order, 'x', 'a')).toBeUndefined()
+  })
+})
+
+describe('pick variant results', () => {
+  it('maps badges by position for a partial selection', () => {
+    render(<Harness pbq={orderingFixture} start={['collect', 'baseline']} submitted />)
+    const rows = within(screen.getByRole('list', { name: 'Your order' })).getAllByRole('listitem')
+    expect(rows).toHaveLength(2)
+    expect(rows.every((r) => within(r).queryByText('Correct'))).toBe(true)
+  })
+
+  it('marks a right item in the wrong position incorrect', () => {
+    render(<Harness pbq={orderingFixture} start={['baseline', 'collect', 'alert']} submitted />)
+    const rows = within(screen.getByRole('list', { name: 'Your order' })).getAllByRole('listitem')
+    expect(within(rows[0]).getByText('Incorrect')).toBeInTheDocument()
+    expect(within(rows[1]).getByText('Incorrect')).toBeInTheDocument()
+    expect(within(rows[2]).getByText('Correct')).toBeInTheDocument()
+  })
+})
+
+describe('registry and seed content', () => {
+  it('resolves ordering to OrderingRenderer', () => {
+    expect(pbqRegistry.ordering.Renderer).toBe(OrderingRenderer)
+    expect(pbqRegistry.ordering.placeholder).toBeUndefined()
+  })
+
+  it.each([ordering1, ordering2])('runs a seed PBQ end to end', async (raw) => {
+    const pbq = PbqSchema.parse(raw) as OrderingPbq
+    const user = userEvent.setup()
+    render(<Harness pbq={pbq} start={[]} />)
+    // Pick the solution's items in order, then check the score.
+    for (const id of pbq.solution.order) {
+      const label = pbq.payload.items.find((i) => i.id === id)!.label
+      await user.click(screen.getByRole('button', { name: `Add ${label}` }))
+    }
+    const list = within(screen.getByRole('list', { name: 'Your order' })).getAllByRole('listitem')
+    expect(list).toHaveLength(pbq.solution.order.length)
+    expect(scorers.ordering(pbq, { order: pbq.solution.order }).earned).toBe(
+      pbq.solution.order.length,
+    )
   })
 })
