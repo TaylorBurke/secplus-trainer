@@ -1,0 +1,326 @@
+{
+  "deck": "terms-domain-1",
+  "title": "Terms: General Security Concepts",
+  "cards": [
+    {
+      "id": "c-terms-domain-1-001",
+      "objective": "1.1",
+      "front": "What are the four control categories in SY0-701?",
+      "back": "Technical, managerial, operational and physical. A category says who or what implements the control, not what it accomplishes.",
+      "topics": [
+        "Control categories: technical",
+        "Control categories: managerial",
+        "Control categories: operational",
+        "Control categories: physical"
+      ]
+    },
+    {
+      "id": "c-terms-domain-1-002",
+      "objective": "1.1",
+      "front": "Control category versus control type: what distinguishes them?",
+      "back": "A category describes how a control is implemented (technical, managerial, operational, physical). A type describes what it does (preventive, deterrent, detective, corrective, compensating, directive). One control has both, for example a firewall is a technical, preventive control.",
+      "topics": ["Control categories: technical", "Preventive controls"]
+    },
+    {
+      "id": "c-terms-domain-1-003",
+      "objective": "1.1",
+      "front": "Technical versus operational controls: what distinguishes them?",
+      "back": "Technical controls are implemented by systems (firewall rules, encryption, ACLs, antivirus). Operational controls are carried out by people day to day (security guards, awareness training, change-handling procedures).",
+      "topics": ["Control categories: technical", "Control categories: operational"]
+    },
+    {
+      "id": "c-terms-domain-1-004",
+      "objective": "1.1",
+      "front": "What is a managerial control? Give two examples.",
+      "back": "A control that sets direction and oversight for the security program, also called administrative. Examples: security policies, risk assessments, vulnerability-management programs and periodic reviews.",
+      "topics": ["Control categories: managerial"]
+    },
+    {
+      "id": "c-terms-domain-1-005",
+      "objective": "1.1",
+      "front": "What is a physical control? Give two examples.",
+      "back": "A control that protects facilities, equipment and people in the real world: locks, fences, bollards, badge readers, cameras and guards.",
+      "topics": ["Control categories: physical"]
+    },
+    {
+      "id": "c-terms-domain-1-006",
+      "objective": "1.1",
+      "front": "Preventive versus detective controls: what distinguishes them?",
+      "back": "Preventive controls stop an event from happening (firewall block, lock, MFA). Detective controls identify an event during or after it (IDS alerts, log review, CCTV recording). Detection alone does not stop the event.",
+      "topics": ["Preventive controls", "Detective controls"]
+    },
+    {
+      "id": "c-terms-domain-1-007",
+      "objective": "1.1",
+      "front": "Deterrent versus preventive controls: what distinguishes them?",
+      "back": "A deterrent discourages an attacker through perception or risk of being caught (warning signs, visible cameras, banners) but does not physically block anything. A preventive control actually blocks the action (locked door, access control list).",
+      "topics": ["Deterrent controls", "Preventive controls"]
+    },
+    {
+      "id": "c-terms-domain-1-008",
+      "objective": "1.1",
+      "front": "What does a corrective control do?",
+      "back": "It limits damage and restores normal operation after an event has occurred. Examples: restoring from backup, applying a patch after an exploit, isolating and reimaging an infected host.",
+      "topics": ["Corrective controls"]
+    },
+    {
+      "id": "c-terms-domain-1-009",
+      "objective": "1.1",
+      "front": "When is a compensating control used?",
+      "back": "When the normal control cannot be applied, a different control provides comparable protection. Example: a legacy system that cannot be patched is placed on an isolated segment with extra monitoring.",
+      "topics": ["Compensating controls"]
+    },
+    {
+      "id": "c-terms-domain-1-010",
+      "objective": "1.1",
+      "front": "What is a directive control?",
+      "back": "A control that instructs or mandates behavior, such as policies, standards, procedures and acceptable use rules. It tells people what must be done, whereas a preventive control enforces it technically.",
+      "topics": ["Directive controls"]
+    },
+    {
+      "id": "c-terms-domain-1-011",
+      "objective": "1.2",
+      "front": "In the CIA triad, what does confidentiality protect, and which controls typically support it?",
+      "back": "Confidentiality means only authorized parties can read the data. Supporting controls: encryption, access controls, and data classification and masking.",
+      "topics": ["Confidentiality, integrity, availability (CIA)"]
+    },
+    {
+      "id": "c-terms-domain-1-012",
+      "objective": "1.2",
+      "front": "In the CIA triad, what does integrity protect, and which controls typically support it?",
+      "back": "Integrity means data and systems are accurate and unaltered except by authorized changes. Supporting controls: hashing, digital signatures, file integrity monitoring and version control.",
+      "topics": ["Confidentiality, integrity, availability (CIA)"]
+    },
+    {
+      "id": "c-terms-domain-1-013",
+      "objective": "1.2",
+      "front": "In the CIA triad, what does availability protect, and which controls typically support it?",
+      "back": "Availability means systems and data are accessible when authorized users need them. Supporting controls: redundancy, load balancing, backups, failover and DoS protection.",
+      "topics": ["Confidentiality, integrity, availability (CIA)"]
+    },
+    {
+      "id": "c-terms-domain-1-014",
+      "objective": "1.2",
+      "front": "What is non-repudiation, and what provides it?",
+      "back": "It means a party cannot credibly deny having performed an action or sent a message. Digital signatures (using the sender's private key) together with trustworthy audit logs provide it. A shared secret cannot, because either party could have created the message.",
+      "topics": ["Non-repudiation"]
+    },
+    {
+      "id": "c-terms-domain-1-015",
+      "objective": "1.2",
+      "front": "Authentication versus authorization: what distinguishes them?",
+      "back": "Authentication verifies who you are (password, certificate, biometric). Authorization decides what that verified identity is allowed to do. Authentication comes first. The third A, accounting, records what was done.",
+      "topics": ["Authentication, authorization, and accounting (AAA)"]
+    },
+    {
+      "id": "c-terms-domain-1-016",
+      "objective": "1.2",
+      "front": "What does the accounting part of AAA provide?",
+      "back": "A record of who accessed what and when, such as logins, commands and resource use. It supports auditing, billing and forensic investigation. RADIUS and TACACS+ are common AAA protocols.",
+      "topics": ["Authentication, authorization, and accounting (AAA)"]
+    },
+    {
+      "id": "c-terms-domain-1-017",
+      "objective": "1.2",
+      "front": "How do systems and devices typically authenticate, compared with people?",
+      "back": "People prove identity with factors (something you know, have or are). Systems and devices usually use machine certificates, API keys or tokens, and device attestation, so no human has to type a secret.",
+      "topics": ["Authenticating people and systems"]
+    },
+    {
+      "id": "c-terms-domain-1-018",
+      "objective": "1.2",
+      "front": "Discretionary (DAC) versus mandatory (MAC) access control: what distinguishes them?",
+      "back": "In DAC the resource owner decides who gets access. In MAC a central authority assigns labels and clearances that users cannot override, as in classified environments.",
+      "topics": ["Authorization models"]
+    },
+    {
+      "id": "c-terms-domain-1-019",
+      "objective": "1.2",
+      "front": "What is a gap analysis?",
+      "back": "A comparison of the current state of controls against a target such as a framework, standard or baseline, to find missing or weak controls. The result is a list of gaps to remediate.",
+      "topics": ["Gap analysis"]
+    },
+    {
+      "id": "c-terms-domain-1-020",
+      "objective": "1.2",
+      "front": "What is the core principle of Zero Trust?",
+      "back": "Never trust, always verify: no user or device is trusted just because of its network location. Every request is authenticated, authorized and evaluated against policy, assuming the network may already be compromised.",
+      "topics": ["Zero Trust"]
+    },
+    {
+      "id": "c-terms-domain-1-021",
+      "objective": "1.2",
+      "front": "In Zero Trust, control plane versus data plane: what distinguishes them?",
+      "back": "The control plane decides: it holds the policy engine, policy administrator and adaptive identity logic. The data plane carries the actual traffic and is where decisions are enforced, through the subject, the system and the policy enforcement point.",
+      "topics": ["Control plane and data plane", "Zero Trust"]
+    },
+    {
+      "id": "c-terms-domain-1-022",
+      "objective": "1.2",
+      "front": "Policy decision point versus policy enforcement point: what distinguishes them?",
+      "back": "The decision point (policy engine plus policy administrator, in the control plane) evaluates a request and decides. The enforcement point (in the data plane) is the gateway that allows, monitors or terminates the connection based on that decision.",
+      "topics": ["Policy enforcement point and policy decision point"]
+    },
+    {
+      "id": "c-terms-domain-1-023",
+      "objective": "1.2",
+      "front": "What is adaptive identity?",
+      "back": "Authentication that changes with context such as device posture, location, time and behavior. A risky request triggers stronger checks, and a low-risk one stays frictionless. It feeds policy-driven access control.",
+      "topics": ["Adaptive identity", "Policy-driven access control"]
+    },
+    {
+      "id": "c-terms-domain-1-024",
+      "objective": "1.2",
+      "front": "What is an access control vestibule, and which attack does it counter?",
+      "back": "A small space with two interlocking doors where only one can open at a time (formerly called a mantrap). It counters tailgating by letting only one authenticated person through at once.",
+      "topics": ["Physical security"]
+    },
+    {
+      "id": "c-terms-domain-1-025",
+      "objective": "1.2",
+      "front": "Honeypot versus honeynet: what distinguishes them?",
+      "back": "A honeypot is a single decoy system that attracts attackers. A honeynet is a whole decoy network of several honeypots. Both let defenders study attacker behavior without risking production assets.",
+      "topics": ["Deception and disruption technology"]
+    },
+    {
+      "id": "c-terms-domain-1-026",
+      "objective": "1.2",
+      "front": "Honeyfile versus honeytoken: what distinguishes them?",
+      "back": "A honeyfile is a decoy document placed where an intruder would look. A honeytoken is fake data, such as a bogus credential or database record, that should never be used legitimately. Any access to either is a high-confidence alert.",
+      "topics": ["Deception and disruption technology"]
+    },
+    {
+      "id": "c-terms-domain-1-027",
+      "objective": "1.3",
+      "front": "What is a backout plan in change management?",
+      "back": "A documented procedure for returning to the previous working state if a change fails or causes problems. It is prepared before the change is approved.",
+      "topics": ["Business processes impacting security operation"]
+    },
+    {
+      "id": "c-terms-domain-1-028",
+      "objective": "1.3",
+      "front": "What is a maintenance window?",
+      "back": "A pre-approved period when planned changes may be applied, chosen to minimize business disruption. It limits downtime impact and tells stakeholders when to expect it.",
+      "topics": ["Business processes impacting security operation"]
+    },
+    {
+      "id": "c-terms-domain-1-029",
+      "objective": "1.3",
+      "front": "Impact analysis versus test results in a change request: what distinguishes them?",
+      "back": "Impact analysis predicts what the change could affect, such as systems, users and risk, before it is made. Test results are evidence from trialing the change, usually in a non-production environment, that it behaves as intended.",
+      "topics": ["Business processes impacting security operation"]
+    },
+    {
+      "id": "c-terms-domain-1-030",
+      "objective": "1.3",
+      "front": "Name common technical implications that a change must consider.",
+      "back": "Allow lists and deny lists that may need updating, restricted activities during the change, downtime, service or application restarts, legacy applications that may break, and dependencies between systems.",
+      "topics": ["Technical implications"]
+    },
+    {
+      "id": "c-terms-domain-1-031",
+      "objective": "1.3",
+      "front": "Why do documentation and version control matter after a change?",
+      "back": "Updating diagrams, policies and procedures keeps records accurate. Version control tracks what changed, when and by whom, and lets you roll back to a known-good version.",
+      "topics": ["Documentation", "Version control"]
+    },
+    {
+      "id": "c-terms-domain-1-032",
+      "objective": "1.4",
+      "front": "Symmetric versus asymmetric encryption: what distinguishes them?",
+      "back": "Symmetric uses one shared secret key for both encrypting and decrypting, and is fast (AES). Asymmetric uses a public and private key pair, and is slower (RSA, ECC), but solves key distribution and enables signatures.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-terms-domain-1-033",
+      "objective": "1.4",
+      "front": "How do TLS and similar protocols combine symmetric and asymmetric encryption?",
+      "back": "Asymmetric cryptography authenticates the server and establishes a shared secret. The session then uses a symmetric key for bulk data because it is much faster.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-terms-domain-1-034",
+      "objective": "1.4",
+      "front": "Hashing versus encryption: what distinguishes them?",
+      "back": "Encryption is reversible with the key and protects confidentiality. A hash is one-way: it produces a fixed-length digest that cannot be reversed, and is used for integrity checking and password storage.",
+      "topics": ["Hashing"]
+    },
+    {
+      "id": "c-terms-domain-1-035",
+      "objective": "1.4",
+      "front": "Salting versus key stretching: what distinguishes them?",
+      "back": "A salt is a unique random value added to each password before hashing, so identical passwords hash differently and rainbow tables fail. It is stored alongside the hash and is not secret. Key stretching (PBKDF2, bcrypt, scrypt, Argon2) deliberately makes each hash slow, so every guess costs the attacker more.",
+      "topics": ["Salting", "Key stretching"]
+    },
+    {
+      "id": "c-terms-domain-1-036",
+      "objective": "1.4",
+      "front": "Which key signs a message and which verifies it, and what does a digital signature provide?",
+      "back": "The sender signs with their private key and anyone verifies with the sender's public key. A signature provides integrity, authentication and non-repudiation. It does not provide confidentiality.",
+      "topics": ["Digital signatures"]
+    },
+    {
+      "id": "c-terms-domain-1-037",
+      "objective": "1.4",
+      "front": "To send someone a confidential message with asymmetric encryption, which key do you encrypt with?",
+      "back": "The recipient's public key. Only the recipient's private key can decrypt it. Encrypting with your own private key would be a signature, not confidentiality.",
+      "topics": ["Encryption transport and algorithms"]
+    },
+    {
+      "id": "c-terms-domain-1-038",
+      "objective": "1.4",
+      "front": "What does a certificate authority (CA) do?",
+      "back": "It verifies a requester's identity and issues digitally signed certificates binding that identity to a public key. Clients trust the certificate because they trust the CA that signed it.",
+      "topics": ["Public key infrastructure (PKI)", "Certificates"]
+    },
+    {
+      "id": "c-terms-domain-1-039",
+      "objective": "1.4",
+      "front": "What is a certificate signing request (CSR)?",
+      "back": "A message sent to a CA containing the applicant's public key and identity details. The private key stays with the applicant and is never sent to the CA.",
+      "topics": ["Public key infrastructure (PKI)", "Certificates"]
+    },
+    {
+      "id": "c-terms-domain-1-040",
+      "objective": "1.4",
+      "front": "CRL versus OCSP: what distinguishes them?",
+      "back": "A certificate revocation list is a published list of revoked certificate serial numbers that clients download periodically. OCSP is a real-time query asking a responder about the status of one certificate. OCSP stapling lets the server supply a signed OCSP response itself.",
+      "topics": ["Public key infrastructure (PKI)", "Certificates"]
+    },
+    {
+      "id": "c-terms-domain-1-041",
+      "objective": "1.4",
+      "front": "Why is a root CA often kept offline?",
+      "back": "Its private key anchors trust for everything beneath it, so compromise would be catastrophic. The offline root only signs intermediate CAs, and the intermediates issue day-to-day certificates.",
+      "topics": ["Public key infrastructure (PKI)"]
+    },
+    {
+      "id": "c-terms-domain-1-042",
+      "objective": "1.4",
+      "front": "TPM versus HSM: what distinguishes them?",
+      "back": "A TPM is a chip on one device that stores keys and platform measurements, as used by disk encryption. An HSM is a dedicated tamper-resistant appliance or card that manages keys and performs high-volume crypto operations for servers or CAs.",
+      "topics": ["Cryptographic tools"]
+    },
+    {
+      "id": "c-terms-domain-1-043",
+      "objective": "1.4",
+      "front": "Name the common levels at which data can be encrypted.",
+      "back": "Full-disk, partition or volume, file, database, and record (field) level. Encryption in transit protects the data on the network instead. Higher levels cover more data at once, and finer levels give more granular control.",
+      "topics": ["Encryption levels"]
+    },
+    {
+      "id": "c-terms-domain-1-044",
+      "objective": "1.4",
+      "front": "Steganography versus encryption: what distinguishes them?",
+      "back": "Encryption makes the data unreadable but visibly present. Steganography hides the existence of the message inside another file, such as an image. Both are forms of obfuscation. Tokenization and data masking also obscure data.",
+      "topics": ["Obfuscation"]
+    },
+    {
+      "id": "c-terms-domain-1-045",
+      "objective": "1.4",
+      "front": "What is a blockchain, and why is it tamper-evident?",
+      "back": "A distributed, public ledger of records grouped into blocks, each containing the hash of the previous block. Altering one block changes its hash and breaks every later link, and the network's copies would not agree.",
+      "topics": ["Blockchain", "Open public ledger"]
+    }
+  ]
+}
