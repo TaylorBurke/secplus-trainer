@@ -1,0 +1,307 @@
+[
+  {
+    "id": "q-5.2-006",
+    "objective": "5.2",
+    "stem": "Which TWO activities are used to identify risks, as opposed to analyzing or treating them? (Choose two.)",
+    "options": [
+      "Reviewing the asset inventory for threats and vulnerabilities",
+      "Calculating the annualized loss expectancy for each asset",
+      "Studying past incidents and current threat intelligence",
+      "Purchasing a cyber insurance policy"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Cataloguing what exists and what could harm it is core risk identification.",
+      "Putting numbers on a risk is analysis, which comes after identification.",
+      "History and intelligence reveal threats the organization may face.",
+      "Insurance is a treatment, which is transference, not identification."
+    ],
+    "difficulty": 2,
+    "topics": ["Risk identification"]
+  },
+  {
+    "id": "q-5.2-007",
+    "objective": "5.2",
+    "stem": "Which TWO statements describe qualitative risk analysis? (Choose two.)",
+    "options": [
+      "It produces an annualized loss expectancy in dollars",
+      "It rates risks with scales such as high, medium and low",
+      "It requires a historical annual rate of occurrence",
+      "It relies heavily on the judgment of subject matter experts"
+    ],
+    "answers": [1, 3],
+    "explanations": [
+      "ALE is a quantitative output.",
+      "Descriptive ratings and heat maps are hallmarks of qualitative analysis.",
+      "Computing ARO is part of quantitative analysis.",
+      "Without dollar data, experts estimate likelihood and impact."
+    ],
+    "difficulty": 2,
+    "topics": ["Risk analysis", "Risk assessment"]
+  },
+  {
+    "id": "q-5.2-008",
+    "objective": "5.2",
+    "stem": "Which formula gives the single loss expectancy (SLE)?",
+    "options": [
+      "Asset value multiplied by exposure factor",
+      "SLE multiplied by annualized rate of occurrence",
+      "Asset value divided by annual rate of occurrence",
+      "Likelihood added to impact"
+    ],
+    "answers": [0],
+    "explanations": [
+      "SLE is the expected dollar loss from one occurrence, which is the value times the fraction lost.",
+      "That formula gives the annualized loss expectancy (ALE), not the SLE.",
+      "This is not a standard risk formula.",
+      "That is a simple qualitative score, not a dollar figure."
+    ],
+    "difficulty": 1,
+    "topics": ["Risk analysis"]
+  },
+  {
+    "id": "q-5.2-009",
+    "objective": "5.2",
+    "stem": "Historical data shows a damaging flood affects a company's data center about once every five years. What is the annualized rate of occurrence (ARO) for this event?",
+    "options": ["5", "1", "0.2", "20"],
+    "answers": [2],
+    "explanations": [
+      "Five is the number of years between events, not the yearly rate.",
+      "An ARO of 1 would mean one event every year.",
+      "One event in five years is 1/5, or 0.2 occurrences per year.",
+      "This is not derived from the given interval."
+    ],
+    "difficulty": 2,
+    "topics": ["Risk analysis"]
+  },
+  {
+    "id": "q-5.2-010",
+    "objective": "5.2",
+    "stem": "A single ransomware incident is expected to cost $40,000, and analysts expect about three such incidents per year. What is the annualized loss expectancy?",
+    "options": ["$43,000", "$120,000", "$13,333", "$40,000"],
+    "answers": [1],
+    "explanations": [
+      "Adding the values mixes dollars with a rate and is not the formula.",
+      "ALE equals SLE times ARO, which is $40,000 times 3.",
+      "Dividing the loss by the rate inverts the relationship.",
+      "That is only the single loss expectancy."
+    ],
+    "difficulty": 2,
+    "topics": ["Risk analysis", "Risk assessment"]
+  },
+  {
+    "id": "q-5.2-011",
+    "objective": "5.2",
+    "stem": "After a risk review, a company stops collecting customers' national ID numbers altogether, because it has no business need for them. Which risk strategy is this?",
+    "options": ["Mitigation", "Transference", "Acceptance", "Avoidance"],
+    "answers": [3],
+    "explanations": [
+      "Mitigation reduces likelihood or impact while the activity continues.",
+      "Transference shifts the financial burden to another party such as an insurer.",
+      "Acceptance means knowingly living with the risk as is.",
+      "Eliminating the activity that creates the risk is avoidance."
+    ],
+    "difficulty": 2,
+    "topics": ["Risk management strategies"]
+  },
+  {
+    "id": "q-5.2-012",
+    "objective": "5.2",
+    "stem": "An asset's annualized loss expectancy is $5,000, but the only effective safeguard costs $50,000 per year. Management formally documents the risk and chooses to continue operating as is. Which strategy is this?",
+    "options": ["Mitigation", "Avoidance", "Transference", "Acceptance"],
+    "answers": [3],
+    "explanations": [
+      "Mitigation would require implementing the costly control, which management declined.",
+      "Avoidance would mean ending the activity, but operations continue.",
+      "Transference would shift the loss to a third party, which did not occur.",
+      "When a control costs more than the expected loss, management may knowingly accept and document the risk."
+    ],
+    "difficulty": 3,
+    "topics": ["Risk management strategies", "Risk analysis"]
+  },
+  {
+    "id": "q-5.2-013",
+    "objective": "5.2",
+    "stem": "Installing endpoint protection and applying patches to lower the chance of malware infection is an example of which risk management strategy?",
+    "options": ["Avoidance", "Mitigation", "Acceptance", "Transference"],
+    "answers": [1],
+    "explanations": [
+      "Avoidance would remove the activity entirely.",
+      "Controls that reduce likelihood or impact are mitigation.",
+      "Acceptance means taking no action to reduce the risk.",
+      "Transference would move the loss to someone else, for example through insurance."
+    ],
+    "difficulty": 1,
+    "topics": ["Risk management strategies"]
+  },
+  {
+    "id": "q-5.2-014",
+    "objective": "5.2",
+    "stem": "A department head is told a process may run up to four hours behind schedule and up to a 2 percent error rate without escalation, but anything beyond must be reported. What do these limits represent?",
+    "options": ["Risk tolerance", "Risk transference", "Risk register", "Risk avoidance"],
+    "answers": [0],
+    "explanations": [
+      "Tolerance is the acceptable deviation from objectives around a specific risk.",
+      "Transference is a way of treating risk by shifting it to another party.",
+      "A register lists risks and their details but is not the set of acceptable limits.",
+      "Avoidance means eliminating the activity, which these limits do not do."
+    ],
+    "difficulty": 2,
+    "topics": ["Risk tolerance"]
+  },
+  {
+    "id": "q-5.2-015",
+    "objective": "5.2",
+    "stem": "What is a risk register?",
+    "options": [
+      "A list of employees allowed to accept risk",
+      "A set of recovery time objectives for each system",
+      "A maintained record of identified risks with owners, ratings and treatment status",
+      "A log of every security event from the SIEM"
+    ],
+    "answers": [2],
+    "explanations": [
+      "It records risks, not authorization lists for staff.",
+      "RTOs come from business impact analysis, not the register itself.",
+      "The register is the central log used to track and manage risks over time.",
+      "That is an event log, not a record of risk entries."
+    ],
+    "difficulty": 1,
+    "topics": ["Risk register"]
+  },
+  {
+    "id": "q-5.2-016",
+    "objective": "5.2",
+    "stem": "Which TWO items are typically recorded for each entry in a risk register? (Choose two.)",
+    "options": [
+      "The risk owner",
+      "The likelihood and impact rating",
+      "The private keys used by the affected systems",
+      "Individual employee salary data"
+    ],
+    "answers": [0, 1],
+    "explanations": [
+      "Each risk is assigned an owner who is accountable for managing it.",
+      "Ratings let the organization prioritize risks.",
+      "Secrets must never be stored in a risk register.",
+      "Compensation data is irrelevant to tracking risks."
+    ],
+    "difficulty": 2,
+    "topics": ["Risk register"]
+  },
+  {
+    "id": "q-5.2-017",
+    "objective": "5.2",
+    "stem": "Which business impact analysis metric states the maximum acceptable time to restore a process after a disruption?",
+    "options": [
+      "Recovery point objective (RPO)",
+      "Mean time between failures (MTBF)",
+      "Recovery time objective (RTO)",
+      "Single loss expectancy (SLE)"
+    ],
+    "answers": [2],
+    "explanations": [
+      "RPO concerns how much data loss is acceptable, not time to restore.",
+      "MTBF measures how long a system typically operates between failures.",
+      "RTO is the target time within which a service must be restored.",
+      "SLE is a dollar estimate for one loss event."
+    ],
+    "difficulty": 1,
+    "topics": ["Business impact analysis"]
+  },
+  {
+    "id": "q-5.2-018",
+    "objective": "5.2",
+    "stem": "The business says it can tolerate losing no more than 15 minutes of order transactions after a failure. Which metric does this define, and what does it drive?",
+    "options": [
+      "Recovery point objective, which drives backup or replication frequency",
+      "Recovery time objective, which drives backup or replication frequency",
+      "Mean time to repair, which drives staffing of the help desk",
+      "Mean time between failures, which drives hardware warranty length"
+    ],
+    "answers": [0],
+    "explanations": [
+      "RPO limits acceptable data loss, so data must be copied at least that often.",
+      "RTO governs how fast service returns, not how much data may be lost.",
+      "MTTR measures repair duration and does not express tolerated data loss.",
+      "MTBF is a reliability measure, not an acceptable-loss target."
+    ],
+    "difficulty": 2,
+    "topics": ["Business impact analysis"]
+  },
+  {
+    "id": "q-5.2-019",
+    "objective": "5.2",
+    "stem": "A server failed four times in 2,000 hours of operation, and each repair took about five hours. Which metric describes the five hours?",
+    "options": [
+      "Recovery time objective (RTO)",
+      "Recovery point objective (RPO)",
+      "Mean time between failures (MTBF)",
+      "Mean time to repair (MTTR)"
+    ],
+    "answers": [3],
+    "explanations": [
+      "RTO is a target set by the business, not an observed average.",
+      "RPO relates to data loss tolerance, not repair time.",
+      "MTBF measures the average operating time between failures.",
+      "MTTR is the average time needed to restore a failed system to service."
+    ],
+    "difficulty": 3,
+    "topics": ["Business impact analysis"]
+  },
+  {
+    "id": "q-5.2-020",
+    "objective": "5.2",
+    "stem": "A CISO prepares a quarterly briefing for the board. Which content BEST serves that audience?",
+    "options": [
+      "Raw vulnerability scan output for every host",
+      "A concise summary of top risks, trends, owners and treatment progress in business terms",
+      "A full list of firewall rule changes",
+      "Only a statement that no incidents occurred"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Detailed technical data overwhelms executives and does not show business risk.",
+      "Boards need decision-ready information tied to business impact.",
+      "Operational change logs are not the board's concern.",
+      "A lack of incidents does not describe the risk position or treatment progress."
+    ],
+    "difficulty": 3,
+    "topics": ["Risk reporting"]
+  },
+  {
+    "id": "q-5.2-021",
+    "objective": "5.2",
+    "stem": "The board declares that the company will not take on any risk that could jeopardize its regulatory license. A project manager may exceed the project budget by 5 percent without escalation. Which labels fit these two statements, in order?",
+    "options": [
+      "Risk tolerance, then risk appetite",
+      "Risk appetite, then risk tolerance",
+      "Risk appetite, then risk appetite",
+      "Risk register, then risk tolerance"
+    ],
+    "answers": [1],
+    "explanations": [
+      "This reverses them, since the board statement is the broad one.",
+      "The broad strategic stance is appetite, and the specific allowed variation is tolerance.",
+      "The budget variance is a specific threshold, so it is tolerance.",
+      "The first statement is a strategic stance, not a record of risks."
+    ],
+    "difficulty": 3,
+    "topics": ["Risk appetite", "Risk tolerance"]
+  },
+  {
+    "id": "q-5.2-022",
+    "objective": "5.2",
+    "stem": "A company replaces its yearly spreadsheet-based review with tooling that constantly feeds vulnerability and configuration telemetry into its risk ratings. Which type of risk assessment is this?",
+    "options": ["Recurring", "One-time", "Ad hoc", "Continuous"],
+    "answers": [3],
+    "explanations": [
+      "Recurring assessments repeat on a schedule, such as annually.",
+      "A one-time assessment is performed once for a specific purpose.",
+      "Ad hoc assessments are triggered by a particular event or request.",
+      "Continuous assessment keeps risk ratings updated as new data arrives, instead of at fixed intervals."
+    ],
+    "difficulty": 2,
+    "topics": ["Risk assessment"]
+  }
+]
