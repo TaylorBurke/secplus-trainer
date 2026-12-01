@@ -145,15 +145,15 @@ export function QuestionView({
                       : 'border-border'
                 }`}
               >
-                <label className="flex cursor-pointer items-start gap-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-accent">
+                <label className="-m-3 flex min-h-11 cursor-pointer items-start gap-3 p-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-accent">
                   <input
                     type={multi ? 'checkbox' : 'radio'}
                     name="option"
                     checked={checked}
                     onChange={() => toggle(i)}
-                    className="mt-1 size-5 shrink-0 accent-accent"
+                    className="mt-0.5 size-5 shrink-0 accent-accent"
                   />
-                  <span className="flex-1 text-sm [overflow-wrap:anywhere]">
+                  <span className="flex-1 text-base [overflow-wrap:anywhere]">
                     <span className="mr-2 inline-block min-w-5 rounded-md border border-border px-1 text-center text-xs text-text-muted">
                       {i + 1}
                     </span>

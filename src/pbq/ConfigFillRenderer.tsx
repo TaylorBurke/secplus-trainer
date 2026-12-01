@@ -9,7 +9,7 @@ import { own } from '../lib/content/schema'
 import type { PbqRendererProps } from './types'
 
 const fieldClass =
-  'w-full min-w-28 rounded-md border bg-surface-raised px-2 py-1.5 text-sm text-text disabled:opacity-90'
+  'min-h-11 w-full min-w-28 rounded-md border bg-surface-raised px-2 py-1.5 text-base text-text disabled:opacity-90'
 
 export function ConfigFillRenderer({
   pbq,

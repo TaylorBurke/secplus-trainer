@@ -44,6 +44,12 @@
   color-scheme: dark;
 }
 
+/* No pull-to-refresh or rubber-banding mid-session: it would drop a card or quiz in progress. */
+html,
+body {
+  overscroll-behavior-y: contain;
+}
+
 body {
   background-color: var(--color-background);
   color: var(--color-text);

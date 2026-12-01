@@ -65,7 +65,7 @@ export function Layout() {
 
       <GlobalShortcuts />
       <UpdatePrompt />
-      <main className="mx-auto w-full max-w-3xl flex-1 p-4 pb-24 md:p-8 md:pb-8">
+      <main className="mx-auto w-full max-w-3xl flex-1 p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-8 md:pb-8">
         <SyncIndicator />
         <Outlet />
       </main>

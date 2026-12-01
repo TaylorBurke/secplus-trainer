@@ -26,7 +26,7 @@ const bundledDomains: DomainInfo[] = (content.objectives?.domains ?? []).map((d)
 const bundledCards = content.decks.flatMap((d) => d.cards)
 
 const selectClass =
-  'min-h-11 w-full rounded-md border border-border bg-surface-raised px-3 text-sm text-text'
+  'min-h-11 w-full rounded-md border border-border bg-surface-raised px-3 text-base text-text'
 const actionClass =
   'inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-surface-raised px-4 text-sm font-semibold text-text hover:border-text-muted'
 

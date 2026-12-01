@@ -304,6 +304,16 @@ describe('PBQ runner', () => {
     expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
   })
 
+  it('shows the larger-screen note only for cramped renderer types', async () => {
+    await startMatch()
+    expect(screen.queryByTestId('small-screen-note')).toBeNull()
+  })
+
+  it('shows a larger-screen note for a cramped renderer', async () => {
+    await startMatch({ ...stubRegistry, match: { ...stubRegistry.match, cramped: true } })
+    expect(screen.getByTestId('small-screen-note')).toHaveTextContent('best on a larger screen')
+  })
+
   it('does not let a placeholder renderer submit', async () => {
     const user = await startMatch({
       ...pbqRegistry,

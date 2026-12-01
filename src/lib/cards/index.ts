@@ -27,3 +27,4 @@ export {
   type RateResult,
   type StudyOptions,
 } from './study'
+export * from './swipe'

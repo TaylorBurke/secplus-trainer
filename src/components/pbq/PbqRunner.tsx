@@ -84,6 +84,15 @@ export function PbqRunner({ pbq, onExit, registry = pbqRegistry, rng }: PbqRunne
 
       <Card className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold">{pbq.prompt}</h2>
+        {def.cramped && (
+          <p
+            data-testid="small-screen-note"
+            className="rounded-md border border-border bg-surface-raised px-3 py-2 text-sm text-text-muted md:hidden"
+          >
+            This question is best on a larger screen. You can still answer it here by scrolling the
+            table or log sideways.
+          </p>
+        )}
         <Renderer
           pbq={pbq}
           response={response}

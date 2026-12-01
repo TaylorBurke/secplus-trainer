@@ -20,6 +20,7 @@ import { Badge, Button, Card, EmptyState, ProgressBar } from '../ui'
 import { FlagButton } from '../flag/FlagButton'
 import { emptyState, nextLine } from './messages'
 import { useReviewShortcuts } from './useReviewShortcuts'
+import { useSwipeGrade } from './useSwipeGrade'
 
 const GRADE_LABEL: Record<CardGrade, string> = {
   again: 'Again',
@@ -160,6 +161,8 @@ export function ReviewSession({ store, items, summarize, onExit }: ReviewSession
     }
   }
 
+  const swipe = useSwipeGrade(revealed && !done && !pending, (g) => void grade(g))
+
   useReviewShortcuts(revealed, {
     onReveal: () => {
       if (!done) setRevealed(true)
@@ -259,10 +262,26 @@ export function ReviewSession({ store, items, summarize, onExit }: ReviewSession
       {messages}
 
       <Card
-        className="flex min-h-56 flex-col justify-center gap-4 p-6"
+        className="relative flex min-h-56 flex-col justify-center gap-4 p-6"
         onClick={() => setRevealed(true)}
         data-testid="flashcard"
+        style={swipe.style}
+        {...swipe.handlers}
       >
+        {swipe.state.direction && (
+          <span
+            aria-hidden="true"
+            data-testid="swipe-hint"
+            style={{ opacity: swipe.state.progress }}
+            className={`pointer-events-none absolute top-3 rounded-md border-2 px-2 py-1 text-sm font-bold ${
+              swipe.state.direction === 'left'
+                ? `left-3 ${GRADE_STYLE.again}`
+                : `right-3 ${GRADE_STYLE.good}`
+            }`}
+          >
+            {swipe.state.direction === 'left' ? GRADE_LABEL.again : GRADE_LABEL.good}
+          </span>
+        )}
         <p className="text-xs font-medium tracking-wide text-text-muted uppercase">
           {card.topics?.[0] ?? 'Card'} &middot; Objective {card.objective}
         </p>
@@ -303,6 +322,12 @@ export function ReviewSession({ store, items, summarize, onExit }: ReviewSession
             </Button>
           ))}
         </div>
+      )}
+
+      {revealed && (
+        <p className="text-center text-xs text-text-muted md:hidden">
+          Swipe the card left for Again or right for Good, or use the buttons.
+        </p>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">

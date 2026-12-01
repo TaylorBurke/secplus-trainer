@@ -288,7 +288,7 @@ export function HomePage({
                       <Link
                         to={`/cards?objective=${encodeURIComponent(w.id)}`}
                         aria-label={`Review cards for objective ${w.id}`}
-                        className="text-accent underline"
+                        className="inline-flex min-h-11 items-center text-accent underline"
                       >
                         Review cards
                       </Link>
@@ -312,7 +312,10 @@ export function HomePage({
         <Card className="flex items-center justify-between gap-3">
           <p className="text-sm text-text-muted">
             Set your exam date in{' '}
-            <Link to="/settings" className="text-accent underline">
+            <Link
+              to="/settings"
+              className="inline-flex min-h-11 items-center text-accent underline"
+            >
               Settings
             </Link>{' '}
             to get daily targets.

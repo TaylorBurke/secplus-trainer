@@ -34,12 +34,14 @@ export const pbqRegistry: PbqRegistry = {
     Renderer: LogAnalysisRenderer,
     score: scorers['log-analysis'],
     initialResponse: initialResponses['log-analysis'],
+    cramped: true,
   },
   'config-fill': {
     label: 'Config fill-in',
     Renderer: ConfigFillRenderer,
     score: scorers['config-fill'],
     initialResponse: initialResponses['config-fill'],
+    cramped: true,
   },
 }
 

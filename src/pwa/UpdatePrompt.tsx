@@ -10,7 +10,7 @@ export function UpdateBanner({ onReload, onDismiss }: UpdateBannerProps) {
   return (
     <div
       role="status"
-      className="fixed inset-x-4 bottom-20 z-20 mx-auto flex max-w-md items-center justify-between gap-3 rounded-lg border border-border bg-surface-raised p-3 text-sm text-text md:bottom-4"
+      className="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md items-center justify-between gap-3 rounded-lg border border-border bg-surface-raised p-3 text-sm text-text md:bottom-4"
     >
       <span>Update available.</span>
       <span className="flex gap-2">
