@@ -54,17 +54,17 @@
     "objective": "5.1",
     "stem": "In a centralized governance structure, who makes security decisions?",
     "options": [
-      "Each business unit decides independently for itself",
-      "Only external regulators, with no input from the company",
-      "Individual employees vote on each control",
-      "One body or team sets decisions for the whole organization"
+      "Each business unit sets its own controls, with a central team only offering advice",
+      "A committee of unit representatives drafts shared standards that each unit may adopt",
+      "External regulators set the controls, and the company applies them without internal decisions",
+      "One central body sets security decisions and policy for the whole organization"
     ],
     "answers": [3],
     "explanations": [
-      "That describes decentralized governance.",
-      "Regulators set external requirements but do not run the company's own governance structure.",
-      "Governance structures place authority in defined bodies, not in per-employee voting.",
-      "Centralized governance concentrates authority, which gives consistent policy across all units."
+      "Units deciding for themselves, with only advisory input from the center, is decentralized governance.",
+      "If units may choose whether to adopt the standards, authority still sits with each unit, so this is not centralized.",
+      "Regulators impose external requirements, but the company's own governance structure still decides how to meet them.",
+      "Correct. Centralized governance concentrates decision-making in one body, which gives consistent policy across all units."
     ],
     "difficulty": 1,
     "topics": ["Types of governance structures"]
@@ -142,19 +142,19 @@
   {
     "id": "q-5.1-012",
     "objective": "5.1",
-    "stem": "A US clinic that stores patient health records is building its security program. Which type of external consideration most directly requires safeguards for those records?",
+    "stem": "A US clinic that stores patient health records is building its security program. Which consideration most directly requires it to put safeguards on those records?",
     "options": [
-      "Internal budget cycle",
-      "Employee preference",
-      "Regulatory requirements",
-      "Hardware refresh schedule"
+      "Voluntary industry frameworks it may choose to adopt as good practice",
+      "Local building codes covering fire exits and occupancy limits",
+      "Regulatory requirements under national healthcare privacy law",
+      "Global privacy laws written to protect residents of other countries"
     ],
     "answers": [2],
     "explanations": [
-      "Budget is an internal factor and does not come from outside the organization.",
-      "Staff preferences are internal and do not carry legal force.",
-      "Healthcare privacy law such as HIPAA imposes legally enforceable safeguards on patient data.",
-      "Equipment planning is an internal operational matter."
+      "Frameworks the clinic adopts by choice can shape its program, but they do not legally require anything.",
+      "Building codes are local external requirements, but they govern the premises, not the protection of health records.",
+      "Correct. Healthcare privacy law such as HIPAA imposes legally enforceable safeguards on patient data.",
+      "Foreign privacy laws protect their own residents; they are not what obliges a US clinic to protect its local patients' records."
     ],
     "difficulty": 2,
     "topics": ["External considerations"]
@@ -162,19 +162,19 @@
   {
     "id": "q-5.1-013",
     "objective": "5.1",
-    "stem": "Which TWO of the following are external considerations that influence a company's security governance? (Choose two.)",
+    "stem": "A US company's governance committee lists the drivers for its next policy update. Which TWO are external considerations? (Choose two.)",
     "options": [
-      "A newly enacted national data-protection law",
-      "The IT department's annual hardware refresh cycle",
-      "A customer contract that requires alignment with ISO 27001",
-      "The executive team's internal bonus structure"
+      "A board decision to raise the company's risk appetite to enter new markets",
+      "The CISO's plan to consolidate security tooling under a single vendor",
+      "A state breach-notification law that now covers customers' biometric data",
+      "A cyber insurer's renewal condition requiring MFA on all remote access"
     ],
-    "answers": [0, 2],
+    "answers": [2, 3],
     "explanations": [
-      "Laws and regulations come from outside the organization and can compel policy changes.",
-      "This is an internal planning matter.",
-      "Contractual obligations to outside parties are external drivers of required controls.",
-      "This is an internal management decision, not an outside requirement."
+      "The board's own risk appetite is an internal governance decision, not a requirement imposed from outside.",
+      "Tool consolidation is an internal operational choice made by the company's own security leadership.",
+      "Correct. A state law is a local or regional external requirement that the company's policies must reflect.",
+      "Correct. A condition set by an outside party, such as an insurer, is an external driver of required controls."
     ],
     "difficulty": 2,
     "topics": ["External considerations"]

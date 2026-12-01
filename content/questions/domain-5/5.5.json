@@ -2,14 +2,19 @@
   {
     "id": "q-5.5-004",
     "objective": "5.5",
-    "stem": "During the early phase of a penetration test, the tester studies the target's public website, job postings, and third-party WHOIS and passive DNS data without sending any traffic to the target's systems. Which activity is this?",
-    "options": ["Active reconnaissance", "Exploitation", "Pivoting", "Passive reconnaissance"],
-    "answers": [3],
+    "stem": "During the early phase of a penetration test, the tester studies the target's public website, job postings, and third-party WHOIS and DNS records already published online, without sending any traffic to the target's systems. Which activity is this?",
+    "options": [
+      "Active reconnaissance",
+      "Pivoting",
+      "Passive reconnaissance",
+      "Vulnerability scanning"
+    ],
+    "answers": [2],
     "explanations": [
       "Active reconnaissance touches the target, for example with port scans, which the tester is not doing.",
-      "Exploitation means leveraging a vulnerability, which has not begun.",
       "Pivoting means using a compromised host to reach other systems, which requires a foothold first.",
-      "Gathering publicly available information without interacting with the target is passive reconnaissance."
+      "Correct. Gathering publicly available information without interacting with the target is passive reconnaissance.",
+      "Vulnerability scanning sends probes to the target's systems, and the tester is sending no traffic to them."
     ],
     "difficulty": 1,
     "topics": ["Penetration testing"]
@@ -74,17 +79,17 @@
     "objective": "5.5",
     "stem": "A company's internal audit department reports directly to the board's audit committee instead of to IT management. What is the MOST likely reason?",
     "options": [
-      "To give the department authority to change firewall rules",
-      "To avoid the need for external audits",
-      "To preserve independence and objectivity when reviewing IT controls",
-      "To speed up patch deployment"
+      "To give auditors authority to correct the IT control weaknesses they find",
+      "To satisfy the external auditor so that no separate external audit is needed",
+      "To keep the auditors independent and objective when reviewing IT controls",
+      "To speed remediation by having audit findings routed straight to engineers"
     ],
     "answers": [2],
     "explanations": [
-      "Auditors assess controls; they should not operate them.",
-      "Internal reporting lines do not remove external audit requirements.",
-      "Reporting outside the audited function reduces the risk of influence over findings.",
-      "Patching is an operational task, unrelated to the audit reporting line."
+      "Auditors assess controls; if they also fixed them, they would end up auditing their own work.",
+      "A reporting line inside the company does not replace external audits that regulators or customers require.",
+      "Correct. Reporting outside the audited function reduces the risk that IT management influences the findings.",
+      "The reporting line is about who receives and acts on audit results at the top, not about routing work to engineers."
     ],
     "difficulty": 2,
     "topics": ["Internal audits and assessments"]
@@ -96,15 +101,15 @@
     "options": [
       "An internal audit",
       "A self-assessment",
-      "A penetration test",
+      "A regulatory examination",
       "An external assessment"
     ],
     "answers": [3],
     "explanations": [
       "Internal audits are run by the organization's own staff.",
       "A self-assessment is performed by the supplier on itself.",
-      "Nothing in the scenario involves exploiting systems; it is a controls review.",
-      "The reviewers come from outside the supplier, so for the supplier it is an external assessment."
+      "The reviewers are a customer acting under a contract, not a regulator exercising legal authority.",
+      "Correct. The reviewers come from outside the supplier, so for the supplier it is an external assessment."
     ],
     "difficulty": 2,
     "topics": ["External audits and assessments"]
@@ -114,17 +119,17 @@
     "objective": "5.5",
     "stem": "A tester has been hired to assess a company's web application. What should the tester obtain FIRST?",
     "options": [
+      "Administrator credentials from a staff member so testing can begin",
+      "Verbal approval from the web team lead who maintains the application",
       "Written authorization that defines scope and rules of engagement",
-      "Administrator credentials from a staff member",
-      "A list of exploits for the application",
-      "A clean log of all systems"
+      "A list of known exploits matching the application's framework version"
     ],
-    "answers": [0],
+    "answers": [2],
     "explanations": [
-      "Testing without explicit permission is unauthorized and potentially illegal, so authorization comes first.",
-      "Credentials may be useful later, but permission and scope must be settled first.",
-      "Preparing tooling is premature before authorization exists.",
-      "Tampering with logs is not part of testing and would harm the engagement."
+      "Credentials may be supplied later in a known-environment test, but permission and scope must be settled first.",
+      "Verbal approval from a team lead leaves no record and may not come from someone with authority to approve testing.",
+      "Correct. Testing without explicit written permission is unauthorized and potentially illegal, so authorization comes first.",
+      "Preparing tooling is premature before authorization and scope exist."
     ],
     "difficulty": 2,
     "topics": ["Penetration testing"]
@@ -152,19 +157,19 @@
   {
     "id": "q-5.5-012",
     "objective": "5.5",
-    "stem": "A bank expects a regulator's on-site examination next quarter. Which activity would BEST help it find and fix gaps beforehand?",
+    "stem": "A bank expects a regulator's on-site examination of its full information security program next quarter. Which activity would BEST help it find and fix gaps beforehand?",
     "options": [
-      "Waiting for the examiner to report findings",
-      "An internal readiness audit against the regulator's requirements",
-      "Removing the controls that have findings",
-      "Asking the examiner to skip the scope"
+      "Wait for the examiner's report and then remediate whatever is found",
+      "Commission a penetration test of the internet-facing network perimeter",
+      "Ask the examiner to narrow the scope to areas that already passed",
+      "An internal readiness audit mapped to the regulator's requirements"
     ],
-    "answers": [1],
+    "answers": [3],
     "explanations": [
       "This leaves gaps uncorrected until the examination reveals them.",
-      "An internal audit lets the bank find and correct deficiencies before outside examiners arrive.",
-      "Removing controls would weaken security and hide nothing from an examiner.",
-      "Examination scope is set by the regulator, not the bank."
+      "A perimeter test finds some technical weaknesses but does not check the bank against everything the regulator will examine.",
+      "Examination scope is set by the regulator, not the bank.",
+      "Correct. An internal audit lets the bank find and correct deficiencies before outside examiners arrive."
     ],
     "difficulty": 2,
     "topics": ["Internal audits and assessments"]

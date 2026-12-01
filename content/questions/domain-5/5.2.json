@@ -68,8 +68,8 @@
     "explanations": [
       "Five is the number of years between events, not the yearly rate.",
       "An ARO of 1 would mean one event every year.",
-      "One event in five years is 1/5, or 0.2 occurrences per year.",
-      "This is not derived from the given interval."
+      "Correct. One event in five years is 1/5, or 0.2 occurrences per year.",
+      "20 is the yearly chance written as a percentage (20%); ARO is expressed as occurrences per year, so it is 0.2."
     ],
     "difficulty": 2,
     "topics": ["Risk analysis"]
@@ -78,11 +78,11 @@
     "id": "q-5.2-010",
     "objective": "5.2",
     "stem": "A single ransomware incident is expected to cost $40,000, and analysts expect about three such incidents per year. What is the annualized loss expectancy?",
-    "options": ["$43,000", "$120,000", "$13,333", "$40,000"],
+    "options": ["$12,000", "$120,000", "$13,333", "$40,000"],
     "answers": [1],
     "explanations": [
-      "Adding the values mixes dollars with a rate and is not the formula.",
-      "ALE equals SLE times ARO, which is $40,000 times 3.",
+      "This treats three incidents a year as an ARO of 0.3; the ARO is 3, so ALE = $40,000 x 3.",
+      "Correct. ALE equals SLE times ARO, which is $40,000 times 3.",
       "Dividing the loss by the rate inverts the relationship.",
       "That is only the single loss expectancy."
     ],
@@ -154,17 +154,17 @@
     "objective": "5.2",
     "stem": "What is a risk register?",
     "options": [
-      "A list of employees allowed to accept risk",
-      "A set of recovery time objectives for each system",
+      "A list of the managers authorized to sign risk acceptance forms for their departments",
+      "A table of recovery time and recovery point objectives for each critical system",
       "A maintained record of identified risks with owners, ratings and treatment status",
-      "A log of every security event from the SIEM"
+      "A searchable log of the security events collected and correlated by the SIEM"
     ],
     "answers": [2],
     "explanations": [
-      "It records risks, not authorization lists for staff.",
-      "RTOs come from business impact analysis, not the register itself.",
-      "The register is the central log used to track and manage risks over time.",
-      "That is an event log, not a record of risk entries."
+      "Who may accept risk is set by governance and delegation of authority; the register records the risks themselves.",
+      "RTOs and RPOs come from the business impact analysis, not the risk register.",
+      "Correct. The register is the central record used to track and manage risks over time.",
+      "A SIEM log records events as they happen, not assessed risks with owners and treatment plans."
     ],
     "difficulty": 1,
     "topics": ["Risk register"]
@@ -254,17 +254,17 @@
     "objective": "5.2",
     "stem": "A CISO prepares a quarterly briefing for the board. Which content BEST serves that audience?",
     "options": [
-      "Raw vulnerability scan output for every host",
-      "A concise summary of top risks, trends, owners and treatment progress in business terms",
-      "A full list of firewall rule changes",
-      "Only a statement that no incidents occurred"
+      "Detailed vulnerability scan results for every host, sorted by CVSS severity score",
+      "A short summary of top risks, trends and treatment progress in business terms",
+      "A complete change log of firewall rules and the engineers who approved each one",
+      "A count of this quarter's incidents, with a statement that none caused material loss"
     ],
     "answers": [1],
     "explanations": [
-      "Detailed technical data overwhelms executives and does not show business risk.",
-      "Boards need decision-ready information tied to business impact.",
-      "Operational change logs are not the board's concern.",
-      "A lack of incidents does not describe the risk position or treatment progress."
+      "Host-level technical data overwhelms a board and does not show business risk.",
+      "Correct. Boards need concise, decision-ready information tied to business impact.",
+      "Operational change logs are a management and audit concern, not board-level risk reporting.",
+      "Incident counts alone do not describe the risk position or whether treatment is on track."
     ],
     "difficulty": 3,
     "topics": ["Risk reporting"]
@@ -292,7 +292,7 @@
   {
     "id": "q-5.2-022",
     "objective": "5.2",
-    "stem": "A company replaces its yearly spreadsheet-based review with tooling that constantly feeds vulnerability and configuration telemetry into its risk ratings. Which type of risk assessment is this?",
+    "stem": "A company replaces its yearly spreadsheet-based review with tooling that updates its risk ratings automatically whenever new vulnerability or configuration data arrives. Which type of risk assessment is this?",
     "options": ["Recurring", "One-time", "Ad hoc", "Continuous"],
     "answers": [3],
     "explanations": [
