@@ -1,0 +1,252 @@
+[
+  {
+    "id": "q-5.4-004",
+    "objective": "5.4",
+    "stem": "Under GDPR-style privacy regulation, which role determines why and how personal data is processed?",
+    "options": ["Data processor", "Data controller", "Data custodian", "Data subject"],
+    "answers": [1],
+    "explanations": [
+      "A processor only handles data on the controller's instructions; it does not set the purposes.",
+      "The controller decides the purposes and means of processing, so it carries the main legal accountability.",
+      "A custodian implements storage and protection controls for data; it is an internal operational role, not the legal decision-maker.",
+      "The data subject is the individual the personal data is about, not the party processing it."
+    ],
+    "difficulty": 1,
+    "topics": ["Privacy"]
+  },
+  {
+    "id": "q-5.4-005",
+    "objective": "5.4",
+    "stem": "A cloud payroll provider processes employee records for client companies, strictly following each client's written instructions. Which privacy role does the provider hold?",
+    "options": ["Data controller", "Data subject", "Data processor", "Data steward"],
+    "answers": [2],
+    "explanations": [
+      "The client company decides why and how the data is used; the provider does not.",
+      "The data subjects are the employees whose records are processed, not the provider.",
+      "The provider processes personal data on behalf of the client and under its instructions, which defines a processor.",
+      "A steward is an internal role that manages data quality and policy inside an organization; it is not a legal role toward a client."
+    ],
+    "difficulty": 2,
+    "topics": ["Privacy"]
+  },
+  {
+    "id": "q-5.4-006",
+    "objective": "5.4",
+    "stem": "A regulator finds that a hospital repeatedly ignored required safeguards for patient records. Which outcome is the MOST direct consequence of that non-compliance finding?",
+    "options": [
+      "Administrative fines and a mandated corrective action plan",
+      "Automatic revocation of every staff member's account",
+      "Forced migration of all systems to a public cloud",
+      "Transfer of the hospital's domain name to the regulator"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Regulators typically respond to findings with monetary penalties and enforced remediation under oversight.",
+      "Regulators do not disable accounts; that is an internal operational decision.",
+      "No regulation prescribes a hosting change as a penalty.",
+      "Domain seizure is not a regulatory consequence for a compliance failure of this kind."
+    ],
+    "difficulty": 2,
+    "topics": ["Consequences of non-compliance"]
+  },
+  {
+    "id": "q-5.4-007",
+    "objective": "5.4",
+    "stem": "After confirming a personal data breach that puts EU residents at risk, which TWO actions does GDPR-style regulation expect? (Choose two.)",
+    "options": [
+      "Notify the supervisory authority, generally within 72 hours of becoming aware",
+      "Publish the full penetration test report on the company website",
+      "Notify affected individuals without undue delay when the risk to them is high",
+      "Notify the company's competitors about the incident"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Breach notification to the regulator within 72 hours is a core reporting duty, where feasible.",
+      "Publishing test results would aid attackers and is not required.",
+      "High-risk breaches must also be communicated to the people affected so they can protect themselves.",
+      "There is no duty to inform competitors."
+    ],
+    "difficulty": 2,
+    "topics": ["Compliance reporting", "Privacy"]
+  },
+  {
+    "id": "q-5.4-008",
+    "objective": "5.4",
+    "stem": "A company has signed a new supplier whose contract requires specific security controls. How should the company confirm over time that the supplier remains compliant?",
+    "options": [
+      "Rely on the questionnaire the supplier completed at signing",
+      "Perform ongoing monitoring: periodic reassessments, updated attestations and review of the supplier's audit reports",
+      "Trust the supplier's marketing materials about its security",
+      "Run an unannounced penetration test against the supplier's network"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A one-time snapshot says nothing about current control status.",
+      "Compliance must be re-verified continuously because supplier controls drift and change.",
+      "Marketing claims are not evidence of control effectiveness.",
+      "Testing a third party without permission is unauthorized and not a compliance-monitoring method."
+    ],
+    "difficulty": 2,
+    "topics": ["Compliance monitoring"]
+  },
+  {
+    "id": "q-5.4-009",
+    "objective": "5.4",
+    "stem": "A mobile app asks users for their full date of birth, but the only need is to confirm that they are over 18. Which privacy principle is BEST served by storing only an 'over 18' flag instead?",
+    "options": [
+      "Storage limitation",
+      "Purpose limitation",
+      "Data minimization",
+      "Pseudonymization"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Storage limitation concerns how long data is kept, not how much is collected.",
+      "Purpose limitation restricts reuse of data for other purposes; it does not reduce what is collected.",
+      "Collecting and keeping only the data actually needed for the purpose is data minimization.",
+      "Pseudonymization replaces identifiers but keeps the underlying data; the scenario removes data instead."
+    ],
+    "difficulty": 3,
+    "topics": ["Privacy"]
+  },
+  {
+    "id": "q-5.4-010",
+    "objective": "5.4",
+    "stem": "EU customers submit requests to a retailer. Which TWO requests can they lawfully expect the retailer to honor under GDPR-style rights? (Choose two.)",
+    "options": [
+      "Receive a copy of the personal data the retailer holds about them",
+      "Demand the retailer's internal vulnerability scan results",
+      "Have inaccurate personal data about them corrected",
+      "Require the retailer to publish its source code"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "The right of access lets individuals obtain their data.",
+      "Subjects have rights over their data, not over the company's security reports.",
+      "The right to rectification requires the controller to fix incorrect data.",
+      "No privacy right extends to source code disclosure."
+    ],
+    "difficulty": 2,
+    "topics": ["Privacy"]
+  },
+  {
+    "id": "q-5.4-011",
+    "objective": "5.4",
+    "stem": "Which consequence of non-compliance comes from a business relationship rather than from a regulator?",
+    "options": [
+      "A statutory fine",
+      "A government-imposed sanction",
+      "Criminal charges against executives",
+      "Loss of a customer contract that required a current compliance report"
+    ],
+    "answers": [3],
+    "explanations": [
+      "A fine is imposed by a regulator or authority, not by a contract partner.",
+      "Sanctions come from authorities.",
+      "Criminal charges are brought by the state.",
+      "Contracts often make a standard or report a condition, so losing it can end the business relationship."
+    ],
+    "difficulty": 1,
+    "topics": ["Consequences of non-compliance"]
+  },
+  {
+    "id": "q-5.4-012",
+    "objective": "5.4",
+    "stem": "The board wants a quarterly view of how well controls meet the required standard, including trends in exceptions and the status of remediation. Which deliverable BEST meets this need?",
+    "options": [
+      "A compliance report or dashboard summarizing control status, exceptions and remediation progress",
+      "Raw firewall log exports for the quarter",
+      "A list of unpatched vulnerabilities from a scanner",
+      "The technical report of a penetration test"
+    ],
+    "answers": [0],
+    "explanations": [
+      "This is the purpose of compliance reporting: a management-level view of status against requirements.",
+      "Raw logs are evidence, not a summary of compliance status.",
+      "This describes technical exposure, not compliance with a standard.",
+      "A test report covers exploitable weaknesses, not overall control compliance status."
+    ],
+    "difficulty": 3,
+    "topics": ["Compliance reporting"]
+  },
+  {
+    "id": "q-5.4-013",
+    "objective": "5.4",
+    "stem": "A software company must answer data subject requests but cannot say where customer personal data is stored. Which activity should be done FIRST?",
+    "options": [
+      "Encrypt all databases",
+      "Build a data inventory and map of where personal data is collected, stored and shared",
+      "Run a penetration test",
+      "Rewrite the privacy notice"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Encryption protects data but does not locate it or make requests answerable.",
+      "You cannot find, correct or delete data without knowing where it is; mapping comes first.",
+      "A test finds exploitable weaknesses, not where personal data lives.",
+      "The notice describes practices; it does not create the knowledge needed to honor requests."
+    ],
+    "difficulty": 2,
+    "topics": ["Privacy"]
+  },
+  {
+    "id": "q-5.4-014",
+    "objective": "5.4",
+    "stem": "A company lets its PCI DSS compliance lapse. No card data is stolen. Which statement is MOST accurate?",
+    "options": [
+      "No consequences can arise unless data is actually breached",
+      "Only the individual employees are liable",
+      "The company can still face penalties or higher fees, because non-compliance itself breaches its obligations",
+      "Consequences apply only if a regulator, not a card brand or acquirer, finds the lapse"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Penalties can follow the lapse itself, not only a breach.",
+      "The organization bound by the obligations is exposed, not just individual staff.",
+      "Obligations under a standard apply whether or not a breach occurs; the acquirer or card brands can still penalize the lapse.",
+      "Contractual enforcement via the acquirer and card brands is a normal route for PCI DSS."
+    ],
+    "difficulty": 3,
+    "topics": ["Consequences of non-compliance"]
+  },
+  {
+    "id": "q-5.4-015",
+    "objective": "5.4",
+    "stem": "Which activity is an example of compliance monitoring?",
+    "options": [
+      "Drafting a new data retention schedule",
+      "Buying additional endpoint licenses",
+      "Announcing a new brand identity",
+      "Regularly testing controls and tracking open findings through to remediation"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Writing policy is part of governance, not monitoring.",
+      "Procurement does not verify compliance.",
+      "This has no link to compliance activity.",
+      "Monitoring means checking on an ongoing basis that controls still meet requirements and findings get closed."
+    ],
+    "difficulty": 1,
+    "topics": ["Compliance monitoring"]
+  },
+  {
+    "id": "q-5.4-016",
+    "objective": "5.4",
+    "stem": "A website places non-essential tracking cookies on EU visitors as soon as the page loads. Which privacy requirement is MOST likely being violated?",
+    "options": [
+      "Obtaining informed consent before non-essential tracking",
+      "Encrypting the cookies at rest",
+      "Hosting the site only in the EU",
+      "Maintaining a DNS blocklist"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Consent-based privacy rules require users to agree before non-essential cookies are set.",
+      "Encryption of cookies is not what the rule requires; the issue is lack of consent.",
+      "Privacy rules govern the handling of data, not a specific hosting requirement for cookies.",
+      "A blocklist is a network control and unrelated to cookie consent."
+    ],
+    "difficulty": 2,
+    "topics": ["Privacy"]
+  }
+]

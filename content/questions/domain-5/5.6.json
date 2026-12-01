@@ -1,0 +1,257 @@
+[
+  {
+    "id": "q-5.6-004",
+    "objective": "5.6",
+    "stem": "Which is the MOST common sign of a phishing email?",
+    "options": [
+      "An urgent demand for action sent from a domain that does not match the claimed sender",
+      "A message from a colleague with your usual signature that follows up on a meeting held today",
+      "An automated receipt for a purchase you made",
+      "A newsletter you subscribed to"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Urgency and a mismatched sender domain are classic phishing indicators.",
+      "Context that matches a known event is not by itself suspicious.",
+      "An expected receipt matches an action you took.",
+      "Expected subscribed content is not a sign of phishing."
+    ],
+    "difficulty": 1,
+    "topics": ["Phishing awareness"]
+  },
+  {
+    "id": "q-5.6-005",
+    "objective": "5.6",
+    "stem": "An employee reports a suspicious email using the phishing report button. What should the security team do?",
+    "options": [
+      "Tell the employee to delete it and take no further action",
+      "Forward the email to all staff as an example",
+      "Disable the reporting employee's account",
+      "Analyze the message, then find and remove copies from other mailboxes and block the sender"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Other recipients may still receive or click it.",
+      "This could cause more people to open the malicious content.",
+      "Penalizing reporters discourages reporting and fixes nothing.",
+      "This confirms whether it is malicious and contains the spread to other recipients."
+    ],
+    "difficulty": 2,
+    "topics": ["Phishing awareness", "Reporting and monitoring"]
+  },
+  {
+    "id": "q-5.6-006",
+    "objective": "5.6",
+    "stem": "A well-meaning employee emails a customer spreadsheet to the wrong external recipient. How is this behavior best classified?",
+    "options": [
+      "Unintentional behavior",
+      "Risky behavior",
+      "Unexpected behavior",
+      "Malicious insider activity"
+    ],
+    "answers": [0],
+    "explanations": [
+      "The employee did not mean to cause harm and made an error, which makes it unintentional.",
+      "Risky behavior involves knowingly bypassing safe practices.",
+      "Unexpected behavior is out-of-pattern activity such as unusual hours or locations, not an honest error.",
+      "There is no intent to harm in the scenario."
+    ],
+    "difficulty": 2,
+    "topics": ["Anomalous behavior recognition"]
+  },
+  {
+    "id": "q-5.6-007",
+    "objective": "5.6",
+    "stem": "Which TWO observations should staff report to security as anomalous? (Choose two.)",
+    "options": [
+      "A caller claiming to be from IT asks you to read out your one-time MFA code",
+      "A notice on the intranet announces scheduled maintenance for Saturday",
+      "An unbadged stranger asks you to hold a secure door open",
+      "A managed software update prompt from the company's usual tool"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Legitimate IT will not ask for MFA codes; this is social engineering.",
+      "An announced, scheduled event is normal.",
+      "This is a tailgating attempt against physical controls.",
+      "This is expected behavior from a managed tool."
+    ],
+    "difficulty": 2,
+    "topics": ["Anomalous behavior recognition", "Reporting and monitoring"]
+  },
+  {
+    "id": "q-5.6-008",
+    "objective": "5.6",
+    "stem": "Which document sets out the expected behavior for using company systems and is usually acknowledged by employees during onboarding?",
+    "options": [
+      "Business impact analysis",
+      "Acceptable use policy",
+      "Service level agreement",
+      "Change management form"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A BIA assesses the effect of disruptions, not user behavior.",
+      "An AUP defines what users may and may not do with company resources.",
+      "An SLA defines service targets between a provider and customer.",
+      "A change form requests a system change; it does not set user expectations."
+    ],
+    "difficulty": 1,
+    "topics": ["User guidance and training"]
+  },
+  {
+    "id": "q-5.6-009",
+    "objective": "5.6",
+    "stem": "Finance staff are targets of invoice fraud, while developers risk leaking credentials into code repositories. How should the awareness program address this?",
+    "options": [
+      "Give everyone the same generic annual video",
+      "Train only the IT department",
+      "Add role-based modules tailored to the risks each group faces",
+      "Remove training and rely on filtering"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Generic content does not address distinct threats.",
+      "Other roles carry their own risks and need training.",
+      "Role-specific content makes training relevant and more likely to change behavior.",
+      "Technical filters help but do not replace trained users."
+    ],
+    "difficulty": 2,
+    "topics": ["Development", "User guidance and training"]
+  },
+  {
+    "id": "q-5.6-010",
+    "objective": "5.6",
+    "stem": "New employees join every month and threats keep changing. Which approach to executing an awareness program works BEST?",
+    "options": [
+      "One training session when the program launches",
+      "Training only after a breach occurs",
+      "A single poster in the break room",
+      "Onboarding training for new hires, recurring refreshers and timely updates on new threats"
+    ],
+    "answers": [3],
+    "explanations": [
+      "New hires and changing threats would be missed.",
+      "Waiting for an incident is reactive and costly.",
+      "A one-way passive message does not build skills.",
+      "This combines initial and recurring training with current topics."
+    ],
+    "difficulty": 2,
+    "topics": ["Execution"]
+  },
+  {
+    "id": "q-5.6-011",
+    "objective": "5.6",
+    "stem": "Which result BEST shows that awareness training is changing employee behavior?",
+    "options": [
+      "The click rate on simulated phishing falls while the report rate rises over successive campaigns",
+      "Ninety-nine percent of staff completed the course",
+      "Average quiz scores right after training",
+      "The number of hours of training delivered"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Falling clicks and rising reports show behavior change, not just participation.",
+      "Completion shows attendance, not behavior.",
+      "Quiz scores show short-term recall, not behavior in practice.",
+      "Hours of delivery measure effort, not outcomes."
+    ],
+    "difficulty": 3,
+    "topics": ["Execution", "Reporting and monitoring"]
+  },
+  {
+    "id": "q-5.6-012",
+    "objective": "5.6",
+    "stem": "Employees say they hide phishing clicks because past clickers were disciplined. Which change would BEST improve reporting?",
+    "options": [
+      "Increase penalties for clicking",
+      "Adopt a non-punitive reporting culture with an easy one-click report option",
+      "Stop running phishing simulations",
+      "Restrict reporting to managers only"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Harsher penalties push people to hide mistakes.",
+      "People report quickly when they will not be blamed and reporting is simple.",
+      "Simulations are useful; the problem is the culture around reporting.",
+      "Limiting who can report slows detection."
+    ],
+    "difficulty": 3,
+    "topics": ["Reporting and monitoring"]
+  },
+  {
+    "id": "q-5.6-013",
+    "objective": "5.6",
+    "stem": "A staff member notices a colleague with no business need repeatedly opening files from an unrelated project late at night. What should the staff member do?",
+    "options": [
+      "Confront the colleague directly and demand an explanation",
+      "Ignore it because it is not their job",
+      "Report it through the designated security or insider-threat channel",
+      "Post about it in a public chat room"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Confrontation may tip off a malicious insider or escalate.",
+      "Awareness programs expect staff to report anomalous behavior.",
+      "Reporting lets the right team investigate without confrontation.",
+      "Public discussion damages reputations and may compromise an investigation."
+    ],
+    "difficulty": 2,
+    "topics": ["Anomalous behavior recognition", "Reporting and monitoring"]
+  },
+  {
+    "id": "q-5.6-014",
+    "objective": "5.6",
+    "stem": "Remote employees work from cafes and home. Which TWO items should the awareness program tell them to follow? (Choose two.)",
+    "options": [
+      "Use the company VPN rather than open public Wi-Fi alone",
+      "Keep a copy of work files in a personal cloud account for backup",
+      "Keep the screen out of view of others and lock it when away",
+      "Let family members use the work laptop"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "A VPN protects traffic on untrusted networks.",
+      "Personal storage is unmanaged and risks data leakage.",
+      "Protecting the screen reduces shoulder surfing and unattended access.",
+      "Shared use of a managed device exposes company data."
+    ],
+    "difficulty": 2,
+    "topics": ["Development", "User guidance and training"]
+  },
+  {
+    "id": "q-5.6-015",
+    "objective": "5.6",
+    "stem": "An employee receives a text claiming a parcel could not be delivered and containing a link to 'reschedule'. What is this attack called?",
+    "options": ["Vishing", "Pharming", "Whaling", "Smishing"],
+    "answers": [3],
+    "explanations": [
+      "Vishing uses voice calls, not text messages.",
+      "Pharming redirects users to fake sites via DNS or host manipulation, not via an unsolicited text.",
+      "Whaling targets senior executives rather than the general public by text.",
+      "Smishing is phishing delivered by SMS text message."
+    ],
+    "difficulty": 1,
+    "topics": ["Phishing awareness"]
+  },
+  {
+    "id": "q-5.6-016",
+    "objective": "5.6",
+    "stem": "A finance clerk receives an urgent email from a lookalike of the CEO's address requesting a wire to a new vendor. Which awareness practice MOST directly prevents the loss?",
+    "options": [
+      "Verify the request with the CEO through a known, separate channel before paying",
+      "Reply to the email asking if the request is genuine",
+      "Check that the company logo is in the email",
+      "Report it only after the wire has been paid"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Out-of-band verification stops payment even if the email looks convincing.",
+      "The reply goes to the attacker, who will confirm it.",
+      "Logos are easily copied.",
+      "Reporting is good but must not wait until after payment."
+    ],
+    "difficulty": 3,
+    "topics": ["Phishing awareness", "User guidance and training"]
+  }
+]
