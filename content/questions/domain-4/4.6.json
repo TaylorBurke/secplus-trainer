@@ -1,0 +1,327 @@
+[
+  {
+    "id": "q-4.6-004",
+    "objective": "4.6",
+    "stem": "An audit finds that dozens of active accounts belong to contractors whose engagements ended months ago. Which process failed?",
+    "options": [
+      "Identity proofing, which verifies a person's identity at enrollment",
+      "Federation, which lets partners authenticate with their own identity provider",
+      "De-provisioning, which should disable or remove accounts promptly when access is no longer needed",
+      "Single sign-on, which reduces the number of logins"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Proofing happens before an account is created; it does not remove accounts later.",
+      "Federation extends authentication across organizations but is not the process that disables ended accounts.",
+      "Correct. Timely de-provisioning when a relationship ends prevents orphaned accounts that attackers can abuse.",
+      "SSO is about authentication convenience and does not remove accounts when engagements end."
+    ],
+    "difficulty": 2,
+    "topics": ["Provisioning and de-provisioning user accounts"]
+  },
+  {
+    "id": "q-4.6-005",
+    "objective": "4.6",
+    "stem": "A shared project folder gives the Contractors group Allow Modify and gives the Interns group an explicit Deny on Write. A user belongs to both groups. Under typical NTFS permission rules, what can the user do?",
+    "options": [
+      "Read the files but not write to them, because an explicit Deny overrides an Allow",
+      "Modify the files, because the more permissive group wins",
+      "Nothing at all, because conflicting entries cancel all access",
+      "Modify the files, because the most recently created group wins"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Correct. Allow permissions accumulate, but an explicit Deny takes precedence over any Allow.",
+      "Permissions are not decided by whichever is more permissive; an explicit Deny wins.",
+      "Conflicts do not cancel everything; the user keeps the permissions not denied, such as read.",
+      "Group creation order has no effect on permission evaluation."
+    ],
+    "difficulty": 3,
+    "topics": ["Permission assignments and implications"]
+  },
+  {
+    "id": "q-4.6-006",
+    "objective": "4.6",
+    "stem": "A bank lets applicants open accounts online. As part of enrollment, applicants upload a photo of a government ID and take a live selfie that is matched to the ID photo. What is this process called?",
+    "options": ["Federation", "Attestation", "Single sign-on", "Identity proofing"],
+    "answers": [3],
+    "explanations": [
+      "Federation lets one organization trust another's authentication; it does not verify an applicant's real-world identity.",
+      "Attestation is a review that confirms existing access is appropriate.",
+      "SSO lets users authenticate once for several systems and is unrelated to enrollment checks.",
+      "Correct. Identity proofing verifies that a person is who they claim to be before credentials are issued."
+    ],
+    "difficulty": 1,
+    "topics": ["Identity proofing"]
+  },
+  {
+    "id": "q-4.6-007",
+    "objective": "4.6",
+    "stem": "A photo-printing website wants to let users share pictures from their cloud storage account without ever handing the site their cloud storage password. Which standard is designed for this delegated access?",
+    "options": ["Kerberos", "OAuth 2.0", "RADIUS", "TACACS+"],
+    "answers": [1],
+    "explanations": [
+      "Kerberos issues tickets inside a single domain for authentication and is not a web delegation framework for third-party sites.",
+      "Correct. OAuth is an authorization framework that grants limited access through tokens without sharing credentials.",
+      "RADIUS provides centralized authentication for network access and does not delegate API access to third-party applications.",
+      "TACACS+ is used to authenticate and authorize administrators on network devices."
+    ],
+    "difficulty": 2,
+    "topics": ["Federation", "Interoperability"]
+  },
+  {
+    "id": "q-4.6-008",
+    "objective": "4.6",
+    "stem": "Which TWO are benefits of single sign-on for an organization? (Choose two.)",
+    "options": [
+      "Access can be centrally revoked and audited in one place",
+      "MFA is no longer needed because users sign in only once",
+      "A compromised credential can reach only one application",
+      "Users manage fewer passwords, reducing password fatigue and reuse"
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "Correct. Disabling the central identity cuts off access across connected applications and creates a consolidated audit trail.",
+      "SSO makes MFA at the single sign-on point even more important, since one credential now unlocks many systems.",
+      "The opposite is true: a compromised SSO credential may open every connected application.",
+      "Correct. One set of credentials for many applications means fewer passwords to remember or reuse."
+    ],
+    "difficulty": 2,
+    "topics": ["Single sign-on (SSO)"]
+  },
+  {
+    "id": "q-4.6-009",
+    "objective": "4.6",
+    "stem": "A company adopts a SaaS application from a vendor that uses a different identity platform from the company's own. Which choice BEST ensures employees can sign in with their existing corporate accounts?",
+    "options": [
+      "Create separate local accounts in the SaaS application for every employee",
+      "Share one administrator account among all employees",
+      "Require employees to email passwords to the vendor",
+      "Choose an application and identity provider that both support an open standard such as SAML or OpenID Connect"
+    ],
+    "answers": [3],
+    "explanations": [
+      "This duplicates identities and creates ongoing administration and de-provisioning risk instead of using existing accounts.",
+      "Sharing an account removes accountability and violates good identity practice.",
+      "Sending passwords by email is insecure and is not an interoperability mechanism.",
+      "Correct. Open standards allow different vendors' products to exchange authentication data, which is interoperability."
+    ],
+    "difficulty": 3,
+    "topics": ["Interoperability", "Federation"]
+  },
+  {
+    "id": "q-4.6-010",
+    "objective": "4.6",
+    "stem": "A government agency labels each document Secret or Top Secret and each user has a clearance level. A user may open a document only if their clearance meets or exceeds its label, and users cannot change these rules. Which access control model is this?",
+    "options": [
+      "Discretionary access control (DAC)",
+      "Mandatory access control (MAC)",
+      "Role-based access control (RBAC)",
+      "Attribute-based access control (ABAC)"
+    ],
+    "answers": [1],
+    "explanations": [
+      "In DAC the owner decides who gets access, which contradicts the rule that users cannot change it.",
+      "Correct. MAC enforces access using labels and clearances set by the system, not by the data owner.",
+      "RBAC grants access based on job role rather than clearance labels.",
+      "ABAC evaluates multiple attributes such as location and time against policy rather than fixed classification labels."
+    ],
+    "difficulty": 2,
+    "topics": ["Access controls"]
+  },
+  {
+    "id": "q-4.6-011",
+    "objective": "4.6",
+    "stem": "A hospital wants records readable only when the user is a doctor, is on the hospital network, and the request occurs during the doctor's scheduled shift. Which access control model BEST fits this policy?",
+    "options": [
+      "Role-based access control (RBAC) alone",
+      "Discretionary access control (DAC)",
+      "Mandatory access control (MAC)",
+      "Attribute-based access control (ABAC)"
+    ],
+    "answers": [3],
+    "explanations": [
+      "RBAC grants access by job role, but it does not natively evaluate location and time of each request.",
+      "DAC leaves access decisions to the data owner and does not evaluate such conditions automatically.",
+      "MAC relies on classification labels and clearances, not on role, location and time attributes.",
+      "Correct. ABAC evaluates multiple attributes, here role, location and time, to make each decision."
+    ],
+    "difficulty": 3,
+    "topics": ["Access controls"]
+  },
+  {
+    "id": "q-4.6-012",
+    "objective": "4.6",
+    "stem": "A company wants every member of the Accounts Payable team to receive the same set of permissions automatically when they join the team, and to lose them when they leave it. Which access control model supports this MOST directly?",
+    "options": [
+      "Role-based access control (RBAC)",
+      "Discretionary access control (DAC)",
+      "Mandatory access control (MAC)",
+      "Rule-based access control tied to the time of day"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Correct. RBAC ties permissions to job roles, so membership in the role grants and removes the access.",
+      "With DAC each owner assigns access individually, so there is no automatic grouping by job.",
+      "MAC uses labels and clearances instead of team membership.",
+      "Time-based rules limit when access is allowed but do not assign permissions by job function."
+    ],
+    "difficulty": 1,
+    "topics": ["Access controls", "Permission assignments and implications"]
+  },
+  {
+    "id": "q-4.6-013",
+    "objective": "4.6",
+    "stem": "Which TWO combinations represent true multifactor authentication? (Choose two.)",
+    "options": [
+      "A password and a code from a hardware token",
+      "A password and a PIN",
+      "A PIN and a fingerprint",
+      "A password and a security question"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Correct. This combines something you know with something you have.",
+      "Both are something you know, so this is not multifactor.",
+      "Correct. This combines something you know with something you are.",
+      "Both are knowledge factors, so this is two items of the same factor type, not multifactor."
+    ],
+    "difficulty": 2,
+    "topics": ["Multifactor authentication"]
+  },
+  {
+    "id": "q-4.6-014",
+    "objective": "4.6",
+    "stem": "Users of a company's push-based authenticator app begin reporting a flood of unexpected approval prompts at night, and one user eventually taps Approve to make them stop. Which change would BEST reduce the risk of this MFA fatigue attack?",
+    "options": [
+      "Increase the password minimum length",
+      "Require number matching or a phishing-resistant method such as FIDO2 security keys",
+      "Send the approval prompt by SMS instead",
+      "Disable MFA for accounts that report prompts"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A stronger password does not stop an attacker who already has the password from spamming prompts.",
+      "Correct. Number matching or FIDO2 forces the user to prove presence at the actual login, so blind approvals no longer succeed.",
+      "SMS prompts can be spammed or intercepted and are not more resistant to approval fatigue.",
+      "Removing MFA would eliminate the second factor entirely."
+    ],
+    "difficulty": 3,
+    "topics": ["Multifactor authentication"]
+  },
+  {
+    "id": "q-4.6-015",
+    "objective": "4.6",
+    "stem": "A security team is rewriting its password policy. Which TWO actions align MOST closely with modern NIST password guidance? (Choose two.)",
+    "options": [
+      "Check new passwords against lists of known breached or common passwords",
+      "Require a periodic change to a new password with one symbol replaced",
+      "Encourage long passphrases rather than requiring complex short passwords",
+      "Force every user to change their password every 30 days"
+    ],
+    "answers": [0, 2],
+    "explanations": [
+      "Correct. Screening against compromised and commonly used passwords is recommended by current guidance.",
+      "Predictable incremental changes are weak and are discouraged by current guidance.",
+      "Correct. Length contributes more to strength than forced character-class rules.",
+      "Current guidance recommends against forced periodic changes unless there is evidence of compromise."
+    ],
+    "difficulty": 2,
+    "topics": ["Password concepts"]
+  },
+  {
+    "id": "q-4.6-016",
+    "objective": "4.6",
+    "stem": "Security wants to stop users from cycling through a small set of passwords to get around a required change. Which pair of settings would BEST prevent this?",
+    "options": [
+      "Password history together with a minimum password age",
+      "Password expiration alone",
+      "Account lockout threshold",
+      "A hint stored in the profile"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Correct. History blocks reuse of recent passwords and minimum age stops users from changing repeatedly to return to an old one.",
+      "Expiration forces changes but does nothing to stop a user from reusing an earlier password.",
+      "Lockout limits guessing attempts and has no effect on password reuse.",
+      "Password hints weaken security and do not prevent password reuse."
+    ],
+    "difficulty": 2,
+    "topics": ["Password concepts"]
+  },
+  {
+    "id": "q-4.6-017",
+    "objective": "4.6",
+    "stem": "A database administrator needs elevated rights only to run a monthly maintenance job. The security team wants the rights to exist only for the duration of that job and then disappear automatically. Which PAM capability does this?",
+    "options": [
+      "A permanent membership in a domain administrators group",
+      "Password expiration after 90 days",
+      "Just-in-time permissions",
+      "A longer minimum password length"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Standing privileged membership leaves the rights in place all the time, the opposite of the requirement.",
+      "Expiration controls how long a password lasts and does not grant temporary elevation.",
+      "Correct. JIT access grants elevated rights on request for a limited time and then removes them.",
+      "Password length does not change when privileges exist."
+    ],
+    "difficulty": 2,
+    "topics": ["Privileged access management tools", "Permission assignments and implications"]
+  },
+  {
+    "id": "q-4.6-018",
+    "objective": "4.6",
+    "stem": "A company wants administrators to check out shared service account passwords from a protected store, have every privileged session recorded, and have the password rotated after each use. Which tool class provides these capabilities?",
+    "options": [
+      "A web application firewall",
+      "A network IDS",
+      "A privileged access management (PAM) solution with a password vault",
+      "A NetFlow collector"
+    ],
+    "answers": [2],
+    "explanations": [
+      "A WAF protects web applications from attacks and does not manage privileged credentials.",
+      "An IDS detects suspicious traffic and does not vault or rotate credentials.",
+      "Correct. PAM tools vault privileged credentials, record sessions and rotate passwords after checkout.",
+      "A flow collector reports on traffic volumes and does not handle privileged accounts."
+    ],
+    "difficulty": 1,
+    "topics": ["Privileged access management tools"]
+  },
+  {
+    "id": "q-4.6-019",
+    "objective": "4.6",
+    "stem": "An external auditor asks for evidence that managers regularly review who has access to the finance system and confirm each person still needs it. Which process produces this evidence?",
+    "options": [
+      "Identity proofing, in which applicants' identities are verified at enrollment",
+      "Attestation, in which managers formally certify that users' access is appropriate",
+      "Federation, in which partners authenticate with their own identity provider",
+      "Password expiration, in which credentials are changed on a schedule"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Proofing checks identity at account creation and is not a recurring review of existing access.",
+      "Correct. Access attestation (recertification) records that owners reviewed and approved each user's access.",
+      "Federation is a trust arrangement for authentication, not a periodic access review.",
+      "Expiration changes credentials but does not demonstrate that access is still justified."
+    ],
+    "difficulty": 1,
+    "topics": ["Attestation"]
+  },
+  {
+    "id": "q-4.6-020",
+    "objective": "4.6",
+    "stem": "In a federated sign-in, an employee authenticates at the company's identity provider and the partner's application receives an XML assertion confirming who the user is. Which standard is being used?",
+    "options": ["SAML", "LDAP", "RADIUS", "SNMP"],
+    "answers": [0],
+    "explanations": [
+      "Correct. SAML exchanges XML assertions between an identity provider and a service provider.",
+      "LDAP is a directory access protocol and does not issue assertions to a partner application.",
+      "RADIUS authenticates users and devices to network access equipment rather than passing XML assertions to web applications.",
+      "SNMP monitors and manages network devices and plays no role in sign-in."
+    ],
+    "difficulty": 1,
+    "topics": ["Federation", "Interoperability"]
+  }
+]

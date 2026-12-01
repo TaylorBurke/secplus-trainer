@@ -1,0 +1,327 @@
+[
+  {
+    "id": "q-4.5-004",
+    "objective": "4.5",
+    "stem": "A company hosts a customer web application. The perimeter firewall correctly allows TCP 443 to the web servers, yet attackers are exploiting SQL injection through that allowed port. Which additional control BEST addresses this?",
+    "options": [
+      "A stateless packet filter that blocks all traffic except TCP 443",
+      "A NAC solution on the data center switches",
+      "A web application firewall that inspects HTTP requests",
+      "A DNS filter on the corporate resolver"
+    ],
+    "answers": [2],
+    "explanations": [
+      "The only port in use is already allowed; port-based filtering cannot see malicious content inside HTTPS requests.",
+      "NAC controls which devices may join the network; it does not inspect web requests from customers.",
+      "Correct. A WAF understands application-layer content and can block injection patterns in traffic that a network firewall has already permitted.",
+      "DNS filtering blocks malicious domains; it does not inspect requests going to the company's own web servers."
+    ],
+    "difficulty": 3,
+    "topics": ["Firewall"]
+  },
+  {
+    "id": "q-4.5-005",
+    "objective": "4.5",
+    "stem": "An administrator builds an allow-list policy for a firewall protecting the DMZ. Rules are evaluated top to bottom and the first match applies. Which rule should be the LAST entry so that anything not explicitly permitted is dropped?",
+    "options": [
+      "Deny any source to any destination on any port",
+      "Permit any source to any destination on any port",
+      "Permit TCP 443 from any source to the web server",
+      "Log all traffic that matches a permit rule"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Correct. A final deny-all rule implements default deny: traffic that matched no earlier permit rule is dropped.",
+      "A final permit-all rule would allow everything that was not matched earlier, defeating the allow list.",
+      "This is a specific permit rule that belongs earlier in the list; it does not drop unmatched traffic.",
+      "Logging records traffic but does not itself block anything not permitted."
+    ],
+    "difficulty": 2,
+    "topics": ["Firewall"]
+  },
+  {
+    "id": "q-4.5-006",
+    "objective": "4.5",
+    "stem": "A security engineer wants to detect a previously unknown attack that has no published signature, accepting that more benign events may be flagged. Which detection method is MOST suitable?",
+    "options": [
+      "Anomaly-based detection that compares activity against a learned baseline",
+      "Signature-based detection using known exploit patterns",
+      "Hash matching against a list of known malicious files",
+      "Blocklist-based filtering of known malicious addresses"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Correct. Behavior baselines can reveal novel attacks without a signature, at the cost of more false positives.",
+      "Signatures only match attacks that have already been identified, so they miss a new attack.",
+      "Hash lists only identify files that are already known, not novel activity.",
+      "A blocklist only covers sources that have already been reported."
+    ],
+    "difficulty": 3,
+    "topics": ["IDS/IPS"]
+  },
+  {
+    "id": "q-4.5-007",
+    "objective": "4.5",
+    "stem": "A school wants to prevent students from reaching sites categorized as gambling or adult content and any site with a poor reputation score. Which control BEST fits?",
+    "options": [
+      "File integrity monitoring on the student laptops",
+      "Network access control on the wireless network",
+      "A DLP policy on outgoing email",
+      "A web filter using content categories and reputation data"
+    ],
+    "answers": [3],
+    "explanations": [
+      "FIM detects changes to files; it does not control which websites are reachable.",
+      "NAC decides which devices may connect, not which sites they may visit.",
+      "DLP watches for sensitive data leaving, not for categories of sites visited.",
+      "Correct. Web filters block access by URL category and reputation, which is exactly this requirement."
+    ],
+    "difficulty": 1,
+    "topics": ["Web filter"]
+  },
+  {
+    "id": "q-4.5-008",
+    "objective": "4.5",
+    "stem": "A company's sales staff travel constantly and rarely connect to the VPN, but their laptops must still follow the same URL-filtering policy as office users. Which approach BEST achieves this?",
+    "options": [
+      "A centralized proxy at headquarters only",
+      "An egress rule on the headquarters firewall",
+      "A larger log retention period on the SIEM",
+      "An agent-based web filter installed on each laptop"
+    ],
+    "answers": [3],
+    "explanations": [
+      "Traffic from laptops that never connect to the VPN would bypass the headquarters proxy.",
+      "The firewall only sees traffic that crosses headquarters, which these laptops never do.",
+      "Retaining more logs does not enforce any filtering policy.",
+      "Correct. An on-device agent enforces the policy wherever the laptop is, without depending on the corporate network path."
+    ],
+    "difficulty": 3,
+    "topics": ["Web filter"]
+  },
+  {
+    "id": "q-4.5-009",
+    "objective": "4.5",
+    "stem": "An administrator must enforce the same password length, screen-lock timeout and USB storage restriction on 800 domain-joined Windows computers. Which tool is the MOST efficient way to do this?",
+    "options": ["SELinux", "Group Policy", "File integrity monitoring", "A DNS sinkhole"],
+    "answers": [1],
+    "explanations": [
+      "SELinux is a Linux mandatory access control framework and does not manage Windows settings.",
+      "Correct. Group Policy centrally pushes security settings to all domain-joined Windows systems.",
+      "FIM detects changes to files; it does not enforce operating system settings.",
+      "A sinkhole redirects malicious domain lookups and has no role in endpoint configuration."
+    ],
+    "difficulty": 1,
+    "topics": ["Operating system security"]
+  },
+  {
+    "id": "q-4.5-010",
+    "objective": "4.5",
+    "stem": "A Linux administrator wants to confine a web server process so that even if it is compromised it can only touch the files and ports its policy explicitly allows, regardless of the file owner's permissions. Which feature provides this?",
+    "options": [
+      "Group Policy objects",
+      "SELinux operating in enforcing mode",
+      "Standard discretionary file permissions alone",
+      "Full-disk encryption"
+    ],
+    "answers": [1],
+    "explanations": [
+      "Group Policy is a Windows domain feature and does not exist on a standalone Linux host.",
+      "Correct. SELinux applies mandatory access control policies that confine processes to what the policy allows.",
+      "Owner-controlled permissions can be changed by the process's own user and do not confine a compromised process the way mandatory controls do.",
+      "Encryption protects data at rest; it does not restrict what a running process can access."
+    ],
+    "difficulty": 2,
+    "topics": ["Operating system security"]
+  },
+  {
+    "id": "q-4.5-011",
+    "objective": "4.5",
+    "stem": "An administrator must replace FTP with a secure file transfer method that runs over the same single TCP port used by SSH. Which should be used?",
+    "options": ["SFTP", "FTPS", "TFTP", "HTTP with basic authentication"],
+    "answers": [0],
+    "explanations": [
+      "Correct. SFTP runs as a subsystem of SSH and uses TCP 22.",
+      "FTPS wraps FTP in TLS and uses FTP's own control and data ports, not TCP 22.",
+      "TFTP is unauthenticated and unencrypted, and uses UDP 69.",
+      "HTTP uses TCP 80 and sends credentials in the clear unless wrapped in TLS."
+    ],
+    "difficulty": 1,
+    "topics": ["Implementation of secure protocols"]
+  },
+  {
+    "id": "q-4.5-012",
+    "objective": "4.5",
+    "stem": "Which TWO of these default ports carry traffic that is protected by TLS? (Choose two.)",
+    "options": ["TCP 143", "TCP 636", "TCP 443", "TCP 389"],
+    "answers": [1, 2],
+    "explanations": [
+      "IMAP on 143 is unencrypted by default; IMAPS uses 993.",
+      "Correct. LDAPS is LDAP protected by TLS.",
+      "Correct. HTTPS is HTTP protected by TLS.",
+      "LDAP on 389 is unencrypted by default, although it can be upgraded with StartTLS."
+    ],
+    "difficulty": 2,
+    "topics": ["Implementation of secure protocols"]
+  },
+  {
+    "id": "q-4.5-013",
+    "objective": "4.5",
+    "stem": "A company wants to block all of its devices, including printers and IoT sensors that cannot run agents, from resolving known malware and phishing domains. Which control is MOST suitable?",
+    "options": [
+      "An agent-based web filter",
+      "File integrity monitoring",
+      "A DLP rule on outbound email",
+      "DNS filtering at the organization's resolver"
+    ],
+    "answers": [3],
+    "explanations": [
+      "IoT devices and printers cannot run agents, so this would leave them uncovered.",
+      "FIM watches files for changes and does not control name resolution.",
+      "DLP on email is unrelated to name lookups from IoT devices.",
+      "Correct. Filtering at the resolver applies to every device that uses it, with no software installed on the device."
+    ],
+    "difficulty": 2,
+    "topics": ["DNS filtering"]
+  },
+  {
+    "id": "q-4.5-014",
+    "objective": "4.5",
+    "stem": "A company receives phishing emails carrying zero-day malicious attachments that signature-based antivirus does not recognize. Which email security capability would BEST help?",
+    "options": [
+      "Adding an SPF record for the company's domain",
+      "Tuning the SIEM to raise fewer alerts",
+      "A gateway that detonates attachments in a sandbox before delivery",
+      "Encrypting all email at rest"
+    ],
+    "answers": [2],
+    "explanations": [
+      "SPF helps stop spoofing of the company's domain; it does not inspect incoming attachments.",
+      "Tuning changes alerting volume and does not prevent malicious attachments reaching users.",
+      "Correct. Sandboxing observes the attachment's behavior and can block it even without a known signature.",
+      "Encryption at rest protects stored mail but does nothing against malicious attachments."
+    ],
+    "difficulty": 2,
+    "topics": ["Email security"]
+  },
+  {
+    "id": "q-4.5-015",
+    "objective": "4.5",
+    "stem": "An administrator needs to be alerted if a critical system binary or a configuration file on a server is modified unexpectedly. Which control BEST fits?",
+    "options": [
+      "Web filtering",
+      "DNS filtering",
+      "File integrity monitoring",
+      "Network access control"
+    ],
+    "answers": [2],
+    "explanations": [
+      "Web filters control which sites users can reach; they do not watch files.",
+      "DNS filtering blocks malicious domain lookups and does not detect file changes.",
+      "Correct. FIM compares files to a known-good baseline and alerts when they change.",
+      "NAC checks devices as they join the network, not file changes on a running server."
+    ],
+    "difficulty": 1,
+    "topics": ["File integrity monitoring"]
+  },
+  {
+    "id": "q-4.5-016",
+    "objective": "4.5",
+    "stem": "An unmanaged contractor laptop is plugged into a conference room wall jack. The organization wants it kept off the production VLAN unless its operating system is patched and its antimalware is running. Which solution does this?",
+    "options": [
+      "File integrity monitoring on the file servers",
+      "A WAF in front of the intranet site",
+      "Network access control with posture assessment",
+      "DNS filtering at the resolver"
+    ],
+    "answers": [2],
+    "explanations": [
+      "FIM watches server files and does not decide which devices may connect.",
+      "A WAF inspects web requests; it does not check the posture of devices connecting to the network.",
+      "Correct. NAC evaluates a device's health before granting access and can place failing devices in a restricted network.",
+      "DNS filtering blocks bad domains but cannot enforce patch or antimalware status on a connecting device."
+    ],
+    "difficulty": 2,
+    "topics": ["Network access control (NAC)"]
+  },
+  {
+    "id": "q-4.5-017",
+    "objective": "4.5",
+    "stem": "Which TWO functions are typical of a network access control (NAC) solution? (Choose two.)",
+    "options": [
+      "Authenticating devices at the port or wireless network, for example with 802.1X",
+      "Encrypting files on user laptops",
+      "Scanning email attachments for malware",
+      "Assessing a device's patch and antimalware status before it is granted access"
+    ],
+    "answers": [0, 3],
+    "explanations": [
+      "Correct. NAC commonly relies on 802.1X to authenticate before granting network access.",
+      "File encryption is a data protection control and is not provided by NAC.",
+      "That is an email gateway function, not a NAC function.",
+      "Correct. Posture assessment is a core NAC function."
+    ],
+    "difficulty": 2,
+    "topics": ["Network access control (NAC)"]
+  },
+  {
+    "id": "q-4.5-018",
+    "objective": "4.5",
+    "stem": "After a user opens a malicious document, the security team needs to see the process tree on the laptop, isolate it remotely, and kill the malicious process without visiting the user. Which solution provides this?",
+    "options": [
+      "A network-based IDS on a SPAN port",
+      "Endpoint detection and response (EDR)",
+      "A web application firewall",
+      "SNMP polling"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A network IDS sees traffic but cannot show the process tree or kill a process on the laptop.",
+      "Correct. EDR records detailed endpoint activity and lets responders contain and remediate hosts remotely.",
+      "A WAF protects web applications and has no visibility into laptop processes.",
+      "SNMP reports device status and counters but does not offer process-level response."
+    ],
+    "difficulty": 2,
+    "topics": ["Endpoint detection and response (EDR)/extended detection and response (XDR)"]
+  },
+  {
+    "id": "q-4.5-019",
+    "objective": "4.5",
+    "stem": "A security team currently uses EDR for laptops, a separate email gateway, a separate firewall and separate cloud tools. They want telemetry from all of these correlated in one platform to detect attacks spanning several areas. Which approach BEST describes this?",
+    "options": [
+      "Extended detection and response (XDR)",
+      "Endpoint detection and response (EDR) alone",
+      "File integrity monitoring",
+      "Network access control"
+    ],
+    "answers": [0],
+    "explanations": [
+      "Correct. XDR extends EDR by correlating telemetry across endpoints, email, network and cloud.",
+      "EDR focuses on endpoint telemetry and does not by itself correlate email, network and cloud sources.",
+      "FIM watches file changes and does not correlate multiple telemetry sources.",
+      "NAC governs device admission, not detection across multiple security tools."
+    ],
+    "difficulty": 3,
+    "topics": ["Endpoint detection and response (EDR)/extended detection and response (XDR)"]
+  },
+  {
+    "id": "q-4.5-020",
+    "objective": "4.5",
+    "stem": "A user's valid credentials are used at 3 a.m. from a country the user has never visited to download an unusually large number of files. No signature matched. Which capability would MOST likely flag this?",
+    "options": [
+      "A signature-based network IDS",
+      "User behavior analytics",
+      "Web filtering by category",
+      "File integrity monitoring"
+    ],
+    "answers": [1],
+    "explanations": [
+      "A signature has not matched; there is no known pattern to recognize in a login with valid credentials.",
+      "Correct. UBA compares activity to a user's normal baseline and flags deviations such as odd times, locations and data volumes.",
+      "Web filtering controls which sites are reachable and would not detect an unusual login pattern.",
+      "FIM detects file changes, and merely downloading files does not change them."
+    ],
+    "difficulty": 2,
+    "topics": ["User behavior analytics"]
+  }
+]
