@@ -47,7 +47,12 @@ export interface SelectOptions {
   length: number
   /** Attempt history; the store's `QuestionProgress` records fit. Defaults to none. */
   progress?: Iterable<ProgressLike>
-  /** Exam weights for `all` and `unseen`. Missing or empty means equal weights. */
+  /**
+   * Exam weights for `all` and `unseen`, as relative numbers (they need not
+   * sum to 100). Omitted or empty means equal weights. Otherwise every domain
+   * in the pool must have a positive weight, or selection throws: a domain
+   * missing from the weights would otherwise never be sampled.
+   */
   domains?: readonly DomainWeight[]
   rng: Rng
 }
@@ -166,21 +171,28 @@ function weightedSample(
     if (group) group.push(q)
     else groups.set(d, [q])
   }
-  const weights = new Map((domains ?? []).map((d) => [d.id, d.weight]))
-  const equal = weights.size === 0
   const quotas = apportion(
     length,
-    [...groups].map(([id, qs]) => ({
-      id,
-      weight: equal ? 1 : (weights.get(id) ?? 0),
-      available: qs.length,
-    })),
+    [...groups].map(([id, qs]) => ({ id, weight: weightFor(id, domains), available: qs.length })),
   )
   const picked: Question[] = []
   for (const [id, qs] of groups) {
     picked.push(...shuffle(qs, rng).slice(0, quotas.get(id) ?? 0))
   }
   return { questions: shuffle(picked, rng), poolSize: pool.length }
+}
+
+/** A domain's weight, or 1 for every domain when no weights are given. */
+function weightFor(domain: string, domains: readonly DomainWeight[] | undefined): number {
+  if (!domains || domains.length === 0) return 1
+  const weight = domains.find((d) => d.id === domain)?.weight
+  if (weight === undefined) {
+    throw new RangeError(`domain ${domain} has questions but no weight`)
+  }
+  if (!Number.isFinite(weight) || weight <= 0) {
+    throw new RangeError(`domain ${domain} has weight ${weight}; weights must be positive`)
+  }
+  return weight
 }
 
 export interface Bucket {
@@ -200,14 +212,28 @@ export interface Bucket {
  * contribute once every weighted bucket is exhausted. The result sums to
  * `min(total, sum of available)`. Remainder ties go to the larger weight, then
  * the lower ID, so the result is deterministic.
+ *
+ * Bad input is clamped rather than trusted: `total` and `available` are
+ * floored and treated as 0 when negative or not finite, and a weight that is
+ * negative or not finite counts as 0. Repeated bucket IDs throw.
  */
 export function apportion(total: number, buckets: readonly Bucket[]): Map<string, number> {
-  const alloc = new Map(buckets.map((b) => [b.id, 0]))
-  const capacity = buckets.reduce((sum, b) => sum + Math.max(0, b.available), 0)
-  let left = Math.max(0, Math.min(total, capacity))
+  const count = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0)
+  const valid = (w: number) => Number.isFinite(w) && w > 0
+  // Scale weights to at most 1 so huge ones can't overflow when summed.
+  const top = Math.max(0, ...buckets.map((b) => (valid(b.weight) ? b.weight : 0)))
+  const clean: Bucket[] = buckets.map((b) => ({
+    id: b.id,
+    weight: valid(b.weight) ? b.weight / top : 0,
+    available: count(b.available),
+  }))
+  const alloc = new Map(clean.map((b) => [b.id, 0]))
+  if (alloc.size !== clean.length) throw new RangeError('bucket IDs must be unique')
+  const capacity = clean.reduce((sum, b) => sum + b.available, 0)
+  let left = Math.min(count(total), capacity)
 
   while (left > 0) {
-    const active = buckets.filter((b) => (alloc.get(b.id) ?? 0) < b.available)
+    const active = clean.filter((b) => (alloc.get(b.id) ?? 0) < b.available)
     const weighted = active.filter((b) => b.weight > 0)
     const group = weighted.length > 0 ? weighted : active
     const weightOf = (b: Bucket) => (weighted.length > 0 ? b.weight : 1)
@@ -229,8 +255,9 @@ export function apportion(total: number, buckets: readonly Bucket[]): Map<string
     // Every share now fits, so floor + 1 never exceeds what a bucket has.
     const shares = group.map((b) => ({ b, q: quota(b) }))
     for (const { b, q } of shares) {
-      alloc.set(b.id, (alloc.get(b.id) ?? 0) + Math.floor(q))
-      left -= Math.floor(q)
+      const take = Math.min(Math.floor(q), left)
+      alloc.set(b.id, (alloc.get(b.id) ?? 0) + take)
+      left -= take
     }
     shares.sort(
       (x, y) =>

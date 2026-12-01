@@ -173,6 +173,13 @@ describe('summarize', () => {
     ])
   })
 
+  it('rounds the percentage half up (1 of 8 is 12.5%, shown as 13)', () => {
+    const qs = makeBank({ '1.1': 8 })
+    let s = buildSession({ questions: qs, filter: { kind: 'all' }, length: 8, rng: 1 })
+    for (let i = 0; i < 8; i++) s = answer(s, i === 0)
+    expect(summarize(s)).toMatchObject({ answered: 8, correct: 1, percent: 13 })
+  })
+
   it('counts only answered questions when the session ends early', () => {
     let s = build()
     s = answer(s, true)
