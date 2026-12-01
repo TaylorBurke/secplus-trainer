@@ -1,0 +1,46 @@
+{
+  "id": "c-acronyms-001",
+  "objective": "1.1",
+  "type": "match",
+  "prompt": "Drag each control to its category. One item fits nowhere.",
+  "payload": {
+    "items": [
+      {
+        "id": "lock",
+        "label": "Door lock"
+      },
+      {
+        "id": "fence",
+        "label": "Fence"
+      },
+      {
+        "id": "acl",
+        "label": "Access control list"
+      },
+      {
+        "id": "coffee",
+        "label": "Coffee machine"
+      }
+    ],
+    "targets": [
+      {
+        "id": "physical",
+        "label": "Physical"
+      },
+      {
+        "id": "technical",
+        "label": "Technical"
+      }
+    ],
+    "allowMultiplePerTarget": true
+  },
+  "solution": {
+    "placements": {
+      "lock": "physical",
+      "fence": "physical",
+      "acl": "technical",
+      "coffee": null
+    }
+  },
+  "explanation": "Locks and fences are physical; an ACL is technical; the coffee machine is not a control."
+}

@@ -6,6 +6,7 @@ import {
   MatchPbqSchema,
   OrderingPbqSchema,
   PbqSchema,
+  own,
   type Pbq,
 } from './schema'
 import { formatPath } from './validate'
@@ -25,6 +26,15 @@ describe('classifyPath', () => {
     'ignores %s',
     (path) => expect(classifyPath(path)).toBeNull(),
   )
+})
+
+describe('own', () => {
+  it('reads own keys only, never inherited ones', () => {
+    const record: Record<string, number> = { a: 1 }
+    expect(own(record, 'a')).toBe(1)
+    expect(own(record, 'constructor')).toBeUndefined()
+    expect(own(record, 'toString')).toBeUndefined()
+  })
 })
 
 describe('formatPath', () => {

@@ -30,12 +30,22 @@ export const PBQ_TYPES = ['match', 'ordering', 'log-analysis', 'config-fill'] as
 // ---------------------------------------------------------------------------
 
 const text = z.string().trim().min(1, 'must not be empty')
-const slug = z.string().regex(SLUG, 'must be lowercase kebab-case (a-z, 0-9, -)')
+const slug = z
+  .string()
+  .regex(SLUG, 'must be lowercase kebab-case (a-z, 0-9, -)')
+  // Names like "constructor" exist on every object, so lookups by ID would
+  // find them on objects that never set them.
+  .refine((s) => !(s in Object.prototype), 'is a reserved name')
 const objectiveId = z.string().regex(OBJECTIVE_ID, 'must look like "2.4"')
 
 /** Normalise text for duplicate checks: trim, collapse spaces, case-fold. */
 export function normaliseText(s: string): string {
   return s.trim().replace(/\s+/g, ' ').toLowerCase()
+}
+
+/** `obj[key]` if `obj` has that key itself, never one inherited from Object.prototype. */
+export function own<T>(obj: Record<string, T>, key: string): T | undefined {
+  return Object.hasOwn(obj, key) ? obj[key] : undefined
 }
 
 /** Indexes of entries that repeat an earlier entry, after `key` is applied. */
@@ -297,7 +307,7 @@ export const MatchPayloadSchema = z.strictObject({
 
 export const MatchSolutionSchema = z.strictObject({
   /** Every item ID mapped to its target ID, or `null` for a distractor. */
-  placements: z.record(z.string(), slug.nullable()),
+  placements: z.record(slug, slug.nullable()),
 })
 
 export const MatchPbqSchema = z
@@ -316,7 +326,7 @@ export const MatchPbqSchema = z
     const targetIds = new Set(targets.map((t) => t.id))
     const placements = p.solution.placements
     for (const id of itemIds) {
-      if (!(id in placements)) {
+      if (!Object.hasOwn(placements, id)) {
         ctx.addIssue({
           code: 'custom',
           path: ['solution', 'placements'],
@@ -454,7 +464,7 @@ export const LogAnalysisSolutionSchema = z.strictObject({
    * `multi`: option indexes. `lines`: 1-based line numbers.
    */
   answers: z.record(
-    z.string(),
+    slug,
     z.union([z.number().int().nonnegative(), z.array(z.number().int().nonnegative()).min(1)]),
   ),
 })
@@ -497,7 +507,7 @@ export const LogAnalysisPbqSchema = z
     questions.forEach((q, qi) => {
       const path = ['solution', 'answers', q.id]
       const add = (message: string) => ctx.addIssue({ code: 'custom', path, message })
-      const answer = answers[q.id]
+      const answer = own(answers, q.id)
       if (answer === undefined) {
         add(`question "${q.id}" has no answer`)
         return
@@ -577,7 +587,7 @@ export const ConfigFillPayloadSchema = z.strictObject({
 
 export const ConfigFillSolutionSchema = z.strictObject({
   /** Accepted values for each blank ID; any one of them scores. */
-  blanks: z.record(z.string(), z.array(text).min(1)),
+  blanks: z.record(slug, z.array(text).min(1)),
 })
 
 export const ConfigFillPbqSchema = z
@@ -644,7 +654,7 @@ export const ConfigFillPbqSchema = z
       ctx.addIssue({ code: 'custom', path: ['payload', 'rows'], message: 'has no blanks' })
     }
     for (const [blank, ci] of blankColumn) {
-      if (!(blank in blanks)) {
+      if (!Object.hasOwn(blanks, blank)) {
         ctx.addIssue({
           code: 'custom',
           path: ['solution', 'blanks'],
@@ -654,7 +664,7 @@ export const ConfigFillPbqSchema = z
       const options = columns[ci].options
       if (!options) continue
       const allowed = new Set(options)
-      blanks[blank]?.forEach((v, i) => {
+      own(blanks, blank)?.forEach((v, i) => {
         if (!allowed.has(v)) {
           ctx.addIssue({
             code: 'custom',

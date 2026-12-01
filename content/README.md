@@ -25,7 +25,7 @@ IDs are how progress is stored, so **never change or reuse an ID** once it is me
 | Card | `c-<deck>-<nnn>` | `c-ports-012` | The deck segment must equal the deck it is in |
 | PBQ | `pbq-<type>-<nnn>` | `pbq-log-analysis-003` | The type segment must equal its `type` |
 
-`<nnn>` is exactly three digits, numbered from `001` within its objective, deck or type. Take the next unused number; gaps are fine. Deck names and every ID inside a PBQ payload are lowercase kebab-case (`a-z`, `0-9`, `-`).
+`<nnn>` is exactly three digits, numbered from `001` within its objective, deck or type. Take the next unused number; gaps are fine. Deck names and every ID inside a PBQ payload are lowercase kebab-case (`a-z`, `0-9`, `-`), and may not be a name every JavaScript object already has, such as `constructor`.
 
 ## Objectives and topics
 

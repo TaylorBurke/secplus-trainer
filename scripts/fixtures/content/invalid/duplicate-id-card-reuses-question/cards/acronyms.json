@@ -1,0 +1,12 @@
+{
+  "deck": "acronyms",
+  "title": "Acronyms",
+  "cards": [
+    {
+      "id": "q-1.1-001",
+      "objective": "1.1",
+      "front": "MFA",
+      "back": "Multifactor authentication"
+    }
+  ]
+}

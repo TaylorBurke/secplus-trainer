@@ -1,0 +1,32 @@
+{
+  "id": "pbq-ordering-001",
+  "objective": "2.1",
+  "type": "ordering",
+  "prompt": "Pick and order the three steps for reviewing a new log source.",
+  "payload": {
+    "items": [
+      {
+        "id": "collect",
+        "label": "Collect the logs"
+      },
+      {
+        "id": "baseline",
+        "label": "Establish a baseline"
+      },
+      {
+        "id": "alert",
+        "label": "Alert on deviations"
+      },
+      {
+        "id": "ignore",
+        "label": "Ignore warnings"
+      }
+    ],
+    "pick": 2
+  },
+  "solution": {
+    "order": ["collect"]
+  },
+  "explanation": "You need data before a baseline, and a baseline before alerts.",
+  "topics": ["Log review"]
+}

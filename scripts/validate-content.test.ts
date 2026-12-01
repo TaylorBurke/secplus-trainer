@@ -16,8 +16,11 @@ function overlay(name: string): ContentFile[] {
   return [...files.values()]
 }
 
-/** Each invalid fixture and the one line (file, ID, reason) it must produce. */
-const CASES: Record<string, string> = {
+/**
+ * Each invalid fixture and the line (file, ID, reason) it must produce. An
+ * array lists several lines that must all appear.
+ */
+const CASES: Record<string, string | string[]> = {
   'unexpected-file': 'content/notes/todo.json  unexpected file',
   'question-unknown-key': 'content/questions/domain-1.json  q-1.1-001  Unrecognized key: "answer"',
   'question-missing-field': 'q-1.1-001  stem: Invalid input',
@@ -81,6 +84,45 @@ const CASES: Record<string, string> = {
   'config-column-without-options': 'column "src" has a blank but no options',
   'config-duplicate-blank': 'duplicate blank ID "web-action"',
   'config-no-blanks': 'payload.rows: has no blanks',
+  // IDs that exist on Object.prototype are rejected, and lookups by ID only
+  // see the object's own keys (so "constructor" is not found by accident).
+  'reserved-id-match': [
+    'payload.items[3].id: is a reserved name',
+    'solution.placements: item "constructor" has no placement',
+  ],
+  'reserved-id-analysis': [
+    'payload.questions[0].id: is a reserved name',
+    'solution.answers.constructor: question "constructor" has no answer',
+  ],
+  'reserved-id-config': [
+    'payload.rows[1].cells[2].blank: is a reserved name',
+    'blank "constructor" has no accepted values',
+  ],
+  'pbq-unknown-objective':
+    'content/pbqs/pbq-match-001.json  pbq-match-001  objective 9.9 is not in objectives.json',
+  'pbq-unknown-topic': 'pbq-ordering-001  topic "Firewalls" is not a topic of objective 2.1',
+  'card-unknown-topic': 'c-acronyms-001  topic "Firewalls" is not a topic of objective 1.1',
+  'duplicate-id-card-reuses-question':
+    'content/questions/domain-1.json  q-1.1-001  duplicate ID (first used in cards/acronyms.json)',
+  'duplicate-id-pbq-reuses-card':
+    'content/pbqs/c-acronyms-001.json  c-acronyms-001  duplicate ID (first used in cards/acronyms.json)',
+  // An invalid objectives.json is reported, and other files are still checked
+  // against the objectives that can be read from it.
+  'objectives-invalid-still-checks': [
+    'content/objectives.json  domains: domain weights sum to 90, expected 100',
+    'q-1.1-001  topic "Firewalls" is not a topic of objective 1.1',
+  ],
+  'objectives-unreadable': [
+    'content/objectives.json  domains: Invalid input',
+    'content/objectives.json  has no readable objectives, so objective and topic checks were skipped for 9 item(s)',
+  ],
+  'ordering-order-too-short': 'solution.order: Too small',
+  'ordering-pick-too-small': 'payload.pick: Too small',
+  'analysis-empty-exhibit': 'payload.exhibits[0].lines: Too small',
+  'config-one-option': 'payload.columns[2].options: Too small',
+  'objectives-weight-fraction': 'domains[0].weight: Invalid input: expected int',
+  'objectives-weight-zero': 'domains[0].weight: Too small',
+  'objectives-domain-id': 'domains[1].id: must be a single digit',
   'config-value-wrong-case':
     'solution.blanks.web-action[0]: "allow" is not an option in column "action"',
   'topic-wrong-case': 'q-1.1-001  topic "physical controls" is not a topic of objective 1.1',
@@ -106,10 +148,12 @@ describe('invalid content fixtures', () => {
 
   it.each(Object.entries(CASES))('%s', (name, expected) => {
     const lines = validateContent(overlay(name)).issues.map(formatIssue)
-    expect(
-      lines.some((l) => l.includes(expected)),
-      lines.join('\n'),
-    ).toBe(true)
+    for (const want of [expected].flat()) {
+      expect(
+        lines.some((l) => l.includes(want)),
+        `expected "${want}" in:\n${lines.join('\n')}`,
+      ).toBe(true)
+    }
   })
 })
 

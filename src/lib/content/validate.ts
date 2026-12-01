@@ -73,7 +73,8 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
   const issues: ContentIssue[] = []
   const items: Item[] = []
   const counts = { questions: 0, cards: 0, decks: 0, pbqs: 0 }
-  let objectives: ObjectivesFile | undefined
+  /** Topics per objective ID, from objectives.json (salvaged if it is invalid). */
+  let topicsByObjective: Map<string, Set<string>> | undefined
   let objectivesPresent = false
 
   const sorted = [...files].sort((a, b) => a.path.localeCompare(b.path))
@@ -97,8 +98,13 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
     switch (where.kind) {
       case 'objectives': {
         const r = ObjectivesFileSchema.safeParse(data)
-        if (r.success) objectives = r.data
-        else issues.push(...zodIssues(f.path, r.error, (rest) => ({ rest })))
+        if (r.success) {
+          topicsByObjective = objectiveTopics(r.data)
+        } else {
+          issues.push(...zodIssues(f.path, r.error, (rest) => ({ rest })))
+          // Keep checking the other files against whatever objectives are readable.
+          topicsByObjective = salvageObjectiveTopics(data)
+        }
         break
       }
 
@@ -207,13 +213,14 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
         message: `missing: ${checkable.length} item(s) reference objectives that cannot be checked`,
       })
     }
-  } else if (objectives) {
-    const topicsByObjective = new Map<string, Set<string>>()
-    for (const d of objectives.domains) {
-      for (const o of d.objectives) {
-        topicsByObjective.set(o.id, new Set(o.topics))
-      }
+  } else if (!topicsByObjective?.size) {
+    if (checkable.length > 0) {
+      issues.push({
+        file: 'objectives.json',
+        message: `has no readable objectives, so objective and topic checks were skipped for ${checkable.length} item(s)`,
+      })
     }
+  } else {
     for (const item of checkable) {
       const known = topicsByObjective.get(item.objective)
       if (!known) {
@@ -237,6 +244,38 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
   }
 
   return { issues, counts }
+}
+
+function objectiveTopics(file: ObjectivesFile): Map<string, Set<string>> {
+  const map = new Map<string, Set<string>>()
+  for (const d of file.domains) {
+    for (const o of d.objectives) map.set(o.id, new Set(o.topics))
+  }
+  return map
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+/**
+ * Best-effort objectives from an objectives.json that failed its schema: every
+ * objective with a string ID, and whichever of its topics are strings.
+ */
+function salvageObjectiveTopics(raw: unknown): Map<string, Set<string>> {
+  const map = new Map<string, Set<string>>()
+  const domains = isRecord(raw) && Array.isArray(raw.domains) ? raw.domains : []
+  for (const d of domains) {
+    const objectives = isRecord(d) && Array.isArray(d.objectives) ? d.objectives : []
+    for (const o of objectives) {
+      if (!isRecord(o) || typeof o.id !== 'string') continue
+      const topics = Array.isArray(o.topics) ? o.topics : []
+      map.set(
+        o.id,
+        new Set(topics.filter((t): t is string => typeof t === 'string').map((t) => t.trim())),
+      )
+    }
+  }
+  return map
 }
 
 /** One line per issue: `questions/d2.json  q-2.4-007  answers[0]: ...`. */
