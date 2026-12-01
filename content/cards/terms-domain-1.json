@@ -25,7 +25,7 @@
       "id": "c-terms-domain-1-003",
       "objective": "1.1",
       "front": "Technical versus operational controls: what distinguishes them?",
-      "back": "Technical controls are implemented by systems (firewall rules, encryption, ACLs, antivirus). Operational controls are carried out by people day to day (security guards, awareness training, change-handling procedures).",
+      "back": "Technical controls are implemented by systems (firewall rules, encryption, ACLs, antivirus). Operational controls are carried out by people day to day (log reviews, awareness training, change-handling procedures).",
       "topics": ["Control categories: technical", "Control categories: operational"]
     },
     {
