@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { IDBFactory } from 'fake-indexeddb'
 import type { ReactNode } from 'react'
-import { openProgressStore } from '../lib/store'
+import { migrations, openProgressStore, SCHEMA_VERSION } from '../lib/store'
 import {
   ProgressStoreProvider,
   useProgressList,
@@ -86,6 +86,46 @@ describe('progress hooks', () => {
   it('exposes the store for writes', async () => {
     const { result } = renderHook(() => useProgressStore(), { wrapper })
     await waitFor(() => expect(result.current.store).toBe(store))
+  })
+
+  it('unsubscribes on unmount', async () => {
+    const unsubscribe = vi.fn()
+    const subscribe = store.subscribe.bind(store)
+    vi.spyOn(store, 'subscribe').mockImplementation((listener) => {
+      const off = subscribe(listener)
+      return () => {
+        unsubscribe()
+        off()
+      }
+    })
+    const { result, unmount } = renderHook(() => useQuestionProgress('q-1'), { wrapper })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(store.subscribe).toHaveBeenCalledTimes(1)
+    unmount()
+    expect(unsubscribe).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports an error from useProgressStore when the store fails to open', async () => {
+    const failing = Promise.reject(new Error('no IndexedDB'))
+    failing.catch(() => {})
+    const { result } = renderHook(() => useProgressStore(), {
+      wrapper: ({ children }) => (
+        <ProgressStoreProvider store={failing}>{children}</ProgressStoreProvider>
+      ),
+    })
+    await waitFor(() => expect(result.current.error?.message).toBe('no IndexedDB'))
+    expect(result.current.store).toBeUndefined()
+  })
+
+  it('surfaces the reload error once the store is closed by an upgrade', async () => {
+    const { result } = renderHook(() => useSettings(), { wrapper })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    const upgraded = await openProgressStore({
+      dbName: 'hooks',
+      migrations: [...migrations, { version: SCHEMA_VERSION + 1, upgrade() {} }],
+    })
+    await waitFor(() => expect(result.current.error?.message).toMatch(/Reload the page/))
+    upgraded.close()
   })
 
   it('reports a store that fails to open', async () => {

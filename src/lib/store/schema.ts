@@ -92,6 +92,8 @@ export function upgradeExportRecords(
 export function openProgressDb(
   name: string = DEFAULT_DB_NAME,
   list: readonly Migration[] = migrations,
+  /** Called after the connection closes itself so another tab can upgrade the schema. */
+  onVersionChange?: () => void,
 ): Promise<ProgressDb> {
   const steps = [...list].sort((a, b) => a.version - b.version)
   const version = latestVersion(steps)
@@ -133,7 +135,10 @@ export function openProgressDb(
         throw failure
       }
       // Another tab wants a newer schema: step aside so its upgrade can run.
-      db.addEventListener('versionchange', () => db.close())
+      db.addEventListener('versionchange', () => {
+        db.close()
+        onVersionChange?.()
+      })
       return db
     },
     (err: unknown) => {

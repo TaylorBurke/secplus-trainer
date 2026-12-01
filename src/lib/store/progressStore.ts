@@ -1,4 +1,4 @@
-import { isNewer } from './merge'
+import { mergeRecord } from './merge'
 import {
   DEFAULT_DB_NAME,
   META_KEY,
@@ -38,12 +38,14 @@ export interface ProgressStoreOptions {
   now?: () => number
   /** Schema steps; tests pass extra ones to exercise upgrades. */
   migrations?: readonly Migration[]
+  /** Called once when the store closes, by `close()` or because another tab upgraded the schema. */
+  onClosed?: () => void
 }
 
 export interface MergeResult {
-  /** Remote records written because they were newer than the local copy. */
+  /** Remote records that changed the local copy (newer, or activity with new counts). */
   applied: number
-  /** Remote records ignored because the local copy was the same or newer. */
+  /** Remote records that left the local copy as it was. */
   skipped: number
 }
 
@@ -82,11 +84,16 @@ export interface ProgressStore {
   exportAll(): Promise<ProgressExport>
   /** Replaces all synced records with the blob's (backup restore). Meta is kept. */
   importAll(blob: unknown): Promise<void>
-  /** Writes each remote record only if it is newer than the local copy (per-item last write wins). */
+  /**
+   * Merges a remote blob item by item: `activity` takes the per-device union,
+   * every other store keeps whichever version is newer (last write wins).
+   */
   mergeRecords(remote: unknown): Promise<MergeResult>
 
   /** Called after every write, import and merge. Returns an unsubscribe function. */
   subscribe(listener: (change: StoreChange) => void): () => void
+  /** True once closed; every call then rejects with `ProgressStoreClosedError`. */
+  readonly closed: boolean
   close(): void
 }
 
@@ -125,23 +132,65 @@ function requireId(id: string): void {
     throw new TypeError('Record ID must be a non-empty string')
 }
 
+function requireFinite(name: string, value: number): void {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new RangeError(`${name} must be a finite number`)
+  }
+}
+
+/** Thrown by a store whose database connection has been closed. */
+export class ProgressStoreClosedError extends Error {
+  constructor(reason: 'closed' | 'versionchange') {
+    super(
+      reason === 'versionchange'
+        ? 'The progress store was closed because a newer version of the app opened it. Reload the page.'
+        : 'The progress store has been closed.',
+    )
+    this.name = 'ProgressStoreClosedError'
+  }
+}
+
 /** Opens a progress store backed by IndexedDB. */
 export async function openProgressStore(
   options: ProgressStoreOptions = {},
 ): Promise<ProgressStore> {
   const now = options.now ?? Date.now
-  const db: ProgressDb = await openProgressDb(
-    options.dbName ?? DEFAULT_DB_NAME,
-    options.migrations ?? defaultMigrations,
-  )
-  const meta = await db.get('meta', META_KEY)
-  if (!meta) throw new Error('Progress store meta record is missing')
-  const deviceId = meta.deviceId
+  const migrationList = options.migrations ?? defaultMigrations
   const listeners = new Set<(change: StoreChange) => void>()
+  let closedBy: 'closed' | 'versionchange' | undefined
 
   const emit = (change: StoreChange) => {
     for (const l of listeners) l(change)
   }
+
+  const markClosed = (reason: 'closed' | 'versionchange') => {
+    if (closedBy) return
+    closedBy = reason
+    if (reason === 'versionchange') {
+      // Let subscribers re-read, so they surface the "reload" error.
+      for (const store of SYNCED_STORES) emit({ store })
+    }
+    listeners.clear()
+    options.onClosed?.()
+  }
+
+  const db: ProgressDb = await openProgressDb(
+    options.dbName ?? DEFAULT_DB_NAME,
+    migrationList,
+    () => markClosed('versionchange'),
+  )
+  const meta = await db.get('meta', META_KEY)
+  if (!meta) {
+    db.close()
+    throw new Error('Progress store meta record is missing')
+  }
+  const deviceId = meta.deviceId
+
+  const assertOpen = () => {
+    if (closedBy) throw new ProgressStoreClosedError(closedBy)
+  }
+  const parse = (blob: unknown) =>
+    parseProgressExport(blob, { migrations: migrationList, now: now() })
 
   /**
    * Stamps a new version. `updatedAt` always moves past the previous version,
@@ -159,6 +208,7 @@ export async function openProgressStore(
     build: (prev: SyncedRecordMap[K] | undefined) => SyncedRecordMap[K],
   ): Promise<SyncedRecordMap[K]> {
     requireId(id)
+    assertOpen()
     const tx = db.transaction(store, 'readwrite')
     const prev = (await tx.store.get(id)) as SyncedRecordMap[K] | undefined
     const next = build(prev)
@@ -171,17 +221,24 @@ export async function openProgressStore(
   return {
     deviceId,
 
+    get closed() {
+      return closedBy !== undefined
+    },
+
     async get(store, id) {
+      assertOpen()
       return db.get(store, id) as never
     },
 
     async list(store) {
+      assertOpen()
       const all = (await db.getAll(store)) as SyncedRecordMap[typeof store][]
       return all.sort(byId)
     },
 
     async recordQuestionAttempt(id, { correct, at = now() }) {
       if (typeof correct !== 'boolean') throw new TypeError('correct must be a boolean')
+      requireFinite('at', at)
       return update('questionProgress', id, (prev) => ({
         id,
         attempts: appendCapped(prev?.attempts ?? [], { at, correct }, QUESTION_ATTEMPT_CAP),
@@ -196,6 +253,9 @@ export async function openProgressStore(
     },
 
     async recordPbqAttempt(id, { earned, possible, at = now() }) {
+      requireFinite('earned', earned)
+      requireFinite('possible', possible)
+      requireFinite('at', at)
       if (!(possible > 0) || !(earned >= 0) || earned > possible) {
         throw new RangeError('PBQ score needs possible > 0 and 0 <= earned <= possible')
       }
@@ -207,6 +267,7 @@ export async function openProgressStore(
     },
 
     async getSettings() {
+      assertOpen()
       return db.get('settings', SETTINGS_ID)
     },
 
@@ -222,7 +283,8 @@ export async function openProgressStore(
     },
 
     async recordActivity(kind, count = 1, at = now()) {
-      if (!Number.isFinite(count)) throw new RangeError('count must be a finite number')
+      requireFinite('count', count)
+      requireFinite('at', at)
       const date = localDateKey(at)
       return update('activity', date, (prev): ActivityRecord => {
         const mine = { ...(prev?.byDevice[deviceId] ?? emptyCounts()) }
@@ -232,12 +294,15 @@ export async function openProgressStore(
     },
 
     async getMeta() {
+      assertOpen()
       const m = await db.get('meta', META_KEY)
       if (!m) throw new Error('Progress store meta record is missing')
       return m
     },
 
     async setLastSyncAt(at) {
+      requireFinite('at', at)
+      assertOpen()
       const tx = db.transaction('meta', 'readwrite')
       const m = await tx.store.get(META_KEY)
       if (m) await tx.store.put({ ...m, lastSyncAt: at }, META_KEY)
@@ -246,6 +311,7 @@ export async function openProgressStore(
     },
 
     async exportAll() {
+      assertOpen()
       const tx = db.transaction(SYNCED_STORES as SyncedStoreName[], 'readonly')
       const records = {} as Record<SyncedStoreName, unknown[]>
       for (const store of SYNCED_STORES) {
@@ -262,7 +328,8 @@ export async function openProgressStore(
     },
 
     async importAll(blob) {
-      const { records } = parseProgressExport(blob, options.migrations ?? defaultMigrations)
+      const { records } = parse(blob)
+      assertOpen()
       const tx = db.transaction(SYNCED_STORES as SyncedStoreName[], 'readwrite')
       for (const store of SYNCED_STORES) {
         const os = tx.objectStore(store)
@@ -274,16 +341,18 @@ export async function openProgressStore(
     },
 
     async mergeRecords(remote) {
-      const { records } = parseProgressExport(remote, options.migrations ?? defaultMigrations)
+      const { records } = parse(remote)
+      assertOpen()
       const tx = db.transaction(SYNCED_STORES as SyncedStoreName[], 'readwrite')
       const result: MergeResult = { applied: 0, skipped: 0 }
       const touched = new Set<SyncedStoreName>()
       for (const store of SYNCED_STORES) {
         const os = tx.objectStore(store)
         for (const r of records[store]) {
-          const local = await os.get(r.id)
-          if (isNewer(r, local)) {
-            await os.put(r as never)
+          const local = (await os.get(r.id)) as typeof r | undefined
+          const next = mergeRecord(store, local, r)
+          if (next) {
+            await os.put(next as never)
             result.applied++
             touched.add(store)
           } else {
@@ -302,19 +371,30 @@ export async function openProgressStore(
     },
 
     close() {
-      listeners.clear()
       db.close()
+      markClosed('closed')
     },
   }
 }
 
 let shared: Promise<ProgressStore> | undefined
 
-/** The app-wide store on the default database, opened once on first use. */
+/**
+ * The app-wide store on the default database, opened on first use. A failed
+ * open is not cached, and once the store closes (for example because another
+ * tab upgraded the schema) the next call opens a fresh one.
+ */
 export function getProgressStore(): Promise<ProgressStore> {
-  shared ??= openProgressStore().catch((err: unknown) => {
-    shared = undefined
-    throw err
-  })
+  if (!shared) {
+    const opening: Promise<ProgressStore> = openProgressStore({
+      onClosed: () => {
+        if (shared === opening) shared = undefined
+      },
+    }).catch((err: unknown) => {
+      if (shared === opening) shared = undefined
+      throw err
+    })
+    shared = opening
+  }
   return shared
 }

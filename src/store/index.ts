@@ -8,6 +8,7 @@ export {
   localDateKey,
   parseProgressExport,
   ProgressImportError,
+  ProgressStoreClosedError,
   EXPORT_FORMAT,
   PBQ_ATTEMPT_CAP,
   QUESTION_ATTEMPT_CAP,

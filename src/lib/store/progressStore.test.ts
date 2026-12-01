@@ -1,12 +1,14 @@
 import { IDBFactory } from 'fake-indexeddb'
+import { openDB } from 'idb'
 import {
   activityTotals,
   getProgressStore,
   localDateKey,
   openProgressStore,
+  ProgressStoreClosedError,
   type ProgressStore,
 } from './progressStore'
-import { migrations, SCHEMA_VERSION, type Migration } from './schema'
+import { DEFAULT_DB_NAME, migrations, SCHEMA_VERSION, type Migration } from './schema'
 import {
   EXPORT_FORMAT,
   PBQ_ATTEMPT_CAP,
@@ -473,5 +475,128 @@ describe('getProgressStore', () => {
     const first = getProgressStore()
     expect(getProgressStore()).toBe(first)
     open.push(await first)
+  })
+
+  it('retries after a failed open', async () => {
+    // A database already at a newer schema can't be opened by this version.
+    const newer = await openProgressStore({
+      dbName: DEFAULT_DB_NAME,
+      migrations: [...migrations, { version: SCHEMA_VERSION + 1, upgrade() {} }],
+    })
+    newer.close()
+    const failed = getProgressStore()
+    await expect(failed).rejects.toThrow()
+
+    globalThis.indexedDB = new IDBFactory()
+    const retry = getProgressStore()
+    expect(retry).not.toBe(failed)
+    open.push(await retry)
+  })
+
+  it('opens a fresh store after the shared one closes', async () => {
+    const first = await getProgressStore()
+    first.close()
+    const second = await getProgressStore()
+    open.push(second)
+    expect(second).not.toBe(first)
+    expect(second.closed).toBe(false)
+  })
+})
+
+describe('closing', () => {
+  it('fails every call on a closed store', async () => {
+    const { store } = await makeStore()
+    store.close()
+    expect(store.closed).toBe(true)
+    await expect(store.get('settings', 'settings')).rejects.toThrow(ProgressStoreClosedError)
+    await expect(store.recordQuestionAttempt('q', { correct: true })).rejects.toThrow(
+      ProgressStoreClosedError,
+    )
+    await expect(store.exportAll()).rejects.toThrow(ProgressStoreClosedError)
+  })
+
+  it('closes itself and asks for a reload when another tab upgrades the schema', async () => {
+    const onClosed = vi.fn()
+    const old = await openProgressStore({ dbName: 'vc', onClosed })
+    open.push(old)
+    const changes: StoreChange[] = []
+    old.subscribe((c) => changes.push(c))
+
+    const upgraded = await openProgressStore({
+      dbName: 'vc',
+      migrations: [...migrations, { version: SCHEMA_VERSION + 1, upgrade() {} }],
+    })
+    open.push(upgraded)
+
+    expect(old.closed).toBe(true)
+    expect(onClosed).toHaveBeenCalledTimes(1)
+    expect(changes.map((c) => c.store)).toContain('questionProgress')
+    await expect(old.list('questionProgress')).rejects.toThrow(/Reload the page/)
+  })
+
+  it('closes the database when meta is missing', async () => {
+    // A database at the current version with no meta record.
+    const raw = await openDB('no-meta', SCHEMA_VERSION, {
+      upgrade(db) {
+        db.createObjectStore('meta')
+      },
+    })
+    raw.close()
+    const onClosed = vi.fn()
+    await expect(openProgressStore({ dbName: 'no-meta', onClosed })).rejects.toThrow(/meta/)
+
+    // A connection left open would receive this upgrade's versionchange event.
+    const next = await openDB('no-meta', SCHEMA_VERSION + 1)
+    next.close()
+    expect(onClosed).not.toHaveBeenCalled()
+  })
+})
+
+describe('input checks', () => {
+  it('rejects non-finite numbers', async () => {
+    const { store } = await makeStore()
+    for (const bad of [NaN, Infinity, -Infinity]) {
+      await expect(store.recordActivity('cards', bad)).rejects.toThrow(RangeError)
+      await expect(store.recordActivity('cards', 1, bad)).rejects.toThrow(RangeError)
+      await expect(store.recordQuestionAttempt('q', { correct: true, at: bad })).rejects.toThrow(
+        RangeError,
+      )
+      await expect(store.recordPbqAttempt('p', { earned: bad, possible: 4 })).rejects.toThrow(
+        RangeError,
+      )
+      await expect(store.recordPbqAttempt('p', { earned: 1, possible: bad })).rejects.toThrow(
+        RangeError,
+      )
+      await expect(store.setLastSyncAt(bad)).rejects.toThrow(RangeError)
+    }
+    expect(await store.list('activity')).toEqual([])
+  })
+})
+
+describe('activity sync', () => {
+  it('keeps both tallies when two devices study the same day', async () => {
+    const { store: a } = await makeStore('a', 1_000)
+    const { store: b } = await makeStore('b', 2_000)
+    const today = new Date(2026, 0, 5, 12).getTime()
+    await a.recordActivity('questions', 5, today)
+    await b.recordActivity('questions', 3, today)
+    await b.recordActivity('cards', 7, today)
+
+    await a.mergeRecords(await b.exportAll())
+    await b.mergeRecords(await a.exportAll())
+
+    const dayA = await a.get('activity', '2026-01-05')
+    expect(dayA).toEqual(await b.get('activity', '2026-01-05'))
+    expect(dayA?.byDevice).toEqual({
+      [a.deviceId]: { questions: 5, cards: 0, pbqs: 0 },
+      [b.deviceId]: { questions: 3, cards: 7, pbqs: 0 },
+    })
+    expect(activityTotals(dayA)).toEqual({ questions: 8, cards: 7, pbqs: 0 })
+
+    // A keeps studying; the merged record still grows only A's entry.
+    await a.recordActivity('questions', 1, today)
+    expect(await b.mergeRecords(await a.exportAll())).toMatchObject({ applied: 1 })
+    expect(activityTotals(await b.get('activity', '2026-01-05')).questions).toBe(9)
+    expect(await a.mergeRecords(await b.exportAll())).toMatchObject({ applied: 0 })
   })
 })
