@@ -282,6 +282,15 @@ describe('useReadiness', () => {
     expect(result.current.data!.overall.mastery).toBeCloseTo(0.4 + 0.6 * 1)
   })
 
+  it('uses the current time when no clock is given', async () => {
+    const { result } = renderHook(() => useReadiness(content), { wrapper })
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    await act(() => store.answerQuestion('q-1.1-001', { correct: true }))
+    await waitFor(() => expect(result.current.data!.overall.mastery).toBeGreaterThan(0))
+    expect(Number.isFinite(result.current.data!.overall.mastery)).toBe(true)
+    expect(result.current.data!.byObjective.get('1.1')!.practice.coverageFactor).toBe(1)
+  })
+
   it('passes on an error from reading progress', async () => {
     vi.spyOn(store, 'list').mockRejectedValue(new Error('read failed'))
     const { result } = renderHook(() => useReadiness(content, options), { wrapper })

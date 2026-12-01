@@ -71,7 +71,7 @@ mastery = practice                                          if the objective has
         = (1 - cardWeight) * practice + cardWeight * retention
 ```
 
-Cards alone can reach at most `cardWeight`: recalling terms is not the same as answering exam-style questions. An objective with no questions, PBQs or cards scores 0.
+Cards alone can reach at most `cardWeight`: recalling terms is not the same as answering exam-style questions. The other side of this: every objective in the current content has cards, so perfect quizzes with full coverage but no card reviews top out at `1 - cardWeight` (80). Set `cardWeight` to 0 to make readiness practice-only. An objective with no questions, PBQs or cards scores 0.
 
 ### Evidence, band and confidence
 
@@ -122,4 +122,4 @@ Objective 2.4 has 28 questions and 30 cards. You have answered 20 of the questio
 - mastery = 0.8 * 0.8 + 0.2 * 0.5 = 0.74
 - With one or two answers per question, evidence is about 30, so halfWidth = 1.645 * 0.5 / sqrt(31) = 0.15. The band is 0.59 to 0.89, and confidence is high.
 
-If you then stop for two months, freshness is 0.5 ^ ((60 - 7) / 30) = 0.29. Coverage falls to 0.21 and coverageFactor to 0.34, so practice drops to 0.27. Evidence falls to about 9, so confidence becomes medium.
+If you then stop for two months, freshness is 0.5 ^ ((60 - 7) / 30) = 0.29. Coverage falls to 0.21 and coverageFactor to 0.35, so practice drops to 0.28. Evidence falls to about 9, so confidence becomes medium.

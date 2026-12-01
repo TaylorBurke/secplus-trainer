@@ -318,7 +318,10 @@ export function buildReadiness(input: ReadinessInput): Readiness {
   const cardR = new Map<string, number>()
   for (const r of input.cardProgress ?? []) {
     const s = parseReviewedState(r.fsrs)
-    if (s) cardR.set(r.id, retrievability(s, Math.max(now, s.lastReview ?? 0)))
+    if (!s) continue
+    const r0 = retrievability(s, Math.max(now, s.lastReview ?? 0))
+    // A degenerate synced state (e.g. stability 0) must not turn everything into NaN.
+    cardR.set(r.id, Number.isFinite(r0) ? clamp01(r0) : 0)
   }
 
   // Tally per objective.

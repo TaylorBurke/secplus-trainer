@@ -334,6 +334,26 @@ describe('buildReadiness', () => {
     expect(r.byObjective.get('1.1')!.practice.accuracy).toBeCloseTo(0.5)
   })
 
+  it('tops out at 1 - cardWeight from perfect quizzes when cards exist but are never reviewed', () => {
+    const r = build({ questionProgress: answerAll(QUESTIONS, '.....') })
+    expect(r.overall.mastery).toBeCloseTo(1 - READINESS_PARAMS.cardWeight, 5)
+    expect(r.overall.confidence).toBe('high')
+  })
+
+  it('counts a degenerate card state (stability 0) as 0, never NaN', () => {
+    const s = review(undefined, 'good', NOW - 3 * DAY)
+    const r = build({
+      questionProgress: answerAll(QUESTIONS, '.'),
+      cardProgress: CARDS.map((c) => ({ id: c.id, fsrs: { ...s, stability: 0 } })),
+    })
+    for (const o of r.byObjective.values()) {
+      expect(Number.isFinite(o.cards.retrievability)).toBe(true)
+      expect(Number.isFinite(o.mastery)).toBe(true)
+    }
+    expect(Number.isFinite(r.overall.mastery)).toBe(true)
+    expect(Number.isFinite(r.overall.band.low)).toBe(true)
+  })
+
   it('ignores progress for items not in the content, and malformed card state', () => {
     const r = build({
       questionProgress: [answered('q-removed', '.....')],
