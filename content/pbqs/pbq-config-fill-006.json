@@ -1,0 +1,89 @@
+{
+  "id": "pbq-config-fill-006",
+  "objective": "2.5",
+  "type": "config-fill",
+  "topics": [
+    "Segmentation",
+    "Application allow list",
+    "Isolation",
+    "Patching",
+    "Encryption",
+    "Decommissioning"
+  ],
+  "prompt": "Complete the mitigation plan. For each situation, choose the mitigation technique that most directly addresses it. Each technique is used at most once.",
+  "payload": {
+    "scenario": "The security team at example.com is recording how it will reduce risk in six different situations.",
+    "columns": [
+      { "id": "situation", "label": "Situation" },
+      {
+        "id": "technique",
+        "label": "Mitigation technique",
+        "options": [
+          "Segmentation",
+          "Application allow list",
+          "Isolation",
+          "Patching",
+          "Encryption",
+          "Decommissioning",
+          "Least privilege",
+          "Configuration enforcement"
+        ]
+      }
+    ],
+    "rows": [
+      {
+        "id": "payments",
+        "cells": [
+          "The card-processing servers are placed in their own network zone, and a firewall controls all traffic between that zone and the office LAN",
+          { "blank": "payments" }
+        ]
+      },
+      {
+        "id": "kiosk",
+        "cells": [
+          "Lobby kiosks may run only the three approved programs, and everything else is blocked from executing",
+          { "blank": "kiosk" }
+        ]
+      },
+      {
+        "id": "infected",
+        "cells": [
+          "A workstation showing signs of malware is taken off the production network into a quarantined environment so that it cannot talk to other hosts",
+          { "blank": "infected" }
+        ]
+      },
+      {
+        "id": "vendor-fix",
+        "cells": [
+          "The vendor has released an update that closes a known remote code execution flaw in the web server software, and it is installed",
+          { "blank": "vendor-fix" }
+        ]
+      },
+      {
+        "id": "laptops",
+        "cells": [
+          "Laptop drives are protected so that the data stays unreadable if a device is stolen",
+          { "blank": "laptops" }
+        ]
+      },
+      {
+        "id": "old-server",
+        "cells": [
+          "An unused file server is wiped, its accounts and DNS records are removed and it is taken off the asset inventory",
+          { "blank": "old-server" }
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "blanks": {
+      "payments": ["Segmentation"],
+      "kiosk": ["Application allow list"],
+      "infected": ["Isolation"],
+      "vendor-fix": ["Patching"],
+      "laptops": ["Encryption"],
+      "old-server": ["Decommissioning"]
+    }
+  },
+  "explanation": "Card-processing zone with a firewall between it and the LAN: this is segmentation, dividing the network so that a compromise in one part does not give free access to another. Kiosks that run only approved programs: an application allow list blocks everything not named. Quarantining an already suspect workstation so that it cannot communicate is isolation, which differs from segmentation because it contains one affected system rather than designing zones in advance. Installing the vendor's fix for a known flaw is patching. Making a stolen drive unreadable is encryption. Wiping, de-registering and removing an unused server is decommissioning, which removes an attack surface nobody maintains. Least privilege and configuration enforcement are valid techniques but none of these situations describes them."
+}
