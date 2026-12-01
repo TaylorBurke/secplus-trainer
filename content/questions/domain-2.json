@@ -247,7 +247,7 @@
   {
     "id": "q-2.4-003",
     "objective": "2.4",
-    "stem": "Users on one VLAN report browser certificate warnings. A switch shows the default gateway's IP address mapped to two different MAC addresses, one of them unfamiliar. Which attack is MOST likely under way?",
+    "stem": "Users on one VLAN report browser certificate warnings. An affected workstation's ARP cache shows the default gateway's IP address mapped to an unfamiliar MAC address that differs from the router's. Which attack is MOST likely under way?",
     "options": ["MAC flooding", "DNS amplification", "ARP poisoning", "VLAN hopping"],
     "answers": [2],
     "explanations": [
