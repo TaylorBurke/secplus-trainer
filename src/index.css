@@ -5,7 +5,7 @@
 /*
  * Design tokens. Colours come from the theme file imported above; type sizes,
  * spacing and radii are defined here. The whole look can be swapped by changing
- * only the theme import. Components must use token utilities (bg-surface,
+ * only the theme import (plus the PWA colours listed in docs/themes.md). Components must use token utilities (bg-surface,
  * text-text-muted, ...) and never raw palette colours.
  */
 @theme {

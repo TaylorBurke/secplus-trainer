@@ -44,6 +44,26 @@ describe('themes', () => {
     expect([...tokens(file).keys()].sort()).toEqual([...reference.keys()].sort())
   })
 
+  it('keeps colour tokens out of src/index.css, so the import alone decides the theme', () => {
+    const css = readFileSync(join(process.cwd(), 'src/index.css'), 'utf8')
+    expect(css).not.toMatch(/--color-[a-z-]+\s*:/)
+  })
+
+  it('computes WCAG contrast correctly', () => {
+    expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 5)
+    expect(contrast('#ffffff', '#ffffff')).toBeCloseTo(1, 5)
+    expect(contrast('#777777', '#ffffff')).toBeCloseTo(4.48, 2)
+  })
+
+  it.each(files)('%s keeps status colours readable on surfaces (WCAG AA)', (file) => {
+    const t = tokens(file)
+    for (const fg of ['--color-success', '--color-warning', '--color-danger']) {
+      for (const bg of ['--color-background', '--color-surface', '--color-surface-raised']) {
+        expect(contrast(t.get(fg)!, t.get(bg)!)).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+
   it.each(files)('%s keeps text, muted text and accent readable (WCAG AA)', (file) => {
     const t = tokens(file)
     for (const bg of ['--color-background', '--color-surface', '--color-surface-raised']) {
