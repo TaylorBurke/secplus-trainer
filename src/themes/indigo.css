@@ -1,0 +1,14 @@
+/* Deep navy with a periwinkle accent. Not active; kept for later use. */
+@theme {
+  --color-background: #0c1020;
+  --color-surface: #141a2e;
+  --color-surface-raised: #1e2642;
+  --color-border: #343f64;
+  --color-text: #e9ecf7;
+  --color-text-muted: #a5aecd;
+  --color-accent: #9aa2ff;
+  --color-accent-contrast: #0b0e33;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger: #fb7185;
+}
