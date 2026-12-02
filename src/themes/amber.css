@@ -1,0 +1,14 @@
+/* Warm graphite with an amber accent. Not active; kept for later use. */
+@theme {
+  --color-background: #131211;
+  --color-surface: #1c1a18;
+  --color-surface-raised: #262320;
+  --color-border: #403b35;
+  --color-text: #f1ede7;
+  --color-text-muted: #ada499;
+  --color-accent: #f5a524;
+  --color-accent-contrast: #1f1300;
+  --color-success: #6fd98a;
+  --color-warning: #e8c547;
+  --color-danger: #f28b82;
+}

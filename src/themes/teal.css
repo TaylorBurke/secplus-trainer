@@ -1,0 +1,14 @@
+/* Teal on blue-black. The active theme (chosen 2026-12-01). */
+@theme {
+  --color-background: #0b0f14;
+  --color-surface: #121820;
+  --color-surface-raised: #1a232e;
+  --color-border: #2b3644;
+  --color-text: #e8edf3;
+  --color-text-muted: #9ca9ba;
+  --color-accent: #2dd4bf;
+  --color-accent-contrast: #04201c;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+}

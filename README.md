@@ -261,3 +261,11 @@ and put the printed IDs in `wrangler.toml`. Namespace IDs are not secrets. Becau
    where `PASS` holds the throwaway passphrase (`read -rs PASS`).
 
 Tests (`functions/_lib/sync.test.ts`, `scripts/hash-passphrase.test.ts`) use an in-memory KV and a hash generated inside the test. `tsconfig.functions.json` type-checks `functions/` against `@cloudflare/workers-types`, separate from the app's DOM types; `npm run typecheck` covers it.
+
+## Themes
+
+Colours come from one swappable theme file. See [docs/themes.md](docs/themes.md) for the active theme, the two kept alternatives and how to switch.
+
+## Licence
+
+MIT, covering the code and the study content. See [LICENSE](LICENSE). CompTIA and Security+ are trademarks of CompTIA, Inc.; this project is not affiliated with or endorsed by CompTIA.

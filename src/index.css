@@ -1,24 +1,14 @@
 @import 'tailwindcss';
+/* Active colour theme. Swap for './themes/amber.css' or './themes/indigo.css' (see docs/themes.md). */
+@import './themes/teal.css';
 
 /*
- * Design tokens. Every colour, type size, spacing step and radius used by the
- * app comes from this one block, so the whole theme can be swapped by editing
- * only these variables. Components must use token utilities (bg-surface,
+ * Design tokens. Colours come from the theme file imported above; type sizes,
+ * spacing and radii are defined here. The whole look can be swapped by changing
+ * only the theme import (plus the PWA colours listed in docs/themes.md). Components must use token utilities (bg-surface,
  * text-text-muted, ...) and never raw palette colours.
  */
 @theme {
-  --color-background: #0b0f14;
-  --color-surface: #121820;
-  --color-surface-raised: #1a232e;
-  --color-border: #2b3644;
-  --color-text: #e8edf3;
-  --color-text-muted: #9ca9ba;
-  --color-accent: #2dd4bf;
-  --color-accent-contrast: #04201c;
-  --color-success: #4ade80;
-  --color-warning: #fbbf24;
-  --color-danger: #f87171;
-
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   --text-xs: 0.75rem;
