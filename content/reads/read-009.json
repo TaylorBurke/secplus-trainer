@@ -1,0 +1,111 @@
+{
+  "id": "read-009",
+  "title": "Whose job was the bucket?",
+  "summary": "A chain of vet surgeries moves its files to the cloud and assumes the provider has security covered. A stranger's email says otherwise.",
+  "objectives": ["3.1", "2.3"],
+  "topics": [
+    "Cloud",
+    "Responsibility matrix",
+    "Misconfiguration",
+    "Cloud-specific vulnerabilities"
+  ],
+  "series": { "id": "fernhill-cloud", "title": "Fernhill moves to the cloud", "part": 1 },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "Fernhill Veterinary Group ran six surgeries and one ageing file server in a cupboard at the head office. When the server's disks started failing, Nadia, the group's only IT person, made the case for moving everything to a big public cloud provider. No more hardware, no more 2 a.m. drive swaps, and the provider had more security staff than Fernhill had vets."
+    },
+    {
+      "type": "paragraph",
+      "text": "The migration went smoothly. Nadia created a **storage bucket** for X-rays and scanned records, pointed the practice software at it, and decommissioned the old server. For three months, nobody thought about it."
+    },
+    {
+      "type": "paragraph",
+      "text": "Then an email arrived from a stranger. He described himself as a security researcher who scanned the internet for exposed cloud storage. He'd found a bucket full of pet X-rays, consent forms and client addresses that anyone could list and download without logging in. He included three file names as proof, asked Fernhill to fix it, and said he'd deleted his copies."
+    },
+    {
+      "type": "heading",
+      "text": "How the door was left open"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nadia found the cause in ten minutes. During the migration, the practice software couldn't read files from the bucket. A forum post suggested setting the bucket's access to **public read** to \"rule out permissions\". It worked, she meant to change it back, and then a surgery's phones went down and she forgot."
+    },
+    {
+      "type": "paragraph",
+      "text": "This is a **misconfiguration**, and in the cloud it is the most common vulnerability of all. Nothing was hacked. There was no exploit and no stolen password. A setting was simply wrong, and the cloud made it reachable from anywhere in the world, instantly. That is what makes misconfiguration a **cloud-specific vulnerability**: on the old file server in the cupboard, the same mistake would have exposed files to the office network, not the whole internet."
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "When a question describes data exposed in the cloud with no hacking involved, the answer is usually **misconfiguration**, such as public storage, an open security group or default settings left in place."
+    },
+    {
+      "type": "heading",
+      "text": "The shared responsibility model"
+    },
+    {
+      "type": "paragraph",
+      "text": "Fernhill's director asked the obvious question: \"Isn't the cloud company supposed to keep it secure?\" The answer is: partly. Cloud providers publish a **responsibility matrix**, a table showing who secures what. The split depends on the service model:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Infrastructure as a service (IaaS)**: the provider secures the data centres, hardware and the virtualisation layer. The customer secures the operating system, applications, network rules, identities and data.",
+        "**Platform as a service (PaaS)**: the provider also runs the OS and runtime. The customer still owns the application code, access settings and data.",
+        "**Software as a service (SaaS)**: the provider runs almost everything. The customer still decides who has accounts, what they can see and what data goes in."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "In every model, two things stay with the customer: **identity and access** (who can get to what) and **the data itself**. The provider had kept Fernhill's bucket perfectly available, durable and encrypted on disk. It had also served it to anyone who asked, because Fernhill told it to. A simple way to remember the split: the provider is responsible for security **of** the cloud, and the customer for security **in** the cloud."
+    },
+    {
+      "type": "heading",
+      "text": "Cleaning up"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nadia removed public access and turned on the provider's account-wide setting that **blocks public access** to all storage, so a single bucket can't be opened by mistake again. She checked the access logs: apart from the researcher's requests, there were a few hundred downloads from addresses she couldn't identify, so she couldn't assume the data was safe. Fernhill took advice about its legal duty to report the exposure and wrote to affected clients."
+    },
+    {
+      "type": "paragraph",
+      "text": "She also turned on the provider's free **configuration monitoring**, which flags risky settings such as public buckets, unused admin accounts or disabled logging. It found eleven more warnings on the first run. None was as serious as the bucket, but every one was something the customer, not the provider, had to fix."
+    },
+    {
+      "type": "paragraph",
+      "text": "Last of all, she replied to the researcher to thank him. He had found the problem before someone with worse intentions did, and he'd told Fernhill privately. That is how responsible disclosure is supposed to work."
+    },
+    {
+      "type": "paragraph",
+      "text": "But Nadia knew the real problem was how the mistake happened: a quick fix, made by hand, with no record and no second pair of eyes. Fixing that would take more than a checkbox."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "What kind of vulnerability exposed Fernhill's files?",
+      "options": [
+        "A zero-day flaw in the cloud provider's storage service",
+        "A misconfiguration made by Fernhill",
+        "Stolen administrator credentials",
+        "Malware on the practice software"
+      ],
+      "answer": 1,
+      "explanation": "Fernhill set the bucket to public read and never changed it back. No hacking was needed: it was a misconfiguration on the customer's side."
+    },
+    {
+      "prompt": "Under the shared responsibility model, who is responsible for access settings on a customer's storage?",
+      "options": [
+        "The cloud provider, in every service model",
+        "Nobody, as long as data is encrypted at rest",
+        "The customer"
+      ],
+      "answer": 2,
+      "explanation": "Providers secure the infrastructure (security of the cloud). Identity, access settings and data stay with the customer in every model (security in the cloud)."
+    }
+  ],
+  "reveal": {
+    "kind": "fictional",
+    "text": "Fernhill and Nadia are made up. Publicly readable cloud storage has exposed millions of records at real organisations of every size, which is why providers now block public access by default."
+  }
+}

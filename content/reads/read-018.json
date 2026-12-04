@@ -1,0 +1,130 @@
+{
+  "id": "read-018",
+  "title": "The robot that quarantined payroll",
+  "summary": "A three-person security team drowning in alerts teaches a machine to do the boring parts. It works brilliantly, until the morning it isolates the server that pays everyone.",
+  "objectives": ["4.7", "4.4"],
+  "topics": [
+    "Automation use cases",
+    "Benefits of automation",
+    "Automation considerations",
+    "Alerting and monitoring activities",
+    "Alerting and monitoring tools"
+  ],
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "Ashby District Council employed 1,400 people and three security analysts. Every morning, Leila, the team lead, opened the **SIEM** (security information and event management) console to find several hundred new alerts. Most were noise. Some were phishing reports from staff, each needing the same ten minutes of checking. A few mattered. The problem was finding those few before lunch."
+    },
+    {
+      "type": "paragraph",
+      "text": "The team was tired, behind, and one analyst had just resigned. Leila's manager approved a budget for a **SOAR** platform (security orchestration, automation and response) with a simple goal: let the machine do the repetitive work so people could do the thinking."
+    },
+    {
+      "type": "heading",
+      "text": "What they automated first"
+    },
+    {
+      "type": "paragraph",
+      "text": "Leila picked jobs that were frequent, predictable and boring. These are the classic **automation use cases**:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Phishing triage**: when a user reports an email, a **playbook** pulls out the links and attachments, checks them against threat intelligence, searches every mailbox for copies, and deletes them if they're malicious. The reporter gets a thank-you automatically.",
+        "**Ticket creation and escalation**: high-severity alerts open a ticket with all the context attached and page the on-call analyst. Low-severity ones are grouped into a daily summary.",
+        "**User provisioning and de-provisioning**: when HR marks someone as a leaver, their accounts are disabled and their access removed the same day, not whenever someone remembered.",
+        "**Guard rails and security groups**: a nightly job checks cloud and server settings against the council's **secure baseline** and reverts anything that drifts, such as a firewall rule opened \"temporarily\" months ago.",
+        "**Containment**: if endpoint detection sees ransomware-like behaviour, the playbook **isolates** the device from the network straight away."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Within two months, the phishing queue that used to take an analyst half a day was handled in minutes. Leaver accounts were closed within hours. The team's **reaction time** to real alerts dropped sharply because they weren't wading through noise to find them."
+    },
+    {
+      "type": "callout",
+      "label": "Key term",
+      "text": "**Orchestration** connects several tools into one workflow (email, threat intel, ticketing, endpoint). **Automation** is a single task done without a human. A **playbook** or **runbook** is the documented sequence of steps that orchestration follows."
+    },
+    {
+      "type": "heading",
+      "text": "The benefits, by the book"
+    },
+    {
+      "type": "paragraph",
+      "text": "The exam lists the **benefits of automation**, and Ashby saw nearly all of them: **efficiency and time saving**; **enforcing baselines** consistently; **standard infrastructure configurations**; **scaling securely** without hiring; faster **reaction time**; and acting as a **workforce multiplier** for a small team. There was also a less obvious one, **employee retention**. The analysts who stayed were doing investigation work instead of copying links into a sandbox all day, and they were much happier for it."
+    },
+    {
+      "type": "heading",
+      "text": "The morning it went wrong"
+    },
+    {
+      "type": "paragraph",
+      "text": "On the last Thursday of the month, at 6:10 a.m., the containment playbook isolated a server. The endpoint tool had seen a process rapidly reading and rewriting thousands of files, which is exactly what ransomware does. It is also exactly what the payroll system's month-end batch job does."
+    },
+    {
+      "type": "paragraph",
+      "text": "Leila's phone woke her at 6:15. By 7:30 she had confirmed the activity was legitimate, released the server and restarted the job. Salaries went out on time, just. But it had been close, and the playbook had done precisely what it had been told to do."
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "Automation acts at machine speed on whatever rules you give it, including wrong ones. A false positive that a human would have questioned can become an outage. Critical assets usually need a **human approval** step before disruptive actions."
+    },
+    {
+      "type": "heading",
+      "text": "What they changed"
+    },
+    {
+      "type": "paragraph",
+      "text": "The review afterwards was about the exam's **automation considerations**, not about blaming the tool:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Complexity**: the playbooks had grown fast. Leila added a list of critical servers where containment now asks an analyst first, and documented every playbook's triggers.",
+        "**Cost**: the platform wasn't cheap, and its value had to be shown with real figures, such as hours saved and leaver accounts closed on time.",
+        "**Single point of failure**: almost every playbook had been written by one analyst. If he left, nobody could fix them. Two colleagues now pair on every change.",
+        "**Technical debt**: quick scripts written in the first rush were rewritten properly and put under version control.",
+        "**Ongoing supportability**: every playbook now has an owner and a review date, just like a policy."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A year on, Ashby still has three analysts, and the SOAR platform is handling the work of several more. The robot still quarantines things at 6 a.m. On the critical list, it asks a person first."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "Which job is a good first candidate for automation?",
+      "options": [
+        "Deciding the council's risk appetite",
+        "Triaging staff phishing reports",
+        "Interviewing new analysts",
+        "Writing the incident response policy"
+      ],
+      "answer": 1,
+      "explanation": "Phishing triage is frequent, repetitive and follows the same steps every time, which is exactly what automation does well."
+    },
+    {
+      "prompt": "Only one analyst could maintain the playbooks. Which automation consideration is that?",
+      "options": ["Cost", "Enforcing baselines", "Single point of failure", "Reaction time"],
+      "answer": 2,
+      "explanation": "If only one person understands the automation, their absence leaves it unsupported: a single point of failure."
+    },
+    {
+      "prompt": "What change best prevents a repeat of the payroll outage?",
+      "options": [
+        "Turning off all automated containment",
+        "Requiring human approval before isolating listed critical servers",
+        "Buying a second SIEM"
+      ],
+      "answer": 1,
+      "explanation": "Keeping automation but adding a human check for disruptive actions on critical assets keeps the speed benefit without risking key services."
+    }
+  ],
+  "reveal": {
+    "kind": "fictional",
+    "text": "Ashby District Council and Leila are made up. SOAR playbooks for phishing triage and automatic endpoint isolation are common, and so are stories of automation stopping a legitimate business process that looked like an attack."
+  }
+}

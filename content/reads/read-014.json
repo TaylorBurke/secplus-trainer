@@ -1,0 +1,134 @@
+{
+  "id": "read-014",
+  "title": "The update that was signed and sealed",
+  "summary": "Organisations across government and business installed a routine update from a trusted IT vendor. It carried a backdoor, and the people behind it weren't after money.",
+  "objectives": ["2.1", "2.2", "2.3"],
+  "topics": [
+    "Threat actors",
+    "Attributes of actors",
+    "Motivations",
+    "Supply chain vectors",
+    "Supply chain vulnerabilities"
+  ],
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "If you run a large network, you need software that watches it: which devices are up, which links are busy, what's about to fail. A Texas company made a network monitoring platform that was widely used across the US federal government and the private sector. To do its job, it needed broad access to the devices it monitored."
+    },
+    {
+      "type": "paragraph",
+      "text": "Like all good software, it got regular updates. Customers downloaded them from the vendor, checked they were **digitally signed** with the vendor's code-signing certificate, and installed them. That is exactly what security teams are told to do."
+    },
+    {
+      "type": "paragraph",
+      "text": "Then several of those updates carried a backdoor."
+    },
+    {
+      "type": "heading",
+      "text": "Poisoning the well"
+    },
+    {
+      "type": "paragraph",
+      "text": "According to the company's chief executive, as reported by the US Government Accountability Office (GAO), attackers had breached the vendor's own networks as early as January 2019. US cyber agency CISA later said the attackers enjoyed \"longstanding, covert access\" to the **build process**, the automated system that turns source code into the finished product."
+    },
+    {
+      "type": "paragraph",
+      "text": "They added a malicious version of one component to the software. The build system then compiled it and **signed it with the vendor's legitimate certificate**, as it did for every release. Five builds of the platform contained the backdoor. To customers, the poisoned updates were indistinguishable from real ones, because in every technical sense they were real ones."
+    },
+    {
+      "type": "callout",
+      "label": "Key term",
+      "text": "A **supply chain attack** compromises something you trust (a vendor, a software update, a component or a service provider) so that you deliver the attack to yourself. Code signing proves who built the software, not that the build was clean."
+    },
+    {
+      "type": "paragraph",
+      "text": "Once installed, the backdoor gave the attackers a way in. GAO found that it let them breach several federal agencies' networks, and CISA described compromises of critical infrastructure and private companies too, with the attackers abusing credentials and authentication tokens to reach more systems and collect information. CISA also noted that the same actor had other ways in, such as **password guessing**, **password spraying** and poorly secured admin credentials on remote access."
+    },
+    {
+      "type": "heading",
+      "text": "Who does this, and why?"
+    },
+    {
+      "type": "paragraph",
+      "text": "The exam asks you to identify **threat actors** by their **attributes** and **motivations**. Run this one through the checklist:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Internal or external?** External: the attackers came in from outside the victims' networks.",
+        "**Resources and funding?** Enormous. Getting into a vendor's build system and staying hidden for over a year takes a large, patient, well-paid team.",
+        "**Level of sophistication?** Very high. GAO called it one of the most widespread and sophisticated hacking campaigns ever conducted against the federal government and private sector.",
+        "**Motivation?** Not money. CISA said the attackers' objectives appeared to be collecting information from victim environments: **espionage**."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Put those together and you get a **nation-state** actor, the kind of group the exam also calls an **advanced persistent threat (APT)**. Compare that with the other actors you need to know: an **unskilled attacker** running someone else's tools, a **hacktivist** with a political cause, **organized crime** chasing money, an **insider threat** with legitimate access, or **shadow IT** created by well-meaning staff. Each leaves a different pattern."
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "Long-term, stealthy access with no financial demand points to a **nation-state** and a motivation of **espionage**. A ransom note points to **organized crime** and **financial gain**."
+    },
+    {
+      "type": "heading",
+      "text": "The response"
+    },
+    {
+      "type": "paragraph",
+      "text": "When the compromise became public in December 2020, CISA issued an **emergency directive** ordering federal civilian agencies to immediately **disconnect or power down** the affected versions of the platform, block its traffic to the internet, and report back by noon the next day. Agencies were later told to rebuild affected hosts rather than trust them again."
+    },
+    {
+      "type": "paragraph",
+      "text": "There's no easy fix for a **supply chain vulnerability** like this, because the trusted channel itself was the weapon. What helps is limiting the damage when trust fails: running monitoring tools with the least privilege they need, restricting which systems can talk to the internet, watching for unusual outbound connections, and having an asset inventory good enough to answer \"where do we run this?\" within hours. For vendors, it means treating the build pipeline as one of the most sensitive systems in the company."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "Why did customers trust the malicious updates?",
+      "options": [
+        "They came from a lookalike download site",
+        "They were signed with the vendor's real certificate",
+        "Customers had turned off signature checks",
+        "The updates were sent by email"
+      ],
+      "answer": 1,
+      "explanation": "The attackers changed the build process, so the vendor's own system signed the poisoned updates with its legitimate certificate."
+    },
+    {
+      "prompt": "Which threat actor best fits this attack?",
+      "options": ["A hacktivist", "An unskilled attacker", "Organized crime", "A nation-state"],
+      "answer": 3,
+      "explanation": "Huge resources, high sophistication, long-term stealth and a goal of collecting information rather than money all point to a nation-state."
+    },
+    {
+      "prompt": "What did CISA's emergency directive order agencies to do first?",
+      "options": [
+        "Disconnect or power down the affected software",
+        "Pay for an independent audit",
+        "Reinstall the latest update from the vendor"
+      ],
+      "answer": 0,
+      "explanation": "The immediate step was containment: disconnect or power down the affected versions and block their internet traffic."
+    }
+  ],
+  "reveal": {
+    "kind": "real",
+    "incident": "SolarWinds Orion supply chain compromise (2020)",
+    "text": "This was **SolarWinds** and its **Orion** platform. CISA's emergency directive 21-01, issued on **13 December 2020**, covered Orion versions 2019.4 through 2020.2.1 HF1. The backdoor became known as **SUNBURST**. In April 2021 the US government attributed the campaign to **Russia's Foreign Intelligence Service (SVR)**.",
+    "sources": [
+      {
+        "label": "US GAO-22-104746: Federal Response to SolarWinds and Microsoft Exchange Incidents (January 2022)",
+        "url": "https://www.gao.gov/products/gao-22-104746"
+      },
+      {
+        "label": "CISA advisory AA20-352A: Advanced Persistent Threat Compromise of Government Agencies, Critical Infrastructure, and Private Sector Organizations",
+        "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a"
+      },
+      {
+        "label": "CISA Emergency Directive 21-01: Mitigate SolarWinds Orion Code Compromise",
+        "url": "https://www.cisa.gov/news-events/directives/ed-21-01-mitigate-solarwinds-orion-code-compromise"
+      }
+    ]
+  }
+}

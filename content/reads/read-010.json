@@ -1,0 +1,121 @@
+{
+  "id": "read-010",
+  "title": "Nothing changes on a Friday",
+  "summary": "After the bucket scare, Fernhill puts its cloud setup into code and adopts a change process. The first real change still goes wrong, and that's when the process proves its worth.",
+  "objectives": ["1.3", "3.1"],
+  "topics": [
+    "Business processes impacting security operation",
+    "Technical implications",
+    "Documentation",
+    "Version control",
+    "Infrastructure as code (IaC)"
+  ],
+  "series": { "id": "fernhill-cloud", "title": "Fernhill moves to the cloud", "part": 2 },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "The public bucket had been one click in a web console, made in a hurry, with no record of who made it or why. Nadia didn't want to rely on remembering to undo things. She wanted a setup where a mistake like that would be visible before it happened, and easy to undo after."
+    },
+    {
+      "type": "heading",
+      "text": "Setup as code"
+    },
+    {
+      "type": "paragraph",
+      "text": "Her first step was **infrastructure as code (IaC)**. Instead of clicking around the console, she described Fernhill's cloud environment in text files: the storage buckets and their access settings, the virtual network, the firewall rules, the user roles. A tool reads those files and makes the cloud match them. If someone changes a setting by hand, the tool reports the **drift** and puts it back."
+    },
+    {
+      "type": "paragraph",
+      "text": "The files went into **version control**, a repository that records every change: what changed, who changed it, when, and why. Any earlier version can be restored in seconds. Nadia also set a rule that no change could be applied until a second person had reviewed it. Fernhill only had one IT person, so the reviewer was an external consultant on a small monthly retainer."
+    },
+    {
+      "type": "callout",
+      "label": "Key term",
+      "text": "**Infrastructure as code** defines servers, networks and settings in files that a tool applies. It makes environments repeatable and reviewable, and it means a security baseline can be checked before anything is built."
+    },
+    {
+      "type": "heading",
+      "text": "A process, not a form"
+    },
+    {
+      "type": "paragraph",
+      "text": "Fernhill's director agreed to a lightweight **change management** process. Every change, however small, needed a short request covering:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Owner**: who is asking for the change and is accountable for it.",
+        "**Stakeholders**: who is affected and needs to know, such as the surgeries, the reception teams and the practice software supplier.",
+        "**Impact analysis**: what could break, and how badly.",
+        "**Test results**: evidence it worked somewhere safe first.",
+        "**Backout plan**: exactly how to undo it if it goes wrong.",
+        "**Maintenance window**: when it will be done, chosen so a failure hurts least."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Small, routine changes could be pre-approved. Anything else needed a sign-off from the director and the practice manager, which was Fernhill's version of a **change advisory board**."
+    },
+    {
+      "type": "heading",
+      "text": "The first real change"
+    },
+    {
+      "type": "paragraph",
+      "text": "A seventh surgery was opening in a nearby town. It needed a firewall rule so its computers could reach the practice software in the cloud. Nadia wrote the change, added the new site's address to the **allow list**, and the consultant approved it. The change was scheduled for Thursday evening after the last appointments, never on a Friday, so any fallout would land on a working day rather than a weekend."
+    },
+    {
+      "type": "paragraph",
+      "text": "Testing went fine, and the new site connected. But on Friday morning, two of the original surgeries could not print lab labels. The cause took an hour to find. An old label-printing program, a **legacy application** nobody had thought about in years, connected to the cloud from a fixed address that had been allowed by a rule nobody remembered. Nadia's rewrite of the firewall rules had tidied that rule away."
+    },
+    {
+      "type": "paragraph",
+      "text": "This is what the exam calls the **technical implications** of change: **dependencies** you didn't know about, legacy applications, services that need a **restart**, and allow or deny lists that affect more than you think. The fix itself was quick. Because the previous configuration was in version control, Nadia followed the backout plan, restored the old rule set in under five minutes and printing came back. Then she re-applied the new site's rule on its own."
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "A **backout plan** is about undoing a change. A **maintenance window** is about timing it. **Impact analysis** is about predicting what it touches. Know which one a scenario is describing."
+    },
+    {
+      "type": "heading",
+      "text": "Updating the paperwork"
+    },
+    {
+      "type": "paragraph",
+      "text": "The last step is the one most teams skip: **documentation**. Nadia added the label printer to the network diagram, wrote down why its rule existed (as a comment right next to it in the code), and updated the standard procedure for adding a new site. The change record now showed what was planned, what happened, and what was learned."
+    },
+    {
+      "type": "paragraph",
+      "text": "Change management can feel like bureaucracy that slows security down. Fernhill found the opposite. The bucket scare happened because a change had no record and no review. The label printer problem was fixed in minutes because this change had both."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "What let Nadia restore the old firewall rules in under five minutes?",
+      "options": [
+        "The cloud provider's support team",
+        "A full backup of the virtual machines",
+        "The configuration being kept in version control",
+        "Restarting the practice software"
+      ],
+      "answer": 2,
+      "explanation": "The infrastructure was defined as code in a repository, so the previous version could be restored straight away as the backout plan."
+    },
+    {
+      "prompt": "The forgotten label-printing program is an example of what change consideration?",
+      "options": [
+        "A legacy application dependency",
+        "A maintenance window",
+        "Stakeholder approval",
+        "Data sovereignty"
+      ],
+      "answer": 0,
+      "explanation": "An old application relied on a rule nobody remembered. Legacy applications and hidden dependencies are technical implications that impact analysis should look for."
+    }
+  ],
+  "reveal": {
+    "kind": "fictional",
+    "text": "Fernhill and Nadia are made up. Changes breaking a forgotten dependency is one of the most common causes of outages, and it is exactly why change records ask for impact analysis and a backout plan."
+  }
+}
