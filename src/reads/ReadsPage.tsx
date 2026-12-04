@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Read } from '../lib/content'
 import { content } from '../lib/content/loader'
 import { buildSearchIndex, dailyRead, minutesFor, searchReads, seriesPosition } from '../lib/reads'
 import { useReadStates } from '../store'
 import { Badge, Card, EmptyState } from '../components/ui'
+import { useClock } from '../home/useClock'
 import { FavouriteButton } from './FavouriteButton'
 
 export interface ReadsPageProps {
@@ -32,8 +33,8 @@ export function ReadsPage({ reads = content.reads, now: nowProp }: ReadsPageProp
   const query = params.get('q') ?? ''
   const rawFilter = params.get('show')
   const filter: Filter = isFilter(rawFilter) ? rawFilter : 'all'
-  const [mountedAt] = useState(Date.now)
-  const now = nowProp ?? mountedAt
+  const clock = useClock(nowProp === undefined)
+  const now = nowProp ?? clock
   const { data: states, loading, error } = useReadStates()
   const index = useMemo(() => buildSearchIndex(reads), [reads])
   const matches = useMemo(() => searchReads(index, query), [index, query])

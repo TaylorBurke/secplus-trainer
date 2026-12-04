@@ -89,6 +89,12 @@ export function ReaderPage({
   const [unreadFailed, setUnreadFailed] = useState<string>()
   // Bumped by "Mark as unread" so the check starts again.
   const [attempt, setAttempt] = useState(0)
+  // The check on screen (read and attempt); a save that finishes after the
+  // reader moved on, or after "Mark as unread", must not bring its result back.
+  const current = useRef('')
+  useEffect(() => {
+    current.current = `${id}-${attempt}`
+  }, [id, attempt])
 
   useEffect(() => {
     heading.current?.focus()
@@ -112,6 +118,10 @@ export function ReaderPage({
   }
 
   const complete = (correct: number) => {
+    const token = current.current
+    const settle = (saved: boolean) => {
+      if (current.current === token) setResult({ id, correct, saved })
+    }
     setResult({ id, correct })
     if (!store) {
       setResult({ id, correct, saved: false })
@@ -119,10 +129,10 @@ export function ReaderPage({
     }
     store.setReadDone(id, true).then(
       () => {
-        setResult({ id, correct, saved: true })
+        settle(true)
         requestSync()
       },
-      () => setResult({ id, correct, saved: false }),
+      () => settle(false),
     )
   }
 

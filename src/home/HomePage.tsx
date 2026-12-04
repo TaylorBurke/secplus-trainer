@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { buildCardCounts, indexCardStates, normaliseNewCardLimit } from '../lib/cards'
 import type { Deck } from '../lib/content'
@@ -17,6 +17,7 @@ import { quizLink } from '../quiz/prefill'
 import { activityTotals, useProgressList, usePbqStats, useReadiness, useSettings } from '../store'
 import { Badge, Card, EmptyState, ProgressBar } from '../components/ui'
 import { TodayRead } from '../reads/TodayRead'
+import { useClock } from './useClock'
 
 export interface HomePageProps {
   /** Defaults to the bundled content; tests pass their own. */
@@ -362,24 +363,6 @@ export function HomePage({
 }
 
 /** The current time, refreshed every minute and when the tab is shown again, so midnight rolls over. */
-function useClock(enabled: boolean): number {
-  const [clock, setClock] = useState(() => Date.now())
-  useEffect(() => {
-    if (!enabled) return
-    const tick = () => setClock(Date.now())
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') tick()
-    }
-    const id = setInterval(tick, 60_000)
-    document.addEventListener('visibilitychange', onVisible)
-    return () => {
-      clearInterval(id)
-      document.removeEventListener('visibilitychange', onVisible)
-    }
-  }, [enabled])
-  return clock
-}
-
 function UnavailableAction({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div
