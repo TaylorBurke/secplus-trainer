@@ -1,0 +1,136 @@
+{
+  "id": "read-017",
+  "title": "What would it cost to lose Tuesday?",
+  "summary": "A family bakery that supplies sixty cafés sits down to work out which risks it can live with. A spreadsheet, a whiteboard and some honest arithmetic change where the money goes.",
+  "objectives": ["5.2", "3.4"],
+  "topics": [
+    "Risk identification",
+    "Risk analysis",
+    "Risk register",
+    "Risk appetite",
+    "Risk tolerance",
+    "Risk management strategies",
+    "Business impact analysis",
+    "Backups"
+  ],
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "Halden's Bakery had baked bread in the same town for three generations. These days most of its money came from wholesale: sixty cafés and delis ordered through a web portal by 9 p.m., the night shift baked to the order list, and vans left at 5 a.m. Everything hung on that order list."
+    },
+    {
+      "type": "paragraph",
+      "text": "When their insurer started asking questions about cyber risk, Joanna Halden, who ran the business side, hired a consultant called Mei to help her answer them properly. Mei's first suggestion was a morning with a whiteboard and the people who actually ran things: Joanna, the head baker, the van supervisor and Sam, who looked after the computers part-time."
+    },
+    {
+      "type": "heading",
+      "text": "Step one: what could go wrong?"
+    },
+    {
+      "type": "paragraph",
+      "text": "**Risk identification** is listing the things that could hurt the business. Mei kept asking \"and then what?\" until the list was concrete. Ransomware on the ordering server. The portal going down during the evening ordering rush. A delivery tablet with customer addresses left in a van. A payroll scam email. A power cut at night. The one person who knew how the ordering system worked leaving the company."
+    },
+    {
+      "type": "paragraph",
+      "text": "Each went into a **risk register**: a table with a description of the risk, its likelihood, its impact, the current controls, a **risk owner** responsible for it, and what was planned. The owner matters. A risk that belongs to everyone gets fixed by no one."
+    },
+    {
+      "type": "heading",
+      "text": "Step two: how bad, how often?"
+    },
+    {
+      "type": "paragraph",
+      "text": "Most rows got a **qualitative** rating: high, medium or low for likelihood and impact, plotted on a simple heat map. That's quick and good enough for most decisions. But for the biggest risk, ransomware on the ordering server, Joanna wanted numbers, so Mei walked through a **quantitative** analysis:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Single loss expectancy (SLE)**: what one incident would cost. Losing the order system for three days meant baking blind, refunds and lost customers. They estimated $30,000.",
+        "**Annualized rate of occurrence (ARO)**: how often it might happen per year. Based on what was happening to similar small firms, they guessed once every five years, so 0.2.",
+        "**Annualized loss expectancy (ALE)**: SLE × ARO = $30,000 × 0.2 = **$6,000 a year**."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "That figure gave Joanna a budget. If a control costs less than $6,000 a year and meaningfully cuts the risk, it's probably worth having. If it costs $20,000 a year to prevent a $6,000-a-year risk, it probably isn't."
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "Learn the formulas: **SLE = asset value × exposure factor**, and **ALE = SLE × ARO**. An exposure factor is the fraction of the asset lost in one incident, so a 40% loss of a $50,000 asset is an SLE of $20,000."
+    },
+    {
+      "type": "heading",
+      "text": "Step three: how long can we survive without it?"
+    },
+    {
+      "type": "paragraph",
+      "text": "Mei then ran a short **business impact analysis (BIA)** on the ordering system. The key questions were time-based:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Recovery time objective (RTO)**: how long can it be down before the damage is serious? The head baker was clear: if the order list wasn't available by 10 p.m., the night shift couldn't bake. RTO: **one hour** during the evening.",
+        "**Recovery point objective (RPO)**: how much data can be lost? Orders came in all evening, and losing even an hour's worth meant cafés with no bread. RPO: **15 minutes**.",
+        "**Mean time to repair (MTTR)** and **mean time between failures (MTBF)**: Sam's records showed the old server failed about once every eighteen months (its MTBF), but took about a day to restore from its nightly backup (its MTTR). Rare failures are no comfort when each one takes far longer than a one-hour RTO."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "That gap was the most useful finding of the morning. The existing nightly backup met neither objective."
+    },
+    {
+      "type": "heading",
+      "text": "Step four: decide"
+    },
+    {
+      "type": "paragraph",
+      "text": "Joanna described the bakery's **risk appetite** as conservative: she'd rather spend a little more than gamble the wholesale business. She also set a clear **risk tolerance**: no more than one missed delivery morning a year. With those in mind, every risk got one of the four **risk management strategies**:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Mitigate**: for ransomware, move the order portal to a hosted service with replicated storage, keep **immutable** offsite **backups** every 15 minutes, and test a restore every quarter.",
+        "**Transfer**: buy cyber insurance to cover the costs of an incident. Transferring the financial risk doesn't transfer the responsibility, and the insurer now required MFA and tested backups.",
+        "**Avoid**: stop storing customer addresses on delivery tablets at all; drivers now get a route that expires at the end of the shift.",
+        "**Accept**: a regional power cut lasting more than a day. A generator for the ovens would cost more than the rare loss, so Joanna formally accepted the risk and recorded why."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Acceptance isn't the same as ignoring. An accepted risk stays in the register with an owner and a date to review it. The next time the numbers change, the decision might too."
+    },
+    {
+      "type": "paragraph",
+      "text": "Six months later, a storm took down the hosted portal's region for forty minutes during the evening rush. It failed over automatically, and the night shift never noticed. Joanna noticed, though, and moved that risk's rating down a notch."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "An incident would cost $30,000 and is expected once every five years. What is the ALE?",
+      "options": ["$6,000", "$30,000", "$150,000", "$600"],
+      "answer": 0,
+      "explanation": "ALE = SLE × ARO. Once every five years is an ARO of 0.2, so $30,000 × 0.2 = $6,000 a year."
+    },
+    {
+      "prompt": "Buying cyber insurance is which risk management strategy?",
+      "options": ["Mitigate", "Accept", "Avoid", "Transfer"],
+      "answer": 3,
+      "explanation": "Insurance transfers the financial impact to another party. The bakery still owns the risk and must meet the insurer's conditions."
+    },
+    {
+      "prompt": "\"We can lose no more than 15 minutes of orders\" describes which objective?",
+      "options": [
+        "Recovery time objective (RTO)",
+        "Recovery point objective (RPO)",
+        "Mean time between failures (MTBF)"
+      ],
+      "answer": 1,
+      "explanation": "RPO is the maximum acceptable data loss, measured in time. RTO is how long a system can be down."
+    }
+  ],
+  "reveal": {
+    "kind": "fictional",
+    "text": "Halden's Bakery, Joanna, Mei and Sam are made up. The process is real: small businesses that sit down with a risk register, a rough ALE and a BIA often find, as Joanna did, that their backups don't match how fast they need to recover."
+  }
+}

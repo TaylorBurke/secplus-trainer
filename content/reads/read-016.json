@@ -1,0 +1,130 @@
+{
+  "id": "read-016",
+  "title": "Paid to stay quiet",
+  "summary": "A ride-hailing giant is hacked while a regulator is already investigating its security. Its security chief pays the hackers through the bug bounty and tells no one. The breach turns out to be the smaller problem.",
+  "objectives": ["5.4", "5.1"],
+  "topics": [
+    "Consequences of non-compliance",
+    "Compliance reporting",
+    "Privacy",
+    "Roles and responsibilities for systems and data"
+  ],
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "In 2014, a fast-growing ride-hailing company suffered a data breach. Someone got hold of personal information, including names and driver's licence numbers, for about 50,000 people. The company told the **US Federal Trade Commission (FTC)**, the agency that polices how companies protect consumers' data, and the FTC opened an investigation into its security practices."
+    },
+    {
+      "type": "paragraph",
+      "text": "The company hired a new chief security officer in April 2015. A month later, the FTC demanded detailed information about any other unauthorised access to user data and about the company's security programme. The new security chief supervised the company's answers. On 4 November 2016, he testified under oath to the FTC about the steps the company had taken to keep customer data secure."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ten days later, he got an email from hackers."
+    },
+    {
+      "type": "heading",
+      "text": "The breach"
+    },
+    {
+      "type": "paragraph",
+      "text": "According to the FTC, the intruders had found an **access key** that one of the company's engineers had posted on a code-sharing website. The key unlocked data the company stored with a third-party cloud provider. In it were unencrypted files holding more than **25 million** names and email addresses, **22 million** names and mobile phone numbers, and **600,000** names and driver's licence numbers. The hackers demanded a large payment to delete it. The company's security team quickly confirmed the theft was real."
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "Secrets such as API keys, access keys and passwords don't belong in code repositories, public or private. Use a **secrets manager**, scan repositories for leaked keys, and rotate any key that has ever been exposed."
+    },
+    {
+      "type": "heading",
+      "text": "The cover-up"
+    },
+    {
+      "type": "paragraph",
+      "text": "What happened next is why this case is taught. Evidence at the security chief's later criminal trial showed that, instead of reporting the breach to the FTC, any other authority or the affected users, he worked to keep it secret. He told a subordinate they \"can't let this get out\" and that, outside the security group, the story was to be that \"this investigation does not exist\"."
+    },
+    {
+      "type": "paragraph",
+      "text": "In December 2016, the company paid the hackers **$100,000** in bitcoin through its **bug bounty** programme, even though they had refused to give their real names. In return, the hackers signed non-disclosure agreements that falsely stated they had not taken or stored any data. The FTC later pointed out that bug bounty programmes exist to reward people who **responsibly disclose** vulnerabilities, not people who exploit them and demand money."
+    },
+    {
+      "type": "paragraph",
+      "text": "All this time, the FTC investigation into the 2014 breach was still going on. The new breach was exactly the kind of incident it had asked about, and the regulator wasn't told."
+    },
+    {
+      "type": "heading",
+      "text": "The consequences"
+    },
+    {
+      "type": "paragraph",
+      "text": "In autumn 2017, the company's new management investigated, found out what had happened, and in November 2017 disclosed the breach publicly and to the FTC, about a year after it happened. The fallout shows several **consequences of non-compliance** from the exam list:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Sanctions**: in 2018 the FTC expanded its settlement with the company. It now had to report future incidents involving consumer data to the FTC, hand over every third-party privacy audit report, and keep records of bug bounty reports about data access, with civil penalties if it failed.",
+        "**Reputational damage**: the company had to explain in public not just a breach, but a year of hiding it and a payment to the people responsible.",
+        "**Personal accountability**: in October 2022, a federal jury convicted the former security chief of **obstructing an FTC proceeding** and **misprision of a felony** (knowing about a federal crime and actively concealing it). In 2023 he was sentenced to three years' probation and a $50,000 fine."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The two hackers were caught and pleaded guilty in 2019. Prosecutors noted that after this company covered up its breach, the same pair went on to break into another company and try the same ransom demand there."
+    },
+    {
+      "type": "callout",
+      "label": "Key term",
+      "text": "**Compliance reporting** covers the disclosures an organisation owes to regulators, customers and the public. Breach notification laws and regulator orders often set strict deadlines. Hiding an incident turns a security failure into a legal one."
+    },
+    {
+      "type": "heading",
+      "text": "Why it matters for your career"
+    },
+    {
+      "type": "paragraph",
+      "text": "Security people often think of compliance as paperwork. This case shows the opposite: the breach was a technical failure, but the cover-up was a choice, and it was the choice that led to criminal charges. A security leader's **role** includes being honest with regulators and the people whose data was lost, even when the news is embarrassing. When in doubt, escalate to legal counsel and leadership, and let the reporting obligations decide what happens next, not the wish to make a problem disappear."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "How did the intruders get into the company's cloud data?",
+      "options": [
+        "They phished a cloud provider employee",
+        "They brute-forced the admin console",
+        "They exploited an unpatched web server",
+        "They used an access key posted on a code-sharing website"
+      ],
+      "answer": 3,
+      "explanation": "An engineer had posted an access key on a code-sharing site. The intruders used it to reach data stored with a third-party cloud provider."
+    },
+    {
+      "prompt": "What turned this security incident into a criminal case?",
+      "options": [
+        "Concealing the breach from the regulator",
+        "Storing data with a cloud provider",
+        "Running a bug bounty programme"
+      ],
+      "answer": 0,
+      "explanation": "The former security chief was convicted of obstructing the FTC and concealing a felony. The cover-up, not the breach itself, led to the charges."
+    }
+  ],
+  "reveal": {
+    "kind": "real",
+    "incident": "Uber data breach cover-up (2016)",
+    "text": "This was **Uber**. The hackers emailed its chief security officer on **14 November 2016**, and the stolen records covered about **57 million** users and 600,000 driver's licence numbers, according to the US Justice Department. Uber's new management disclosed the breach in **November 2017**. The FTC announced its expanded settlement in April 2018. The former chief security officer was convicted on 5 October 2022 and sentenced in May 2023.",
+    "sources": [
+      {
+        "label": "US Attorney's Office, Northern District of California: Former Chief Security Officer of Uber Convicted of Federal Charges for Covering Up Data Breach (5 October 2022)",
+        "url": "https://www.justice.gov/usao-ndca/pr/former-chief-security-officer-uber-convicted-federal-charges-covering-data-breach"
+      },
+      {
+        "label": "US Attorney's Office, Northern District of California: Former Chief Security Officer of Uber Sentenced to Three Years' Probation (5 May 2023)",
+        "url": "https://www.justice.gov/usao-ndca/pr/former-chief-security-officer-uber-sentenced-three-years-probation-covering-data"
+      },
+      {
+        "label": "US Federal Trade Commission: Uber Agrees to Expanded Settlement with FTC Related to Privacy, Security Claims (April 2018)",
+        "url": "https://www.ftc.gov/news-events/news/press-releases/2018/04/uber-agrees-expanded-settlement-ftc-related-privacy-security-claims"
+      }
+    ]
+  }
+}

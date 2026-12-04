@@ -1,0 +1,120 @@
+{
+  "id": "read-012",
+  "title": "The refrigeration contractor's password",
+  "summary": "Thieves stole tens of millions of card numbers from a giant retailer during the holiday rush. They came in through a small supplier, and the alarms went off along the way.",
+  "objectives": ["5.3", "2.2", "4.4"],
+  "topics": [
+    "Vendor assessment",
+    "Vendor monitoring",
+    "Supply chain vectors",
+    "Alerting and monitoring activities"
+  ],
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "A small heating, ventilation and refrigeration contractor in Pennsylvania had a useful arrangement with one of the largest retail chains in the United States. To send invoices, submit contracts and manage projects, the contractor had **remote access** to a part of the retailer's network. That access came with a username and password."
+    },
+    {
+      "type": "paragraph",
+      "text": "According to a later US Senate committee report, at least two months before the breach began, attackers sent the contractor emails carrying malware. Investigators said the contractor was using the free version of a consumer anti-malware tool, which offered no real-time protection. The malware is believed to have captured passwords, including the one for the retailer's supplier billing system."
+    },
+    {
+      "type": "paragraph",
+      "text": "According to press reports the committee cited, the attackers were inside the retailer's network by 12 November. By the end of the month, their malware was running on most of the **point-of-sale (POS)** terminals in the retailer's US stores, right at the start of the busiest shopping season of the year."
+    },
+    {
+      "type": "heading",
+      "text": "From the edge to the tills"
+    },
+    {
+      "type": "paragraph",
+      "text": "The supplier portal should have been a dead end. The committee's analysis suggested it probably wasn't fully **isolated** from the rest of the network, so the attackers could move from a low-value system on the edge to the most sensitive systems the company had. Reports suggested they may have used a **default account name** in an IT management product along the way."
+    },
+    {
+      "type": "paragraph",
+      "text": "On the tills, the malware did **RAM scraping**: it read card data from the terminal's memory in the brief moment it sat there unencrypted, before being sent on for payment. Other malware on internal servers gathered the stolen data and, from 2 December, sent it out over plain FTP to outside servers, at least one of them in Russia. Analysts found the uploads ran during business hours, when they would blend into normal busy traffic."
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "When an attacker gets in through a supplier's access, think **supply chain vector** and **third-party risk**. The fixes are vendor-side controls: **MFA** for vendor accounts, **least privilege** for what they can reach, and **segmentation** so a vendor foothold can't reach sensitive systems."
+    },
+    {
+      "type": "heading",
+      "text": "The alarms that rang"
+    },
+    {
+      "type": "paragraph",
+      "text": "The retailer was not short of security tools. Its chief financial officer later told Congress it had firewalls, malware detection, intrusion detection and prevention, and data loss prevention tools. A few months before the breach, it had been certified as compliant with the **Payment Card Industry Data Security Standard (PCI DSS)**."
+    },
+    {
+      "type": "paragraph",
+      "text": "And the tools worked, at least partly. According to the reports the committee relied on, the company's malware-detection system raised urgent alerts when the attackers installed their data-theft malware on 30 November, and again when they updated it in early December. Its antivirus software had flagged suspicious activity on the same server a couple of days earlier. But the security team didn't act on the alerts, and the detection system's option to **delete malware automatically** had been turned off. The alert carried a generic name, and the committee suggested staff may have seen it as a **false positive** if the system alarmed often."
+    },
+    {
+      "type": "paragraph",
+      "text": "The company found out on 12 December, when the US Department of Justice contacted it. A security journalist broke the story on 18 December, and the company confirmed it the next day."
+    },
+    {
+      "type": "heading",
+      "text": "What the report said should change"
+    },
+    {
+      "type": "paragraph",
+      "text": "The committee walked through the attack stage by stage and listed missed chances to stop it. Several are about the vendor relationship:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Assess vendors' security.** The contractor did not appear to follow broadly accepted practices. A **vendor assessment** or security questionnaire before granting access might have shown that.",
+        "**Require two-factor authentication for vendors.** A former vendor manager said the company rarely required it from low-level contractors.",
+        "**Limit what's public.** Supplier portals and vendor documents were easy to find with simple searches, and their files may even have helped attackers map the internal network.",
+        "**Watch where vendor credentials are used.** A supplier login showing up in an unrelated part of the network is a strong sign something is wrong. That is **vendor monitoring** in practice.",
+        "**Allow-list where data can go.** Permitting uploads only to approved servers would have flagged or blocked transfers to unknown machines abroad."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The deeper lesson is about **alerting and monitoring**. Tools that generate alerts are only as good as the process that **triages** them. If analysts are buried in noise, real alerts look like false positives. Good monitoring means tuning rules to cut noise, setting clear escalation paths for high-severity alerts, and deciding in advance which detections are trusted enough to act on automatically."
+    },
+    {
+      "type": "paragraph",
+      "text": "Compliance mattered too, but as a floor, not a ceiling. The company had passed its PCI DSS assessment about two months before the attackers got in. An audit checks that controls exist on the day; it can't guarantee anyone acts on what they report."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "How did the attackers first get into the retailer's network?",
+      "options": [
+        "By exploiting a zero-day flaw in the POS terminals",
+        "Through a disgruntled store employee",
+        "With credentials stolen from a third-party contractor",
+        "By brute-forcing the public website"
+      ],
+      "answer": 2,
+      "explanation": "Malware at a small refrigeration contractor captured its login to the retailer's supplier system. The attack came through the supply chain."
+    },
+    {
+      "prompt": "Why didn't the malware-detection alerts stop the theft?",
+      "options": [
+        "Nobody acted on them and automatic deletion was turned off",
+        "The tools didn't detect anything at all",
+        "The alerts went to the contractor instead",
+        "The attackers had disabled all logging"
+      ],
+      "answer": 0,
+      "explanation": "The alerts fired, but the team didn't respond, possibly treating them as false positives, and automatic removal was disabled."
+    }
+  ],
+  "reveal": {
+    "kind": "real",
+    "incident": "Target data breach (2013)",
+    "text": "This was **Target**, in **November and December 2013**. About **40 million** credit and debit cards used in its US stores between 27 November and 18 December were exposed, and personal details of up to **70 million** customers were also stolen. The contractor was Fazio Mechanical Services. The US Senate Commerce Committee's majority staff analysed the breach using the \"intrusion kill chain\" model in March 2014, drawing on public reports, and concluded that Target missed several chances to stop it.",
+    "sources": [
+      {
+        "label": "US Senate Committee on Commerce, Science and Transportation: A \"Kill Chain\" Analysis of the 2013 Target Data Breach (March 2014)",
+        "url": "https://www.commerce.senate.gov/services/files/24d3c229-4f2f-405d-b8db-a3a67f183883"
+      }
+    ]
+  }
+}

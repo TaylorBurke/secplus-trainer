@@ -1,0 +1,134 @@
+{
+  "id": "read-008",
+  "title": "A call from the help desk",
+  "summary": "Teenagers took over the accounts of famous politicians and billionaires on a huge social network. They didn't need malware, just a phone and a convincing story about the VPN.",
+  "objectives": ["2.2", "4.6", "5.6"],
+  "topics": [
+    "Voice call vectors",
+    "Human vectors and social engineering",
+    "Multifactor authentication",
+    "Permission assignments and implications",
+    "Phishing awareness"
+  ],
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "On a summer afternoon, several employees of one of the world's biggest social media platforms got a phone call from someone who said he was from the company's IT help desk. He was following up, he said, on a problem they'd reported with the **VPN**. It was a believable story. The whole company had been working from home for four months because of the pandemic, and VPN trouble was a daily annoyance that really did need IT's help."
+    },
+    {
+      "type": "paragraph",
+      "text": "The caller knew things about each employee, which made him sound legitimate. He directed them to a login page that looked identical to the company's real VPN page, on a similarly named domain. When an employee typed in their username and password, the attackers entered them into the real site at the same moment. That real login triggered a **multifactor authentication** prompt on the employee's phone. Some of them approved it."
+    },
+    {
+      "type": "paragraph",
+      "text": "The next day, the attackers posted from accounts belonging to a former US president, a leading presidential candidate, famous entrepreneurs, celebrities and several cryptocurrency companies. The messages all pushed the same scam: send bitcoin to this address, and it will be doubled and sent back."
+    },
+    {
+      "type": "heading",
+      "text": "Vishing, step by step"
+    },
+    {
+      "type": "paragraph",
+      "text": "This was **vishing**, voice phishing, and it is listed in the exam objectives as a **voice call vector**. Phone calls bypass every email filter, they feel personal, and they put pressure on the person answering. The attack also shows how one compromise leads to another:"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "**Pretext**: \"I'm from IT, about your VPN ticket.\" It fit the moment perfectly.",
+        "**Credential harvesting**: a lookalike login page captured passwords in real time.",
+        "**Real-time relay**: the attackers didn't defeat MFA technically. Their own login triggered a single prompt, and the employee, believing IT was on the line, approved it.",
+        "**Reconnaissance**: the first account they took didn't have access to anything powerful. So they browsed internal pages to learn how the company's systems worked and who could use the admin tools.",
+        "**Escalation**: the next day they went after employees who did have access to internal account-management tools, which could change a user's email address, reset passwords and switch off MFA."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Before the celebrity posts, the attackers had quietly hijacked short, sought-after usernames, which they discussed selling for bitcoin. By the afternoon they were posting screenshots of the internal admin tool from accounts they'd seized. The company's incident response team was already investigating, because several employees had reported suspicious calls and log-ins that morning. Even so, it took hours to lock the attackers out."
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "Not all MFA is equal. A **push notification** or one-time code can be approved or read out by a tricked user. **Hardware security keys** (FIDO2) check the website's real domain, so they won't authenticate to a lookalike page. They are phishing-resistant."
+    },
+    {
+      "type": "heading",
+      "text": "Too many keys to the kingdom"
+    },
+    {
+      "type": "paragraph",
+      "text": "The state regulator that investigated found that more than **1,000 employees** had access to the internal tools that could take over any user's account. They needed it for support, content review and handling rule violations, but that is a lot of people who could be fooled by one phone call. The regulator's recommendations read like a Security+ checklist:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Least privilege**: give access only to the extent needed for the job, and **recertify** it regularly as roles change.",
+        "**Stronger authentication for high-risk tools**: require MFA for critical functions, and prefer hardware keys.",
+        "**Two-person approval** for powerful actions, so a single stolen login can't do everything.",
+        "**Awareness training** that covers social engineering by phone, plus regular phishing and vishing exercises to test it.",
+        "**Clear rules for how IT will contact you**, for example: we will never ask for your password over the phone or by email."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The regulator also noted that the company had gone seven months without a **chief information security officer**, at exactly the moment when a sudden move to remote work had created new risks. Governance gaps don't cause attacks, but they make it more likely that obvious weaknesses go unfixed."
+    },
+    {
+      "type": "heading",
+      "text": "The part that went right"
+    },
+    {
+      "type": "paragraph",
+      "text": "Some employees did exactly what training asks: they found the calls odd and reported them to the internal fraud team. Their reports are why the company was investigating before the public saw anything. Reporting doesn't need certainty. A five-second \"this felt strange\" message is worth sending."
+    },
+    {
+      "type": "paragraph",
+      "text": "The hacker at the centre of it was 17. Within about two weeks, federal prosecutors had charged three people. The attackers had used no malware, no exploits and no backdoors, only a phone, a fake web page and an understanding of how stressed remote workers behave."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "What attack vector did the attackers use to steal employee credentials?",
+      "options": [
+        "Voice calls posing as the IT help desk",
+        "A malicious USB drive left in the office",
+        "An unpatched VPN server vulnerability",
+        "A watering hole attack on an employee forum"
+      ],
+      "answer": 0,
+      "explanation": "The attackers phoned employees pretending to be IT support about VPN problems, then sent them to a lookalike login page. That is vishing, a voice call vector."
+    },
+    {
+      "prompt": "Which kind of MFA would most likely have stopped this attack?",
+      "options": [
+        "SMS one-time codes",
+        "Push notifications to an authenticator app",
+        "Security questions",
+        "Hardware security keys"
+      ],
+      "answer": 3,
+      "explanation": "Hardware keys verify the real website's domain, so they won't authenticate to a phishing page. Push prompts and codes can be approved or handed over by a tricked user."
+    },
+    {
+      "prompt": "Over 1,000 employees could use the account-takeover tool. Which principle addresses this?",
+      "options": ["Least privilege", "Non-repudiation", "Data sovereignty"],
+      "answer": 0,
+      "explanation": "Least privilege limits access to what each job needs, shrinking the number of accounts an attacker can use to reach a powerful tool."
+    }
+  ],
+  "reveal": {
+    "kind": "real",
+    "incident": "Twitter account hijacking (2020)",
+    "text": "This was **Twitter** on **14 and 15 July 2020**. According to the New York State Department of Financial Services, **130 accounts** were compromised and 45 were used to post the scam, which brought in about **$118,000** in bitcoin. The calls began on the afternoon of 14 July, more than 1,000 employees had access to the internal tools, and the company had not had a CISO since December 2019. The report found hardware security keys would have stopped the attackers, and said Twitter was now implementing them in place of app-based MFA. On 31 July 2020 the US Justice Department announced charges against three people, one of them a juvenile.",
+    "sources": [
+      {
+        "label": "New York State Department of Financial Services: Twitter Investigation Report (October 2020)",
+        "url": "https://www.dfs.ny.gov/system/files/documents/2026/07/Twitter-Investigation-Report.pdf"
+      },
+      {
+        "label": "US Department of Justice: Three Individuals Charged for Alleged Roles in Twitter Hack (31 July 2020)",
+        "url": "https://www.justice.gov/archives/opa/pr/three-individuals-charged-alleged-roles-twitter-hack"
+      }
+    ]
+  }
+}

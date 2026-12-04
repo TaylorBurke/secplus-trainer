@@ -1,0 +1,132 @@
+{
+  "id": "read-011",
+  "title": "The spreadsheet that didn't leave",
+  "summary": "Fernhill finally asks what data it actually holds and where it lives. The answer changes which cloud region it uses, and an alert one Monday shows why it bothered.",
+  "objectives": ["3.3", "4.5"],
+  "topics": [
+    "Data types",
+    "Data classifications",
+    "Data states",
+    "Data sovereignty",
+    "Methods to secure data",
+    "Data loss prevention (DLP)"
+  ],
+  "series": {
+    "id": "fernhill-cloud",
+    "title": "Fernhill moves to the cloud",
+    "part": 3
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "After the bucket and the label printer, Fernhill's director asked Nadia a question nobody had asked before: \"What data do we actually have, and how much would it hurt to lose each kind?\" It sounds simple. It took three weeks to answer."
+    },
+    {
+      "type": "heading",
+      "text": "Sorting it out"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nadia started with **data types**. A vet group holds more than you'd guess: client names, addresses and phone numbers (**personal data**, which privacy law protects); payment card details taken at reception (**regulated** data under the card industry's rules); staff payroll and HR records; supplier contracts; and the clinical notes, X-rays and lab results that make up each animal's history. There was even some **intellectual property**: a set of post-operative care guides Fernhill's senior vet had written and licensed to other practices."
+    },
+    {
+      "type": "paragraph",
+      "text": "Then she gave each type a **classification**, a label that says how carefully it must be handled. Fernhill kept it to four levels:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Public**: opening hours, the price list and the website. No harm if anyone sees it.",
+        "**Internal**: rotas, supplier contracts and meeting notes. Embarrassing, not dangerous.",
+        "**Confidential**: client details and clinical records. Real harm to people if exposed.",
+        "**Restricted**: payment card data, staff HR records and payroll. Serious legal and financial harm, so only named roles may access it."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A classification only matters if it changes behaviour, so each level came with rules: where it may be stored, who can see it, whether it can be emailed outside the company, and how long it is kept."
+    },
+    {
+      "type": "heading",
+      "text": "Three states, three kinds of protection"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nadia then thought about the **data states**, because each one needs a different protection:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**At rest**: stored in the cloud database and file storage. Protected with **encryption** and tight access permissions.",
+        "**In transit**: moving between the surgeries and the cloud. Protected with **TLS** and the site-to-site VPN.",
+        "**In use**: open on a screen at reception. Harder to protect, so the practice software now **masks** most fields, and receptionists see only the last four digits of a card number and a client's phone number."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "For card payments, Fernhill went further. The new card terminals use **tokenization**: the payment provider keeps the real card number, and Fernhill's systems store only a random token that is useless to a thief. Restricted data that Fernhill doesn't hold can't leak from Fernhill."
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "**Masking** hides part of the data on display. **Tokenization** swaps it for a meaningless stand-in, with the real value held elsewhere. **Hashing** is one-way. **Encryption** is reversible with the key. Expect a question asking you to pick between them."
+    },
+    {
+      "type": "heading",
+      "text": "Where in the world?"
+    },
+    {
+      "type": "paragraph",
+      "text": "While checking the cloud account, Nadia noticed that the backups were being copied to a region on another continent, simply because it was the cheapest default. That raised **data sovereignty**: data is subject to the laws of the country where it is stored. Fernhill's client data was covered by its home country's privacy law, which places conditions on sending personal data abroad. Nadia moved the backups to a second region in the same country and used the provider's location policy to block new storage from being created anywhere else. That control is a form of **geographic restriction**."
+    },
+    {
+      "type": "heading",
+      "text": "The Monday alert"
+    },
+    {
+      "type": "paragraph",
+      "text": "The last piece was **data loss prevention (DLP)**. Nadia set up rules in the email system that look for things like card numbers and spreadsheets containing many client records, and then block or flag them when they are sent outside Fernhill."
+    },
+    {
+      "type": "paragraph",
+      "text": "Two weeks later, on a Monday morning, DLP blocked an email from a receptionist to a personal webmail address. Attached was a spreadsheet with 4,000 client names, addresses and phone numbers. It wasn't theft. She wanted to finish a vaccination reminder mail-out from home that evening. But the file would have left Fernhill's control, sitting in a personal inbox with no protection at all."
+    },
+    {
+      "type": "paragraph",
+      "text": "Nobody was disciplined. Nadia showed the receptionist how to run the reminders through the practice software instead, and the DLP warning message was reworded to explain why the email was blocked and what to do instead. Most data loss isn't a hacker. It's a helpful person taking a shortcut, and good controls catch the shortcut without punishing the helpfulness."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "Receptionists now see only the last four digits of a card number. What method is that?",
+      "options": ["Hashing", "Tokenization", "Masking", "Encryption"],
+      "answer": 2,
+      "explanation": "Masking hides part of a value when it is displayed. The full value still exists elsewhere; the user just can't see it."
+    },
+    {
+      "prompt": "Why did Nadia move the backups to a region in Fernhill's own country?",
+      "options": [
+        "Data sovereignty: stored data is subject to local law",
+        "The other region didn't support encryption",
+        "DLP can only scan data stored locally"
+      ],
+      "answer": 0,
+      "explanation": "Data is governed by the laws where it is stored, and privacy law can restrict sending personal data abroad. Keeping it in-country avoids that problem."
+    },
+    {
+      "prompt": "Which control blocked the receptionist's email?",
+      "options": [
+        "A web application firewall",
+        "Network access control",
+        "File integrity monitoring",
+        "Data loss prevention"
+      ],
+      "answer": 3,
+      "explanation": "DLP inspects outgoing data for sensitive content, such as many client records, and blocks or flags it."
+    }
+  ],
+  "reveal": {
+    "kind": "fictional",
+    "text": "Fernhill and Nadia are made up. Data classification, tokenized card payments, in-country backups and DLP rules on outbound email are all standard practice for small organisations handling personal and payment data."
+  }
+}

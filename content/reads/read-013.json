@@ -1,0 +1,125 @@
+{
+  "id": "read-013",
+  "title": "Forty thousand runners, one password",
+  "summary": "A running club's old website leaks its member database. Within a week, one member's work account is under attack. The link between the two is a single reused password.",
+  "objectives": ["1.4", "2.4", "4.6"],
+  "topics": ["Hashing", "Salting", "Key stretching", "Password attacks", "Password concepts"],
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "The Riverside Harriers were a friendly running club with a website older than some of their junior members. A volunteer had built it fifteen years earlier, and it kept working, so nobody touched it. Members signed up for races, logged their times and argued about trainers on the forum. Forty thousand accounts had built up over the years."
+    },
+    {
+      "type": "paragraph",
+      "text": "One spring, a file appeared on a criminal forum: the Harriers' entire member table. Email addresses, names, dates of birth, and a column of **password hashes**. The attacker had found an old **SQL injection** flaw in the race-results search page and simply asked the database for everything."
+    },
+    {
+      "type": "paragraph",
+      "text": "Rob, a member and a systems administrator at an engineering firm, read about it in the club newsletter. He didn't think much of it. It was only a running website."
+    },
+    {
+      "type": "heading",
+      "text": "What a hash is supposed to do"
+    },
+    {
+      "type": "paragraph",
+      "text": "Websites shouldn't store your actual password. They store a **hash**: the output of a one-way function that turns any input into a fixed-length fingerprint. When you log in, the site hashes what you typed and compares fingerprints. In theory, a stolen hash is useless, because you can't run the function backwards."
+    },
+    {
+      "type": "paragraph",
+      "text": "In practice, attackers don't need to run it backwards. They guess. They take a list of millions of common and previously leaked passwords, hash each one and look for matches. With a fast hash, a single graphics card can try billions of guesses per second. That is an **offline attack**: nobody's account is locked out, because the attacker never touches the website again."
+    },
+    {
+      "type": "paragraph",
+      "text": "The Harriers' site made this easy in three ways:"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "**A fast, outdated algorithm.** The passwords were hashed with MD5, which was designed to be quick. Quick is good for checking file integrity and terrible for passwords.",
+        "**No salt.** A **salt** is a random value stored with each password and mixed in before hashing, so two people with the same password get different hashes. Without salt, everyone who used \"Marathon2015\" had the same hash, so cracking it once cracked them all. Attackers could also use precomputed **rainbow tables**, giant lookup tables of hashes for common passwords.",
+        "**No key stretching.** **Key stretching** (with algorithms such as bcrypt, PBKDF2 or Argon2) deliberately runs the hash thousands of times, making each guess slow. A login takes a fraction of a second longer; a billion guesses take years instead of minutes."
+      ]
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "**Salting** defeats rainbow tables and stops identical passwords having identical hashes. **Key stretching** slows brute-force and dictionary attacks. Good password storage uses both."
+    },
+    {
+      "type": "paragraph",
+      "text": "Within days, most of the Harriers' hashes had been cracked, Rob's among them. He had used the same password for the running club as for his work account."
+    },
+    {
+      "type": "heading",
+      "text": "From a running club to a server room"
+    },
+    {
+      "type": "paragraph",
+      "text": "A week later, the engineering firm's security monitoring flagged something odd: a burst of failed logins on its remote-access portal, all from addresses in a cloud hosting range, for usernames that matched staff email addresses. Then one attempt got the password right: Rob's account."
+    },
+    {
+      "type": "paragraph",
+      "text": "This was **credential stuffing**: taking username and password pairs from one breach and trying them on other sites, betting on reuse. It is different from **password spraying**, which tries one or two common passwords against many accounts, and from **brute force**, which tries every possibility against one account. Stuffing works because people reuse passwords, and it works best against sites with no second factor."
+    },
+    {
+      "type": "paragraph",
+      "text": "Luckily, the firm's remote-access portal required **multifactor authentication**. The attacker had the right password, but the login stalled at the second step. Rob got a push prompt he wasn't expecting, denied it, and rang the service desk. That is exactly what MFA is for: a stolen password on its own is no longer enough."
+    },
+    {
+      "type": "heading",
+      "text": "Fixes on both sides"
+    },
+    {
+      "type": "list",
+      "items": [
+        "The Harriers rebuilt their site, fixed the injection flaw with **parameterised queries**, and now store passwords with a salted, stretched algorithm. Every member was forced to reset.",
+        "Rob's firm reset his password, and added a check that rejects any new password found in known breach lists.",
+        "Rob started using a **password manager**, so every site gets a long, unique, random password he never has to remember."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Modern password guidance focuses less on forced complexity rules and frequent expiry, and more on **length**, **uniqueness** and **screening against breached passwords**. A long passphrase used in one place is stronger than a short, complex one used everywhere. Rob's password had numbers, symbols and capitals. None of that helped once a running club with an old website leaked it."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "What does adding a salt to each password before hashing prevent?",
+      "options": [
+        "The password ever being guessed",
+        "SQL injection on the login page",
+        "Identical passwords producing identical hashes",
+        "Users reusing passwords on other sites"
+      ],
+      "answer": 2,
+      "explanation": "A unique random salt makes each hash different even for the same password. That defeats rainbow tables and stops one crack revealing everyone with that password."
+    },
+    {
+      "prompt": "Trying leaked username and password pairs on a different site is called what?",
+      "options": [
+        "Password spraying",
+        "Credential stuffing",
+        "A rainbow table attack",
+        "A birthday attack"
+      ],
+      "answer": 1,
+      "explanation": "Credential stuffing replays pairs from one breach against other services, betting that people reuse passwords."
+    },
+    {
+      "prompt": "What stopped the attacker getting into Rob's work account?",
+      "options": [
+        "Multifactor authentication on the remote-access portal",
+        "Account lockout after three failed attempts",
+        "His work password being salted"
+      ],
+      "answer": 0,
+      "explanation": "The attacker had the right password, but couldn't pass the second factor, and Rob denied the unexpected prompt."
+    }
+  ],
+  "reveal": {
+    "kind": "fictional",
+    "text": "The Riverside Harriers and Rob are made up. Small, old websites with unsalted fast hashes leak all the time, and credential stuffing with the results is one of the most common attacks on login pages."
+  }
+}

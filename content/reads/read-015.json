@@ -1,0 +1,127 @@
+{
+  "id": "read-015",
+  "title": "The boiler that joined a botnet",
+  "summary": "A small hotel gets a stern email from its internet provider: one of its devices is attacking other networks. The culprit is in the basement, and the fix is drawing lines across the network.",
+  "objectives": ["3.2", "2.5", "2.2"],
+  "topics": [
+    "Security zones",
+    "Attack surface",
+    "Device placement",
+    "Failure modes",
+    "Segmentation",
+    "Isolation",
+    "Default credentials",
+    "Open service ports"
+  ],
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "The Saltings was a 30-room seaside hotel with a good restaurant and a network that had grown one gadget at a time. Over the years it had collected guest Wi-Fi, reception PCs, card payment terminals, smart TVs in every room, a keycard door-lock system, CCTV, and a heating controller in the basement that let the owner, Callum, adjust the boilers from his phone."
+    },
+    {
+      "type": "paragraph",
+      "text": "All of it plugged into one router supplied by the internet provider. Everything could see everything else. It worked, which is how most small networks end up like this."
+    },
+    {
+      "type": "paragraph",
+      "text": "Then the provider emailed: traffic from the hotel's connection was taking part in attacks on other networks, and the line would be throttled unless it stopped."
+    },
+    {
+      "type": "heading",
+      "text": "Finding the culprit"
+    },
+    {
+      "type": "paragraph",
+      "text": "Callum called Femi, an IT contractor who looked after several local businesses. Femi watched the traffic for an hour and found a flood of outbound connections coming from the heating controller. Two years earlier, so the heating engineer could reach it remotely, someone had set up **port forwarding** on the router, opening the controller's web interface to the whole internet. Its login was still the **default credentials** printed in the manual, which anyone can download."
+    },
+    {
+      "type": "paragraph",
+      "text": "Automated botnets scan the internet constantly for exactly this: an **open service port** with a known device behind it and a default password. The controller had been recruited into a botnet weeks ago. It still heated the water perfectly, which is why nobody noticed."
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "IoT and embedded devices are a favourite botnet target because they often ship with **default credentials**, rarely get patched, and are exposed through forgotten **open ports**. The first fixes are to change the defaults, close the exposure and patch the firmware."
+    },
+    {
+      "type": "paragraph",
+      "text": "Femi reset the controller, changed its password, updated its firmware, and removed the port forward. But the thing that worried him most was what the controller could have reached. From the basement, it was one hop away from the reception PCs and the payment terminals. The same was true for any guest with a laptop on the Wi-Fi."
+    },
+    {
+      "type": "heading",
+      "text": "Drawing the lines"
+    },
+    {
+      "type": "paragraph",
+      "text": "Femi's plan was **segmentation**: divide the network into **security zones** by how trusted each group of devices is and what it needs to talk to, then put a firewall between them. He replaced the provider's router with a small business firewall and a switch that supports VLANs, and set up five zones:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Guest**: room and lobby Wi-Fi. Internet only, and **client isolation** turned on so guests can't see each other's devices.",
+        "**Staff**: reception and office PCs. Can reach the booking system and the internet, nothing else.",
+        "**Payments**: the card terminals, allowed to talk only to the payment provider. Keeping them separate also shrinks the scope of card-industry compliance.",
+        "**Building systems**: heating, CCTV, door locks and smart TVs. No inbound access from the internet at all.",
+        "**Management**: the firewall's admin interface, reachable only from Femi's account over VPN with MFA."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Remote access for the heating engineer now goes through the firewall's VPN with its own account, instead of a hole straight to the device. That is a smaller **attack surface**: fewer things exposed, to fewer people, through a single monitored entry point."
+    },
+    {
+      "type": "callout",
+      "label": "Key term",
+      "text": "**Device placement** means putting each device in the zone that matches its risk. A device that faces the internet belongs at the edge, behind a firewall, never on the same flat network as payment terminals."
+    },
+    {
+      "type": "heading",
+      "text": "What happens when it fails?"
+    },
+    {
+      "type": "paragraph",
+      "text": "One more question came up while Femi was planning: what should happen if the door-lock system lost power or its network link? This is a **failure mode** decision. A **fail-open** (fail-safe) lock releases, so guests can always get out in an emergency. A **fail-closed** (fail-secure) lock stays locked, protecting what's inside. For guest-room doors, local fire rules and the need to escape come first, so they fail safe for exit. The small store room holding the safe was set to fail secure."
+    },
+    {
+      "type": "paragraph",
+      "text": "The same thinking applies to network devices. An inline security appliance that fails open keeps traffic flowing but stops inspecting it. One that fails closed keeps everything safe but takes the business offline. Neither is always right. What matters is choosing deliberately, before it happens."
+    },
+    {
+      "type": "paragraph",
+      "text": "The provider lifted the throttling a week later. The heating controller is still in the basement, still heating the water. It just can't talk to anything it doesn't need to."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "How was the heating controller compromised?",
+      "options": [
+        "A guest plugged a USB drive into it",
+        "An open port exposed it to the internet with default credentials",
+        "A zero-day flaw in the hotel's firewall",
+        "A phishing email to the heating engineer"
+      ],
+      "answer": 1,
+      "explanation": "Port forwarding exposed the controller's login page to the internet, and it still used the default password from the manual. Botnets scan for exactly that."
+    },
+    {
+      "prompt": "Which change most limits what a compromised device can reach?",
+      "options": [
+        "A stronger guest Wi-Fi password",
+        "More CCTV cameras",
+        "Segmenting the network into zones with a firewall between them"
+      ],
+      "answer": 2,
+      "explanation": "Segmentation keeps each group of devices in its own zone and only allows the traffic it needs, so one compromised device can't reach everything."
+    },
+    {
+      "prompt": "A door lock that stays locked when it loses power is described as what?",
+      "options": ["Fail-open", "Fail-closed (fail-secure)", "Fail-safe", "Fail-over"],
+      "answer": 1,
+      "explanation": "Fail-closed, or fail-secure, keeps the lock engaged on failure, protecting what's inside. Fail-open or fail-safe releases it."
+    }
+  ],
+  "reveal": {
+    "kind": "fictional",
+    "text": "The Saltings, Callum and Femi are made up. Internet-exposed IoT devices with default passwords are routinely recruited into botnets, and flat networks in small hotels and shops are a common way attackers reach payment systems."
+  }
+}

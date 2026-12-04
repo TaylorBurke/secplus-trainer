@@ -1,0 +1,127 @@
+{
+  "id": "read-007",
+  "title": "The man with the clipboard",
+  "summary": "A tester hired to break into a logistics firm's office gets in with a hi-vis vest and a smile. The interesting part is what happens after he's caught.",
+  "objectives": ["5.5", "1.1", "2.4", "5.3"],
+  "topics": [
+    "Penetration testing",
+    "Control categories: physical",
+    "Preventive controls",
+    "Detective controls",
+    "Deterrent controls",
+    "Physical attacks",
+    "Rules of engagement"
+  ],
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "At 8:40 on a wet Tuesday, a man in a hi-vis vest carrying a clipboard and two boxes of printer paper walked up to the staff entrance of Brightwater Freight. He waited by the door, looking slightly harassed. When an employee badged in, he called out \"Could you grab that? Cheers!\" and she held it open. Nobody looked at him twice."
+    },
+    {
+      "type": "paragraph",
+      "text": "His name was Tomasz, and he was being paid to be there. Brightwater's new security manager, Ade, had hired a small firm to run a **penetration test** that included the building itself, not just the network. The question Ade wanted answered was simple: if someone walked in off the street, how far could they get, and would anyone notice?"
+    },
+    {
+      "type": "heading",
+      "text": "Before anyone touched a door"
+    },
+    {
+      "type": "paragraph",
+      "text": "The test started weeks earlier with paperwork, and that paperwork is what made it legal. The **rules of engagement** spelled out what was in scope (the head office and its staff network, not the warehouses or the shared lobby run by the landlord), when testing could happen, which techniques were allowed, and who to call if things went wrong. Tomasz carried a signed **authorisation letter** with Ade's mobile number and the managing director's name on it. Without that letter, everything he was about to do would have been trespass."
+    },
+    {
+      "type": "callout",
+      "label": "Key term",
+      "text": "**Rules of engagement** define the scope, timing, permitted methods and emergency contacts for a test. A pen tester without written authorisation is just an intruder."
+    },
+    {
+      "type": "paragraph",
+      "text": "The test was also **unannounced**: Ade and the managing director knew it was coming, but reception, the IT team and everyone else did not. That makes the result an honest picture of how staff behave, rather than how they behave when warned. Tomasz was given only the office address and the company's name, so this was close to an **unknown environment** test: he had to discover everything else himself, as a real intruder would."
+    },
+    {
+      "type": "heading",
+      "text": "How far he got"
+    },
+    {
+      "type": "paragraph",
+      "text": "Getting through the door was **tailgating**, sometimes called piggybacking: following an authorised person through a controlled entry. The boxes and the vest did the social work. People like to be helpful, and someone with full hands seems to have a reason to be there."
+    },
+    {
+      "type": "paragraph",
+      "text": "Inside, Tomasz found an empty meeting room with a live network port, plugged in a small device that would call home to his laptop, and left it under the table. He photographed a whiteboard covered in customer names. He walked past an unlocked comms cupboard and took a picture of the switch inside. Forty minutes in, he sat at a hot desk, and a passing manager asked who he was. He said he was from the printer company. The manager nodded and moved on."
+    },
+    {
+      "type": "paragraph",
+      "text": "He was finally stopped by Grace in finance, who noticed he had been on the same floor for an hour without printing anything. She asked to see his visitor badge. He didn't have one, so she called reception, reception called the building guard, and the guard asked Tomasz to wait. He showed his authorisation letter, the guard rang Ade, and the test was over."
+    },
+    {
+      "type": "heading",
+      "text": "Reading the result as controls"
+    },
+    {
+      "type": "paragraph",
+      "text": "Tomasz's report sorted what he found by **control category** and **control type**, which is exactly how the exam likes you to think:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Physical, preventive**: the badge reader on the staff door worked fine. It failed because it only checks one person per swipe. An **access control vestibule** (a mantrap) or a turnstile would stop tailgating at the main entrance.",
+        "**Physical, deterrent**: the \"Authorised staff only\" sign on the door had no visible effect. Deterrents discourage the casual, not the determined.",
+        "**Physical, detective**: there was a camera above the staff door, and it recorded Tomasz clearly. But nobody was watching it live, so it could only help after the fact.",
+        "**Operational, detective**: Grace. A trained, sceptical person who knew that everyone on the floor should wear a badge was the control that actually caught him.",
+        "**Technical, preventive (missing)**: the meeting-room network port was live and accepted any device. Port security or network access control would have refused his implant."
+      ]
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "Expect to match a control to both its **category** (technical, managerial, operational, physical) and its **type** (preventive, deterrent, detective, corrective, compensating, directive). A camera nobody watches is still **detective**: it records, it doesn't stop anything."
+    },
+    {
+      "type": "heading",
+      "text": "What Brightwater changed"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ade resisted the urge to blame the employee who held the door. She had done what most people do, and the policy had never told her otherwise. Instead, Brightwater added a turnstile at the staff entrance, made visitor badges a bright colour that is easy to spot, switched off unused network ports, and ran a short awareness session built around the test. Grace was thanked by name in front of the whole office, which did more for badge-checking than any poster."
+    },
+    {
+      "type": "paragraph",
+      "text": "Six months later, Ade booked a **retest** with the same scope. Validating that fixes actually work is part of any assessment cycle, and the second time, Tomasz didn't make it past the turnstile."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "What made Tomasz's entry a legal test rather than a break-in?",
+      "options": [
+        "He was carrying a clipboard and a hi-vis vest",
+        "He had signed authorisation within agreed rules of engagement",
+        "He didn't steal anything from the building",
+        "He left as soon as he was asked to"
+      ],
+      "answer": 1,
+      "explanation": "Written authorisation and agreed rules of engagement (scope, timing, methods and contacts) are what separate a penetration test from an intrusion."
+    },
+    {
+      "prompt": "The camera over the staff door recorded Tomasz but nobody watched it live. What type of control is it?",
+      "options": ["Preventive", "Corrective", "Detective", "Compensating"],
+      "answer": 2,
+      "explanation": "A camera detects and records activity. It doesn't stop entry, so it is a detective control, here only useful after the event."
+    },
+    {
+      "prompt": "Which control would most directly stop tailgating at the main entrance?",
+      "options": [
+        "A larger \"Authorised staff only\" sign",
+        "More cameras in the corridors",
+        "Longer badge PINs",
+        "A turnstile or access control vestibule"
+      ],
+      "answer": 3,
+      "explanation": "Tailgating works because a door lets several people through for one badge. A turnstile or vestibule admits one person per authorisation."
+    }
+  ],
+  "reveal": {
+    "kind": "fictional",
+    "text": "Brightwater, Ade, Tomasz and Grace are made up. Physical penetration tests like this are real, and testers routinely report that a confident manner and full hands get them through staff doors."
+  }
+}
