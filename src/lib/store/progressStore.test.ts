@@ -438,6 +438,8 @@ describe('mergeRecords', () => {
         settings: [],
         activity: [],
         flags: [],
+        readProgress: [],
+        favourites: [],
       },
     }
     expect(await store.mergeRecords(blob)).toEqual({ applied: 1, skipped: 1 })
@@ -462,6 +464,8 @@ describe('mergeRecords', () => {
         settings: [],
         activity: [],
         flags: [],
+        readProgress: [],
+        favourites: [],
       },
     }
     expect(await store.mergeRecords(blob)).toEqual({ applied: 1, skipped: 0 })
@@ -528,6 +532,8 @@ describe('mergeRecords', () => {
         settings: [],
         activity: [],
         flags: [],
+        readProgress: [],
+        favourites: [],
       },
     })
     // Device IDs are UUIDs (hex), so '0' sorts below and 'z' above any of them.
@@ -600,11 +606,13 @@ describe('subscribe', () => {
       'settings',
       'activity',
       'flags',
+      'readProgress',
+      'favourites',
     ])
 
     unsubscribe()
     await store.recordQuestionAttempt('q-1', { correct: true })
-    expect(changes).toHaveLength(8)
+    expect(changes).toHaveLength(10)
   })
 })
 
@@ -1415,5 +1423,89 @@ describe('flags', () => {
     expect(await upgraded.list('questionProgress')).toHaveLength(1)
     await upgraded.saveFlag('q-1', { reason: 'typo' })
     expect(await upgraded.list('flags')).toHaveLength(1)
+  })
+})
+
+describe('reads and favourites', () => {
+  it('marks a read done and unread, and stars and unstars it', async () => {
+    const { store, clock } = await makeStore('reads', 1_000)
+    expect(await store.setReadDone('read-001', true)).toMatchObject({ readAt: 1_000 })
+    clock.set(2_000)
+    expect(await store.setReadDone('read-001', true, 1_500)).toMatchObject({
+      readAt: 1_500,
+      updatedAt: 2_000,
+    })
+    expect(await store.setReadDone('read-001', false)).toMatchObject({ readAt: null })
+    expect(await store.setFavourite('read-001', true)).toMatchObject({ favourite: true })
+    expect(await store.setFavourite('read-001', false)).toMatchObject({ favourite: false })
+    expect(await store.list('favourites')).toHaveLength(1)
+  })
+
+  it('validates input', async () => {
+    const { store } = await makeStore('reads-bad')
+    await expect(store.setReadDone('read-001', 'yes' as never)).rejects.toThrow(TypeError)
+    await expect(store.setReadDone('read-001', true, -1)).rejects.toThrow(RangeError)
+    await expect(store.setReadDone('', true)).rejects.toThrow(TypeError)
+    await expect(store.setFavourite('read-001', 1 as never)).rejects.toThrow(TypeError)
+    expect(await store.list('readProgress')).toEqual([])
+  })
+
+  it('round-trips through export and import, and emits changes', async () => {
+    const { store } = await makeStore('reads-io')
+    const changes: StoreChange[] = []
+    store.subscribe((c) => changes.push(c))
+    await store.setReadDone('read-002', true)
+    await store.setFavourite('read-002', true)
+    expect(changes).toEqual([
+      { store: 'readProgress', id: 'read-002' },
+      { store: 'favourites', id: 'read-002' },
+    ])
+    const blob = await store.exportAll()
+    const { store: other } = await makeStore('reads-io-2')
+    await other.importAll(blob)
+    expect(await other.list('readProgress')).toEqual(blob.records.readProgress)
+    expect(await other.list('favourites')).toEqual(blob.records.favourites)
+  })
+
+  it('keeps read state and favourite apart when two devices change one each', async () => {
+    const { store: a } = await makeStore('reads-a', 1_000)
+    const { store: b, clock: cb } = await makeStore('reads-b', 1_000)
+    await a.setReadDone('read-001', true)
+    cb.set(5_000)
+    await b.setFavourite('read-001', true)
+    await a.mergeRecords(await b.exportAll())
+    await b.mergeRecords(await a.exportAll())
+    for (const s of [a, b]) {
+      expect((await s.get('readProgress', 'read-001'))?.readAt).toBe(1_000)
+      expect((await s.get('favourites', 'read-001'))?.favourite).toBe(true)
+    }
+  })
+
+  it('upgrades a v2 database, keeping its data and adding empty read stores', async () => {
+    const v2Only = migrations.filter((m) => m.version <= 2)
+    const old = await openProgressStore({ dbName: 'v2db', migrations: v2Only })
+    await old.saveFlag('q-1', { reason: 'typo' })
+    old.close()
+    const upgraded = await openProgressStore({ dbName: 'v2db' })
+    open.push(upgraded)
+    expect((await upgraded.getMeta()).schemaVersion).toBe(SCHEMA_VERSION)
+    expect(await upgraded.list('flags')).toHaveLength(1)
+    expect(await upgraded.list('readProgress')).toEqual([])
+    await upgraded.setFavourite('read-001', true)
+    expect(await upgraded.list('favourites')).toHaveLength(1)
+  })
+
+  it('merges a v2 export, which has no read stores, leaving local reads alone', async () => {
+    const { store } = await makeStore('from-v2', 6_000)
+    await store.setReadDone('read-001', true)
+    const v2Blob = {
+      format: EXPORT_FORMAT,
+      schemaVersion: 2,
+      exportedAt: 0,
+      deviceId: 'old',
+      records: { questionProgress: [], flags: [] },
+    }
+    expect(await store.mergeRecords(v2Blob)).toEqual({ applied: 0, skipped: 0 })
+    expect(await store.list('readProgress')).toHaveLength(1)
   })
 })

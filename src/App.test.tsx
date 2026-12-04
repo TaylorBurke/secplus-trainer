@@ -29,6 +29,13 @@ describe('App', () => {
     expect(await screen.findByLabelText('Objective')).toHaveValue('1.1')
   })
 
+  it('opens a shipped read at /reads/:id', () => {
+    renderAt('/reads/read-001')
+    expect(
+      screen.getByRole('heading', { level: 1, name: "The invoice that wasn't" }),
+    ).toBeInTheDocument()
+  })
+
   it('renders Not Found with a link home on unknown routes', () => {
     renderAt('/nope')
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
@@ -47,10 +54,13 @@ describe('App', () => {
     const tabBar = () => screen.getByRole('navigation', { name: 'Tab bar' })
     const moreBtn = () => within(tabBar()).getByRole('button', { name: 'More' })
 
-    it.each(['/objectives', '/settings', '/settings/'])('highlights More on %s', (p) => {
-      renderAt(p)
-      expect(moreBtn()).toHaveClass('text-accent')
-    })
+    it.each(['/objectives', '/settings', '/settings/', '/reads', '/reads/read-001'])(
+      'highlights More on %s',
+      (p) => {
+        renderAt(p)
+        expect(moreBtn()).toHaveClass('text-accent')
+      },
+    )
 
     it('does not highlight More on other routes', () => {
       renderAt('/quiz')
@@ -108,7 +118,7 @@ describe('App', () => {
   })
 
   describe('navigation', () => {
-    it('has a sidebar with all six destinations', () => {
+    it('has a sidebar with every destination', () => {
       renderAt('/')
       const side = screen.getByRole('navigation', { name: 'Sidebar' })
       expect(
@@ -128,6 +138,16 @@ describe('App', () => {
         expect(current.map((l) => l.textContent)).toEqual(['Quiz'])
         expect(within(nav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
       }
+    })
+
+    it('keeps Reads current in the sidebar while reading one', () => {
+      renderAt('/reads/read-002')
+      const side = screen.getByRole('navigation', { name: 'Sidebar' })
+      expect(within(side).getByRole('link', { name: 'Reads' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+      expect(within(side).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
     })
 
     it('marks Home active at /', () => {

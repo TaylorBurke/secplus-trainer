@@ -1,0 +1,134 @@
+{
+  "id": "read-006",
+  "title": "Fifteen minutes to stop the flow",
+  "summary": "Ransomware hits the office computers of a company that moves fuel across a whole region. Nobody yet knows whether it has reached the machines that run the pipeline itself.",
+  "objectives": ["4.6", "4.8"],
+  "topics": [
+    "Multifactor authentication",
+    "Provisioning and de-provisioning user accounts",
+    "Incident response process"
+  ],
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "Just before 5 a.m. on a Friday in May, an employee at a fuel pipeline company found a ransom note on a computer in the corporate IT network. This was no small business. The company's pipelines ran for thousands of miles and carried a large share of the fuel used by tens of millions of people: petrol for cars, diesel for lorries, jet fuel for airports."
+    },
+    {
+      "type": "paragraph",
+      "text": "The employee told the operations supervisor in the control room, who issued a **stop work order**. Shortly before 6 a.m., staff began shutting the pipeline down. About fifteen minutes later, the entire system had stopped."
+    },
+    {
+      "type": "heading",
+      "text": "IT is not OT, but are they really apart?"
+    },
+    {
+      "type": "paragraph",
+      "text": "Critical infrastructure companies run two kinds of network. **IT (information technology)** is the office side: email, billing, file shares. **OT (operational technology)** is the industrial side: the control systems that open valves, run pumps and watch pressures. OT is often old, hard to patch and dangerous to disrupt, so good practice keeps it separated from IT."
+    },
+    {
+      "type": "paragraph",
+      "text": "The ransomware had encrypted IT systems. Nobody had yet seen it on the OT side. So why stop the pipeline?"
+    },
+    {
+      "type": "paragraph",
+      "text": "Because at 5 a.m., the company didn't know where the attack had started or how far it had reached. The chief executive later told lawmakers that halting operations was meant to make sure the malware couldn't spread to the OT network, \"if it had not already\". Without knowing the scope, bringing everything down was the surest way to contain it."
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "**Containment** sometimes means accepting a big, deliberate outage to prevent a worse, uncontrolled one. The decision should be made by someone with the authority to make it, quickly, and that authority should be written into the incident response plan before the day you need it."
+    },
+    {
+      "type": "paragraph",
+      "text": "That authority existed. The company's plan gave everyone, from the chief executive to field operators, **stop work authority** if they thought the safety of the systems was at risk. Nobody had to wake an executive to ask permission. The plan was followed, the company contacted the FBI within hours, and it brought in an outside forensic firm."
+    },
+    {
+      "type": "heading",
+      "text": "The account nobody was using"
+    },
+    {
+      "type": "paragraph",
+      "text": "Restarting took days. The pipeline began returning to service the following Wednesday evening, after crews had driven tens of thousands of miles inspecting it and staff had manually recorded readings that were normally automatic. Meanwhile, panic buying emptied petrol stations across the region."
+    },
+    {
+      "type": "paragraph",
+      "text": "So how did the attackers get in? According to the company's later testimony, they used a **legacy VPN profile that was not intended to be in use**. At a Senate hearing, the chief executive confirmed the account **did not have multifactor authentication**. A password alone was all that stood between the internet and the corporate network. How the attackers got hold of it was still being investigated."
+    },
+    {
+      "type": "paragraph",
+      "text": "Two identity failures lined up:"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "**De-provisioning**: an account that was no longer needed was still active. Every unused account is a door that nobody is watching. Regular **account reviews**, sometimes called attestation, exist to find exactly these.",
+        "**Multifactor authentication (MFA)**: a strong password doesn't help once it's stolen, phished, reused or leaked. MFA means a stolen password alone isn't enough. Remote access paths such as VPNs are where MFA matters most."
+      ]
+    },
+    {
+      "type": "callout",
+      "label": "Key term",
+      "text": "**MFA** combines factors from different categories: **something you know** (a password), **something you have** (a phone or hardware key) and **something you are** (a fingerprint). Two passwords is still one factor."
+    },
+    {
+      "type": "heading",
+      "text": "The ransom"
+    },
+    {
+      "type": "paragraph",
+      "text": "The company paid the attackers in bitcoin, a decision the chief executive called one of the hardest of his life, made to have every possible tool for getting the pipeline running again. Weeks later, law enforcement traced the payment on the public blockchain and seized most of the bitcoin back. A bitcoin ledger is open for anyone to read, so the money could be followed."
+    },
+    {
+      "type": "paragraph",
+      "text": "The lesson most security teams took away wasn't about bitcoin. It was this: the most important network in the region was taken offline through an office VPN account that should have been switched off, with no second factor. Nothing about the fix was exotic."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "Which control would most directly have stopped attackers using a stolen VPN password?",
+      "options": [
+        "A longer minimum password length",
+        "Full-disk encryption on every staff laptop",
+        "An OT firewall rule",
+        "Multifactor authentication on the VPN"
+      ],
+      "answer": 3,
+      "explanation": "With MFA, a stolen password alone isn't enough to log in. A longer password is still just a password: once it's stolen, length doesn't matter."
+    },
+    {
+      "prompt": "Why was the pipeline shut down when only IT systems were known to be encrypted?",
+      "options": [
+        "Because the ransom note told them to",
+        "To contain an attack of unknown reach",
+        "Because OT systems were already encrypted",
+        "To restore from backups faster"
+      ],
+      "answer": 1,
+      "explanation": "Nobody knew yet how far the attack had reached. Stopping operations was a containment decision to keep it from spreading to the control systems."
+    }
+  ],
+  "reveal": {
+    "kind": "real",
+    "incident": "Colonial Pipeline ransomware attack (2021)",
+    "text": "This was **Colonial Pipeline**, the largest refined-products pipeline in the US, on **7 May 2021**. The attackers were the **DarkSide** ransomware group. All 5,500 miles of pipeline were shut down by 6:10 a.m. and began returning to service on 12 May. Colonial paid about 75 bitcoin. On 7 June 2021 the US Justice Department announced it had seized 63.7 of them, worth about $2.3 million at the time. The legacy VPN profile and the shutdown timeline come from chief executive Joseph Blount's written testimony to the Senate on 8 June 2021. He confirmed the missing MFA at the same hearing, as CBS News reported.",
+    "sources": [
+      {
+        "label": "US Senate Homeland Security Committee: Threats to Critical Infrastructure, Examining the Colonial Pipeline Cyber Attack (8 June 2021)",
+        "url": "https://www.hsgac.senate.gov/hearings/threats-to-critical-infrastructure-examining-the-colonial-pipeline-cyber-attack/"
+      },
+      {
+        "label": "Joseph Blount, written testimony to the Senate Homeland Security Committee",
+        "url": "https://www.hsgac.senate.gov/wp-content/uploads/imo/media/doc/Testimony-Blount-2021-06-08.pdf"
+      },
+      {
+        "label": "US Department of Justice: Department of Justice Seizes $2.3 Million in Cryptocurrency Paid to the Ransomware Extortionists Darkside",
+        "url": "https://www.justice.gov/opa/pr/department-justice-seizes-23-million-cryptocurrency-paid-ransomware-extortionists-darkside"
+      },
+      {
+        "label": "CBS News: Colonial Pipeline CEO defends handling of ransomware attack in Senate testimony",
+        "url": "https://www.cbsnews.com/news/colonial-pipeline-ceo-ransomware-hackers-senate-hearing/"
+      }
+    ]
+  }
+}

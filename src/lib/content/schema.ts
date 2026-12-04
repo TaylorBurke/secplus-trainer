@@ -5,6 +5,7 @@
  * names) live in validate.ts. See content/README.md for the authoring guide.
  */
 import { z } from 'zod'
+import { readWordCount } from './words'
 
 // ---------------------------------------------------------------------------
 // ID conventions
@@ -22,6 +23,8 @@ export const QUESTION_ID = /^q-([1-9]\.[1-9][0-9]?)-([0-9]{3})$/
 export const CARD_ID = /^c-([a-z0-9]+(?:-[a-z0-9]+)*)-([0-9]{3})$/
 /** PBQ ID `pbq-<type>-<nnn>`, e.g. `pbq-log-analysis-003`. */
 export const PBQ_ID = /^pbq-(match|ordering|log-analysis|config-fill)-([0-9]{3})$/
+/** Read ID `read-<nnn>`, e.g. `read-004`. Number order is the curated reading order. */
+export const READ_ID = /^read-([0-9]{3})$/
 
 export const PBQ_TYPES = ['match', 'ordering', 'log-analysis', 'config-fill'] as const
 
@@ -696,6 +699,117 @@ export const PbqSchema = z.discriminatedUnion('type', [
 ])
 
 // ---------------------------------------------------------------------------
+// Reads (#116): short case studies, one per file
+// ---------------------------------------------------------------------------
+
+/** A read's body must be this many words (about 3 to 5 minutes, with slack). */
+export const READ_MIN_WORDS = 500
+export const READ_MAX_WORDS = 1300
+
+/** Text with balanced `**bold**` markers (the only inline formatting). */
+const richText = text.refine(
+  (s) => (s.match(/\*\*/g)?.length ?? 0) % 2 === 0,
+  'has an unclosed ** (bold) marker',
+)
+
+export const ReadBlockSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('heading'), text }),
+  z.strictObject({ type: z.literal('paragraph'), text: richText }),
+  z.strictObject({
+    type: z.literal('list'),
+    items: z.array(richText).min(1),
+    /** Numbered instead of bulleted. */
+    ordered: z.boolean().optional(),
+  }),
+  /** A boxed aside, such as "Exam tip" or "Key term". */
+  z.strictObject({ type: z.literal('callout'), label: text, text: richText }),
+])
+
+/** One end-of-read check question: single answer, kept easy. */
+export const ReadCheckSchema = z
+  .strictObject({
+    prompt: text,
+    options: z.array(text).min(3).max(4),
+    /** Index into `options`. */
+    answer: z.number().int().nonnegative(),
+    explanation: text,
+  })
+  .superRefine((c, ctx) => {
+    if (c.answer >= c.options.length) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['answer'],
+        message: `answer index ${c.answer} is out of range (${c.options.length} options)`,
+      })
+    }
+    for (const i of repeats(c.options, normaliseText)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['options', i],
+        message: `duplicate option text "${c.options[i]}"`,
+      })
+    }
+  })
+
+const httpsUrl = z.string().regex(/^https:\/\/[^\s]+$/, 'must be an https:// URL')
+
+/**
+ * Shown after the check questions. Real incidents are told without names in
+ * the body and revealed here, with sources for every fact.
+ */
+export const ReadRevealSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('fictional'), text: richText.optional() }),
+  z.strictObject({
+    kind: z.literal('real'),
+    /** Name and year, such as "Equifax breach (2017)". */
+    incident: text,
+    /** What really happened and how the story maps onto it. */
+    text: richText,
+    sources: z.array(z.strictObject({ label: text, url: httpsUrl })).min(1),
+  }),
+])
+
+export const ReadSchema = z
+  .strictObject({
+    id: z.string().regex(READ_ID, 'must look like "read-004"'),
+    title: text,
+    /** One or two sentences for the index and the Home card. */
+    summary: text,
+    /** Objectives the read covers; the first is its main one (used for the quiz link). */
+    objectives: z.array(objectiveId).min(1),
+    topics,
+    /** Set on each part of a multi-part story. */
+    series: z.strictObject({ id: slug, title: text, part: z.number().int().min(1) }).optional(),
+    body: z.array(ReadBlockSchema).min(1),
+    check: z.array(ReadCheckSchema).min(2).max(3),
+    reveal: ReadRevealSchema,
+  })
+  .superRefine((r, ctx) => {
+    for (const i of repeats(r.objectives)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['objectives', i],
+        message: `duplicate objective ${r.objectives[i]}`,
+      })
+    }
+    if (r.body[0]?.type === 'heading') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['body', 0],
+        message: 'must not start with a heading (the title is shown above it)',
+      })
+    }
+    const words = readWordCount(r.body)
+    if (words < READ_MIN_WORDS || words > READ_MAX_WORDS) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['body'],
+        message: `has ${words} words; a read needs ${READ_MIN_WORDS} to ${READ_MAX_WORDS} (aim for 600 to 1000)`,
+      })
+    }
+  })
+
+// ---------------------------------------------------------------------------
 // Inferred types
 // ---------------------------------------------------------------------------
 
@@ -714,3 +828,7 @@ export type ConfigFillPbq = z.infer<typeof ConfigFillPbqSchema>
 export type AnalysisQuestion = z.infer<typeof AnalysisQuestionSchema>
 export type Exhibit = z.infer<typeof ExhibitSchema>
 export type ConfigCell = z.infer<typeof ConfigCellSchema>
+export type Read = z.infer<typeof ReadSchema>
+export type ReadBlock = z.infer<typeof ReadBlockSchema>
+export type ReadCheck = z.infer<typeof ReadCheckSchema>
+export type ReadReveal = z.infer<typeof ReadRevealSchema>

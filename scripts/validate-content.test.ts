@@ -114,7 +114,7 @@ const CASES: Record<string, string | string[]> = {
   ],
   'objectives-unreadable': [
     'content/objectives.json  domains: Invalid input',
-    'content/objectives.json  has no readable objectives, so objective and topic checks were skipped for 9 item(s)',
+    'content/objectives.json  has no readable objectives, so objective and topic checks were skipped for 11 item(s)',
   ],
   'ordering-order-too-short': 'solution.order: Too small',
   'ordering-pick-too-small': 'payload.pick: Too small',
@@ -126,13 +126,34 @@ const CASES: Record<string, string | string[]> = {
   'config-value-wrong-case':
     'solution.blanks.web-action[0]: "allow" is not an option in column "action"',
   'topic-wrong-case': 'q-1.1-001  topic "physical controls" is not a topic of objective 1.1',
+  'read-file-name':
+    'content/reads/read-003.json  read-001  ID must match the file name "read-003.json"',
+  'read-id-format': 'read-1  id: must look like "read-004"',
+  'read-too-short': 'read-001  body: has 2 words; a read needs 500 to 1300',
+  'read-starts-with-heading': 'read-001  body[0]: must not start with a heading',
+  'read-unclosed-bold': 'read-001  body[0].text: has an unclosed ** (bold) marker',
+  'read-check-answer-out-of-range': 'check[0].answer: answer index 3 is out of range (3 options)',
+  'read-one-check': 'read-001  check: Too small',
+  'read-real-without-sources': 'read-001  reveal.sources: Too small',
+  'read-http-source': 'reveal.sources[0].url: must be an https:// URL',
+  'read-unknown-objective': 'read-001  objective 9.9 is not in objectives.json',
+  'read-topic-from-other-objective':
+    'read-001  topic "Log review" is not a topic of any of objectives 1.1, 1.2',
+  'read-series-gap':
+    'read-002  series "badge" parts must run 1 to 2 with no gaps or repeats (found part 3 at position 2)',
+  'read-series-title-mismatch':
+    'read-002  series "badge" title "Another title" differs from "The badge"',
+  'read-series-id-order':
+    'read-001  series "badge" part 2 must have a higher ID number than part 1 (read-002)',
+  'duplicate-id-read-reuses-question':
+    'content/reads/q-1.1-001.json  q-1.1-001  duplicate ID (first used in questions/domain-1.json)',
 }
 
 describe('valid content', () => {
   it('passes the valid fixture tree', () => {
     const { issues, counts } = validateContent(readContentDir(VALID))
     expect(issues).toEqual([])
-    expect(counts).toEqual({ questions: 3, cards: 2, decks: 1, pbqs: 4 })
+    expect(counts).toEqual({ questions: 3, cards: 2, decks: 1, pbqs: 4, reads: 2 })
   })
 
   it('passes an empty tree and a missing directory', () => {
@@ -164,7 +185,7 @@ describe('missing objectives.json', () => {
     const { issues } = validateContent(objectivesless())
     expect(issues).toHaveLength(1)
     expect(formatIssue(issues[0])).toBe(
-      'content/objectives.json  missing: 9 item(s) reference objectives that cannot be checked',
+      'content/objectives.json  missing: 11 item(s) reference objectives that cannot be checked',
     )
   })
 
@@ -202,7 +223,7 @@ describe('run', () => {
         () => {},
       ),
     ).toBe(0)
-    expect(out).toEqual(['Content OK: 3 questions, 2 cards in 1 decks, 4 PBQs'])
+    expect(out).toEqual(['Content OK: 3 questions, 2 cards in 1 decks, 4 PBQs, 2 reads'])
   })
 
   it('returns 1 and one line per problem', () => {

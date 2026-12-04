@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { IDBFactory } from 'fake-indexeddb'
 import { createSyncApi, createSyncEngine, type SyncEngine } from '../lib/sync'
 import { MockSyncServer } from '../lib/sync/testing'
-import { openProgressStore } from '../lib/store'
+import { openProgressStore, SYNCED_STORES } from '../lib/store'
 import { ProgressStoreProvider, type ProgressStore } from '../store'
 import { SyncEngineProvider } from '../sync'
 import { SettingsPage } from './SettingsPage'
@@ -273,6 +273,8 @@ describe('Danger zone', () => {
     const user = userEvent.setup()
     await store.recordQuestionAttempt('q-1', { correct: true })
     await store.updateSettings({ newCardLimit: 9 })
+    await store.setReadDone('read-001', true)
+    await store.setFavourite('read-001', true)
     renderPage()
     await user.click(await screen.findByRole('button', { name: /Reset local progress/ }))
     const confirm = screen.getByRole('button', { name: 'Reset all local progress' })
@@ -287,6 +289,8 @@ describe('Danger zone', () => {
     expect(await screen.findByText('Local progress was reset.')).toBeInTheDocument()
     expect(await store.list('questionProgress')).toHaveLength(0)
     expect(await store.getSettings()).toBeUndefined()
+    // Every synced store is emptied, including ones added later.
+    for (const name of SYNCED_STORES) expect(await store.list(name)).toEqual([])
   })
 
   it('says it does not clear the synced copy, and keeps the passphrase', async () => {

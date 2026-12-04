@@ -9,10 +9,12 @@ import { ProgressStoreBlockedError, ProgressStoreOutdatedError } from './errors'
 import type {
   ActivityRecord,
   CardProgress,
+  FavouriteRecord,
   FlagRecord,
   Meta,
   PbqProgress,
   QuestionProgress,
+  ReadProgress,
   Settings,
 } from './types'
 
@@ -30,6 +32,8 @@ export interface ProgressDbSchema extends DBSchema {
   settings: { key: string; value: Settings }
   activity: { key: string; value: ActivityRecord }
   flags: { key: string; value: FlagRecord }
+  readProgress: { key: string; value: ReadProgress }
+  favourites: { key: string; value: FavouriteRecord }
   /** Out-of-line key `META_KEY`; device-local. */
   meta: { key: string; value: StoredMeta }
 }
@@ -80,6 +84,15 @@ export const migrations: readonly Migration[] = [
     version: 2,
     upgrade(db) {
       db.createObjectStore('flags', { keyPath: 'id' })
+    },
+  },
+  {
+    // Case-study reads (#116): finished state and favourites. Older exports
+    // have neither; missing stores read as empty, so nothing to rewrite.
+    version: 3,
+    upgrade(db) {
+      db.createObjectStore('readProgress', { keyPath: 'id' })
+      db.createObjectStore('favourites', { keyPath: 'id' })
     },
   },
 ]

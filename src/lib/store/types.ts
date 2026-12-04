@@ -18,7 +18,7 @@ export type JsonValue =
 
 /** Fields every synced record carries. */
 export interface SyncedRecord {
-  /** Stable item ID (question, card or PBQ ID, a local date, or `SETTINGS_ID`). */
+  /** Stable item ID (question, card, PBQ or read ID, a local date, or `SETTINGS_ID`). */
   id: string
   /** Epoch ms of the last write. */
   updatedAt: number
@@ -121,6 +121,20 @@ export interface FlagRecord extends SyncedRecord {
   deleted?: boolean
 }
 
+/** Whether a case-study read (#116) is finished, keyed by read ID. */
+export interface ReadProgress extends SyncedRecord {
+  /** Epoch ms the read was last finished; null once marked unread. */
+  readAt: number | null
+}
+
+/**
+ * A starred item, keyed by content ID (reads for now). Unstarring keeps the
+ * record with `favourite: false` rather than deleting it, so sync spreads it.
+ */
+export interface FavouriteRecord extends SyncedRecord {
+  favourite: boolean
+}
+
 /** The synced object stores and the record type each holds. */
 export interface SyncedRecordMap {
   questionProgress: QuestionProgress
@@ -129,6 +143,8 @@ export interface SyncedRecordMap {
   settings: Settings
   activity: ActivityRecord
   flags: FlagRecord
+  readProgress: ReadProgress
+  favourites: FavouriteRecord
 }
 
 export type SyncedStoreName = keyof SyncedRecordMap
@@ -168,6 +184,8 @@ export const SYNCED_STORES: readonly SyncedStoreName[] = [
   'settings',
   'activity',
   'flags',
+  'readProgress',
+  'favourites',
 ]
 
 /** ID of the single settings record. */

@@ -34,7 +34,7 @@ export function run(
 ): number {
   const { issues, counts } = validateContent(readContentDir(root))
   for (const issue of issues) err(formatIssue(issue))
-  const summary = `${counts.questions} questions, ${counts.cards} cards in ${counts.decks} decks, ${counts.pbqs} PBQs`
+  const summary = `${counts.questions} questions, ${counts.cards} cards in ${counts.decks} decks, ${counts.pbqs} PBQs, ${counts.reads} reads`
   if (issues.length > 0) {
     err(`\n${issues.length} content problem(s) (${summary})`)
     return 1

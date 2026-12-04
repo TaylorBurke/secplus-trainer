@@ -1,0 +1,109 @@
+{
+  "id": "read-003",
+  "title": "Pull the plug, or pull the cable?",
+  "summary": "The attacker is still inside. Harbour Street has to stop the damage without destroying the evidence, and then find out whether its backups are really there.",
+  "objectives": ["4.8", "3.4"],
+  "topics": ["Incident response process", "Backups", "Continuity of operations"],
+  "series": {
+    "id": "night-shift",
+    "title": "Night shift at Harbour Street",
+    "part": 2
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "At 3:05 a.m. the outside responder, a calm woman named Okafor, joined the call. Marcus's first instinct had been to shut every server down. Her first question was: \"Is anything still encrypting?\" It was. The file server's disk light was still busy, and a second site's workstations had started showing the same .lck files."
+    },
+    {
+      "type": "heading",
+      "text": "Containment: isolate, don't erase"
+    },
+    {
+      "type": "paragraph",
+      "text": "**Containment** means stopping the spread while keeping options open. Okafor's instructions came in a specific order:"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "**Isolate, don't power off.** Unplug the network cable or block the switch port, but leave infected machines running. Memory holds running processes, network connections and sometimes the encryption keys themselves. Pulling the power throws that away.",
+        "**Cut the attacker's routes.** Disable the rogue svc_backup2 account, reset the passwords of every admin account, and shut the site-to-site VPN tunnels so the three clinics can't infect each other.",
+        "**Protect the backups.** If the backup server is reachable from the network, disconnect it now, before the attacker finds it."
+      ]
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "The **order of volatility** says collect the most short-lived evidence first: CPU registers and cache, then memory (RAM), then disk, then remote logs and archived media. That's why isolating a machine beats switching it off."
+    },
+    {
+      "type": "paragraph",
+      "text": "Isolation is a form of **segmentation** done in a hurry. Harbour Street had one flat network, so every workstation could talk to every server. That convenience is why the encryption crossed to a second site within an hour. Segmentation done in advance, with separate network zones for clinical systems, admin PCs and backups, would have given the malware walls to hit."
+    },
+    {
+      "type": "heading",
+      "text": "The backup question"
+    },
+    {
+      "type": "paragraph",
+      "text": "By 5 a.m. the spread had stopped. Now came the question that decides whether a ransomware incident costs days or months: **can we restore without paying?**"
+    },
+    {
+      "type": "paragraph",
+      "text": "Harbour Street had two kinds of backup. The first was a nightly copy to a storage box in the server cupboard, joined to the domain and reachable over the network. The attacker had found it on Friday and deleted every backup on it. That's routine: hands-on ransomware crews go looking for backups first, precisely because backups are what let victims refuse to pay."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second was a weekly copy to a cloud service with **immutable** storage: once written, a backup couldn't be changed or deleted for 30 days, even by an administrator. Marcus had set it up because the insurer's checklist demanded it. It was five days old, and it was intact."
+    },
+    {
+      "type": "callout",
+      "label": "Key term",
+      "text": "The **3-2-1 rule**: keep at least **3** copies of your data, on **2** different kinds of media, with **1** copy offsite. Many teams now add that one copy should be **offline or immutable**, because ransomware deletes anything it can reach."
+    },
+    {
+      "type": "heading",
+      "text": "Eradication, then recovery"
+    },
+    {
+      "type": "paragraph",
+      "text": "Restoring straight away would have been a mistake. A restore puts data back, but if the attacker's way in is still open, they simply walk back through it. So **eradication** came first. The responders rebuilt the domain controller from clean media, wiped and reinstalled every affected server rather than trying to clean it, and reset every password in the organisation, including service accounts."
+    },
+    {
+      "type": "paragraph",
+      "text": "Then **recovery**. They restored the patient records first, then scheduling, then everything else, in an order agreed with the clinical leads. Each restored system was scanned and watched closely for signs of the attacker before it went back on the network. Meanwhile the clinics ran on their **continuity of operations** plan: paper forms, a printed list of the day's appointments and a shared mobile phone for the pharmacy. It was slow and frustrating, but no patient was turned away."
+    },
+    {
+      "type": "paragraph",
+      "text": "By Wednesday the clinic was running again, missing five days of changes that staff re-entered from the paper forms. They never paid the ransom. One question remained, and it was the one Okafor cared about most: how did the attacker get in on Friday? That's Part 3."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "Why did the responder say to unplug infected machines from the network rather than switch them off?",
+      "options": [
+        "Because switching off spreads ransomware faster",
+        "To keep evidence in memory while stopping the spread",
+        "So the ransom deadline is paused until morning",
+        "Because unplugging removes the malware from disk"
+      ],
+      "answer": 1,
+      "explanation": "Isolation stops the spread while RAM keeps volatile evidence such as processes, connections and sometimes keys. Powering off loses it."
+    },
+    {
+      "prompt": "Which backup let Harbour Street recover without paying?",
+      "options": [
+        "The nightly copy on the network storage box",
+        "Shadow copies on the file server",
+        "The immutable cloud copy",
+        "Each user's local Documents folder"
+      ],
+      "answer": 2,
+      "explanation": "The attacker deleted everything reachable on the network. The immutable offsite copy couldn't be changed or deleted, so it survived."
+    }
+  ],
+  "reveal": {
+    "kind": "fictional",
+    "text": "The clinic and its people are made up. Attackers deleting reachable backups before encrypting, and immutable offsite copies saving the day, are both common in real ransomware response."
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "id": "read-005",
+  "title": "The patch everyone was told to apply",
+  "summary": "A critical flaw is announced, an alert goes out to hundreds of staff within days, and the scanners come back clean. Months later, a forgotten certificate tells the real story.",
+  "objectives": ["4.3", "1.4"],
+  "topics": [
+    "Identification methods",
+    "Vulnerability response and remediation",
+    "Validation of remediation",
+    "Certificates"
+  ],
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "In early March, a critical vulnerability was announced in a popular open-source web framework. It let an attacker run commands on a server just by sending a specially crafted web request. Exploit code appeared almost at once, and attacks started within days."
+    },
+    {
+      "type": "paragraph",
+      "text": "At a large company that held financial records on most of the adults in its country, the security team did what a textbook says. The day after the announcement, a government agency alerted them. The day after that, their vulnerability management team emailed more than 400 people: if you run this framework, patch it within 48 hours, as security policy requires. They discussed it again at their monthly vulnerability meeting the following week."
+    },
+    {
+      "type": "paragraph",
+      "text": "They also **scanned**. One tool checked their software components for the vulnerable library and found nothing. Days later, a vulnerability scanner with a fresh signature checked 958 internet-facing addresses, twice, and found nothing. On paper, the company was safe."
+    },
+    {
+      "type": "heading",
+      "text": "The system nobody claimed"
+    },
+    {
+      "type": "paragraph",
+      "text": "It wasn't. Deep inside the company was an online dispute portal where consumers could challenge errors in their records. It was a custom application first built in the 1970s and still running on legacy systems, and it used the vulnerable framework. The email had gone to hundreds of people, but nobody had been formally named as the portal's owner, so there was no way to make sure the right person saw it, and nothing checked that the patch was applied."
+    },
+    {
+      "type": "paragraph",
+      "text": "Why did the scanners miss it? Later investigation found the component scan had been run against the top-level directory rather than the subdirectory where the library actually lived. Scanners only find what they are configured to look for, in the places they are told to look."
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "Vulnerability management is a loop: **identify** (scans, advisories, asset inventory), **analyse and prioritise**, **remediate**, then **validate** that the fix is really in place, and **report**. Sending an alert is not remediation, and a clean scan is only as good as its scope."
+    },
+    {
+      "type": "heading",
+      "text": "Seventy-six quiet days"
+    },
+    {
+      "type": "paragraph",
+      "text": "In mid-May, attackers used the flaw to break into the dispute portal. They planted **web shells**, small scripts that act as a backdoor through the web server, and looked around. They found a file containing **usernames and passwords stored in plain text**, and used them to reach 48 other databases that had nothing to do with disputes. Over the following weeks they ran about 9,000 queries, found unencrypted personal data 265 times, and copied it out."
+    },
+    {
+      "type": "paragraph",
+      "text": "The company did have a device to inspect encrypted traffic leaving that part of the network, exactly the kind of control that should have spotted large amounts of data heading out. But the device needed a valid **digital certificate** to decrypt and inspect that traffic, and the certificate had **expired**. For many months the device had been switched on and doing nothing useful. Nobody noticed, because an expired certificate on a monitoring box doesn't cause an outage."
+    },
+    {
+      "type": "callout",
+      "label": "Key term",
+      "text": "A **certificate** binds a public key to an identity and has a validity period. Expired certificates break things silently as often as loudly. That's why organisations keep a **certificate inventory** and automate renewal and expiry alerts."
+    },
+    {
+      "type": "paragraph",
+      "text": "At the end of July, someone finally renewed the certificate. Almost immediately, the device lit up with suspicious traffic heading to overseas addresses. The attack had run for 76 days. The portal was taken offline the next day, a forensic firm was brought in, and some weeks later the company announced one of the largest data breaches in history."
+    },
+    {
+      "type": "heading",
+      "text": "Four lessons in one breach"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "**Asset inventory comes first.** You can't patch what you don't know you run. The vulnerable system existed, but nobody had it on a list with an owner beside it.",
+        "**Validate remediation.** Check that the patch is on every affected system, with scans whose scope you have checked, instead of assuming an email was acted on.",
+        "**Defence in depth.** One unpatched app shouldn't open 48 databases. Plain-text credentials and a flat network turned a foothold into a catastrophe.",
+        "**Monitor your monitors.** A security control that fails silently is worse than useless, because it gives false confidence. Certificates on security tools need the same expiry tracking as the public website."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "None of these failures needed advanced technology to fix. They needed ownership, follow-through and someone checking the checkers."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "Which step of vulnerability management failed most clearly here?",
+      "options": [
+        "Receiving an advisory about the flaw",
+        "Validation of remediation",
+        "Reporting the flaw to the vendor",
+        "Having a patching policy"
+      ],
+      "answer": 1,
+      "explanation": "The company learned of the flaw at once and had a policy, but never confirmed the patch was applied everywhere. Its scans were misconfigured and nobody followed up."
+    },
+    {
+      "prompt": "Why did the data theft go unnoticed for so long?",
+      "options": [
+        "The attackers used a zero-day flaw",
+        "All outbound traffic logging was turned off",
+        "The data was stolen on removable drives",
+        "An inspection device's certificate had expired"
+      ],
+      "answer": 3,
+      "explanation": "The device meant to inspect outbound encrypted traffic couldn't work with an expired certificate. Once it was renewed, the suspicious traffic showed up at once."
+    }
+  ],
+  "reveal": {
+    "kind": "real",
+    "incident": "Equifax data breach (2017)",
+    "text": "This was **Equifax**, one of the three big US credit bureaus. The flaw was **CVE-2017-5638** in **Apache Struts**, disclosed on 7 March 2017. Attackers got in through the company's ACIS dispute portal on 13 May, and Equifax found the attack on 29 July after renewing the expired certificate. The US House Oversight Committee found the monitoring device had been inactive for 19 months, and that Equifax had let more than 300 security certificates expire. About **148 million** people were affected. The committee called the breach \"entirely preventable\".",
+    "sources": [
+      {
+        "label": "US House Committee on Oversight and Government Reform: The Equifax Data Breach (December 2018)",
+        "url": "https://oversight.house.gov/wp-content/uploads/2018/12/Equifax-Report.pdf"
+      },
+      {
+        "label": "US GAO-18-559: Actions Taken by Equifax and Federal Agencies in Response to the 2017 Breach",
+        "url": "https://www.gao.gov/products/gao-18-559"
+      }
+    ]
+  }
+}

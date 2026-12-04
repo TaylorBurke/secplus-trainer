@@ -32,7 +32,10 @@ export function Layout() {
     setMoreOpen(false)
   }
   const moreRef = useRef<HTMLDivElement>(null)
-  const moreActive = more.some((r) => matchPath({ path: r.path, end: true }, pathname) !== null)
+  // A section stays highlighted on its sub-pages (such as /reads/read-001); Home only on /.
+  const moreActive = more.some(
+    (r) => matchPath({ path: r.path, end: r.path === '/' }, pathname) !== null,
+  )
 
   useEffect(() => {
     if (!moreOpen) return
@@ -57,7 +60,7 @@ export function Layout() {
         className="hidden w-56 shrink-0 flex-col gap-1 border-r border-border bg-surface p-3 md:flex"
       >
         {routes.map((r) => (
-          <NavLink key={r.path} to={r.path} end className={sideClass}>
+          <NavLink key={r.path} to={r.path} end={r.path === '/'} className={sideClass}>
             {r.label}
           </NavLink>
         ))}
@@ -90,7 +93,6 @@ export function Layout() {
                   <NavLink
                     key={r.path}
                     to={r.path}
-                    end
                     className={sideClass}
                     onClick={() => setMoreOpen(false)}
                   >

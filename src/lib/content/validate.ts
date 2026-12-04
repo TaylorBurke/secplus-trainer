@@ -10,7 +10,10 @@ import {
   ObjectivesFileSchema,
   PbqSchema,
   QuestionSchema,
+  ReadSchema,
+  READ_ID,
   type ObjectivesFile,
+  type Read,
 } from './schema'
 
 /** One file under `content/`, already read. */
@@ -29,7 +32,7 @@ export interface ContentIssue {
 
 export interface ValidationResult {
   issues: ContentIssue[]
-  counts: { questions: number; cards: number; decks: number; pbqs: number }
+  counts: { questions: number; cards: number; decks: number; pbqs: number; reads: number }
 }
 
 /** An item that references an objective, with where it came from. */
@@ -38,6 +41,12 @@ interface Item {
   id: string
   objective: string
   topics?: string[]
+}
+
+/** A valid read, with where it came from. */
+interface ReadItem {
+  file: string
+  read: Read
 }
 
 /** `['payload', 'items', 0, 'id']` becomes `payload.items[0].id`. */
@@ -72,7 +81,8 @@ function idOf(value: unknown): string | undefined {
 export function validateContent(files: readonly ContentFile[]): ValidationResult {
   const issues: ContentIssue[] = []
   const items: Item[] = []
-  const counts = { questions: 0, cards: 0, decks: 0, pbqs: 0 }
+  const reads: ReadItem[] = []
+  const counts = { questions: 0, cards: 0, decks: 0, pbqs: 0, reads: 0 }
   /** Topics per objective ID, from objectives.json (salvaged if it is invalid). */
   let topicsByObjective: Map<string, Set<string>> | undefined
   let objectivesPresent = false
@@ -84,7 +94,7 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
       issues.push({
         file: f.path,
         message:
-          'unexpected file: content JSON goes in objectives.json, questions/**, cards/<deck>.json or pbqs/<id>.json',
+          'unexpected file: content JSON goes in objectives.json, questions/**, cards/<deck>.json, pbqs/<id>.json or reads/<id>.json',
       })
       continue
     }
@@ -186,8 +196,31 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
         }
         break
       }
+
+      case 'read': {
+        counts.reads++
+        const r = ReadSchema.safeParse(data)
+        const id = idOf(data)
+        if (r.success) {
+          if (r.data.id !== where.stem) {
+            issues.push({
+              file: f.path,
+              id,
+              message: `ID must match the file name "${where.stem}.json"`,
+            })
+          }
+          reads.push({ file: f.path, read: r.data })
+        } else {
+          issues.push(...zodIssues(f.path, r.error, (rest) => ({ id, rest })))
+        }
+        // Objectives are checked below, from `reads`; '' skips the single-objective check.
+        if (id) items.push({ file: f.path, id, objective: '' })
+        break
+      }
     }
   }
+
+  issues.push(...checkSeries(reads))
 
   // Globally unique IDs, across every file and kind.
   const firstSeen = new Map<string, string>()
@@ -205,7 +238,17 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
 
   // Objectives and topics. Items that failed their schema have objective ''
   // and were already reported.
-  const checkable = items.filter((i) => i.objective !== '')
+  const checkable = [
+    ...items
+      .filter((i) => i.objective !== '')
+      .map((i) => ({ file: i.file, id: i.id, objectives: [i.objective], topics: i.topics })),
+    ...reads.map(({ file, read }) => ({
+      file,
+      id: read.id,
+      objectives: read.objectives,
+      topics: read.topics,
+    })),
+  ]
   if (!objectivesPresent) {
     if (checkable.length > 0) {
       issues.push({
@@ -222,21 +265,30 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
     }
   } else {
     for (const item of checkable) {
-      const known = topicsByObjective.get(item.objective)
-      if (!known) {
-        issues.push({
-          file: item.file,
-          id: item.id,
-          message: `objective ${item.objective} is not in objectives.json`,
-        })
-        continue
+      const known = new Set<string>()
+      let missing = false
+      for (const o of item.objectives) {
+        const topics = topicsByObjective.get(o)
+        if (!topics) {
+          missing = true
+          issues.push({
+            file: item.file,
+            id: item.id,
+            message: `objective ${o} is not in objectives.json`,
+          })
+        } else for (const t of topics) known.add(t)
       }
+      if (missing) continue
+      const which =
+        item.objectives.length === 1
+          ? `objective ${item.objectives[0]}`
+          : `any of objectives ${item.objectives.join(', ')}`
       for (const t of item.topics ?? []) {
         if (!known.has(t)) {
           issues.push({
             file: item.file,
             id: item.id,
-            message: `topic "${t}" is not a topic of objective ${item.objective}`,
+            message: `topic "${t}" is not a topic of ${which}`,
           })
         }
       }
@@ -245,6 +297,56 @@ export function validateContent(files: readonly ContentFile[]): ValidationResult
 
   return { issues, counts }
 }
+
+/**
+ * Rules for multi-part reads: each series numbers its parts 1..n with no gaps
+ * or repeats, every part has the same series title, and ID order follows part
+ * order (so the curated reading order reads the parts in sequence).
+ */
+function checkSeries(reads: readonly ReadItem[]): ContentIssue[] {
+  const issues: ContentIssue[] = []
+  const bySeries = new Map<string, ReadItem[]>()
+  for (const r of reads) {
+    const s = r.read.series
+    if (!s) continue
+    bySeries.set(s.id, [...(bySeries.get(s.id) ?? []), r])
+  }
+  for (const [series, parts] of bySeries) {
+    const first = parts[0]
+    const title = first.read.series!.title
+    for (const p of parts) {
+      if (p.read.series!.title !== title) {
+        issues.push({
+          file: p.file,
+          id: p.read.id,
+          message: `series "${series}" title "${p.read.series!.title}" differs from "${title}" in ${first.file}`,
+        })
+      }
+    }
+    const byPart = [...parts].sort((a, b) => a.read.series!.part - b.read.series!.part)
+    byPart.forEach((p, i) => {
+      const part = p.read.series!.part
+      if (part !== i + 1) {
+        issues.push({
+          file: p.file,
+          id: p.read.id,
+          message: `series "${series}" parts must run 1 to ${parts.length} with no gaps or repeats (found part ${part} at position ${i + 1})`,
+        })
+      }
+      const prev = byPart[i - 1]
+      if (prev && readNumber(prev.read.id) > readNumber(p.read.id)) {
+        issues.push({
+          file: p.file,
+          id: p.read.id,
+          message: `series "${series}" part ${part} must have a higher ID number than part ${prev.read.series!.part} (${prev.read.id})`,
+        })
+      }
+    })
+  }
+  return issues
+}
+
+const readNumber = (id: string): number => Number(READ_ID.exec(id)?.[1] ?? 0)
 
 function objectiveTopics(file: ObjectivesFile): Map<string, Set<string>> {
   const map = new Map<string, Set<string>>()

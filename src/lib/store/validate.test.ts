@@ -55,6 +55,8 @@ const valid: Record<SyncedStoreName, object> = {
     resolved: false,
   },
   activity: { id: '2026-01-05', ...base, byDevice: { d: { questions: 1, cards: 0, pbqs: 0 } } },
+  readProgress: { id: 'read-001', ...base, readAt: 7 },
+  favourites: { id: 'read-001', ...base, favourite: true },
 }
 
 function valid_flag() {
@@ -114,7 +116,19 @@ const invalid: [SyncedStoreName, string, object][] = [
     'count not finite',
     { id: 'a', ...base, byDevice: { d: { questions: NaN, cards: 0, pbqs: 0 } } },
   ],
+  ['readProgress', 'readAt missing', { id: 'read-001', ...base }],
+  ['readProgress', 'readAt a string', { id: 'read-001', ...base, readAt: '2026-01-01' }],
+  ['readProgress', 'readAt negative', { id: 'read-001', ...base, readAt: -1 }],
+  ['favourites', 'favourite missing', { id: 'read-001', ...base }],
+  ['favourites', 'favourite not boolean', { id: 'read-001', ...base, favourite: 1 }],
 ]
+
+describe('read progress', () => {
+  it('accepts readAt null (marked unread) and drops unknown fields', () => {
+    const r = parse('readProgress', { id: 'read-001', ...base, readAt: null, extra: 1 })
+    expect(r.records.readProgress).toEqual([{ id: 'read-001', ...base, readAt: null }])
+  })
+})
 
 describe('parseProgressExport record checks', () => {
   it.each(SYNCED_STORES)('accepts a valid %s record', (store) => {
