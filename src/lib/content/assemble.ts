@@ -5,7 +5,7 @@
  * imports keep Zod out of the app bundle.
  */
 import { classifyPath } from './files'
-import type { Card, DeckFile, ObjectivesFile, Pbq, Question } from './schema'
+import type { Card, DeckFile, ObjectivesFile, Pbq, Question, Read } from './schema'
 
 export interface Deck {
   deck: string
@@ -21,13 +21,22 @@ export interface Content {
   /** Every card from every deck. */
   cards: Card[]
   pbqs: Pbq[]
+  /** Case-study reads, in curated reading order (by ID). */
+  reads: Read[]
 }
 
 const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
 
 /** Build the content collections from files keyed by path relative to `content/`. */
 export function assembleContent(files: Record<string, unknown>): Content {
-  const content: Content = { objectives: null, questions: [], decks: [], cards: [], pbqs: [] }
+  const content: Content = {
+    objectives: null,
+    questions: [],
+    decks: [],
+    cards: [],
+    pbqs: [],
+    reads: [],
+  }
   for (const [path, data] of Object.entries(files)) {
     switch (classifyPath(path)?.kind) {
       case 'objectives':
@@ -45,12 +54,16 @@ export function assembleContent(files: Record<string, unknown>): Content {
       case 'pbq':
         content.pbqs.push(data as Pbq)
         break
+      case 'read':
+        content.reads.push(data as Read)
+        break
     }
   }
   content.questions.sort(byId)
   content.decks.sort((a, b) => a.deck.localeCompare(b.deck))
   content.cards.sort(byId)
   content.pbqs.sort(byId)
+  content.reads.sort(byId)
   return content
 }
 

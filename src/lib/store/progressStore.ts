@@ -18,6 +18,7 @@ import {
   type ActivityKind,
   type ActivityRecord,
   type CardProgress,
+  type FavouriteRecord,
   type FlagReason,
   type FlagRecord,
   type JsonValue,
@@ -26,6 +27,7 @@ import {
   type ProgressExport,
   type ProgressRecords,
   type QuestionProgress,
+  type ReadProgress,
   type Settings,
   type SettingsFields,
   type StoreChange,
@@ -143,6 +145,13 @@ export interface ProgressStore {
    * tombstones; filter them out for display. Does nothing if there is no flag.
    */
   deleteFlag(id: string): Promise<void>
+  /**
+   * Marks a case-study read finished at `at` (default now), or unread with
+   * `done: false`. Finishing again moves `readAt` to the new time.
+   */
+  setReadDone(id: string, done: boolean, at?: number): Promise<ReadProgress>
+  /** Stars or unstars an item (a read ID for now). */
+  setFavourite(id: string, favourite: boolean): Promise<FavouriteRecord>
   /** The settings record, or undefined if nothing has been saved yet. */
   getSettings(): Promise<Settings | undefined>
   /** Merges `patch` into settings; a key set to `undefined` is removed. */
@@ -547,6 +556,21 @@ export async function openProgressStore(
       await update('flags', id, (p) =>
         p && !p.deleted ? { ...p, deleted: true, ...stamp(p) } : (p ?? prev),
       )
+    },
+
+    async setReadDone(id, done, at = now()) {
+      if (typeof done !== 'boolean') throw new TypeError('done must be a boolean')
+      requireTimestamp('at', at)
+      return update('readProgress', id, (prev) => ({
+        id,
+        readAt: done ? at : null,
+        ...stamp(prev),
+      }))
+    },
+
+    async setFavourite(id, favourite) {
+      if (typeof favourite !== 'boolean') throw new TypeError('favourite must be a boolean')
+      return update('favourites', id, (prev) => ({ id, favourite, ...stamp(prev) }))
     },
 
     async getSettings() {

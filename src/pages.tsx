@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { QuizPage } from './quiz/QuizPage'
 import { EmptyState } from './components/ui'
 import { HomePage } from './home/HomePage'
@@ -8,6 +8,8 @@ import { SettingsPage } from './settings/SettingsPage'
 import { CardsPage } from './components/cards/CardsPage'
 import { PbqPage } from './components/pbq/PbqPage'
 import { ObjectivesPage } from './objectives/ObjectivesPage'
+import { ReaderPage } from './reads/ReaderPage'
+import { ReadsPage } from './reads/ReadsPage'
 
 const linkButton =
   'inline-flex min-h-11 items-center justify-center rounded-md bg-accent px-4 text-sm font-semibold text-accent-contrast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
@@ -45,6 +47,15 @@ export const Pbq = () => (
     <PbqPage />
   </Page>
 )
+export const Reads = () => (
+  <Page title="Reads">
+    <ReadsPage />
+  </Page>
+)
+export const Reader = () => {
+  const { id = '' } = useParams()
+  return <ReaderPage id={id} />
+}
 export const Objectives = () => (
   <Page title="Objectives">
     <ObjectivesPage />

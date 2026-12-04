@@ -16,11 +16,13 @@ import { rankWeak } from '../lib/quiz'
 import { quizLink } from '../quiz/prefill'
 import { activityTotals, useProgressList, usePbqStats, useReadiness, useSettings } from '../store'
 import { Badge, Card, EmptyState, ProgressBar } from '../components/ui'
+import { TodayRead } from '../reads/TodayRead'
 
 export interface HomePageProps {
   /** Defaults to the bundled content; tests pass their own. */
   questions?: typeof content.questions
   pbqs?: typeof content.pbqs
+  reads?: typeof content.reads
   decks?: readonly Deck[]
   domains?: NonNullable<typeof content.objectives>['domains']
   /** Epoch ms; defaults to the current time. */
@@ -69,6 +71,7 @@ function Stat({ label, done, goal }: { label: string; done: number; goal?: numbe
 export function HomePage({
   questions = content.questions,
   pbqs = content.pbqs,
+  reads = content.reads,
   decks = content.decks,
   domains = content.objectives?.domains ?? [],
   now: nowProp,
@@ -171,6 +174,7 @@ export function HomePage({
         ))
       }
     >
+      <TodayRead now={now} reads={reads} />
       {brandNew ? (
         <EmptyState
           title="Start with a 10-question quiz"

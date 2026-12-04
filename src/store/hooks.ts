@@ -27,6 +27,7 @@ import {
   type ReadinessParams,
   type WeightedDomainRef,
 } from '../lib/readiness'
+import type { ReadState } from '../lib/reads'
 import { ProgressStoreContext } from './context'
 
 export interface StoreQuery<T> {
@@ -190,6 +191,32 @@ export function useFlags(): StoreQuery<FlagRecord[]> {
   const q = useProgressList('flags')
   const data = useMemo(() => q.data?.filter((f) => !f.deleted), [q.data])
   return { ...q, data }
+}
+
+/**
+ * Finished state and favourite for every read that has either, keyed by read
+ * ID (a read with neither is absent). `data` is undefined until both stores
+ * have loaded.
+ */
+export function useReadStates(): StoreQuery<Map<string, ReadState>> {
+  const progress = useProgressList('readProgress')
+  const favourites = useProgressList('favourites')
+  const data = useMemo(() => {
+    if (!progress.data || !favourites.data) return undefined
+    const map = new Map<string, ReadState>()
+    for (const p of progress.data) map.set(p.id, { readAt: p.readAt, favourite: false })
+    for (const f of favourites.data) {
+      if (!f.favourite) continue
+      map.set(f.id, { readAt: map.get(f.id)?.readAt ?? null, favourite: true })
+    }
+    return map
+  }, [progress.data, favourites.data])
+  return {
+    data,
+    loading: progress.loading || favourites.loading,
+    error: progress.error ?? favourites.error,
+    waitingForOtherTabs: progress.waitingForOtherTabs,
+  }
 }
 
 /** The settings record; `data` is undefined until something has been saved. */

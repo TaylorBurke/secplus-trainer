@@ -195,6 +195,8 @@ const idChecks: Record<SyncedStoreName, (id: unknown) => boolean> = {
   settings: (id) => id === SETTINGS_ID,
   activity: isDateKey,
   flags: isRecordId,
+  readProgress: isRecordId,
+  favourites: isRecordId,
 }
 
 const cleaners: Record<SyncedStoreName, (r: Obj, head: Head) => object | undefined> = {
@@ -233,6 +235,13 @@ const cleaners: Record<SyncedStoreName, (r: Obj, head: Head) => object | undefin
       resolved: r.resolved,
       ...(r.deleted === true ? { deleted: true } : {}),
     }
+  },
+  readProgress(r, head) {
+    if (r.readAt !== null && !isTimestamp(r.readAt)) return undefined
+    return { ...head, readAt: r.readAt }
+  },
+  favourites(r, head) {
+    return typeof r.favourite === 'boolean' ? { ...head, favourite: r.favourite } : undefined
   },
   settings(r, head) {
     const out: Obj = { ...head }

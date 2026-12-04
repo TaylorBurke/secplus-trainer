@@ -1,0 +1,97 @@
+{
+  "id": "q-1.1-001",
+  "title": "The badge that opened every door",
+  "summary": "A former contractor walks back in.",
+  "objectives": ["1.1", "1.2"],
+  "topics": ["Physical controls", "Least privilege"],
+  "series": {
+    "id": "badge",
+    "title": "The badge",
+    "part": 1
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "It started with a **badge** that opened one door too many. The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. "
+    },
+    {
+      "type": "paragraph",
+      "text": "The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. "
+    },
+    {
+      "type": "heading",
+      "text": "What went wrong"
+    },
+    {
+      "type": "paragraph",
+      "text": "The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. "
+    },
+    {
+      "type": "list",
+      "items": ["Badges were never revoked", "Doors **logged** nothing"],
+      "ordered": true
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "Physical controls include locks, badges and guards."
+    },
+    {
+      "type": "paragraph",
+      "text": "The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. "
+    },
+    {
+      "type": "paragraph",
+      "text": "The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. "
+    },
+    {
+      "type": "paragraph",
+      "text": "The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. "
+    },
+    {
+      "type": "paragraph",
+      "text": "The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. "
+    },
+    {
+      "type": "paragraph",
+      "text": "The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. "
+    },
+    {
+      "type": "paragraph",
+      "text": "The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. "
+    },
+    {
+      "type": "paragraph",
+      "text": "The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. "
+    },
+    {
+      "type": "paragraph",
+      "text": "The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. The help desk took a call on a quiet Tuesday morning. A caller claiming to be a regional manager needed a password reset before a board meeting, and the analyst followed the script: verify the employee number, confirm the manager on file, then reset. "
+    }
+  ],
+  "check": [
+    {
+      "prompt": "Which control failed first?",
+      "options": ["The badge reader", "The firewall", "The backup"],
+      "answer": 0,
+      "explanation": "The badge still opened the door."
+    },
+    {
+      "prompt": "Which principle limits access to what a job needs?",
+      "options": ["Least privilege", "Defence in depth", "Log review"],
+      "answer": 0,
+      "explanation": "Least privilege gives only the access a role needs."
+    }
+  ],
+  "reveal": {
+    "kind": "real",
+    "incident": "Fixture incident (2020)",
+    "text": "This **really** happened.",
+    "sources": [
+      {
+        "label": "Report",
+        "url": "https://example.com/report"
+      }
+    ]
+  }
+}

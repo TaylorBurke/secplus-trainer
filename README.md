@@ -1,6 +1,6 @@
 # secplus-trainer
 
-A single-purpose study app for the CompTIA Security+ (SY0-701) exam: practice quizzes, spaced-repetition cards, and performance-based question (PBQ) exercises, with progress that syncs between phone and desk. It is local-first and installable as an offline PWA.
+A single-purpose study app for the CompTIA Security+ (SY0-701) exam: practice quizzes, spaced-repetition cards, performance-based question (PBQ) exercises and short case-study reads, with progress that syncs between phone and desk. It is local-first and installable as an offline PWA.
 
 Live: https://secplus-trainer.pages.dev
 
@@ -11,19 +11,20 @@ All study content in this repo is original and written against the public SY0-70
 - **Quizzes** (`/quiz`): single- and multi-select questions. Pick Mixed, By domain, By objective, Weak areas or Unseen. Every option has an explanation, shown after you answer.
 - **Cards** (`/cards`): flashcards for acronyms, ports and protocols, and terms, scheduled with FSRS (ts-fsrs). Grade Again, Hard, Good or Easy; the last grade can be undone.
 - **PBQs** (`/pbq`): four interactive exercise types: `match` (drag items into targets), `ordering`, `log-analysis` (read an exhibit, answer questions) and `config-fill`. Match and ordering also work with the keyboard.
+- **Reads** (`/reads`): short case studies (3 to 5 minutes) that tell a security story and teach the objectives behind it. Longer stories are split into parts that follow each other. Each read ends with two easy check questions, then reveals whether the story was fictional or a real incident (with sources), and links to a quiz on its main objective. Home shows **Today's read**: the next part of a series you have started, otherwise the next unread read, and it stays put for the rest of the day once you finish one. The index has search (titles, topics, objective IDs and text, never the reveal) and All, Unread and Favourites filters. Finished reads and favourites sync like other progress.
 - **Readiness**: per-objective mastery rolled up per domain and weighted by exam percentage. It is an estimate of how well you know the material, not a predicted exam score. It is shown on Home and on the Objectives page. Formula and tunable constants: [docs/readiness.md](docs/readiness.md).
 - **Home** (`/`): the readiness estimate with its confidence band (low, medium or high confidence), per-domain bars, cards due today, the weakest objectives with quiz and card links, today's progress against daily goals (questions, cards, PBQs), the study streak and a countdown to your exam date when one is set.
 - **Objectives page** (`/objectives`): coverage, accuracy and readiness for all 28 objectives across the 5 domains, sortable (exam order, weakest, coverage) and filterable (all, unseen, below 60%), with per-objective actions.
 - **Settings** (`/settings`): daily study targets, optional exam date, sync passphrase, JSON backup export and import, and a reset of local progress.
 - **Sync**: progress merges between devices through one small serverless function. See [Sync API](#sync-api) and [Sync setup](#sync-setup).
 - **Offline PWA**: the app shell and bundled content are precached, so it works fully offline. `/api/*` is never cached. When a new version is ready an "Update available" prompt appears before reload.
-- **Keyboard shortcuts**: press `?` anywhere for the overlay listing every shortcut that applies on the current screen. `g` then `h`, `q`, `c`, `p`, `o` or `s` jumps to Home, Quiz, Cards, PBQs, Objectives or Settings. In a quiz, `1` to `6` or `A` to `F` select options and `Enter` submits or advances. In cards, `Space` shows the answer, `1` to `4` grades and `U` undoes.
+- **Keyboard shortcuts**: press `?` anywhere for the overlay listing every shortcut that applies on the current screen. `g` then `h`, `q`, `c`, `p`, `r`, `o` or `s` jumps to Home, Quiz, Cards, PBQs, Reads, Objectives or Settings. In a quiz, `1` to `6` or `A` to `F` select options and `Enter` submits or advances. In cards, `Space` shows the answer, `1` to `4` grades and `U` undoes.
 
 URL prefill: `/quiz?mode=weak|objective|domain|all|unseen&objective=<id>&domain=<id>&n=10|25|50&start=1` opens the quiz setup pre-filled, and with `start=1` begins the session straight away. `objective` or `domain` supplies the ID that mode needs, and `?objective=2.4` alone means objective mode. An unknown or unquizzable objective or domain is ignored. `/cards?objective=2.4` opens Cards filtered to that objective.
 
 Phone use centres on cards and quick quizzes. PBQs are built for a desk.
 
-Bundled content: 500 questions, 9 card decks (about 600 cards) and 21 PBQs. Run `npm run content:report` for current counts and gaps.
+Bundled content: 500 questions, 9 card decks (about 600 cards), 21 PBQs and 6 reads. Run `npm run content:report` for current counts and gaps.
 
 ## Local development
 
@@ -78,7 +79,7 @@ Progress is stored locally as per-item records, each with `updatedAt`. Sync merg
 
 ## Content
 
-Content lives in `content/` as JSON and is validated at build time. The authoring guide, ID conventions and an example of each content type (question, card, and the four PBQ types) are in [content/README.md](content/README.md).
+Content lives in `content/` as JSON and is validated at build time. The authoring guide, ID conventions and an example of each content type (question, card, the four PBQ types and reads) are in [content/README.md](content/README.md).
 
 | File | Shape |
 |---|---|
@@ -86,6 +87,7 @@ Content lives in `content/` as JSON and is validated at build time. The authorin
 | `questions/**/*.json` | arrays of questions |
 | `cards/<deck>.json` | `{deck, title, cards[]}` |
 | `pbqs/<id>.json` | one PBQ per file; `type` is `match`, `ordering`, `log-analysis` or `config-fill` |
+| `reads/<id>.json` | one case-study read per file: body blocks, check questions and the reveal |
 
 To add or fix content:
 
@@ -102,7 +104,7 @@ Content must be original: never copy or paraphrase real exam or commercial pract
 
 ## Backup and restore
 
-Settings, then Backup: **Export progress** downloads a JSON file, and **Import from a backup file** replaces local progress with that file after a confirmation (5 MB maximum). This works independently of sync. Settings also has **Reset local progress**, which deletes quiz, card and PBQ progress, activity and study settings on this device, so export first.
+Settings, then Backup: **Export progress** downloads a JSON file, and **Import from a backup file** replaces local progress with that file after a confirmation (5 MB maximum). This works independently of sync. Settings also has **Reset local progress**, which deletes quiz, card and PBQ progress, finished reads and favourites, activity and study settings on this device, so export first.
 
 ## How readiness is calculated
 

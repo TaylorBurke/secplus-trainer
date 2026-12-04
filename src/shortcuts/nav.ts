@@ -4,6 +4,7 @@ export const NAV_SHORTCUTS = [
   { key: 'q', to: '/quiz', name: 'Quiz' },
   { key: 'c', to: '/cards', name: 'Cards' },
   { key: 'p', to: '/pbq', name: 'PBQs' },
+  { key: 'r', to: '/reads', name: 'Reads' },
   { key: 'o', to: '/objectives', name: 'Objectives' },
   { key: 's', to: '/settings', name: 'Settings' },
 ] as const

@@ -1,0 +1,118 @@
+{
+  "id": "read-001",
+  "title": "The invoice that wasn't",
+  "summary": "A friendly email from a long-time supplier asks a small firm to update its bank details. Nothing in it is malicious code, and that is the problem.",
+  "objectives": ["2.2", "5.6"],
+  "topics": [
+    "Message-based vectors",
+    "Human vectors and social engineering",
+    "Phishing awareness",
+    "Anomalous behavior recognition",
+    "Reporting and monitoring"
+  ],
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "Priya ran the books at Larkspur Design, a twelve-person architecture studio that had used the same steel fabricator for nine years. So when an email arrived from Dan, the fabricator's accounts manager, she barely broke stride. Dan wrote the way he always wrote: short, cheerful, signed off with \"Cheers, D\". The message said the fabricator had moved banks after a merger, and could Larkspur please send this month's payment of $48,200 to the new account in the attached letter? He apologised for the hassle and said he'd be out on a site visit all afternoon, so email was best."
+    },
+    {
+      "type": "paragraph",
+      "text": "The letter looked right. It had the fabricator's logo, the usual footer, and a signature from their finance director. Priya updated the payee, scheduled the transfer, and went to lunch."
+    },
+    {
+      "type": "paragraph",
+      "text": "Two weeks later, the real Dan rang to ask, politely, why the invoice was overdue."
+    },
+    {
+      "type": "heading",
+      "text": "No malware, no exploit, just a conversation"
+    },
+    {
+      "type": "paragraph",
+      "text": "What hit Larkspur was **business email compromise (BEC)**. There was no virus to catch and no link to block. The attacker had broken into the fabricator's real mailbox a month earlier, probably with a password stolen by an ordinary phishing page, and then simply read. They learned who paid what, when invoices went out, and how Dan wrote. When the timing was right, they replied inside a genuine email thread, so the message carried all the history and familiarity Priya had learned to trust."
+    },
+    {
+      "type": "paragraph",
+      "text": "Security+ files this under **message-based vectors** and **social engineering**. The attacker's tools were the ones every con artist uses:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Pretexting**: a believable story (a bank change after a merger) that explains the unusual request before you can question it.",
+        "**Authority and familiarity**: the request came from a known contact, in a known thread, with a letter signed by a director.",
+        "**Urgency and a blocked callback**: payment due now, and Dan is conveniently unreachable by phone all afternoon.",
+        "**A lookalike channel**: some BEC uses a domain one letter off (larkspur-design.co instead of larkspurdesign.co). Here the attacker didn't need one, because they were inside the real account."
+      ]
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "BEC and invoice fraud are social engineering, not malware. If a question describes a convincing email asking for a payment or banking change with no attachment exploit, think **BEC** and **pretexting**, and the fix is a **process control** such as out-of-band verification."
+    },
+    {
+      "type": "heading",
+      "text": "The control that would have stopped it"
+    },
+    {
+      "type": "paragraph",
+      "text": "Spam filters and email authentication (SPF, DKIM and DMARC) help against spoofed senders, but they can't help when the message really does come from the supplier's own server. The control that works here is boring and human: **out-of-band verification**. Any change to payment details is confirmed by calling the supplier on a number you already had, never one taken from the email asking for the change."
+    },
+    {
+      "type": "paragraph",
+      "text": "After the incident, Larkspur wrote that rule down and made it mandatory. They also did three other things the exam likes:"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "**Phishing awareness training** built around their own near-miss, with the real (redacted) email as the example. People remember a story from their own office far better than a generic slide.",
+        "A one-click **report button** in the mail client, and a promise that nobody gets in trouble for reporting something that turns out to be harmless. Reporting only works if it is easy and safe.",
+        "A short list of **anomalous behaviours** to pause on: a known contact asking for something new, a change of bank, unusual urgency, a request to keep it quiet, or a reason why you can't call back."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Notice that none of these require anyone to spot a technical flaw in the email. That's deliberate. Good awareness training teaches people to recognise the **shape of a request**, not to become forensic analysts. Priya did nothing careless by the standards she'd been given; the process simply didn't have a checkpoint where a sceptical question was expected."
+    },
+    {
+      "type": "heading",
+      "text": "Why it keeps working"
+    },
+    {
+      "type": "paragraph",
+      "text": "BEC is consistently one of the most expensive kinds of cybercrime, because it scales with the victim's trust rather than the attacker's technical skill. A single compromised mailbox at a supplier can be used against every customer that supplier invoices. That's also why it's a **supply chain** problem: Larkspur's own systems were never breached at all."
+    },
+    {
+      "type": "paragraph",
+      "text": "The bank recovered about a third of the money because Larkspur reported it quickly. Speed matters: banks can sometimes freeze a fraudulent transfer if they hear within a day or two, and almost never after a week. That's one more reason to make reporting easy, so nobody sits on a doubt because they feel foolish."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "What best describes the attack on Larkspur?",
+      "options": [
+        "Ransomware delivered by an attachment",
+        "A brute-force attack on Larkspur's mail server",
+        "Business email compromise using a pretext",
+        "A watering hole attack on a supplier website"
+      ],
+      "answer": 2,
+      "explanation": "A trusted contact's real mailbox was used to tell a believable story and redirect a payment: business email compromise with pretexting. No malware was involved."
+    },
+    {
+      "prompt": "Which control would most directly have stopped the payment?",
+      "options": [
+        "Enabling DMARC on Larkspur's own email domain",
+        "Calling the supplier on a number already on file",
+        "Blocking every attachment sent to accounts staff",
+        "Replying to the email to ask if the request is genuine"
+      ],
+      "answer": 1,
+      "explanation": "Out-of-band verification on a known number defeats a request sent from a compromised mailbox. Replying to the email just reaches the attacker, and DMARC can't flag mail sent from the supplier's real account."
+    }
+  ],
+  "reveal": {
+    "kind": "fictional",
+    "text": "Larkspur, Priya and Dan are made up. The pattern isn't: hijacked supplier mailboxes, replies inside real threads and \"we've changed banks\" letters are how BEC works."
+  }
+}

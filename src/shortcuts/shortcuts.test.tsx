@@ -168,6 +168,7 @@ describe('navigation sequences', () => {
     ['q', '/quiz'],
     ['c', '/cards'],
     ['p', '/pbq'],
+    ['r', '/reads'],
     ['o', '/objectives'],
     ['s', '/settings'],
   ])('g then %s goes to %s', (key, to) => {

@@ -1,0 +1,120 @@
+{
+  "id": "read-004",
+  "title": "What the logs remembered",
+  "summary": "Everything is running again, but nobody knows how the attacker got in. Building a timeline from logs, keeping evidence admissible, and finding the real root cause.",
+  "objectives": ["4.8", "4.9"],
+  "topics": ["Digital forensics", "Root cause analysis", "Testing", "Log data", "Data sources"],
+  "series": {
+    "id": "night-shift",
+    "title": "Night shift at Harbour Street",
+    "part": 3
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "Two weeks after the ransom note, Harbour Street Clinic was back to normal, and Okafor's team was writing the report that would answer the question everyone kept asking: how did they get in? Without that answer, eradication was a guess. If the entry point was still open, the clinic was one bad Friday away from doing it all again."
+    },
+    {
+      "type": "heading",
+      "text": "Evidence you can stand behind"
+    },
+    {
+      "type": "paragraph",
+      "text": "On the first night, before anything was wiped, the responders had captured a **memory image** and a **disk image** of the file server and the domain controller. Each image was **hashed** as soon as it was taken: a SHA-256 fingerprint recorded in the case notes. Anyone could later re-hash the image and show it hadn't changed by a single bit."
+    },
+    {
+      "type": "paragraph",
+      "text": "Every hand-off of those images went on a **chain of custody** form: who held it, when, where it was stored and why it moved. Patient data had been exposed, so regulators might ask questions and lawyers might end up in court. Evidence with gaps in its history can be challenged and thrown out."
+    },
+    {
+      "type": "paragraph",
+      "text": "Elena also received a **legal hold** notice from the clinic's lawyers. It told staff not to delete emails, logs or files about the incident, overriding the usual retention schedule that would have cleared old logs after 90 days."
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "**Chain of custody** proves who handled the evidence. **Hashing** proves it wasn't altered. A **legal hold** stops relevant data from being deleted. Expect at least one question that asks you to tell these three apart."
+    },
+    {
+      "type": "heading",
+      "text": "Building the timeline"
+    },
+    {
+      "type": "paragraph",
+      "text": "Forensics is mostly patient reading. The team pulled every **data source** they could find and lined them up on a single clock:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Firewall logs** showed an inbound connection to port 3389, **Remote Desktop**, on an old reception PC at the second site. Someone had forwarded that port years ago so a former manager could work from home.",
+        "**Windows security logs** on that PC showed 1,100 failed logons over three nights, then a successful one at 6:12 p.m. on Thursday for an account called reception2.",
+        "**Endpoint logs** showed a remote access tool being installed four minutes later.",
+        "**Domain controller logs** showed svc_backup2 being created and added to the admins group from that same PC on Friday evening.",
+        "**File server audit logs** showed the encryption starting at 1:52 a.m. on Sunday."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Lined up, the story was clear. A password-guessing attack against an exposed RDP port succeeded on Thursday. The attacker spent a day exploring, created their own admin account, found and wiped the network backups, and launched the encryption at the quietest hour of the week."
+    },
+    {
+      "type": "callout",
+      "label": "Key term",
+      "text": "Logs only line up if clocks agree. **NTP** (Network Time Protocol) keeps every device on the same time. Without it, a timeline built from five sources can put events in the wrong order."
+    },
+    {
+      "type": "heading",
+      "text": "Root cause, not just the first cause"
+    },
+    {
+      "type": "paragraph",
+      "text": "An exposed RDP port with a weak password is the **proximate cause**. **Root cause analysis** keeps asking \"why?\" until it reaches something the organisation can fix for good:"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "Why was RDP reachable from the internet? A temporary port forward was never removed.",
+        "Why wasn't it removed? Nobody reviewed firewall rules, and there was no list of what each rule was for.",
+        "Why did the password fall to guessing? The account had no lockout policy and no multifactor authentication.",
+        "Why did 1,100 failures go unnoticed? Logs were stored, but nobody was alerted on them."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The **lessons learned** meeting turned each answer into an action with an owner and a date: quarterly firewall rule reviews, MFA on every remote access path, account lockout, alerts on repeated failed logons, and segmentation between sites. They also ran a **tabletop exercise** three months later, walking through a fresh scenario on paper to test the updated plan."
+    },
+    {
+      "type": "paragraph",
+      "text": "Marcus said the most useful thing he learned wasn't technical. The nurse who found the note knew exactly whom to call, because a card by the station told her. Preparation is the phase nobody notices until the night it matters."
+    }
+  ],
+  "check": [
+    {
+      "prompt": "What shows that a disk image has not been altered since it was taken?",
+      "options": [
+        "A signed chain of custody form",
+        "A legal hold notice",
+        "A hash matching the one taken at capture",
+        "Storing it on encrypted media"
+      ],
+      "answer": 2,
+      "explanation": "A matching hash proves integrity. Chain of custody records who handled the evidence, and a legal hold stops deletion; neither proves the content is unchanged."
+    },
+    {
+      "prompt": "Which finding is closest to the root cause rather than the first cause?",
+      "options": [
+        "Nobody ever reviewed the firewall rules",
+        "An attacker logged in over RDP on Thursday",
+        "Files were encrypted at 1:52 a.m. on Sunday",
+        "A remote access tool was installed"
+      ],
+      "answer": 0,
+      "explanation": "The RDP login, the tool and the encryption are events in the attack. The missing firewall review is the process failure that let it happen, and fixing it prevents a repeat."
+    }
+  ],
+  "reveal": {
+    "kind": "fictional",
+    "text": "Harbour Street is made up, but internet-facing RDP with weak passwords has long been one of the most common ways into small organisations."
+  }
+}

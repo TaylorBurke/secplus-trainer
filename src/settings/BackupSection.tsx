@@ -38,6 +38,10 @@ function Counts({ counts }: { counts: ExportCounts }) {
       <li>
         {counts.flags} flagged {counts.flags === 1 ? 'item' : 'items'}
       </li>
+      <li>
+        {counts.reads} {counts.reads === 1 ? 'read' : 'reads'} finished, {counts.favourites}{' '}
+        {counts.favourites === 1 ? 'favourite' : 'favourites'}
+      </li>
       <li>{counts.settings ? 'Study settings included' : 'No study settings'}</li>
     </ul>
   )

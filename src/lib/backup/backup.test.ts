@@ -16,6 +16,8 @@ describe('backup helpers', () => {
       pbqs: 0,
       days: 0,
       flags: 0,
+      reads: 0,
+      favourites: 0,
       settings: false,
     })
   })
@@ -29,7 +31,15 @@ describe('backup helpers', () => {
       { ...rec, id: 'f1', reason: 'typo', note: '', createdAt: 1, resolved: false },
       { ...rec, id: 'f2', reason: 'typo', note: '', createdAt: 1, resolved: false, deleted: true },
     )
-    expect(exportCounts(blob)).toMatchObject({ questions: 2, settings: true, flags: 1 })
+    blob.records.readProgress.push({ ...rec, readAt: 1 }, { ...rec, id: 'y', readAt: null })
+    blob.records.favourites.push({ ...rec, favourite: true }, { ...rec, id: 'y', favourite: false })
+    expect(exportCounts(blob)).toMatchObject({
+      questions: 2,
+      settings: true,
+      flags: 1,
+      reads: 1,
+      favourites: 1,
+    })
   })
 })
 

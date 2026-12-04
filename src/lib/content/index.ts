@@ -4,6 +4,7 @@
  */
 export * from './schema'
 export * from './files'
+export * from './words'
 export * from './assemble'
 export * from './validate'
 export * from './report'

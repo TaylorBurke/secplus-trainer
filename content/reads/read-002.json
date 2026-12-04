@@ -1,0 +1,114 @@
+{
+  "id": "read-002",
+  "title": "The note on the screen at 2:14 a.m.",
+  "summary": "A night-shift nurse can't open a patient chart, and the file names have all changed. The first hour of an incident, and why the plan you wrote last year matters now.",
+  "objectives": ["4.8", "2.4"],
+  "topics": ["Incident response process", "Malware attacks", "Indicators of malicious activity"],
+  "series": {
+    "id": "night-shift",
+    "title": "Night shift at Harbour Street",
+    "part": 1
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "Harbour Street Clinic is a busy outpatient practice with forty staff, three sites and one IT person, Marcus, who also orders the printer toner. At 2:14 a.m. on a Sunday, the overnight nurse at the urgent care site tried to open a patient's chart and got an error. She tried another. Same thing. On the shared drive, every file now ended in **.lck**, and a text file called **RESTORE_FILES.txt** sat in every folder. It said the clinic's data had been encrypted and copied, and gave a deadline and a payment address."
+    },
+    {
+      "type": "paragraph",
+      "text": "She did exactly the right thing: she didn't touch anything else, and she called the on-call number printed on the card by the nurses' station."
+    },
+    {
+      "type": "heading",
+      "text": "The plan before the panic"
+    },
+    {
+      "type": "paragraph",
+      "text": "That card existed because, eight months earlier, Harbour Street's insurer had insisted on an **incident response plan**. Marcus had grumbled about it, then written one with the practice manager, Elena. It wasn't long: who to call, in what order, who can make decisions, where the offline copy of the plan lives, and the phone numbers of an outside response firm and the insurer's hotline."
+    },
+    {
+      "type": "paragraph",
+      "text": "Security+ describes incident response as a cycle, and Harbour Street had just moved from the first phase into the second:"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "**Preparation**: the plan, the contact card, backups, training. Done months ago.",
+        "**Detection**: noticing something is wrong. Here, a nurse and a ransom note.",
+        "**Analysis**: working out what is happening, how far it has spread and how serious it is.",
+        "**Containment**: stopping it from getting worse.",
+        "**Eradication**: removing the attacker and their tools.",
+        "**Recovery**: restoring systems and confirming they're clean.",
+        "**Lessons learned**: improving so it doesn't happen again."
+      ]
+    },
+    {
+      "type": "callout",
+      "label": "Exam tip",
+      "text": "Know the order. Preparation comes first and lessons learned comes last; containment comes before eradication. A question that asks what to do **first** after spotting an incident usually wants analysis or containment, not rebuilding servers."
+    },
+    {
+      "type": "heading",
+      "text": "Reading the indicators"
+    },
+    {
+      "type": "paragraph",
+      "text": "Marcus logged in remotely at 2:31 a.m. His job now was **analysis**: confirm it's real, then size it. He looked for **indicators of malicious activity**, the clues that separate an attack from a glitch:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "**Mass file changes**: thousands of files renamed with the same extension in a short window. The file server's audit log showed it started at 1:52 a.m.",
+        "**A ransom note**: the clearest indicator there is, and the reason this was ransomware rather than a failing disk.",
+        "**Resource spikes**: disk activity on the file server had been pinned at 100% for twenty minutes.",
+        "**Unexpected accounts**: a domain account called svc_backup2, which Marcus had never created, had been added to the administrators group on Friday evening.",
+        "**Disabled defences**: endpoint protection on two servers had been switched off at 1:40 a.m."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Those last two items changed the picture. Ransomware doesn't usually create admin accounts or switch off antivirus by itself. A person had been inside the network since at least Friday, preparing the ground. The encryption was the end of the attack, not the start. Modern ransomware crews often also **exfiltrate** data before encrypting it, so they can threaten to publish it if the victim restores from backup instead of paying. The note claimed they had done exactly that."
+    },
+    {
+      "type": "callout",
+      "label": "Key term",
+      "text": "**Indicators of compromise (IOCs)** are specific artefacts, such as a file hash, an IP address or the .lck extension, that show a system was breached. They're shareable: other organisations can search their own logs for them."
+    },
+    {
+      "type": "heading",
+      "text": "Escalate, then decide"
+    },
+    {
+      "type": "paragraph",
+      "text": "At 2:40 a.m. Marcus followed the plan's escalation list. He called Elena, who had the authority to declare an incident and bring in outside help. She called the insurer's hotline, which assigned a response firm. Because patient records were involved, she also started a log of every decision and its time, which their lawyers would later need for breach notification."
+    },
+    {
+      "type": "paragraph",
+      "text": "Nobody had yet pulled a cable or paid anything. That restraint was deliberate, and it's where Part 2 begins: with an attacker still on the network, what do you shut off, and what do you leave running?"
+    }
+  ],
+  "check": [
+    {
+      "prompt": "Which incident response phase comes right after detection and analysis?",
+      "options": ["Lessons learned", "Preparation", "Recovery", "Containment"],
+      "answer": 3,
+      "explanation": "Once you know what's happening, you contain it to stop it getting worse. Eradication and recovery follow; lessons learned is last."
+    },
+    {
+      "prompt": "Which clue suggested a person had been inside the network before the encryption started?",
+      "options": [
+        "Files renamed with a new extension",
+        "A new admin account created two days earlier",
+        "A ransom note in every folder",
+        "High disk activity on the file server"
+      ],
+      "answer": 1,
+      "explanation": "Mass renames, the note and disk activity all happen during encryption. An admin account created on Friday shows earlier, hands-on preparation."
+    }
+  ],
+  "reveal": {
+    "kind": "fictional",
+    "text": "Harbour Street Clinic, Marcus and Elena are made up. Hands-on attackers creating accounts and switching off defences days before encrypting is a well-documented ransomware pattern."
+  }
+}

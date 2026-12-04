@@ -3,11 +3,11 @@
  * and the app loader. No Zod here, so the app bundle does not pull it in.
  */
 
-export type ContentKind = 'objectives' | 'questions' | 'deck' | 'pbq'
+export type ContentKind = 'objectives' | 'questions' | 'deck' | 'pbq' | 'read'
 
 export interface ClassifiedPath {
   kind: ContentKind
-  /** File name without `.json`: the deck name for decks, the ID for PBQs. */
+  /** File name without `.json`: the deck name for decks, the ID for PBQs and reads. */
   stem: string
 }
 
@@ -19,6 +19,7 @@ export interface ClassifiedPath {
  * - `questions/**\/*.json` (any depth, so writers can split files freely)
  * - `cards/<deck>.json`
  * - `pbqs/<id>.json`
+ * - `reads/<id>.json`
  */
 export function classifyPath(path: string): ClassifiedPath | null {
   const parts = path.split('/')
@@ -29,5 +30,6 @@ export function classifyPath(path: string): ClassifiedPath | null {
   if (parts[0] === 'questions' && parts.length >= 2) return { kind: 'questions', stem }
   if (parts[0] === 'cards' && parts.length === 2) return { kind: 'deck', stem }
   if (parts[0] === 'pbqs' && parts.length === 2) return { kind: 'pbq', stem }
+  if (parts[0] === 'reads' && parts.length === 2) return { kind: 'read', stem }
   return null
 }

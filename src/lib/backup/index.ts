@@ -21,6 +21,10 @@ export interface ExportCounts {
   days: number
   /** Flags on items (deleted ones not counted). */
   flags: number
+  /** Case-study reads finished. */
+  reads: number
+  /** Starred items. */
+  favourites: number
   /** Whether a settings record is included. */
   settings: boolean
 }
@@ -33,6 +37,8 @@ export function exportCounts(blob: Pick<ProgressExport, 'records'>): ExportCount
     pbqs: r.pbqProgress.length,
     days: r.activity.length,
     flags: r.flags.filter((f) => !f.deleted).length,
+    reads: r.readProgress.filter((p) => p.readAt !== null).length,
+    favourites: r.favourites.filter((f) => f.favourite).length,
     settings: r.settings.length > 0,
   }
 }
@@ -51,6 +57,8 @@ export function emptyExport(deviceId: string, now: number = Date.now()): Progres
       settings: [],
       activity: [],
       flags: [],
+      readProgress: [],
+      favourites: [],
     },
   }
 }
